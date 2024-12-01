@@ -103,6 +103,18 @@ M.update = function(event)
   for _, value in ipairs(M.find_enemies_in_buffer()) do
     table.insert(M.state.enemies, value)
   end
+
+  -- remove extra @s
+  local cRow, cCol = M.get_under_cursor()
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  for row, line in ipairs(lines) do
+    for col = 1, #line do
+      local char = line:sub(col, col)
+      if char == player and (cRow ~= row or cCol ~= col) then
+        M.replace_char_at(row, col, floor)
+      end
+    end
+  end
 end
 
 M.generate_new_map_sections = function()
