@@ -28,20 +28,20 @@ end
 ---@return table sorted moves sorted by closest
 M.moves_by_distance = function(mover, target)
   local movements = {
-    { row = mover.row - 1, col = mover.col }, -- up
-    { row = mover.row + 1, col = mover.col }, -- down
-    { row = mover.row, col = mover.col - 1 }, -- left
-    { row = mover.row, col = mover.col + 1 }, -- right
-    { row = mover.row, col = mover.col }, -- stay
+    { dir = "up", row = mover.row - 1, col = mover.col },
+    { dir = "down", row = mover.row + 1, col = mover.col },
+    { dir = "left", row = mover.row, col = mover.col - 1 },
+    { dir = "right", row = mover.row, col = mover.col + 1 },
+    { dir = "stay", row = mover.row, col = mover.col },
   }
 
   local moves_with_distances = {}
   for index, move in pairs(movements) do
     local distance = M.manhattan_distance(move.row, move.col, target.row, target.col)
-    table.insert(moves_with_distances, { row = move.row, col = move.col, distance = distance })
+    table.insert(moves_with_distances, { dir = move.dir, row = move.row, col = move.col, dist = distance })
   end
   table.sort(moves_with_distances, function(a, b)
-    return a.distance < b.distance
+    return a.dist < b.dist
   end)
   return moves_with_distances
 end
@@ -55,7 +55,7 @@ M.move_closer_to = function(index, mover, target)
   for move_index, move in ipairs(moves) do
     local char = M.get_char_at(move.row, move.col)
     if char then
-      print("move " .. mover.name .. " to " .. move.row .. " " .. move.col .. " '" .. char .. "'")
+      print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
       if char == player then
         -- hit player
 
@@ -182,14 +182,15 @@ M.tick = function(event)
     print("Hit a wall. " .. M.get_inventory())
   elseif enemy_defs[curr] then
     -- bounce off enemies unless you kill them
-    local index, enemy = M.get_enemy(row, col)
+    local enemy_index, enemy = M.get_enemy(row, col)
     enemy.health = enemy.health - 1
     if enemy.health <= 0 then
       M.replace_char_at(row, col, floor)
-      print("Killed " .. enemy.name .. index .. ". " .. M.get_inventory())
+      table.remove(M.state.enemies, enemy_index)
+      print("Killed " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
     else
       M.move_prev_cursor()
-      print("Hit " .. enemy.name .. index .. ". " .. M.get_inventory())
+      print("Hit " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
     end
   end
 
