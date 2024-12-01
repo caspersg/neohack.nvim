@@ -11,7 +11,41 @@ local AutoCmdGroup = "NeoHackGameTick"
 -- characters
 local coin = "$"
 local wall = "#"
-local snake = "S"
+local enemy_defs = {
+  S = { name = "snake", health = 5 },
+}
+
+M.find_enemies_in_buffer = function()
+  local enemy_positions = {}
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  for row, line in ipairs(lines) do
+    for col = 1, #line do
+      local char = line:sub(col, col)
+      local enemy_def = enemy_defs[char]
+      if enemy_def then
+        table.insert(enemy_positions, {
+          name = enemy_def.name,
+          health = enemy_def.health,
+          row = row,
+          col = col,
+        })
+      end
+    end
+  end
+
+  print("found enemies " .. vim.inspect(enemy_positions))
+  return enemy_positions
+end
+
+M.get_enemy = function(row, col)
+  for index, value in ipairs(M.state.enemies) do
+    if value.row == row and value.col == col then
+      -- print("got enemy " .. index .. " " .. vim.inspect(value))
+      return index, value
+    end
+  end
+  error("enemy not found at " .. row .. " " .. col)
+end
 
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
@@ -45,15 +79,16 @@ M.tick = function(event)
     -- bounce off walls
     vim.api.nvim_win_set_cursor(0, M.state.prev_cursor_pos)
     print("Hit a wall. " .. M.get_inventory())
-  elseif curr == snake then
-    -- bounce off enemies unless you killed them
-    M.state.enemies.snake.health = M.state.enemies.snake.health - 1
-    if M.state.enemies.snake.health <= 0 then
+  elseif enemy_defs[curr] then
+    -- bounce off enemies unless you kill them
+    local index, enemy = M.get_enemy(row, col)
+    enemy.health = enemy.health - 1
+    if enemy.health <= 0 then
       M.replace_char_under_cursor(row, col, " ")
-      print("Killed a snake. " .. M.get_inventory())
+      print("Killed " .. enemy.name .. index .. ". " .. M.get_inventory())
     else
       vim.api.nvim_win_set_cursor(0, M.state.prev_cursor_pos)
-      print("Hit a snake. " .. M.get_inventory())
+      print("Hit " .. enemy.name .. index .. ". " .. M.get_inventory())
     end
   end
   M.state.prev_cursor_pos = vim.api.nvim_win_get_cursor(0)
@@ -66,11 +101,7 @@ M.init_state = function()
       health = 100,
     },
     prev_cursor_pos = { row = 1, col = 1 },
-    enemies = {
-      snake = {
-        health = 5,
-      },
-    },
+    enemies = M.find_enemies_in_buffer(),
   }
 end
 
