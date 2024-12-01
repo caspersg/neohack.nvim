@@ -194,9 +194,11 @@ M.tick = function(event)
     end
   end
 
+  -- get cursor again after hitting things
+  local finalRow, finalCol = M.get_under_cursor()
   -- move enemies
   for index, enemy in ipairs(M.state.enemies) do
-    M.move_closer_to(index, enemy, { row = row, col = col })
+    M.move_closer_to(index, enemy, { row = finalRow, col = finalCol })
   end
 
   local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
