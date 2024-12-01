@@ -12,7 +12,7 @@ local AutoCmdGroup = "NeoHackGameTick"
 local coin = "$"
 local wall = "#"
 local enemy_defs = {
-  s = { char = "s", name = "snake", health = 5 },
+  s = { char = "s", name = "snake", health = 5, randomness = 0.3 },
 }
 local player = "@"
 local dead = "X"
@@ -46,35 +46,46 @@ M.moves_by_distance = function(mover, target)
   return moves_with_distances
 end
 
+local function make_move(mover, move)
+  local char = M.get_char_at(move.row, move.col)
+  if char == floor then
+    M.replace_char_at(move.row, move.col, mover.char)
+    M.replace_char_at(mover.row, mover.col, floor)
+    mover.row = move.row
+    mover.col = move.col
+  end
+end
+
 ---comment
 ---@param mover any 1 indexed
 ---@param target any 1 indexed
 M.move_closer_to = function(index, mover, target)
   local moves = M.moves_by_distance(mover, target)
   -- print("moves " .. vim.inspect(moves))
-  for move_index, move in ipairs(moves) do
-    local char = M.get_char_at(move.row, move.col)
-    if char then
-      -- print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
-      if char == player then
-        -- hit player
-
-        M.state.inventory.health = M.state.inventory.health - 1
-        if M.state.inventory.health <= 0 then
-          M.replace_char_at(target.row, target.col, dead)
-          print("You died. " .. M.get_inventory())
-          M.end_game()
+  if math.random() < mover.randomness then
+    -- randomly do a random move
+    -- print("random move")
+    make_move(mover, moves[math.random(#moves)])
+  else
+    for move_index, move in ipairs(moves) do
+      local char = M.get_char_at(move.row, move.col)
+      if char then
+        -- print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
+        if char == player then
+          -- hit player
+          M.state.inventory.health = M.state.inventory.health - 1
+          if M.state.inventory.health <= 0 then
+            M.replace_char_at(target.row, target.col, dead)
+            print("You died. " .. M.get_inventory())
+            M.end_game()
+          else
+            print("Hit by " .. mover.name .. index .. ". " .. M.get_inventory())
+          end
+          return
         else
-          print("Hit by " .. mover.name .. index .. ". " .. M.get_inventory())
+          make_move(mover, move)
+          return
         end
-        return
-      elseif char == floor then
-        -- if char == floor then
-        M.replace_char_at(move.row, move.col, mover.char)
-        M.replace_char_at(mover.row, mover.col, floor)
-        mover.row = move.row
-        mover.col = move.col
-        return
       end
     end
   end
@@ -92,6 +103,7 @@ M.find_enemies_in_buffer = function()
           name = enemy_def.name,
           char = enemy_def.char,
           health = enemy_def.health,
+          randomness = enemy_def.randomness,
           row = row,
           col = col,
         })
