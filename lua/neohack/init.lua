@@ -55,7 +55,7 @@ M.move_closer_to = function(index, mover, target)
   for move_index, move in ipairs(moves) do
     local char = M.get_char_at(move.row, move.col)
     if char then
-      print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
+      -- print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
       if char == player then
         -- hit player
 
@@ -99,7 +99,7 @@ M.find_enemies_in_buffer = function()
     end
   end
 
-  print("found enemies " .. vim.inspect(enemy_positions))
+  -- print("found enemies " .. vim.inspect(enemy_positions))
   return enemy_positions
 end
 
@@ -156,7 +156,7 @@ end
 ---@param new_char string single char
 M.replace_char_at = function(row, col, new_char)
   local line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1]
-  if col > 0 and col <= #line then
+  if line and col > 0 and col <= #line then
     line = line:sub(1, col - 1) .. new_char .. line:sub(col + 1)
     vim.api.nvim_buf_set_lines(0, row - 1, row, false, { line })
   end
@@ -166,7 +166,7 @@ M.move_prev_cursor = function()
   vim.api.nvim_win_set_cursor(0, { M.state.prev_cursor.row, M.state.prev_cursor.col - 1 })
 end
 
-M.tick = function(event)
+M.player_move = function(event)
   -- print("tick " .. vim.inspect(event))
   M.replace_char_at(M.state.prev_cursor.row, M.state.prev_cursor.col, floor)
 
@@ -194,16 +194,25 @@ M.tick = function(event)
     end
   end
 
-  -- get cursor again after hitting things
+  local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
+  M.state.prev_cursor = { row = prevRow, col = prevCol + 1 }
+  M.replace_char_at(M.state.prev_cursor.row, M.state.prev_cursor.col, player)
+end
+
+M.enemy_move = function(event)
+  -- get player again after hitting things
   local finalRow, finalCol = M.get_under_cursor()
   -- move enemies
   for index, enemy in ipairs(M.state.enemies) do
     M.move_closer_to(index, enemy, { row = finalRow, col = finalCol })
   end
+end
 
-  local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
-  M.state.prev_cursor = { row = prevRow, col = prevCol + 1 }
-  M.replace_char_at(M.state.prev_cursor.row, M.state.prev_cursor.col, player)
+M.tick = function(event)
+  M.player_move(event)
+  vim.defer_fn(function()
+    M.enemy_move(event)
+  end, 300)
 end
 
 M.init_state = function()
