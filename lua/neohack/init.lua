@@ -153,6 +153,8 @@ end
 
 M.tick = function(event)
   -- print("tick " .. vim.inspect(event))
+  M.replace_char_at(M.state.prev_cursor.row, M.state.prev_cursor.col, floor)
+
   local row, col, curr = M.get_under_cursor()
   if curr == coin then
     -- collect coin
@@ -161,7 +163,7 @@ M.tick = function(event)
     print("Got a coin. " .. M.get_inventory())
   elseif curr == wall then
     -- bounce off walls
-    vim.api.nvim_win_set_cursor(0, M.state.prev_cursor_pos)
+    vim.api.nvim_win_set_cursor(0, { M.state.prev_cursor.row, M.state.prev_cursor.col - 1 })
     print("Hit a wall. " .. M.get_inventory())
   elseif enemy_defs[curr] then
     -- bounce off enemies unless you kill them
@@ -181,7 +183,9 @@ M.tick = function(event)
     M.move_closer_to(enemy, { row = row, col = col })
   end
 
-  M.state.prev_cursor_pos = vim.api.nvim_win_get_cursor(0)
+  local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
+  M.state.prev_cursor = { row = prevRow, col = prevCol + 1 }
+  M.replace_char_at(M.state.prev_cursor.row, M.state.prev_cursor.col, player)
 end
 
 M.init_state = function()
@@ -190,7 +194,7 @@ M.init_state = function()
       coins = 0,
       health = 100,
     },
-    prev_cursor_pos = { row = 1, col = 1 },
+    prev_cursor = { row = 1, col = 1 },
     enemies = M.find_enemies_in_buffer(),
   }
 end
@@ -218,6 +222,7 @@ M.start_game = function()
       M.tick(event)
     end,
   })
+  -- TODO: on buff enter, send cursor to player
   print("Start game " .. M.get_inventory())
 end
 
