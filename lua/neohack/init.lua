@@ -1,0 +1,365 @@
+--- neohack.nvim
+---
+
+local M = {
+  game_bufnr = nil,
+  state = nil,
+}
+
+local AutoCmdGroup = "NeoHackGameTick"
+
+-- movements
+local four = function(mover)
+  return {
+    { dir = "up", row = mover.row - 1, col = mover.col },
+    { dir = "down", row = mover.row + 1, col = mover.col },
+    { dir = "left", row = mover.row, col = mover.col - 1 },
+    { dir = "right", row = mover.row, col = mover.col + 1 },
+    { dir = "stay", row = mover.row, col = mover.col },
+  }
+end
+local eight = function(mover)
+  return {
+    { dir = "up", row = mover.row - 1, col = mover.col },
+    { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
+    { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
+    { dir = "down", row = mover.row + 1, col = mover.col },
+    { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
+    { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
+    { dir = "left", row = mover.row, col = mover.col - 1 },
+    { dir = "right", row = mover.row, col = mover.col + 1 },
+    -- { dir = "stay", row = mover.row, col = mover.col },
+  }
+end
+local jump = function(mover)
+  return {
+    { dir = "up", row = mover.row - 2, col = mover.col },
+    { dir = "down", row = mover.row + 2, col = mover.col },
+    { dir = "left", row = mover.row, col = mover.col - 2 },
+    { dir = "right", row = mover.row, col = mover.col + 2 },
+    { dir = "stay", row = mover.row, col = mover.col },
+  }
+end
+local diag = function(mover)
+  return {
+    { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
+    { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
+    { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
+    { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
+  }
+end
+
+-- characters
+local coin = "$"
+local wall = "#"
+local enemy_defs = {
+  s = {
+    char = "s",
+    name = "snake",
+    health = 3,
+    moves = four,
+    randomness = 0.3,
+  },
+  r = {
+    char = "r",
+    name = "rat",
+    health = 1,
+    moves = eight,
+    randomness = 0.8,
+  },
+  g = {
+    char = "g",
+    name = "goblin",
+    health = 8,
+    moves = four,
+    randomness = 0.2,
+  },
+  f = {
+    char = "f",
+    name = "frog",
+    health = 1,
+    moves = jump,
+    randomness = 0.4,
+  },
+  b = {
+    char = "b",
+    name = "bat",
+    health = 2,
+    moves = diag,
+    randomness = 0.9,
+  },
+}
+local player = "@"
+local dead = "X"
+local floor = " "
+
+M.manhattan_distance = function(r1, c1, r2, c2)
+  return math.abs(r1 - r2) + math.abs(c1 - c2)
+end
+
+---comment
+---@param mover any 1 indexed
+---@param target any 1 indexed
+---@return table sorted moves sorted by closest
+M.moves_by_distance = function(mover, target)
+  local moves_with_distances = {}
+  for index, move in pairs(mover.moves(mover)) do
+    local distance = M.manhattan_distance(move.row, move.col, target.row, target.col)
+    table.insert(moves_with_distances, { dir = move.dir, row = move.row, col = move.col, dist = distance })
+  end
+  table.sort(moves_with_distances, function(a, b)
+    return a.dist < b.dist
+  end)
+  return moves_with_distances
+end
+
+local function make_move(mover, move)
+  local char = M.get_char_at(move.row, move.col)
+  if char == floor then
+    M.replace_char_at(move.row, move.col, mover.char)
+    M.replace_char_at(mover.row, mover.col, floor)
+    mover.row = move.row
+    mover.col = move.col
+  end
+end
+
+---comment
+---@param mover any 1 indexed
+---@param target any 1 indexed
+M.move_closer_to = function(index, mover, target)
+  local moves = M.moves_by_distance(mover, target)
+  -- print("moves " .. vim.inspect(moves))
+  if math.random() < mover.randomness then
+    -- randomly do a random move
+    -- print("random move")
+    make_move(mover, moves[math.random(#moves)])
+  else
+    for move_index, move in ipairs(moves) do
+      local char = M.get_char_at(move.row, move.col)
+      if char then
+        -- print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
+        if char == player then
+          -- hit player
+          M.state.inventory.health = M.state.inventory.health - 1
+          if M.state.inventory.health <= 0 then
+            M.replace_char_at(target.row, target.col, dead)
+            print("YOU DIED " .. M.get_inventory())
+            M.end_game()
+          else
+            print("Hurt by " .. mover.name .. index .. ". " .. M.get_inventory())
+          end
+          return
+        else
+          make_move(mover, move)
+          return
+        end
+      end
+    end
+  end
+end
+
+M.new_enemy = function(enemy_def, row, col)
+  local enemy = {}
+  for k, v in pairs(enemy_def) do
+    enemy[k] = v
+  end
+  enemy.row = row
+  enemy.col = col
+  return enemy
+end
+
+M.find_enemies_in_buffer = function()
+  local enemy_positions = {}
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  for row, line in ipairs(lines) do
+    for col = 1, #line do
+      local char = line:sub(col, col)
+      local enemy_def = enemy_defs[char]
+      if enemy_def then
+        table.insert(enemy_positions, M.new_enemy(enemy_def, row, col))
+      end
+    end
+  end
+
+  -- print("found enemies " .. vim.inspect(enemy_positions))
+  return enemy_positions
+end
+
+---comment
+---@param row integer 1 indexed
+---@param col integer 1 indexed
+---@return integer index
+---@return unknown enemy
+M.get_enemy = function(row, col)
+  for index, value in ipairs(M.state.enemies) do
+    if value.row == row and value.col == col then
+      -- print("got enemy " .. index .. " " .. vim.inspect(value))
+      return index, value
+    end
+  end
+  error("enemy not found at " .. row .. " " .. col)
+end
+
+---comment
+---@param row integer 1 indexed
+---@param col integer 1 indexed
+---@return string|nil single char
+M.get_char_at = function(row, col)
+  local line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1]
+  if not line then
+    return nil
+  end
+  local char = line:sub(col, col)
+  local cursorRow, cursorCol = unpack(vim.api.nvim_win_get_cursor(0))
+  cursorCol = cursorCol + 1
+  if row == cursorRow and col == cursorCol then
+    return player
+  else
+    return char
+  end
+end
+
+--- get cursor position and char under cursor
+---@return integer -- 1 indexed
+---@return integer -- 1 indexed
+---@return string -- single char
+M.get_under_cursor = function()
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  col = col + 1
+  local line = vim.api.nvim_get_current_line()
+  local char_under_cursor = line:sub(col, col)
+  -- print("on " .. row .. " " .. col .. " " .. char_under_cursor)
+  return row, col, char_under_cursor
+end
+
+--- replace the char
+---@param row integer 1 indexed
+---@param col integer 1 indexed
+---@param new_char string single char
+M.replace_char_at = function(row, col, new_char)
+  local line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1]
+  if line and col > 0 and col <= #line then
+    line = line:sub(1, col - 1) .. new_char .. line:sub(col + 1)
+    vim.api.nvim_buf_set_lines(0, row - 1, row, false, { line })
+  end
+end
+
+M.move_prev_cursor = function()
+  vim.api.nvim_win_set_cursor(0, { M.state.prev_cursor.row, M.state.prev_cursor.col - 1 })
+end
+
+M.player_move = function(event)
+  -- print("tick " .. vim.inspect(event))
+  M.replace_char_at(M.state.prev_cursor.row, M.state.prev_cursor.col, floor)
+
+  local row, col, curr = M.get_under_cursor()
+  if curr == coin then
+    -- collect coin
+    M.state.inventory.coins = M.state.inventory.coins + 1
+    M.replace_char_at(row, col, floor)
+    print("Got a coin. " .. M.get_inventory())
+  elseif curr == wall then
+    -- bounce off walls
+    M.move_prev_cursor()
+    print("Hit a wall. " .. M.get_inventory())
+  elseif enemy_defs[curr] then
+    -- bounce off enemies unless you kill them
+    local enemy_index, enemy = M.get_enemy(row, col)
+    enemy.health = enemy.health - 1
+    if enemy.health <= 0 then
+      M.replace_char_at(row, col, floor)
+      table.remove(M.state.enemies, enemy_index)
+      M.state.inventory.bodies[enemy.name] = (M.state.inventory.bodies[enemy.name] or 0) + 1
+      print("Killed " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
+    else
+      M.move_prev_cursor()
+      print("Hit " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
+    end
+  end
+
+  local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
+  M.state.prev_cursor = { row = prevRow, col = prevCol + 1 }
+  M.replace_char_at(M.state.prev_cursor.row, M.state.prev_cursor.col, player)
+end
+
+M.enemy_move = function(event)
+  -- get player again after hitting things
+  local finalRow, finalCol = M.get_under_cursor()
+  -- move enemies
+  for index, enemy in ipairs(M.state.enemies) do
+    M.move_closer_to(index, enemy, { row = finalRow, col = finalCol })
+  end
+end
+
+M.tick = function(event)
+  M.player_move(event)
+  -- FIXME: enemy moves trigger a tick
+  -- vim.defer_fn(function()
+  M.enemy_move(event)
+  -- end, 10)
+end
+
+M.init_state = function()
+  return {
+    inventory = {
+      coins = 0,
+      health = 10,
+      bodies = {},
+    },
+    prev_cursor = { row = 1, col = 1 },
+    enemies = M.find_enemies_in_buffer(),
+  }
+end
+
+M.get_inventory = function()
+  local i = M.state.inventory
+  local parts = {}
+  for k, v in pairs(i.bodies) do
+    table.insert(parts, k .. "=" .. tostring(v))
+  end
+  local bodies = table.concat(parts, " ")
+  return "health:" .. i.health .. " coins:" .. i.coins .. " bodies:" .. bodies
+end
+
+M.start_game = function()
+  if M.game_bufnr then
+    M.end_game()
+  end
+  M.game_bufnr = vim.api.nvim_get_current_buf()
+  M.state = M.init_state()
+  local group = vim.api.nvim_create_augroup(AutoCmdGroup, { clear = true })
+  vim.api.nvim_create_autocmd({
+    "CursorMoved",
+    -- for now only tick on cursor moved
+    -- "TextChanged",
+    -- "TextChangedI",
+  }, {
+    group = group,
+    buffer = 0,
+    callback = function(event)
+      M.tick(event)
+    end,
+  })
+  -- TODO: on buff enter, send cursor to player
+  print("Start game " .. M.get_inventory())
+end
+
+function M.end_game()
+  if M.game_bufnr then
+    vim.api.nvim_clear_autocmds({ buffer = M.game_bufnr, group = AutoCmdGroup })
+  end
+end
+
+--- setup the plugin
+--- @param opts table: configuration options
+M.setup = function(opts)
+  vim.api.nvim_create_user_command(
+    "StartGame",
+    M.start_game,
+    { nargs = 0, desc = "Start a NeoHack game with existing buffer" }
+  )
+
+  vim.api.nvim_create_user_command("EndGame", M.end_game, { nargs = 0, desc = "End the current NeoHack game" })
+end
+
+return M
