@@ -12,7 +12,7 @@ local AutoCmdGroup = "NeoHackGameTick"
 local coin = "$"
 local wall = "#"
 local enemy_defs = {
-  S = { char = "S", name = "snake", health = 5 },
+  s = { char = "s", name = "snake", health = 5 },
 }
 local player = "@"
 local dead = "X"
@@ -210,9 +210,10 @@ end
 
 M.tick = function(event)
   M.player_move(event)
-  vim.defer_fn(function()
-    M.enemy_move(event)
-  end, 300)
+  -- FIXME: enemy moves trigger a tick
+  -- vim.defer_fn(function()
+  M.enemy_move(event)
+  -- end, 10)
 end
 
 M.init_state = function()
