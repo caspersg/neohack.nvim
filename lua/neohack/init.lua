@@ -11,6 +11,7 @@ local AutoCmdGroup = "NeoHackGameTick"
 -- characters
 local coin = "$"
 local wall = "#"
+local snake = "S"
 
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
@@ -44,6 +45,16 @@ M.tick = function(event)
     -- bounce off walls
     vim.api.nvim_win_set_cursor(0, M.state.prev_cursor_pos)
     print("Hit a wall. " .. M.get_inventory())
+  elseif curr == snake then
+    -- bounce off enemies unless you killed them
+    M.state.enemies.snake.health = M.state.enemies.snake.health - 1
+    if M.state.enemies.snake.health <= 0 then
+      M.replace_char_under_cursor(row, col, " ")
+      print("Killed a snake. " .. M.get_inventory())
+    else
+      vim.api.nvim_win_set_cursor(0, M.state.prev_cursor_pos)
+      print("Hit a snake. " .. M.get_inventory())
+    end
   end
   M.state.prev_cursor_pos = vim.api.nvim_win_get_cursor(0)
 end
@@ -55,6 +66,11 @@ M.init_state = function()
       health = 100,
     },
     prev_cursor_pos = { row = 1, col = 1 },
+    enemies = {
+      snake = {
+        health = 5,
+      },
+    },
   }
 end
 
