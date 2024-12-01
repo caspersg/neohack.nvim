@@ -6,6 +6,7 @@ local M = {
   state = nil,
 }
 
+local namespace = vim.api.nvim_create_namespace("NeoHack")
 local AutoCmdGroup = "NeoHackGameTick"
 
 -- movements
@@ -146,6 +147,9 @@ M.move_closer_to = function(index, mover, target)
             print("YOU DIED " .. M.get_inventory())
             M.end_game()
           else
+            -- TODO: hit player highlight not working
+            -- highlight is set, but cursor overrides it
+            M.highlight_hit(target.row, target.col)
             print("Hurt by " .. mover.name .. index .. ". " .. M.get_inventory())
           end
           return
@@ -244,8 +248,27 @@ M.replace_char_at = function(row, col, new_char)
   end
 end
 
+M.highlight_hit = function(row, col)
+  vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
+  -- defer to work on current line
+  vim.defer_fn(function()
+    vim.api.nvim_buf_add_highlight(0, namespace, "CurSearch", row - 1, col - 1, col)
+  end, 1)
+
+  -- TODO: use custom highlight
+  -- vim.api.nvim_buf_add_highlight(0, namespace, "NeoHackHit", row, col-1, col)
+
+  -- Remove the virtual text after 500ms
+  vim.defer_fn(function()
+    vim.api.nvim_buf_clear_namespace(0, namespace, row - 1, row)
+  end, 200)
+end
+
 M.move_prev_cursor = function()
+  -- TODO: show the bouncing effect
+  -- vim.defer_fn(function()
   vim.api.nvim_win_set_cursor(0, { M.state.prev_cursor.row, M.state.prev_cursor.col - 1 })
+  -- end, 200)
 end
 
 M.player_move = function(event)
@@ -259,6 +282,7 @@ M.player_move = function(event)
     M.replace_char_at(row, col, floor)
     print("Got a coin. " .. M.get_inventory())
   elseif curr == wall then
+    M.highlight_hit(row, col)
     -- bounce off walls
     M.move_prev_cursor()
     print("Hit a wall. " .. M.get_inventory())
@@ -272,6 +296,7 @@ M.player_move = function(event)
       M.state.inventory.bodies[enemy.name] = (M.state.inventory.bodies[enemy.name] or 0) + 1
       print("Killed " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
     else
+      M.highlight_hit(row, col)
       M.move_prev_cursor()
       print("Hit " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
     end
@@ -292,6 +317,8 @@ M.enemy_move = function(event)
 end
 
 M.tick = function(event)
+  vim.api.nvim_buf_add_highlight(0, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
+
   M.player_move(event)
   -- FIXME: enemy moves trigger a tick
   -- vim.defer_fn(function()
@@ -342,6 +369,13 @@ M.start_game = function()
   })
   -- TODO: on buff enter, send cursor to player
   print("Start game " .. M.get_inventory())
+
+  vim.api.nvim_buf_set_option(M.game_bufnr, "filetype", "text")
+  vim.api.nvim_buf_set_option(M.game_bufnr, "spell", false)
+  vim.cmd("syntax on")
+  vim.cmd.nohlsearch()
+  -- vim.api.nvim_buf_clear_namespace(0, -1, 0, -1)
+  -- M.highlight_hit(1, 1)
 end
 
 function M.end_game()
@@ -353,6 +387,8 @@ end
 --- setup the plugin
 --- @param opts table: configuration options
 M.setup = function(opts)
+  -- vim.cmd("hi NeoHackHit ctermbg=Red guibg=Red")
+  vim.api.nvim_set_hl(vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", { fg = "Red", bg = "Black" })
   vim.api.nvim_create_user_command(
     "StartGame",
     M.start_game,
