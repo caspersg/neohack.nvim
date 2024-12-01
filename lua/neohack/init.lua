@@ -8,13 +8,86 @@ local M = {
 
 local AutoCmdGroup = "NeoHackGameTick"
 
+-- movements
+local four = function(mover)
+  return {
+    { dir = "up", row = mover.row - 1, col = mover.col },
+    { dir = "down", row = mover.row + 1, col = mover.col },
+    { dir = "left", row = mover.row, col = mover.col - 1 },
+    { dir = "right", row = mover.row, col = mover.col + 1 },
+    { dir = "stay", row = mover.row, col = mover.col },
+  }
+end
+local eight = function(mover)
+  return {
+    { dir = "up", row = mover.row - 1, col = mover.col },
+    { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
+    { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
+    { dir = "down", row = mover.row + 1, col = mover.col },
+    { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
+    { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
+    { dir = "left", row = mover.row, col = mover.col - 1 },
+    { dir = "right", row = mover.row, col = mover.col + 1 },
+    -- { dir = "stay", row = mover.row, col = mover.col },
+  }
+end
+local jump = function(mover)
+  return {
+    { dir = "up", row = mover.row - 2, col = mover.col },
+    { dir = "down", row = mover.row + 2, col = mover.col },
+    { dir = "left", row = mover.row, col = mover.col - 2 },
+    { dir = "right", row = mover.row, col = mover.col + 2 },
+    { dir = "stay", row = mover.row, col = mover.col },
+  }
+end
+local diag = function(mover)
+  return {
+    { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
+    { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
+    { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
+    { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
+  }
+end
+
 -- characters
 local coin = "$"
 local wall = "#"
 local enemy_defs = {
-  s = { char = "s", name = "snake", health = 3, randomness = 0.3 },
-  r = { char = "r", name = "rat", health = 1, randomness = 0.8 },
-  g = { char = "g", name = "goblin", health = 8, randomness = 0.2 },
+  s = {
+    char = "s",
+    name = "snake",
+    health = 3,
+    moves = four,
+    randomness = 0.3,
+  },
+  r = {
+    char = "r",
+    name = "rat",
+    health = 1,
+    moves = eight,
+    randomness = 0.8,
+  },
+  g = {
+    char = "g",
+    name = "goblin",
+    health = 8,
+    moves = four,
+    randomness = 0.2,
+  },
+  f = {
+    char = "f",
+    name = "frog",
+    health = 1,
+    moves = jump,
+    randomness = 0.4,
+  },
+  b = {
+    char = "b",
+    name = "bat",
+    health = 2,
+    moves = diag,
+    randomness = 0.9,
+  },
 }
 local player = "@"
 local dead = "X"
@@ -29,16 +102,8 @@ end
 ---@param target any 1 indexed
 ---@return table sorted moves sorted by closest
 M.moves_by_distance = function(mover, target)
-  local movements = {
-    { dir = "up", row = mover.row - 1, col = mover.col },
-    { dir = "down", row = mover.row + 1, col = mover.col },
-    { dir = "left", row = mover.row, col = mover.col - 1 },
-    { dir = "right", row = mover.row, col = mover.col + 1 },
-    { dir = "stay", row = mover.row, col = mover.col },
-  }
-
   local moves_with_distances = {}
-  for index, move in pairs(movements) do
+  for index, move in pairs(mover.moves(mover)) do
     local distance = M.manhattan_distance(move.row, move.col, target.row, target.col)
     table.insert(moves_with_distances, { dir = move.dir, row = move.row, col = move.col, dist = distance })
   end
@@ -78,7 +143,7 @@ M.move_closer_to = function(index, mover, target)
           M.state.inventory.health = M.state.inventory.health - 1
           if M.state.inventory.health <= 0 then
             M.replace_char_at(target.row, target.col, dead)
-            print("You died. " .. M.get_inventory())
+            print("YOU DIED " .. M.get_inventory())
             M.end_game()
           else
             print("Hurt by " .. mover.name .. index .. ". " .. M.get_inventory())
@@ -93,6 +158,16 @@ M.move_closer_to = function(index, mover, target)
   end
 end
 
+M.new_enemy = function(enemy_def, row, col)
+  local enemy = {}
+  for k, v in pairs(enemy_def) do
+    enemy[k] = v
+  end
+  enemy.row = row
+  enemy.col = col
+  return enemy
+end
+
 M.find_enemies_in_buffer = function()
   local enemy_positions = {}
   local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
@@ -101,14 +176,7 @@ M.find_enemies_in_buffer = function()
       local char = line:sub(col, col)
       local enemy_def = enemy_defs[char]
       if enemy_def then
-        table.insert(enemy_positions, {
-          name = enemy_def.name,
-          char = enemy_def.char,
-          health = enemy_def.health,
-          randomness = enemy_def.randomness,
-          row = row,
-          col = col,
-        })
+        table.insert(enemy_positions, M.new_enemy(enemy_def, row, col))
       end
     end
   end
