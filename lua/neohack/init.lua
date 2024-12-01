@@ -12,7 +12,9 @@ local AutoCmdGroup = "NeoHackGameTick"
 local coin = "$"
 local wall = "#"
 local enemy_defs = {
-  s = { char = "s", name = "snake", health = 5, randomness = 0.3 },
+  s = { char = "s", name = "snake", health = 3, randomness = 0.3 },
+  r = { char = "r", name = "rat", health = 1, randomness = 0.8 },
+  g = { char = "g", name = "goblin", health = 8, randomness = 0.2 },
 }
 local player = "@"
 local dead = "X"
@@ -79,7 +81,7 @@ M.move_closer_to = function(index, mover, target)
             print("You died. " .. M.get_inventory())
             M.end_game()
           else
-            print("Hit by " .. mover.name .. index .. ". " .. M.get_inventory())
+            print("Hurt by " .. mover.name .. index .. ". " .. M.get_inventory())
           end
           return
         else
