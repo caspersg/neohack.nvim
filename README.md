@@ -16,5 +16,8 @@ Because you have vim motions, your player can attach and teleport from a distanc
 - [x] player death
 - [x] enemy death
 - [x] more diverse movements
+- [ ] highlight hits
+- [ ] miss hits
+- [ ] generate map dynamically
 - [ ] deal with player changes
     - [ ] scan for new enemies when inserted

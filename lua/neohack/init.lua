@@ -6,6 +6,7 @@ local M = {
   state = nil,
 }
 
+local namespace = vim.api.nvim_create_namespace("NeoHack")
 local AutoCmdGroup = "NeoHackGameTick"
 
 -- movements
@@ -97,6 +98,93 @@ M.manhattan_distance = function(r1, c1, r2, c2)
   return math.abs(r1 - r2) + math.abs(c1 - c2)
 end
 
+M.update = function(event)
+  -- add new enemies to enemy list
+  for _, value in ipairs(M.find_enemies_in_buffer()) do
+    table.insert(M.state.enemies, value)
+  end
+
+  -- remove extra @s
+  local cRow, cCol = M.get_under_cursor()
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  for row, line in ipairs(lines) do
+    for col = 1, #line do
+      local char = line:sub(col, col)
+      if char == player and (cRow ~= row or cCol ~= col) then
+        M.replace_char_at(row, col, floor)
+      end
+    end
+  end
+end
+
+M.generate_new_map_sections = function()
+  local row, col, curr = M.get_under_cursor()
+  local new_section_generated = false
+
+  -- Define the range within which to generate new map sections
+  local range = 2
+  local generateCount = 1
+
+  local enemy_keys = {}
+  for key in pairs(enemy_defs) do
+    table.insert(enemy_keys, key)
+  end
+
+  local currentRows = vim.api.nvim_buf_line_count(0)
+  local currentCols = vim.fn.col("$")
+
+  if (row + range) > currentRows then
+    print("generating")
+    new_section_generated = true
+
+    local new_lines = {}
+    for i = 1, generateCount do
+      local line = ""
+      for j = 1, currentCols do
+        local char = floor
+        if math.random() < 0.1 then
+          char = wall
+        elseif math.random() < 0.01 then
+          local random_key = enemy_keys[math.random(1, #enemy_keys)]
+          char = enemy_defs[random_key].char
+        end
+        line = line .. char
+      end
+      table.insert(new_lines, line)
+    end
+
+    vim.api.nvim_buf_set_lines(0, -1, -1, false, new_lines)
+  end
+
+  if (col + range) > currentCols then
+    new_section_generated = true
+    local line_count = vim.api.nvim_buf_line_count(0)
+    for i = 1, line_count do
+      local line = vim.api.nvim_buf_get_lines(0, i - 1, i, false)[1]
+      for j = 1, generateCount do
+        local char = floor
+        if math.random() < 0.1 then
+          char = wall
+        elseif math.random() < 0.01 then
+          local random_key = enemy_keys[math.random(1, #enemy_keys)]
+          char = enemy_defs[random_key].char
+        end
+        line = line .. char
+      end
+      vim.api.nvim_buf_set_lines(0, i - 1, i, false, { line })
+    end
+  end
+
+  -- add generated enemies to enemy list
+  if new_section_generated then
+    for _, value in ipairs(M.find_enemies_in_buffer()) do
+      table.insert(M.state.enemies, value)
+    end
+  end
+
+  return new_section_generated
+end
+
 ---comment
 ---@param mover any 1 indexed
 ---@param target any 1 indexed
@@ -146,6 +234,9 @@ M.move_closer_to = function(index, mover, target)
             print("YOU DIED " .. M.get_inventory())
             M.end_game()
           else
+            -- TODO: hit player highlight not working
+            -- highlight is set, but cursor overrides it
+            M.highlight_hit(target.row, target.col)
             print("Hurt by " .. mover.name .. index .. ". " .. M.get_inventory())
           end
           return
@@ -176,7 +267,11 @@ M.find_enemies_in_buffer = function()
       local char = line:sub(col, col)
       local enemy_def = enemy_defs[char]
       if enemy_def then
-        table.insert(enemy_positions, M.new_enemy(enemy_def, row, col))
+        local foundRow = M.get_enemy(row, col)
+        if not foundRow then
+          -- keep existing enemy record
+          table.insert(enemy_positions, M.new_enemy(enemy_def, row, col))
+        end
       end
     end
   end
@@ -188,8 +283,8 @@ end
 ---comment
 ---@param row integer 1 indexed
 ---@param col integer 1 indexed
----@return integer index
----@return unknown enemy
+---@return integer|nil index
+---@return unknown|nil enemy
 M.get_enemy = function(row, col)
   for index, value in ipairs(M.state.enemies) do
     if value.row == row and value.col == col then
@@ -197,7 +292,8 @@ M.get_enemy = function(row, col)
       return index, value
     end
   end
-  error("enemy not found at " .. row .. " " .. col)
+  return nil, nil
+  -- error("enemy not found at " .. row .. " " .. col)
 end
 
 ---comment
@@ -244,8 +340,27 @@ M.replace_char_at = function(row, col, new_char)
   end
 end
 
+M.highlight_hit = function(row, col)
+  vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
+  -- defer to work on current line
+  vim.defer_fn(function()
+    vim.api.nvim_buf_add_highlight(0, namespace, "CurSearch", row - 1, col - 1, col)
+  end, 1)
+
+  -- TODO: use custom highlight
+  -- vim.api.nvim_buf_add_highlight(0, namespace, "NeoHackHit", row, col-1, col)
+
+  -- Remove the virtual text after 500ms
+  vim.defer_fn(function()
+    vim.api.nvim_buf_clear_namespace(0, namespace, row - 1, row)
+  end, 200)
+end
+
 M.move_prev_cursor = function()
+  -- TODO: show the bouncing effect
+  -- vim.defer_fn(function()
   vim.api.nvim_win_set_cursor(0, { M.state.prev_cursor.row, M.state.prev_cursor.col - 1 })
+  -- end, 200)
 end
 
 M.player_move = function(event)
@@ -259,6 +374,7 @@ M.player_move = function(event)
     M.replace_char_at(row, col, floor)
     print("Got a coin. " .. M.get_inventory())
   elseif curr == wall then
+    M.highlight_hit(row, col)
     -- bounce off walls
     M.move_prev_cursor()
     print("Hit a wall. " .. M.get_inventory())
@@ -272,6 +388,7 @@ M.player_move = function(event)
       M.state.inventory.bodies[enemy.name] = (M.state.inventory.bodies[enemy.name] or 0) + 1
       print("Killed " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
     else
+      M.highlight_hit(row, col)
       M.move_prev_cursor()
       print("Hit " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
     end
@@ -292,11 +409,14 @@ M.enemy_move = function(event)
 end
 
 M.tick = function(event)
+  vim.api.nvim_buf_add_highlight(0, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
+
   M.player_move(event)
   -- FIXME: enemy moves trigger a tick
   -- vim.defer_fn(function()
   M.enemy_move(event)
   -- end, 10)
+  M.generate_new_map_sections()
 end
 
 M.init_state = function()
@@ -340,8 +460,27 @@ M.start_game = function()
       M.tick(event)
     end,
   })
+
+  vim.api.nvim_create_autocmd({
+    "TextChanged",
+    "TextChangedI",
+  }, {
+    group = group,
+    buffer = 0,
+    callback = function(event)
+      M.update(event)
+    end,
+  })
+
   -- TODO: on buff enter, send cursor to player
   print("Start game " .. M.get_inventory())
+
+  vim.api.nvim_buf_set_option(M.game_bufnr, "filetype", "text")
+  vim.api.nvim_buf_set_option(M.game_bufnr, "spell", false)
+  vim.cmd("syntax on")
+  vim.cmd.nohlsearch()
+  -- vim.api.nvim_buf_clear_namespace(0, -1, 0, -1)
+  -- M.highlight_hit(1, 1)
 end
 
 function M.end_game()
@@ -353,6 +492,8 @@ end
 --- setup the plugin
 --- @param opts table: configuration options
 M.setup = function(opts)
+  -- vim.cmd("hi NeoHackHit ctermbg=Red guibg=Red")
+  vim.api.nvim_set_hl(vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", { fg = "Red", bg = "Black" })
   vim.api.nvim_create_user_command(
     "StartGame",
     M.start_game,
