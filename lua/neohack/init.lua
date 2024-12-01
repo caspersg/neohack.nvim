@@ -15,6 +15,7 @@ local enemy_defs = {
   S = { char = "S", name = "snake", health = 5 },
 }
 local player = "@"
+local dead = "X"
 local floor = " "
 
 M.manhattan_distance = function(r1, c1, r2, c2)
@@ -48,17 +49,27 @@ end
 ---comment
 ---@param mover any 1 indexed
 ---@param target any 1 indexed
-M.move_closer_to = function(mover, target)
+M.move_closer_to = function(index, mover, target)
   local moves = M.moves_by_distance(mover, target)
-  print("moves " .. vim.inspect(moves))
-  for index, move in ipairs(moves) do
+  -- print("moves " .. vim.inspect(moves))
+  for move_index, move in ipairs(moves) do
     local char = M.get_char_at(move.row, move.col)
     if char then
-      -- print( "move " .. mover.name .. " to " .. newRow .. " " .. newCol .. " '" .. char .. "'" .. " " .. current_distance)
-      -- if char == player then
-      --   -- hit player
-      -- elseif char == floor then
-      if char == floor then
+      print("move " .. mover.name .. " to " .. move.row .. " " .. move.col .. " '" .. char .. "'")
+      if char == player then
+        -- hit player
+
+        M.state.inventory.health = M.state.inventory.health - 1
+        if M.state.inventory.health <= 0 then
+          M.replace_char_at(target.row, target.col, dead)
+          print("You died. " .. M.get_inventory())
+          M.end_game()
+        else
+          print("Hit by " .. mover.name .. index .. ". " .. M.get_inventory())
+        end
+        return
+      elseif char == floor then
+        -- if char == floor then
         M.replace_char_at(move.row, move.col, mover.char)
         M.replace_char_at(mover.row, mover.col, floor)
         mover.row = move.row
@@ -127,9 +138,9 @@ M.get_char_at = function(row, col)
 end
 
 --- get cursor position and char under cursor
----@return number
----@return number
----@return row,col,char -- 1 indexed
+---@return integer -- 1 indexed
+---@return integer -- 1 indexed
+---@return string -- single char
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
@@ -151,6 +162,10 @@ M.replace_char_at = function(row, col, new_char)
   end
 end
 
+M.move_prev_cursor = function()
+  vim.api.nvim_win_set_cursor(0, { M.state.prev_cursor.row, M.state.prev_cursor.col - 1 })
+end
+
 M.tick = function(event)
   -- print("tick " .. vim.inspect(event))
   M.replace_char_at(M.state.prev_cursor.row, M.state.prev_cursor.col, floor)
@@ -163,7 +178,7 @@ M.tick = function(event)
     print("Got a coin. " .. M.get_inventory())
   elseif curr == wall then
     -- bounce off walls
-    vim.api.nvim_win_set_cursor(0, { M.state.prev_cursor.row, M.state.prev_cursor.col - 1 })
+    M.move_prev_cursor()
     print("Hit a wall. " .. M.get_inventory())
   elseif enemy_defs[curr] then
     -- bounce off enemies unless you kill them
@@ -173,14 +188,14 @@ M.tick = function(event)
       M.replace_char_at(row, col, floor)
       print("Killed " .. enemy.name .. index .. ". " .. M.get_inventory())
     else
-      vim.api.nvim_win_set_cursor(0, M.state.prev_cursor_pos)
+      M.move_prev_cursor()
       print("Hit " .. enemy.name .. index .. ". " .. M.get_inventory())
     end
   end
 
   -- move enemies
   for index, enemy in ipairs(M.state.enemies) do
-    M.move_closer_to(enemy, { row = row, col = col })
+    M.move_closer_to(index, enemy, { row = row, col = col })
   end
 
   local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
@@ -192,7 +207,7 @@ M.init_state = function()
   return {
     inventory = {
       coins = 0,
-      health = 100,
+      health = 10,
     },
     prev_cursor = { row = 1, col = 1 },
     enemies = M.find_enemies_in_buffer(),
@@ -229,7 +244,6 @@ end
 function M.end_game()
   if M.game_bufnr then
     vim.api.nvim_clear_autocmds({ buffer = M.game_bufnr, group = AutoCmdGroup })
-    print("End game")
   end
 end
 
