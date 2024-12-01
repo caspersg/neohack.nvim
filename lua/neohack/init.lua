@@ -98,6 +98,74 @@ M.manhattan_distance = function(r1, c1, r2, c2)
   return math.abs(r1 - r2) + math.abs(c1 - c2)
 end
 
+M.generate_new_map_sections = function()
+  local row, col, curr = M.get_under_cursor()
+  local new_section_generated = false
+
+  -- Define the range within which to generate new map sections
+  local range = 2
+  local generateCount = 1
+
+  local enemy_keys = {}
+  for key in pairs(enemy_defs) do
+    table.insert(enemy_keys, key)
+  end
+
+  local currentRows = vim.api.nvim_buf_line_count(0)
+  local currentCols = vim.fn.col("$")
+
+  if (row + range) > currentRows then
+    print("generating")
+    new_section_generated = true
+
+    local new_lines = {}
+    for i = 1, generateCount do
+      local line = ""
+      for j = 1, currentCols do
+        local char = floor
+        if math.random() < 0.1 then
+          char = wall
+        elseif math.random() < 0.01 then
+          local random_key = enemy_keys[math.random(1, #enemy_keys)]
+          char = enemy_defs[random_key].char
+        end
+        line = line .. char
+      end
+      table.insert(new_lines, line)
+    end
+
+    vim.api.nvim_buf_set_lines(0, -1, -1, false, new_lines)
+  end
+
+  if (col + range) > currentCols then
+    new_section_generated = true
+    local line_count = vim.api.nvim_buf_line_count(0)
+    for i = 1, line_count do
+      local line = vim.api.nvim_buf_get_lines(0, i - 1, i, false)[1]
+      for j = 1, generateCount do
+        local char = floor
+        if math.random() < 0.1 then
+          char = wall
+        elseif math.random() < 0.01 then
+          local random_key = enemy_keys[math.random(1, #enemy_keys)]
+          char = enemy_defs[random_key].char
+        end
+        line = line .. char
+      end
+      vim.api.nvim_buf_set_lines(0, i - 1, i, false, { line })
+    end
+  end
+
+  -- add generated enemies to enemy list
+  if new_section_generated then
+    for _, value in ipairs(M.find_enemies_in_buffer()) do
+      table.insert(M.state.enemies, value)
+    end
+  end
+
+  return new_section_generated
+end
+
 ---comment
 ---@param mover any 1 indexed
 ---@param target any 1 indexed
@@ -180,7 +248,11 @@ M.find_enemies_in_buffer = function()
       local char = line:sub(col, col)
       local enemy_def = enemy_defs[char]
       if enemy_def then
-        table.insert(enemy_positions, M.new_enemy(enemy_def, row, col))
+        local foundRow = M.get_enemy(row, col)
+        if not foundRow then
+          -- keep existing enemy record
+          table.insert(enemy_positions, M.new_enemy(enemy_def, row, col))
+        end
       end
     end
   end
@@ -192,8 +264,8 @@ end
 ---comment
 ---@param row integer 1 indexed
 ---@param col integer 1 indexed
----@return integer index
----@return unknown enemy
+---@return integer|nil index
+---@return unknown|nil enemy
 M.get_enemy = function(row, col)
   for index, value in ipairs(M.state.enemies) do
     if value.row == row and value.col == col then
@@ -201,7 +273,8 @@ M.get_enemy = function(row, col)
       return index, value
     end
   end
-  error("enemy not found at " .. row .. " " .. col)
+  return nil, nil
+  -- error("enemy not found at " .. row .. " " .. col)
 end
 
 ---comment
@@ -324,6 +397,7 @@ M.tick = function(event)
   -- vim.defer_fn(function()
   M.enemy_move(event)
   -- end, 10)
+  M.generate_new_map_sections()
 end
 
 M.init_state = function()
