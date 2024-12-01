@@ -10,45 +10,65 @@ local namespace = vim.api.nvim_create_namespace("NeoHack")
 local AutoCmdGroup = "NeoHackGameTick"
 
 -- movements
-local four = function(mover)
-  return {
-    { dir = "up", row = mover.row - 1, col = mover.col },
-    { dir = "down", row = mover.row + 1, col = mover.col },
-    { dir = "left", row = mover.row, col = mover.col - 1 },
-    { dir = "right", row = mover.row, col = mover.col + 1 },
-    { dir = "stay", row = mover.row, col = mover.col },
-  }
-end
-local eight = function(mover)
-  return {
-    { dir = "up", row = mover.row - 1, col = mover.col },
-    { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
-    { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
-    { dir = "down", row = mover.row + 1, col = mover.col },
-    { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
-    { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
-    { dir = "left", row = mover.row, col = mover.col - 1 },
-    { dir = "right", row = mover.row, col = mover.col + 1 },
-    -- { dir = "stay", row = mover.row, col = mover.col },
-  }
-end
-local jump = function(mover)
-  return {
-    { dir = "up", row = mover.row - 2, col = mover.col },
-    { dir = "down", row = mover.row + 2, col = mover.col },
-    { dir = "left", row = mover.row, col = mover.col - 2 },
-    { dir = "right", row = mover.row, col = mover.col + 2 },
-    { dir = "stay", row = mover.row, col = mover.col },
-  }
-end
-local diag = function(mover)
-  return {
-    { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
-    { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
-    { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
-    { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
-  }
-end
+local moves = {
+  four = function(mover)
+    return {
+      { dir = "up", row = mover.row - 1, col = mover.col },
+      { dir = "down", row = mover.row + 1, col = mover.col },
+      { dir = "left", row = mover.row, col = mover.col - 1 },
+      { dir = "right", row = mover.row, col = mover.col + 1 },
+      { dir = "stay", row = mover.row, col = mover.col },
+    }
+  end,
+  eight = function(mover)
+    return {
+      { dir = "up", row = mover.row - 1, col = mover.col },
+      { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
+      { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
+      { dir = "down", row = mover.row + 1, col = mover.col },
+      { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
+      { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
+      { dir = "left", row = mover.row, col = mover.col - 1 },
+      { dir = "right", row = mover.row, col = mover.col + 1 },
+      -- { dir = "stay", row = mover.row, col = mover.col },
+    }
+  end,
+  jump = function(mover)
+    return {
+      { dir = "up", row = mover.row - 2, col = mover.col },
+      { dir = "down", row = mover.row + 2, col = mover.col },
+      { dir = "left", row = mover.row, col = mover.col - 2 },
+      { dir = "right", row = mover.row, col = mover.col + 2 },
+      { dir = "stay", row = mover.row, col = mover.col },
+    }
+  end,
+  diag = function(mover)
+    return {
+      { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
+      { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
+      { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
+      { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
+    }
+  end,
+  sideways = function(mover)
+    return {
+      { dir = "left", row = mover.row, col = mover.col - 1 },
+      { dir = "right", row = mover.row, col = mover.col + 1 },
+    }
+  end,
+  left = function(mover)
+    return {
+      { dir = "left", row = mover.row, col = mover.col - 1 },
+      { dir = "stay", row = mover.row, col = mover.col },
+    }
+  end,
+  right = function(mover)
+    return {
+      { dir = "right", row = mover.row, col = mover.col + 1 },
+      { dir = "stay", row = mover.row, col = mover.col },
+    }
+  end,
+}
 
 -- characters
 local coin = "$"
@@ -58,36 +78,57 @@ local enemy_defs = {
     char = "s",
     name = "snake",
     health = 3,
-    moves = four,
+    moves = moves.four,
     randomness = 0.3,
   },
   r = {
     char = "r",
     name = "rat",
     health = 1,
-    moves = eight,
+    moves = moves.eight,
     randomness = 0.8,
   },
   g = {
     char = "g",
     name = "goblin",
     health = 8,
-    moves = four,
+    moves = moves.four,
     randomness = 0.2,
   },
   f = {
     char = "f",
     name = "frog",
     health = 1,
-    moves = jump,
+    moves = moves.jump,
     randomness = 0.4,
   },
   b = {
     char = "b",
     name = "bat",
     health = 2,
-    moves = diag,
+    moves = moves.diag,
     randomness = 0.9,
+  },
+  ["="] = {
+    char = "=",
+    name = "haunted log",
+    health = 1,
+    moves = moves.sideways,
+    randomness = 0.0,
+  },
+  ["("] = {
+    char = "(",
+    name = "haunted log",
+    health = 1,
+    moves = moves.left,
+    randomness = 0.0,
+  },
+  [")"] = {
+    char = ")",
+    name = "haunted log",
+    health = 1,
+    moves = moves.right,
+    randomness = 0.0,
   },
 }
 local player = "@"
@@ -381,16 +422,18 @@ M.player_move = function(event)
   elseif enemy_defs[curr] then
     -- bounce off enemies unless you kill them
     local enemy_index, enemy = M.get_enemy(row, col)
-    enemy.health = enemy.health - 1
-    if enemy.health <= 0 then
-      M.replace_char_at(row, col, floor)
-      table.remove(M.state.enemies, enemy_index)
-      M.state.inventory.bodies[enemy.name] = (M.state.inventory.bodies[enemy.name] or 0) + 1
-      print("Killed " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
-    else
-      M.highlight_hit(row, col)
-      M.move_prev_cursor()
-      print("Hit " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
+    if enemy then
+      enemy.health = enemy.health - 1
+      if enemy.health <= 0 then
+        M.replace_char_at(row, col, floor)
+        table.remove(M.state.enemies, enemy_index)
+        M.state.inventory.bodies[enemy.name] = (M.state.inventory.bodies[enemy.name] or 0) + 1
+        print("Killed " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
+      else
+        M.highlight_hit(row, col)
+        M.move_prev_cursor()
+        print("Hit " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
+      end
     end
   end
 
@@ -427,7 +470,7 @@ M.init_state = function()
       bodies = {},
     },
     prev_cursor = { row = 1, col = 1 },
-    enemies = M.find_enemies_in_buffer(),
+    enemies = {},
   }
 end
 
@@ -447,6 +490,7 @@ M.start_game = function()
   end
   M.game_bufnr = vim.api.nvim_get_current_buf()
   M.state = M.init_state()
+  M.state.enemies = M.find_enemies_in_buffer()
   local group = vim.api.nvim_create_augroup(AutoCmdGroup, { clear = true })
   vim.api.nvim_create_autocmd({
     "CursorMoved",
