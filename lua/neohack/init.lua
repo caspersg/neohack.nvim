@@ -98,6 +98,13 @@ M.manhattan_distance = function(r1, c1, r2, c2)
   return math.abs(r1 - r2) + math.abs(c1 - c2)
 end
 
+M.update = function(event)
+  -- add new enemies to enemy list
+  for _, value in ipairs(M.find_enemies_in_buffer()) do
+    table.insert(M.state.enemies, value)
+  end
+end
+
 M.generate_new_map_sections = function()
   local row, col, curr = M.get_under_cursor()
   local new_section_generated = false
@@ -441,6 +448,18 @@ M.start_game = function()
       M.tick(event)
     end,
   })
+
+  vim.api.nvim_create_autocmd({
+    "TextChanged",
+    "TextChangedI",
+  }, {
+    group = group,
+    buffer = 0,
+    callback = function(event)
+      M.update(event)
+    end,
+  })
+
   -- TODO: on buff enter, send cursor to player
   print("Start game " .. M.get_inventory())
 
