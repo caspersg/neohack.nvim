@@ -523,6 +523,7 @@ M.start_game = function()
   vim.api.nvim_buf_set_option(M.game_bufnr, "spell", false)
   vim.cmd("syntax on")
   vim.cmd.nohlsearch()
+  vim.cmd("set nowrap")
   -- vim.api.nvim_buf_clear_namespace(0, -1, 0, -1)
   -- M.highlight_hit(1, 1)
 end
