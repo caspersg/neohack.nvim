@@ -269,6 +269,7 @@ M.player_move = function(event)
     if enemy.health <= 0 then
       M.replace_char_at(row, col, floor)
       table.remove(M.state.enemies, enemy_index)
+      M.state.inventory.bodies[enemy.name] = (M.state.inventory.bodies[enemy.name] or 0) + 1
       print("Killed " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
     else
       M.move_prev_cursor()
@@ -303,6 +304,7 @@ M.init_state = function()
     inventory = {
       coins = 0,
       health = 10,
+      bodies = {},
     },
     prev_cursor = { row = 1, col = 1 },
     enemies = M.find_enemies_in_buffer(),
@@ -310,7 +312,13 @@ M.init_state = function()
 end
 
 M.get_inventory = function()
-  return "health " .. M.state.inventory.health .. " coins " .. M.state.inventory.coins
+  local i = M.state.inventory
+  local parts = {}
+  for k, v in pairs(i.bodies) do
+    table.insert(parts, k .. "=" .. tostring(v))
+  end
+  local bodies = table.concat(parts, " ")
+  return "health:" .. i.health .. " coins:" .. i.coins .. " bodies:" .. bodies
 end
 
 M.start_game = function()
