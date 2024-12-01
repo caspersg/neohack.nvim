@@ -7,7 +7,10 @@ local M = {
 }
 
 local AutoCmdGroup = "NeoHackGameTick"
+
+-- characters
 local coin = "$"
+local wall = "#"
 
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
@@ -33,10 +36,16 @@ M.tick = function(event)
   -- print("tick " .. vim.inspect(event))
   local row, col, curr = M.get_under_cursor()
   if curr == coin then
+    -- collect coin
     M.state.inventory.coins = M.state.inventory.coins + 1
     M.replace_char_under_cursor(row, col, " ")
     print("Got a coin. " .. M.get_inventory())
+  elseif curr == wall then
+    -- bounce off walls
+    vim.api.nvim_win_set_cursor(0, M.state.prev_cursor_pos)
+    print("Hit a wall. " .. M.get_inventory())
   end
+  M.state.prev_cursor_pos = vim.api.nvim_win_get_cursor(0)
 end
 
 M.init_state = function()
@@ -45,6 +54,7 @@ M.init_state = function()
       coins = 0,
       health = 100,
     },
+    prev_cursor_pos = { row = 1, col = 1 },
   }
 end
 
