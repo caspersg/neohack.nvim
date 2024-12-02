@@ -20,5 +20,7 @@ Because you have vim motions, your player can attach and teleport from a distanc
 - [x] generate map dynamically
 - [x] deal with player changes
 - [x] scan for new enemies when inserted
+- [ ] eat letters
+- [ ] reset buffer settings on game end, so you can play in your code
 - [ ] highlight hurt
 - [ ] miss hits
