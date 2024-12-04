@@ -546,6 +546,8 @@ end
 
 M.enable_buf_features = function()
   local bufnr = 0
+  vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
+
   if M.buf_settings then
     vim.api.nvim_buf_set_option(bufnr, "filetype", M.buf_settings.filetype)
     if M.buf_settings.syntax ~= "OFF" then
