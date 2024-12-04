@@ -520,6 +520,7 @@ M.disable_buf_features = function()
     spell = vim.wo[bufnr].spell,
     hlsearch = vim.api.nvim_get_option("hlsearch"),
     wrap = vim.wo[bufnr].wrap,
+    listchars = vim.o.listchars,
   }
   vim.api.nvim_buf_set_option(bufnr, "syntax", "OFF")
   require("nvim-treesitter.configs").setup({ highlight = { enable = false } })
@@ -533,6 +534,7 @@ M.disable_buf_features = function()
   vim.cmd("set nowrap")
   vim.cmd("LspStop")
 
+  vim.o.listchars = ""
   -- vim.api.nvim_buf_clear_namespace(0, -1, 0, -1)
   -- M.highlight_hit(1, 1)
 end
@@ -560,6 +562,8 @@ M.enable_buf_features = function()
     if M.buf_settings.wrap then
       vim.cmd("set wrap")
     end
+    vim.o.listchars = M.buf_settings.listchars
+
     -- TODO: need to reload buffer then LspRestart
     -- probably better to just kill the buffer
     if M.buf_settings.lsp then
