@@ -264,7 +264,7 @@ end
 
 local function make_move(mover, move)
   local char = M.get_char_at(move.row, move.col)
-  if char == floor then
+  if char == floor and move.row > 0 then
     M.replace_char_at(mover.row, mover.col, floor)
     M.set_highlight(mover.row, mover.col, nil)
 
@@ -414,7 +414,7 @@ M.set_highlight = function(row, col, highlight)
 end
 
 M.highlight_hit = function(row, col)
-  M.set_highlight("CurSearch")
+  M.set_highlight(row, col, "CurSearch")
   -- TODO: use custom highlight
   -- vim.api.nvim_buf_add_highlight(0, namespace, "NeoHackHit", row, col-1, col)
   -- Remove the virtual text after 500ms
