@@ -4,7 +4,7 @@
 local M = {
   game_bufnr = nil,
   state = nil,
-  buf_next = nil,
+  buf_next = {},
 }
 
 local namespace = vim.api.nvim_create_namespace("NeoHack")
@@ -87,7 +87,12 @@ local item_defs = {
   },
 }
 
-local wall = "#"
+local terrain_defs = {
+  ["#"] = {
+    char = "#",
+    name = "wall",
+  },
+}
 
 local enemy_defs = {
   s = {
@@ -175,12 +180,35 @@ local enemy_defs = {
     randomness = 0.9,
   },
 }
+
 local player = "@"
 local dead = "X"
 local floor = " "
 
 M.manhattan_distance = function(r1, c1, r2, c2)
   return math.abs(r1 - r2) + math.abs(c1 - c2)
+end
+
+M.pick_random = function(defs)
+  local keys = {}
+  for key in pairs(defs) do
+    table.insert(keys, key)
+  end
+  local random_key = keys[math.random(1, #keys)]
+  local char = defs[random_key].char
+  return char
+end
+
+M.pick_random_char = function()
+  local char = floor
+  if math.random() < 0.05 then
+    char = M.pick_random(terrain_defs)
+  elseif math.random() < 0.03 then
+    char = M.pick_random(item_defs)
+  elseif math.random() < 0.01 then
+    char = M.pick_random(enemy_defs)
+  end
+  return char
 end
 
 M.update = function(event)
@@ -210,11 +238,6 @@ M.generate_new_map_sections = function()
   local range = 2
   local generateCount = 1
 
-  local enemy_keys = {}
-  for key in pairs(enemy_defs) do
-    table.insert(enemy_keys, key)
-  end
-
   local currentRows = #M.buf_next
   local currentCols = vim.fn.col("$")
 
@@ -225,14 +248,7 @@ M.generate_new_map_sections = function()
     for i = 1, generateCount do
       local line = ""
       for j = 1, currentCols do
-        local char = floor
-        if math.random() < 0.1 then
-          char = wall
-        elseif math.random() < 0.01 then
-          local random_key = enemy_keys[math.random(1, #enemy_keys)]
-          char = enemy_defs[random_key].char
-        end
-        line = line .. char
+        line = line .. M.pick_random_char()
       end
       table.insert(M.buf_next, line)
     end
@@ -244,14 +260,7 @@ M.generate_new_map_sections = function()
     for i = 1, line_count do
       local line = M.buf_next[i]
       for j = 1, generateCount do
-        local char = floor
-        if math.random() < 0.1 then
-          char = wall
-        elseif math.random() < 0.01 then
-          local random_key = enemy_keys[math.random(1, #enemy_keys)]
-          char = enemy_defs[random_key].char
-        end
-        line = line .. char
+        line = line .. M.pick_random_char()
       end
       M.buf_next[i] = line
     end
@@ -461,11 +470,12 @@ M.player_move = function(event)
     M.state.inventory.items[item.name] = (M.state.inventory.items[item.name] or 0) + 1
     M.replace_char_at(row, col, floor)
     print("Got a " .. item.name .. ". " .. M.get_inventory())
-  elseif curr == wall then
+  elseif terrain_defs[curr] then
+    local terrain = terrain_defs[curr]
     M.highlight_hit(row, col)
     -- bounce off walls
     M.move_prev_cursor()
-    print("Hit a wall. " .. M.get_inventory())
+    print("Bumped a " .. terrain.name .. ". " .. M.get_inventory())
   elseif enemy_defs[curr] then
     -- bounce off enemies unless you kill them
     local enemy_index, enemy = M.get_enemy(row, col)
@@ -551,7 +561,7 @@ M.get_inventory = function()
     table.insert(items, k .. "=" .. tostring(v))
   end
   local items_str = table.concat(items, " ")
-  return "health:" .. i.health .. " items:" .. items_str .. " bodies:" .. bodies
+  return "health: " .. i.health .. ", items: " .. items_str .. ", bodies: " .. bodies
 end
 
 M.disable_buf_features = function()
