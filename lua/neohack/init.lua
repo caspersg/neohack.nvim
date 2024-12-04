@@ -80,10 +80,12 @@ local item_defs = {
   ["$"] = {
     char = "$",
     name = "coin",
+    damage = 0,
   },
   P = {
     char = "p",
     name = "pork sword",
+    damage = 0,
   },
 }
 
@@ -91,22 +93,27 @@ local terrain_defs = {
   ["#"] = {
     char = "#",
     name = "wall",
-    hurt = 0,
+    damage = 0,
   },
   ["|"] = {
     char = "|",
     name = "stick",
-    hurt = 0,
+    damage = 0,
   },
   ["_"] = {
     char = "_",
     name = "brown stick",
-    hurt = 1,
+    damage = 1,
   },
   o = {
     char = "o",
     name = "small hole",
-    hurt = 1,
+    damage = 1,
+  },
+  ["0"] = {
+    char = "0",
+    name = "snake pit",
+    damage = 3,
   },
 }
 
@@ -117,6 +124,7 @@ local enemy_defs = {
     health = 3,
     moves = moves.four,
     randomness = 0.3,
+    damage = 1,
   },
   r = {
     char = "r",
@@ -124,6 +132,7 @@ local enemy_defs = {
     health = 1,
     moves = moves.eight,
     randomness = 0.8,
+    damage = 1,
   },
   g = {
     char = "g",
@@ -131,6 +140,7 @@ local enemy_defs = {
     health = 8,
     moves = moves.four,
     randomness = 0.2,
+    damage = 2,
   },
   f = {
     char = "f",
@@ -138,6 +148,7 @@ local enemy_defs = {
     health = 1,
     moves = moves.jump,
     randomness = 0.4,
+    damage = 1,
   },
   b = {
     char = "b",
@@ -145,6 +156,7 @@ local enemy_defs = {
     health = 2,
     moves = moves.diag,
     randomness = 0.9,
+    damage = 1,
   },
   ["="] = {
     char = "=",
@@ -152,6 +164,7 @@ local enemy_defs = {
     health = 1,
     moves = moves.sideways,
     randomness = 0.0,
+    damage = 1,
   },
   ["("] = {
     char = "(",
@@ -159,6 +172,7 @@ local enemy_defs = {
     health = 1,
     moves = moves.left,
     randomness = 0.0,
+    damage = 1,
   },
   [")"] = {
     char = ")",
@@ -166,6 +180,7 @@ local enemy_defs = {
     health = 2,
     moves = moves.right,
     randomness = 0.0,
+    damage = 1,
   },
   ['"'] = {
     char = '"',
@@ -173,13 +188,15 @@ local enemy_defs = {
     health = 2,
     moves = moves.vert,
     randomness = 0.0,
+    damage = 1,
   },
   ["."] = {
     char = ".",
-    name = "rock",
+    name = "ball",
     health = 2,
     moves = moves.diag,
     randomness = 0.5,
+    damage = 0,
   },
   ["-"] = {
     char = "-",
@@ -187,6 +204,7 @@ local enemy_defs = {
     health = 1,
     moves = moves.right,
     randomness = 0.0,
+    damage = 2,
   },
   A = {
     char = "A",
@@ -194,6 +212,7 @@ local enemy_defs = {
     health = 11,
     moves = moves.diag,
     randomness = 0.9,
+    damage = 3,
   },
 }
 
@@ -321,8 +340,8 @@ local function make_move(mover, move)
   end
 end
 
-M.hit_by = function(by, target)
-  M.state.inventory.health = M.state.inventory.health - 1
+M.hit_by = function(by, damage, target)
+  M.state.inventory.health = M.state.inventory.health - damage
   if M.state.inventory.health <= 0 then
     M.replace_char_at(target.row, target.col, dead)
     print("YOU DIED " .. M.get_inventory())
@@ -352,7 +371,7 @@ M.move_closer_to = function(index, mover, target)
         -- print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
         if char == player then
           -- hit player
-          M.hit_by(mover.name .. index, target)
+          M.hit_by(mover.name .. index, mover.damage, target)
           return
         else
           make_move(mover, move)
@@ -495,8 +514,8 @@ M.player_move = function(event)
     M.highlight_hit(row, col)
     -- bounce off terrain
     M.move_prev_cursor()
-    if terrain.hurt then
-      M.hit_by(terrain.name, { row = M.state.prev_cursor.row, col = M.state.prev_cursor.col })
+    if terrain.damage then
+      M.hit_by(terrain.name, terrain.damage, { row = M.state.prev_cursor.row, col = M.state.prev_cursor.col })
     else
       print("Bumped a " .. terrain.name .. ". " .. M.get_inventory())
     end
