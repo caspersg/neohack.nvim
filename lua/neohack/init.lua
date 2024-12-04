@@ -269,7 +269,7 @@ end
 
 local function make_move(mover, move)
   local char = M.get_char_at(move.row, move.col)
-  if char == floor and move.row > 0 then
+  if char == floor and move.row > 0 and move.col > 0 then
     M.replace_char_at(mover.row, mover.col, floor)
     M.set_highlight(mover.row, mover.col, nil)
 
@@ -413,6 +413,7 @@ M.set_highlight = function(row, col, highlight)
   vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
   if highlight then
     vim.defer_fn(function()
+      -- print("hi " .. row .. " " .. col)
       vim.api.nvim_buf_add_highlight(0, namespace, highlight, row - 1, col - 1, col)
     end, 1)
   end
