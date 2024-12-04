@@ -82,10 +82,20 @@ local item_defs = {
     name = "coin",
     damage = 0,
   },
-  P = {
+  p = {
     char = "p",
     name = "pork sword",
+    damage = 2,
+  },
+  u = {
+    char = "u",
+    name = "magnet",
     damage = 0,
+  },
+  ["!"] = {
+    char = "!",
+    name = "long sword",
+    damage = 3,
   },
 }
 
@@ -97,12 +107,12 @@ local terrain_defs = {
   },
   ["|"] = {
     char = "|",
-    name = "stick",
+    name = "pole",
     damage = 0,
   },
   ["_"] = {
     char = "_",
-    name = "brown stick",
+    name = "stick",
     damage = 1,
   },
   o = {
@@ -506,7 +516,7 @@ M.player_move = function(event)
   if item_defs[curr] then
     -- collect item
     local item = item_defs[curr]
-    M.state.inventory.items[item.name] = (M.state.inventory.items[item.name] or 0) + 1
+    M.state.inventory.items[item.char] = (M.state.inventory.items[item.char] or 0) + 1
     M.replace_char_at(row, col, floor)
     print("Got a " .. item.name .. ". " .. M.get_inventory())
   elseif terrain_defs[curr] then
@@ -527,7 +537,7 @@ M.player_move = function(event)
       if enemy.health <= 0 then
         M.replace_char_at(row, col, floor)
         table.remove(M.state.enemies, enemy_index)
-        M.state.inventory.bodies[enemy.name] = (M.state.inventory.bodies[enemy.name] or 0) + 1
+        M.state.inventory.bodies[enemy.char] = (M.state.inventory.bodies[enemy.char] or 0) + 1
         print("Killed " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
       else
         M.highlight_hit(row, col)
@@ -595,13 +605,13 @@ M.get_inventory = function()
 
   local parts = {}
   for k, v in pairs(i.bodies) do
-    table.insert(parts, k .. "=" .. tostring(v))
+    table.insert(parts, enemy_defs[k].name .. "=" .. tostring(v))
   end
   local bodies = table.concat(parts, " ")
 
   local items = {}
   for k, v in pairs(i.items) do
-    table.insert(items, k .. "=" .. tostring(v))
+    table.insert(items, item_defs[k].name .. "=" .. tostring(v))
   end
   local items_str = table.concat(items, " ")
   return "health: " .. i.health .. ", items: " .. items_str .. ", bodies: " .. bodies
