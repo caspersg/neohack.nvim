@@ -25,3 +25,5 @@ Because you have vim motions, your player can attach and teleport from a distanc
 - [ ] reset buffer settings on game end, so you can play in your code
 - [ ] highlight hurt
 - [ ] miss hits
+- [ ] refactor all the code
+- [ ] performance
