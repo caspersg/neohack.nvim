@@ -91,6 +91,22 @@ local terrain_defs = {
   ["#"] = {
     char = "#",
     name = "wall",
+    hurt = 0,
+  },
+  ["|"] = {
+    char = "|",
+    name = "stick",
+    hurt = 0,
+  },
+  ["_"] = {
+    char = "_",
+    name = "brown stick",
+    hurt = 1,
+  },
+  o = {
+    char = "o",
+    name = "small hole",
+    hurt = 1,
   },
 }
 
@@ -201,7 +217,7 @@ end
 
 M.pick_random_char = function()
   local char = floor
-  if math.random() < 0.05 then
+  if math.random() < 0.1 then
     char = M.pick_random(terrain_defs)
   elseif math.random() < 0.03 then
     char = M.pick_random(item_defs)
@@ -305,6 +321,20 @@ local function make_move(mover, move)
   end
 end
 
+M.hit_by = function(by, target)
+  M.state.inventory.health = M.state.inventory.health - 1
+  if M.state.inventory.health <= 0 then
+    M.replace_char_at(target.row, target.col, dead)
+    print("YOU DIED " .. M.get_inventory())
+    M.end_game()
+  else
+    -- TODO: hit player highlight not working
+    -- highlight is set, but cursor overrides it
+    M.highlight_hit(target.row, target.col)
+    print("Hurt by " .. by .. ". " .. M.get_inventory())
+  end
+end
+
 ---comment
 ---@param mover any 1 indexed
 ---@param target any 1 indexed
@@ -322,17 +352,7 @@ M.move_closer_to = function(index, mover, target)
         -- print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
         if char == player then
           -- hit player
-          M.state.inventory.health = M.state.inventory.health - 1
-          if M.state.inventory.health <= 0 then
-            M.replace_char_at(target.row, target.col, dead)
-            print("YOU DIED " .. M.get_inventory())
-            M.end_game()
-          else
-            -- TODO: hit player highlight not working
-            -- highlight is set, but cursor overrides it
-            M.highlight_hit(target.row, target.col)
-            print("Hurt by " .. mover.name .. index .. ". " .. M.get_inventory())
-          end
+          M.hit_by(mover.name .. index, target)
           return
         else
           make_move(mover, move)
@@ -473,9 +493,13 @@ M.player_move = function(event)
   elseif terrain_defs[curr] then
     local terrain = terrain_defs[curr]
     M.highlight_hit(row, col)
-    -- bounce off walls
+    -- bounce off terrain
     M.move_prev_cursor()
-    print("Bumped a " .. terrain.name .. ". " .. M.get_inventory())
+    if terrain.hurt then
+      M.hit_by(terrain.name, { row = M.state.prev_cursor.row, col = M.state.prev_cursor.col })
+    else
+      print("Bumped a " .. terrain.name .. ". " .. M.get_inventory())
+    end
   elseif enemy_defs[curr] then
     -- bounce off enemies unless you kill them
     local enemy_index, enemy = M.get_enemy(row, col)
