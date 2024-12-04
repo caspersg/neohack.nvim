@@ -156,6 +156,13 @@ local enemy_defs = {
     moves = moves.right,
     randomness = 0.0,
   },
+  A = {
+    char = "A",
+    name = "cheese wizzard",
+    health = 11,
+    moves = moves.diag,
+    randomness = 0.9,
+  },
 }
 local player = "@"
 local dead = "X"
