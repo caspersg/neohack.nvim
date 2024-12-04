@@ -245,8 +245,11 @@ end
 local function make_move(mover, move)
   local char = M.get_char_at(move.row, move.col)
   if char == floor then
-    M.replace_char_at(move.row, move.col, mover.char)
     M.replace_char_at(mover.row, mover.col, floor)
+    M.set_highlight(mover.row, mover.col, nil)
+
+    M.replace_char_at(move.row, move.col, mover.char)
+    M.set_highlight(move.row, move.col, "ErrorMsg")
     mover.row = move.row
     mover.col = move.col
   end
@@ -381,16 +384,19 @@ M.replace_char_at = function(row, col, new_char)
   end
 end
 
-M.highlight_hit = function(row, col)
+M.set_highlight = function(row, col, highlight)
   vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
-  -- defer to work on current line
-  vim.defer_fn(function()
-    vim.api.nvim_buf_add_highlight(0, namespace, "CurSearch", row - 1, col - 1, col)
-  end, 1)
+  if highlight then
+    vim.defer_fn(function()
+      vim.api.nvim_buf_add_highlight(0, namespace, highlight, row - 1, col - 1, col)
+    end, 1)
+  end
+end
 
+M.highlight_hit = function(row, col)
+  M.set_highlight("CurSearch")
   -- TODO: use custom highlight
   -- vim.api.nvim_buf_add_highlight(0, namespace, "NeoHackHit", row, col-1, col)
-
   -- Remove the virtual text after 500ms
   vim.defer_fn(function()
     vim.api.nvim_buf_clear_namespace(0, namespace, row - 1, row)
