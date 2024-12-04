@@ -76,8 +76,19 @@ local moves = {
 }
 
 -- characters
-local coin = "$"
+local item_defs = {
+  ["$"] = {
+    char = "$",
+    name = "coin",
+  },
+  P = {
+    char = "p",
+    name = "pork sword",
+  },
+}
+
 local wall = "#"
+
 local enemy_defs = {
   s = {
     char = "s",
@@ -444,11 +455,12 @@ M.player_move = function(event)
   M.replace_char_at(M.state.prev_cursor.row, M.state.prev_cursor.col, floor)
 
   local row, col, curr = M.get_under_cursor()
-  if curr == coin then
-    -- collect coin
-    M.state.inventory.coins = M.state.inventory.coins + 1
+  if item_defs[curr] then
+    -- collect item
+    local item = item_defs[curr]
+    M.state.inventory.items[item.name] = (M.state.inventory.items[item.name] or 0) + 1
     M.replace_char_at(row, col, floor)
-    print("Got a coin. " .. M.get_inventory())
+    print("Got a " .. item.name .. ". " .. M.get_inventory())
   elseif curr == wall then
     M.highlight_hit(row, col)
     -- bounce off walls
@@ -516,7 +528,7 @@ end
 M.init_state = function()
   return {
     inventory = {
-      coins = 0,
+      items = {},
       health = 10,
       bodies = {},
     },
@@ -527,12 +539,19 @@ end
 
 M.get_inventory = function()
   local i = M.state.inventory
+
   local parts = {}
   for k, v in pairs(i.bodies) do
     table.insert(parts, k .. "=" .. tostring(v))
   end
   local bodies = table.concat(parts, " ")
-  return "health:" .. i.health .. " coins:" .. i.coins .. " bodies:" .. bodies
+
+  local items = {}
+  for k, v in pairs(i.items) do
+    table.insert(items, k .. "=" .. tostring(v))
+  end
+  local items_str = table.concat(items, " ")
+  return "health:" .. i.health .. " items:" .. items_str .. " bodies:" .. bodies
 end
 
 M.disable_buf_features = function()
