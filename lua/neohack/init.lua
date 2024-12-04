@@ -85,7 +85,7 @@ local item_defs = {
   p = {
     char = "p",
     name = "pork sword",
-    damage = 2,
+    damage = 3,
   },
   u = {
     char = "u",
@@ -95,6 +95,11 @@ local item_defs = {
   ["!"] = {
     char = "!",
     name = "long sword",
+    damage = 5,
+  },
+  l = {
+    char = "l",
+    name = "wooden leg",
     damage = 3,
   },
 }
@@ -508,6 +513,17 @@ M.move_prev_cursor = function()
   -- end, 200)
 end
 
+M.get_weapon = function()
+  local i = M.state.inventory
+  for k, v in pairs(i.items) do
+    if v > 0 then
+      -- items are used for attacks
+      i.items[k] = i.items[k] - 1
+      return item_defs[k]
+    end
+  end
+end
+
 M.player_move = function(event)
   -- print("tick " .. vim.inspect(event))
   M.replace_char_at(M.state.prev_cursor.row, M.state.prev_cursor.col, floor)
@@ -533,16 +549,17 @@ M.player_move = function(event)
     -- bounce off enemies unless you kill them
     local enemy_index, enemy = M.get_enemy(row, col)
     if enemy then
-      enemy.health = enemy.health - 1
+      local weapon = M.get_weapon() or { name = "slap", damage = 1 }
+      enemy.health = enemy.health - weapon.damage
       if enemy.health <= 0 then
         M.replace_char_at(row, col, floor)
         table.remove(M.state.enemies, enemy_index)
         M.state.inventory.bodies[enemy.char] = (M.state.inventory.bodies[enemy.char] or 0) + 1
-        print("Killed " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
+        print("Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.get_inventory())
       else
         M.highlight_hit(row, col)
         M.move_prev_cursor()
-        print("Hit " .. enemy.name .. enemy_index .. ". " .. M.get_inventory())
+        print("Hit " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.get_inventory())
       end
     end
   end
