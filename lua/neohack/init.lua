@@ -65,13 +65,11 @@ local moves = {
   left = function(mover)
     return {
       { dir = "left", row = mover.row, col = mover.col - 1 },
-      { dir = "stay", row = mover.row, col = mover.col },
     }
   end,
   right = function(mover)
     return {
       { dir = "right", row = mover.row, col = mover.col + 1 },
-      { dir = "stay", row = mover.row, col = mover.col },
     }
   end,
 }
@@ -149,6 +147,13 @@ local enemy_defs = {
     health = 2,
     moves = moves.diag,
     randomness = 0.5,
+  },
+  ["-"] = {
+    char = "-",
+    name = "laser",
+    health = 1,
+    moves = moves.right,
+    randomness = 0.0,
   },
 }
 local player = "@"
