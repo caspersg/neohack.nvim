@@ -484,6 +484,66 @@ M.get_inventory = function()
   return "health:" .. i.health .. " coins:" .. i.coins .. " bodies:" .. bodies
 end
 
+M.disable_buf_features = function()
+  local bufnr = 0
+  M.buf_settings = {
+    syntax = vim.api.nvim_buf_get_option(bufnr, "syntax"),
+    treesitter = require("nvim-treesitter.configs").get_module("highlight").enable,
+    lsp = vim.lsp.get_clients(),
+    filetype = vim.api.nvim_buf_get_option(bufnr, "filetype"),
+    spell = vim.wo[bufnr].spell,
+    hlsearch = vim.api.nvim_get_option("hlsearch"),
+    wrap = vim.wo[bufnr].wrap,
+  }
+  vim.api.nvim_buf_set_option(bufnr, "syntax", "OFF")
+  require("nvim-treesitter.configs").setup({ highlight = { enable = false } })
+  vim.lsp.stop_client(vim.lsp.get_clients())
+  vim.api.nvim_buf_clear_namespace(bufnr, -1, 0, -1)
+
+  vim.api.nvim_buf_set_option(M.game_bufnr, "filetype", "text")
+  vim.api.nvim_buf_set_option(M.game_bufnr, "spell", false)
+  vim.cmd("syntax off")
+  vim.cmd.nohlsearch()
+  vim.cmd("set nowrap")
+  vim.cmd("LspStop")
+
+  -- vim.api.nvim_buf_clear_namespace(0, -1, 0, -1)
+  -- M.highlight_hit(1, 1)
+end
+
+M.enable_buf_features = function()
+  local bufnr = 0
+  if M.buf_settings then
+    vim.api.nvim_buf_set_option(bufnr, "filetype", M.buf_settings.filetype)
+    if M.buf_settings.syntax ~= "OFF" then
+      vim.api.nvim_buf_set_option(bufnr, "syntax", M.buf_settings.syntax)
+    end
+    if M.buf_settings.treesitter then
+      require("nvim-treesitter.configs").setup({ highlight = { enable = true } })
+    end
+    -- for _, client in pairs(M.buf_settings.lsp) do
+    --   vim.lsp.buf_attach_client(bufnr, client.id)
+    -- end
+    vim.api.nvim_buf_set_option(bufnr, "spell", M.buf_settings.spell)
+    if M.buf_settings.spell then
+      vim.cmd("set spell")
+    end
+    if M.buf_settings.hlsearch then
+      vim.cmd("set hlsearch")
+    end
+    if M.buf_settings.wrap then
+      vim.cmd("set wrap")
+    end
+    -- TODO: need to reload buffer then LspRestart
+    -- probably better to just kill the buffer
+    if M.buf_settings.lsp then
+      vim.defer_fn(function()
+        vim.cmd("LspRestart")
+      end, 5000)
+    end
+  end
+end
+
 M.start_game = function()
   if M.game_bufnr then
     M.end_game()
@@ -517,21 +577,17 @@ M.start_game = function()
   })
 
   -- TODO: on buff enter, send cursor to player
-  print("Start game " .. M.get_inventory())
 
-  vim.api.nvim_buf_set_option(M.game_bufnr, "filetype", "text")
-  vim.api.nvim_buf_set_option(M.game_bufnr, "spell", false)
-  vim.cmd("syntax on")
-  vim.cmd.nohlsearch()
-  vim.cmd("set nowrap")
-  -- vim.api.nvim_buf_clear_namespace(0, -1, 0, -1)
-  -- M.highlight_hit(1, 1)
+  M.disable_buf_features()
+  print("Start game " .. M.get_inventory())
 end
 
 function M.end_game()
   if M.game_bufnr then
     vim.api.nvim_clear_autocmds({ buffer = M.game_bufnr, group = AutoCmdGroup })
   end
+
+  M.enable_buf_features()
 end
 
 --- setup the plugin
