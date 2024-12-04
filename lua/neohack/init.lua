@@ -56,6 +56,12 @@ local moves = {
       { dir = "right", row = mover.row, col = mover.col + 1 },
     }
   end,
+  vert = function(mover)
+    return {
+      { dir = "up", row = mover.row - 1, col = mover.col },
+      { dir = "down", row = mover.row + 1, col = mover.col },
+    }
+  end,
   left = function(mover)
     return {
       { dir = "left", row = mover.row, col = mover.col - 1 },
@@ -118,17 +124,31 @@ local enemy_defs = {
   },
   ["("] = {
     char = "(",
-    name = "haunted log",
+    name = "boom",
     health = 1,
     moves = moves.left,
     randomness = 0.0,
   },
   [")"] = {
     char = ")",
-    name = "haunted log",
-    health = 1,
+    name = "boom",
+    health = 2,
     moves = moves.right,
     randomness = 0.0,
+  },
+  ['"'] = {
+    char = '"',
+    name = "spikes",
+    health = 2,
+    moves = moves.vert,
+    randomness = 0.0,
+  },
+  ["."] = {
+    char = ".",
+    name = "rock",
+    health = 2,
+    moves = moves.diag,
+    randomness = 0.5,
   },
 }
 local player = "@"
