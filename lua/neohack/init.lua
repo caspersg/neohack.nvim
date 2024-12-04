@@ -4,6 +4,7 @@
 local M = {
   game_bufnr = nil,
   state = nil,
+  buf_next = nil,
 }
 
 local namespace = vim.api.nvim_create_namespace("NeoHack")
@@ -172,7 +173,7 @@ M.update = function(event)
 
   -- remove extra @s
   local cRow, cCol = M.get_under_cursor()
-  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  local lines = M.buf_next
   for row, line in ipairs(lines) do
     for col = 1, #line do
       local char = line:sub(col, col)
@@ -196,14 +197,13 @@ M.generate_new_map_sections = function()
     table.insert(enemy_keys, key)
   end
 
-  local currentRows = vim.api.nvim_buf_line_count(0)
+  local currentRows = #M.buf_next
   local currentCols = vim.fn.col("$")
 
   if (row + range) > currentRows then
     print("generating")
     new_section_generated = true
 
-    local new_lines = {}
     for i = 1, generateCount do
       local line = ""
       for j = 1, currentCols do
@@ -216,17 +216,15 @@ M.generate_new_map_sections = function()
         end
         line = line .. char
       end
-      table.insert(new_lines, line)
+      table.insert(M.buf_next, line)
     end
-
-    vim.api.nvim_buf_set_lines(0, -1, -1, false, new_lines)
   end
 
   if (col + range) > currentCols then
     new_section_generated = true
-    local line_count = vim.api.nvim_buf_line_count(0)
+    local line_count = #M.buf_next
     for i = 1, line_count do
-      local line = vim.api.nvim_buf_get_lines(0, i - 1, i, false)[1]
+      local line = M.buf_next[i]
       for j = 1, generateCount do
         local char = floor
         if math.random() < 0.1 then
@@ -237,7 +235,7 @@ M.generate_new_map_sections = function()
         end
         line = line .. char
       end
-      vim.api.nvim_buf_set_lines(0, i - 1, i, false, { line })
+      M.buf_next[i] = line
     end
   end
 
@@ -330,7 +328,7 @@ end
 
 M.find_enemies_in_buffer = function()
   local enemy_positions = {}
-  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  local lines = M.buf_next
   for row, line in ipairs(lines) do
     for col = 1, #line do
       local char = line:sub(col, col)
@@ -370,7 +368,7 @@ end
 ---@param col integer 1 indexed
 ---@return string|nil single char
 M.get_char_at = function(row, col)
-  local line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1]
+  local line = M.buf_next[row]
   if not line then
     return nil
   end
@@ -391,8 +389,7 @@ end
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
-  local line = vim.api.nvim_get_current_line()
-  local char_under_cursor = line:sub(col, col)
+  local char_under_cursor = M.buf_next[row]:sub(col, col)
   -- print("on " .. row .. " " .. col .. " " .. char_under_cursor)
   return row, col, char_under_cursor
 end
@@ -402,10 +399,9 @@ end
 ---@param col integer 1 indexed
 ---@param new_char string single char
 M.replace_char_at = function(row, col, new_char)
-  local line = vim.api.nvim_buf_get_lines(0, row - 1, row, false)[1]
+  local line = M.buf_next[row]
   if line and col > 0 and col <= #line then
-    line = line:sub(1, col - 1) .. new_char .. line:sub(col + 1)
-    vim.api.nvim_buf_set_lines(0, row - 1, row, false, { line })
+    M.buf_next[row] = line:sub(1, col - 1) .. new_char .. line:sub(col + 1)
   end
 end
 
@@ -483,15 +479,31 @@ M.enemy_move = function(event)
   end
 end
 
+M.read_buf = function()
+  local bufnr = vim.api.nvim_get_current_buf()
+  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+  M.buf_next = lines
+end
+
+M.write_buf = function()
+  local lines = M.buf_next
+  local bufnr = vim.api.nvim_get_current_buf()
+  vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
+end
+
 M.tick = function(event)
-  vim.api.nvim_buf_add_highlight(0, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
+  -- vim.api.nvim_buf_add_highlight(0, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
+  M.read_buf()
 
   M.player_move(event)
   -- FIXME: enemy moves trigger a tick
   -- vim.defer_fn(function()
   M.enemy_move(event)
   -- end, 10)
+  -- TODO: add back
   M.generate_new_map_sections()
+
+  M.write_buf()
 end
 
 M.init_state = function()
@@ -588,13 +600,11 @@ M.start_game = function()
   end
   M.game_bufnr = vim.api.nvim_get_current_buf()
   M.state = M.init_state()
+  M.read_buf()
   M.state.enemies = M.find_enemies_in_buffer()
   local group = vim.api.nvim_create_augroup(AutoCmdGroup, { clear = true })
   vim.api.nvim_create_autocmd({
     "CursorMoved",
-    -- for now only tick on cursor moved
-    -- "TextChanged",
-    -- "TextChangedI",
   }, {
     group = group,
     buffer = 0,
