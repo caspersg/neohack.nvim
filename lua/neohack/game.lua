@@ -21,23 +21,49 @@ M.start_game = function()
   buffer.read_buf()
   state.enemies = map.find_enemies_in_buffer()
   local group = vim.api.nvim_create_augroup(AutoCmdGroup, { clear = true })
+
+  state.lock_inventory = false
   vim.api.nvim_create_autocmd({
     "CursorMoved",
   }, {
     group = group,
     buffer = 0,
     callback = function(event)
-      M.tick(event)
+      if not state.lock_inventory then
+        print("tick")
+        M.tick(event)
+      else
+        print("inv_locked")
+      end
     end,
   })
 
   vim.api.nvim_create_autocmd({
-    "TextChanged",
+    -- "TextChanged",
     "TextChangedI",
   }, {
     group = group,
     buffer = 0,
     callback = function(event)
+      state.lock_inventory = true
+      -- using inventory happens outside the tick
+      -- don't use cached buffer, manipulate the buf directly
+      local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+      local line = vim.api.nvim_get_current_line()
+      local char = line:sub(col, col)
+      if char ~= defs.floor then
+        local dropped = player.drop_item(char)
+        if not dropped then
+          -- not in inventory so overwrite it
+          -- so force undo the entire change
+          -- vim.api.nvim_input("<Esc>u") ends up eating the item
+          -- vim.cmd("undo") -- activates cmp
+          vim.cmd("normal! u")
+          vim.cmd("normal! a") -- stay in insert
+          print("Don't have a " .. char)
+        end
+      end
+      state.lock_inventory = false
       map.update(event)
     end,
   })

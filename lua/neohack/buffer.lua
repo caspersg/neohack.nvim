@@ -117,6 +117,7 @@ M.disable_buf_features = function()
   vim.cmd("set nowrap")
   vim.cmd("LspStop")
 
+  -- TODO: disable code complete
   vim.o.listchars = ""
   -- vim.api.nvim_buf_clear_namespace(0, -1, 0, -1)
   -- M.highlight_hit(1, 1)

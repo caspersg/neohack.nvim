@@ -33,17 +33,18 @@ M.update = function(event)
     table.insert(state.enemies, value)
   end
 
+  -- TODO: do we need to mark the player?
   -- remove extra @s
-  local cRow, cCol = buffer.get_under_cursor()
-  local lines = buffer.lines
-  for row, line in ipairs(lines) do
-    for col = 1, #line do
-      local char = line:sub(col, col)
-      if char == defs.player and (cRow ~= row or cCol ~= col) then
-        buffer.replace_char_at(row, col, defs.floor)
-      end
-    end
-  end
+  -- local cRow, cCol = buffer.get_under_cursor()
+  -- local lines = buffer.lines
+  -- for row, line in ipairs(lines) do
+  --   for col = 1, #line do
+  --     local char = line:sub(col, col)
+  --     if char == defs.player and (cRow ~= row or cCol ~= col) then
+  --       buffer.replace_char_at(row, col, defs.floor)
+  --     end
+  --   end
+  -- end
 end
 
 M.find_enemies_in_buffer = function()

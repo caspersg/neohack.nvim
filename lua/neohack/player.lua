@@ -11,7 +11,9 @@ local state = require("neohack.state")
 
 M.player_move = function(event)
   -- print("tick " .. vim.inspect(event))
-  buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.floor)
+  -- if we're not writing @s then this isn't needed
+  -- it removes dropped items too
+  -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.floor)
 
   local row, col, curr = buffer.get_under_cursor()
   if defs.item_defs[curr] then
@@ -51,7 +53,9 @@ M.player_move = function(event)
 
   local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
   state.prev_cursor = { row = prevRow, col = prevCol + 1 }
-  buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.player)
+  -- TODO: do we need to mark the player?
+  -- mark the player position
+  -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.player)
 end
 
 M.get_weapon = function()
@@ -69,6 +73,19 @@ M.get_inventory = function()
   local bodies = table.concat(parts, " ")
   local items_str = table.concat(i.items, "")
   return "health: " .. i.health .. ", items: " .. items_str .. ", bodies: " .. bodies
+end
+
+---drop the oldest item that matches char
+---@param char any
+M.drop_item = function(char)
+  for i = #state.inventory.items, 1, -1 do
+    if state.inventory.items[i] == char then
+      table.remove(state.inventory.items, i)
+      print("Dropped " .. char)
+      return char
+    end
+  end
+  return nil
 end
 
 M.hit_by = function(by, damage, target)
