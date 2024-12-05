@@ -17,7 +17,7 @@ M.player_move = function(event)
   if defs.item_defs[curr] then
     -- collect item
     local item = defs.item_defs[curr]
-    state.inventory.items[item.char] = (state.inventory.items[item.char] or 0) + 1
+    table.insert(state.inventory.items, item.char)
     buffer.replace_char_at(row, col, defs.floor)
     print("Got a " .. item.name .. ". " .. M.get_inventory())
   elseif defs.terrain_defs[curr] then
@@ -55,14 +55,8 @@ M.player_move = function(event)
 end
 
 M.get_weapon = function()
-  local i = state.inventory
-  for k, v in pairs(i.items) do
-    if v > 0 then
-      -- items are used for attacks
-      i.items[k] = i.items[k] - 1
-      return defs.item_defs[k]
-    end
-  end
+  local char = table.remove(state.inventory.items)
+  return defs.item_defs[char]
 end
 
 M.get_inventory = function()
@@ -73,12 +67,7 @@ M.get_inventory = function()
     table.insert(parts, defs.enemy_defs[k].name .. "=" .. tostring(v))
   end
   local bodies = table.concat(parts, " ")
-
-  local items = {}
-  for k, v in pairs(i.items) do
-    table.insert(items, defs.item_defs[k].name .. "=" .. tostring(v))
-  end
-  local items_str = table.concat(items, " ")
+  local items_str = table.concat(i.items, "")
   return "health: " .. i.health .. ", items: " .. items_str .. ", bodies: " .. bodies
 end
 

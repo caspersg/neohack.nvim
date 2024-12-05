@@ -7,6 +7,7 @@ local M = {
 
 M.init_state = function()
   M.inventory = {
+    -- a stack of items, most recently picked up will be used
     items = {},
     health = 10,
     bodies = {},
