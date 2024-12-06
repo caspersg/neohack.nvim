@@ -12,11 +12,20 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local AutoCmdGroup = "NeoHackGameTick"
 
+M.copy_buffer = function()
+  local current_bufnr = vim.api.nvim_get_current_buf()
+  local lines = vim.api.nvim_buf_get_lines(current_bufnr, 0, -1, false)
+  local new_bufnr = vim.api.nvim_create_buf(false, false)
+  vim.api.nvim_buf_set_lines(new_bufnr, 0, -1, false, lines)
+  vim.api.nvim_set_current_buf(new_bufnr)
+  return new_bufnr
+end
+
 M.start_game = function()
   if M.game_bufnr then
     M.end_game()
   end
-  M.game_bufnr = vim.api.nvim_get_current_buf()
+  M.game_bufnr = M.copy_buffer()
   state.init_state()
   buffer.read_buf()
   state.enemies = map.find_enemies_in_buffer()
@@ -30,7 +39,7 @@ M.start_game = function()
     buffer = 0,
     callback = function(event)
       if not state.lock_inventory then
-        print("tick")
+        -- print("tick")
         M.tick(event)
       else
         print("inv_locked")
@@ -70,7 +79,7 @@ M.start_game = function()
 
   -- TODO: on buff enter, send cursor to player
 
-  buffer.disable_buf_features()
+  -- buffer.disable_buf_features()
   print("Start game " .. player.get_inventory())
 end
 
@@ -79,7 +88,7 @@ function M.end_game()
     vim.api.nvim_clear_autocmds({ buffer = M.game_bufnr, group = AutoCmdGroup })
   end
 
-  buffer.enable_buf_features()
+  -- buffer.enable_buf_features()
 end
 
 M.tick = function(event)

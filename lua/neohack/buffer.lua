@@ -93,6 +93,7 @@ M.move_prev_cursor = function()
   -- end, 200)
 end
 
+-- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?
 M.disable_buf_features = function()
   local bufnr = 0
   M.buf_settings = {
