@@ -94,6 +94,12 @@ M.item_defs = {
     name = "wooden leg",
     damage = 3,
   },
+  ["+"] = {
+    char = "+",
+    name = "plus",
+    damage = 0,
+    health = 1,
+  },
 }
 
 M.terrain_defs = {

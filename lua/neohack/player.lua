@@ -16,9 +16,13 @@ M.player_move = function(event)
   -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.floor)
 
   local row, col, curr = buffer.get_under_cursor()
-  if defs.item_defs[curr] then
+  local item = defs.item_defs[curr]
+  if item and item.health then
+    state.inventory.health = state.inventory.health + item.health
+    buffer.replace_char_at(row, col, defs.floor)
+    print("Ate a " .. item.name .. ". " .. M.get_inventory())
+  elseif item then
     -- collect item
-    local item = defs.item_defs[curr]
     table.insert(state.inventory.items, item.char)
     buffer.replace_char_at(row, col, defs.floor)
     print("Got a " .. item.name .. ". " .. M.get_inventory())
