@@ -17,11 +17,26 @@ M.tick = function(callback)
 
   callback()
 
-  vim.api.nvim_buf_set_lines(0, 0, -1, false, M.lines)
+  M.write_buf()
 end
 
 M.read_buf = function()
-  M.lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  for index, value in ipairs(lines) do
+    local result = {}
+    for i = 1, #value do
+      result[i] = value:sub(i, i)
+    end
+    M.lines[index] = result
+  end
+end
+
+M.write_buf = function()
+  local lines = {}
+  for index, value in ipairs(M.lines) do
+    lines[index] = table.concat(value)
+  end
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
 end
 
 ---get the character at a position
@@ -33,7 +48,7 @@ M.get_char_at = function(row, col)
   if not line then
     return nil
   end
-  local char = line:sub(col, col)
+  local char = line[col]
   local cursorRow, cursorCol = unpack(vim.api.nvim_win_get_cursor(0))
   cursorCol = cursorCol + 1
   if row == cursorRow and col == cursorCol then
@@ -50,7 +65,7 @@ end
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
-  local char_under_cursor = M.lines[row]:sub(col, col)
+  local char_under_cursor = M.lines[row][col]
   -- print("on " .. row .. " " .. col .. " " .. char_under_cursor)
   return row, col, char_under_cursor
 end
@@ -60,10 +75,7 @@ end
 ---@param col integer 1 indexed
 ---@param new_char string single char
 M.replace_char_at = function(row, col, new_char)
-  local line = M.lines[row]
-  if line and col > 0 and col <= #line then
-    M.lines[row] = line:sub(1, col - 1) .. new_char .. line:sub(col + 1)
-  end
+  M.lines[row][col] = new_char
 end
 
 M.set_highlight = function(row, col, highlight)

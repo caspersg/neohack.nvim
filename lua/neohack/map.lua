@@ -52,7 +52,7 @@ M.find_enemies_in_buffer = function()
   local lines = buffer.lines
   for row, line in ipairs(lines) do
     for col = 1, #line do
-      local char = line:sub(col, col)
+      local char = line[col]
       local enemy_def = defs.enemy_defs[char]
       if enemy_def then
         local foundRow = state.get_enemy(row, col)
@@ -77,18 +77,18 @@ M.generate_new_map_sections = function()
   local generateCount = 1
 
   local currentRows = #buffer.lines
-  local currentCols = vim.fn.col("$")
+  local currentCols = #buffer.lines[row]
 
   if (row + range) > currentRows then
     print("generating")
     new_section_generated = true
 
     for i = 1, generateCount do
-      local line = ""
+      local newLine = {}
       for j = 1, currentCols do
-        line = line .. M.pick_random_char()
+        table.insert(newLine, M.pick_random_char())
       end
-      table.insert(buffer.lines, line)
+      table.insert(buffer.lines, newLine)
     end
   end
 
@@ -96,11 +96,13 @@ M.generate_new_map_sections = function()
     new_section_generated = true
     local line_count = #buffer.lines
     for i = 1, line_count do
-      local line = buffer.lines[i]
+      local newCols = {}
       for j = 1, generateCount do
-        line = line .. M.pick_random_char()
+        table.insert(newCols, M.pick_random_char())
       end
-      buffer.lines[i] = line
+      for index, newCol in ipairs(newCols) do
+        table.insert(buffer.lines[i], newCol)
+      end
     end
   end
 
