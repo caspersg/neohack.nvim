@@ -72,17 +72,23 @@ end
 M.hit_enemy = function(row, col)
   local enemy_index, enemy = state.get_enemy(row, col)
   if enemy then
-    local weapon = M.use_wepon() or { name = "slap", damage = 1 }
-    enemy.health = enemy.health - weapon.damage
-    if enemy.health <= 0 then
-      buffer.replace_char_at(row, col, defs.floor)
-      table.remove(state.enemies, enemy_index)
-      state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
-      print("Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory())
-    else
-      buffer.highlight_hit(row, col, defs.hitting_highlight, 300)
+    local weapon = M.peek_weapon() or defs.slap
+    if math.random() < weapon.hit_rate then
       buffer.move_prev_cursor()
-      print("Hit " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+      print("Missed " .. enemy.name .. ". " .. M.show_inventory())
+    else
+      M.use_weapon()
+      enemy.health = enemy.health - weapon.damage
+      if enemy.health <= 0 then
+        buffer.replace_char_at(row, col, defs.floor)
+        table.remove(state.enemies, enemy_index)
+        state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
+        print("Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+      else
+        buffer.highlight_hit(row, col, defs.hitting_highlight, 300)
+        buffer.move_prev_cursor()
+        print("Hit " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+      end
     end
   end
 end
@@ -105,7 +111,12 @@ M.hit_terrain = function(row, col, terrain)
   end
 end
 
-M.use_wepon = function()
+M.peek_weapon = function()
+  local char = state.inventory.items[1]
+  return defs.item_defs[char]
+end
+
+M.use_weapon = function()
   local char = table.remove(state.inventory.items)
   return defs.item_defs[char]
 end
@@ -143,18 +154,22 @@ end
 ---@param attacker any
 ---@param target any
 M.hit_by = function(attacker, target)
-  state.inventory.health = state.inventory.health - attacker.damage
-  if state.inventory.health <= 0 then
-    buffer.replace_char_at(target.row, target.col, defs.corpse)
-    print("YOU DIED " .. M.show_inventory())
-    M.alive = false
-    state.corpse = { row = target.row, col = target.col, items = state.inventory.items }
+  if math.random() < defs.dodge_rate then
+    M.dodge(attacker, target)
   else
-    -- TODO: hit player highlight not working
-    -- highlight is set, but cursor overrides it
-    buffer.highlight_cursor_hit()
-    buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
-    print("Hurt by " .. attacker.name .. ". " .. M.show_inventory())
+    state.inventory.health = state.inventory.health - attacker.damage
+    if state.inventory.health <= 0 then
+      buffer.replace_char_at(target.row, target.col, defs.corpse)
+      print("YOU DIED " .. M.show_inventory())
+      M.alive = false
+      state.corpse = { row = target.row, col = target.col, items = state.inventory.items }
+    else
+      -- TODO: hit player highlight not working
+      -- highlight is set, but cursor overrides it
+      buffer.highlight_cursor_hit()
+      buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
+      print("Hurt by " .. attacker.name .. ". " .. M.show_inventory())
+    end
   end
 end
 

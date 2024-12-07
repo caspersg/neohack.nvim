@@ -68,36 +68,50 @@ M.moves = {
   end,
 }
 
+M.dodge_rate = 0.5
+
+M.slap = {
+  name = "slap",
+  damage = 1,
+  hit_rate = 0.8,
+}
+
 M.item_defs = {
   ["$"] = {
     char = "$",
     name = "coin",
     damage = 0,
+    hit_rate = 1,
   },
   p = {
     char = "p",
     name = "pork sword",
     damage = 3,
+    hit_rate = 0.69,
   },
   u = {
     char = "u",
     name = "magnet",
     damage = 0,
+    hit_rate = 0.5,
   },
   ["!"] = {
     char = "!",
     name = "long sword",
     damage = 5,
+    hit_rate = 0.9,
   },
   l = {
     char = "l",
     name = "wooden leg",
     damage = 3,
+    hit_rate = 0.5,
   },
   ["+"] = {
     char = "+",
     name = "plus",
     damage = 0,
+    hit_rate = 0.5,
     health = 1,
   },
 }

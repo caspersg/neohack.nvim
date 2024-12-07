@@ -28,7 +28,7 @@ Because you have vim motions, your player can attach and teleport from a distanc
 - [ ] treesitter parser highlighter
 - [x] copy to new buffer on game start
 - [x] highlight hurt
-- [ ] miss hits
+- [x] miss hits and dodges
 - [ ] async enemy movements
 - [ ] refactor all the code
 - [ ] show visible map and hide unexplored sections
