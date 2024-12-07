@@ -68,12 +68,12 @@ M.moves = {
   end,
 }
 
-M.dodge_rate = 0.5
+M.dodge_rate = 0.3
 
 M.slap = {
   name = "slap",
   damage = 1,
-  hit_rate = 0.8,
+  hit_rate = 0.5,
 }
 
 M.item_defs = {
@@ -81,7 +81,7 @@ M.item_defs = {
     char = "$",
     name = "coin",
     damage = 1,
-    hit_rate = 0.7,
+    hit_rate = 0.6,
   },
   p = {
     char = "p",
@@ -93,26 +93,26 @@ M.item_defs = {
     char = "u",
     name = "magnet",
     damage = 1,
-    hit_rate = 0.5,
+    hit_rate = 0.7,
   },
   ["!"] = {
     char = "!",
     name = "long sword",
     damage = 5,
-    hit_rate = 0.9,
+    hit_rate = 0.8,
   },
   l = {
     char = "l",
     name = "wooden leg",
     damage = 3,
-    hit_rate = 0.5,
+    hit_rate = 0.6,
   },
   ["+"] = {
     char = "+",
     name = "plus",
     damage = 0,
     hit_rate = 0.5,
-    health = 0.1,
+    health = 1,
   },
 }
 
@@ -251,6 +251,8 @@ M.item_highlight = "Directory"
 M.enemy_highlight = "ErrorMsg"
 M.hit_by_highlight = "CurSearch"
 M.hitting_highlight = "Search"
+M.missing_highlight = "Question"
 M.cursor_hit_highlight = { bg = "#8f1122" }
+M.cursor_dodge_highlight = { bg = "#8f5d11" }
 
 return M

@@ -98,9 +98,9 @@ M.set_highlight = function(row, col, highlight)
   end
 end
 
-M.highlight_cursor_hit = function()
-  vim.api.nvim_set_hl(0, "CursorLine", defs.cursor_hit_highlight)
-  vim.api.nvim_set_hl(0, "CursorColumn", defs.cursor_hit_highlight)
+M.highlight_cursor = function(highlight)
+  vim.api.nvim_set_hl(0, "CursorLine", highlight)
+  vim.api.nvim_set_hl(0, "CursorColumn", highlight)
 
   vim.defer_fn(function()
     vim.api.nvim_set_hl(0, "CursorLine", M.buf_settings.cursorline_hl)
