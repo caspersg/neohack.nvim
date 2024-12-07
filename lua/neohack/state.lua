@@ -17,6 +17,8 @@ local M = {
   enemies = {},
   --- previous player corpse
   corpse = { row = nil, col = nil, items = {} },
+  --- moves counter
+  moves = 0,
 }
 
 --- Initialize the game state
@@ -29,6 +31,7 @@ M.init_state = function()
   }
   M.prev_cursor = { row = 1, col = 1 }
   M.enemies = {}
+  M.moves = 0
 end
 
 --- get the enemy that has the position

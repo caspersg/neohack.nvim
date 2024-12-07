@@ -32,6 +32,7 @@ M.start_game = function()
     buffer = 0,
     callback = function(event)
       if not M.lock_inventory then
+        state.moves = state.moves + 1
         -- print("tick")
         M.tick(event)
         map.update(event)
@@ -129,9 +130,14 @@ M.move_closer_to = function(index, mover, target)
       local char = buffer.get_char_at(move.row, move.col)
       if char then
         -- print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
+        -- invincible for a couple of moves
         if char == defs.player then
-          -- hit player
-          player.hit_by(mover, target)
+          if state.moves < 2 then
+            player.dodge(mover, target)
+          else
+            -- hit player
+            player.hit_by(mover, target)
+          end
           return
         else
           make_move(mover, move)

@@ -27,7 +27,7 @@ M.player_move = function(event)
     M.hit_terrain(row, col, terrain)
   elseif curr ~= defs.floor then -- assume other characters are terrain
     M.hit_terrain(row, col, {
-      name = curr,
+      name = curr or "unknown",
       damage = 0,
     })
   end
@@ -135,6 +135,13 @@ M.drop_item = function(char)
   return nil
 end
 
+M.dodge = function(mover, target)
+  print("Dodged " .. mover.name .. ". " .. M.show_inventory())
+end
+
+--- player was hit by something
+---@param attacker any
+---@param target any
 M.hit_by = function(attacker, target)
   state.inventory.health = state.inventory.health - attacker.damage
   if state.inventory.health <= 0 then
