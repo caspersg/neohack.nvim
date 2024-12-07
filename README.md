@@ -22,7 +22,7 @@ Because you have vim motions, your player can attach and teleport from a distanc
 - [x] highlight enemies
 - [x] use items as weapons
 - [x] insert char from inventory to use it
-- [ ] eat letters
+- [x] unknown letters are terrain
 - [x] health items
 - [x] collect your corpse
 - [ ] treesitter parser highlighter
