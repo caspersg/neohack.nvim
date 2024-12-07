@@ -21,6 +21,7 @@ M.tick = function(callback)
 end
 
 M.read_buf = function()
+  M.lines = {} -- clear the previous buffer
   local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
   for index, value in ipairs(lines) do
     local result = {}

@@ -2,9 +2,22 @@
 ---
 
 local M = {
-  state = nil,
+  --- the player's inventory
+  inventory = {
+    --- a stack of items, most recently picked up will be used
+    items = {},
+    --- player health
+    health = 0,
+    --- list of dead bodies
+    bodies = {},
+  },
+  --- the previous cursor position
+  prev_cursor = { row = 1, col = 1 },
+  --- list of enemies
+  enemies = {},
 }
 
+--- Initialize the game state
 M.init_state = function()
   M.inventory = {
     -- a stack of items, most recently picked up will be used

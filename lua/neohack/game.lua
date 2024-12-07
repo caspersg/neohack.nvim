@@ -3,6 +3,7 @@
 
 local M = {
   game_bufnr = nil,
+  lock_inventory = false,
 }
 
 local defs = require("neohack.defs")
@@ -11,6 +12,7 @@ local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local AutoCmdGroup = "NeoHackGameTick"
+local group = vim.api.nvim_create_augroup(AutoCmdGroup, { clear = true })
 
 M.copy_buffer = function()
   local current_bufnr = vim.api.nvim_get_current_buf()
@@ -29,16 +31,16 @@ M.start_game = function()
   state.init_state()
   buffer.read_buf()
   state.enemies = map.find_enemies_in_buffer()
-  local group = vim.api.nvim_create_augroup(AutoCmdGroup, { clear = true })
+  M.lock_inventory = false
+  player.alive = true
 
-  state.lock_inventory = false
   vim.api.nvim_create_autocmd({
     "CursorMoved",
   }, {
     group = group,
     buffer = 0,
     callback = function(event)
-      if not state.lock_inventory then
+      if not M.lock_inventory then
         -- print("tick")
         M.tick(event)
       else
@@ -54,7 +56,7 @@ M.start_game = function()
     group = group,
     buffer = 0,
     callback = function(event)
-      state.lock_inventory = true
+      M.lock_inventory = true
       -- using inventory happens outside the tick
       -- don't use cached buffer, manipulate the buf directly
       local row, col = unpack(vim.api.nvim_win_get_cursor(0))
@@ -72,7 +74,7 @@ M.start_game = function()
           print("Don't have a " .. char)
         end
       end
-      state.lock_inventory = false
+      M.lock_inventory = false
       map.update(event)
     end,
   })

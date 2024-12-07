@@ -20,10 +20,10 @@ Because you have vim motions, your player can attach and teleport from a distanc
 - [x] deal with player changes
 - [x] scan for new enemies when inserted
 - [x] highlight enemies
-- [ ] use items as weapons
-- [ ] insert char from inventory to use it
+- [x] use items as weapons
+- [x] insert char from inventory to use it
 - [ ] eat letters
-- [ ] health items
+- [x] health items
 - [ ] treesitter parser highlighter
 - [ ] reset buffer settings on game end, so you can play in your code
 - [ ] copy to new buffer on game start
