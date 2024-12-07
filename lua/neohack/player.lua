@@ -16,49 +16,20 @@ M.player_move = function(event)
   -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.floor)
 
   local row, col, curr = buffer.get_under_cursor()
-  local item = defs.item_defs[curr]
   if row == state.corpse.row and col == state.corpse.col then
-    for _, value in ipairs(state.corpse.items) do
-      table.insert(state.inventory.items, value)
-    end
-    buffer.replace_char_at(row, col, defs.floor)
-    print("Got your corpse. " .. M.get_inventory())
-  elseif item and item.health then
-    state.inventory.health = state.inventory.health + item.health
-    buffer.replace_char_at(row, col, defs.floor)
-    print("Ate a " .. item.name .. ". " .. M.get_inventory())
-  elseif item then
-    -- collect item
-    table.insert(state.inventory.items, item.char)
-    buffer.replace_char_at(row, col, defs.floor)
-    print("Got a " .. item.name .. ". " .. M.get_inventory())
+    M.hit_corpse(row, col)
+  elseif defs.item_defs[curr] then
+    M.hit_item(row, col, defs.item_defs[curr])
+  elseif defs.enemy_defs[curr] then
+    M.hit_enemy(row, col)
   elseif defs.terrain_defs[curr] then
     local terrain = defs.terrain_defs[curr]
-    buffer.highlight_hit(row, col)
-    -- bounce off terrain
-    buffer.move_prev_cursor()
-    if terrain.damage then
-      M.hit_by(terrain.name, terrain.damage, { row = state.prev_cursor.row, col = state.prev_cursor.col })
-    else
-      print("Bumped a " .. terrain.name .. ". " .. M.get_inventory())
-    end
-  elseif defs.enemy_defs[curr] then
-    -- bounce off enemies unless you kill them
-    local enemy_index, enemy = state.get_enemy(row, col)
-    if enemy then
-      local weapon = M.get_weapon() or { name = "slap", damage = 1 }
-      enemy.health = enemy.health - weapon.damage
-      if enemy.health <= 0 then
-        buffer.replace_char_at(row, col, defs.floor)
-        table.remove(state.enemies, enemy_index)
-        state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
-        print("Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.get_inventory())
-      else
-        buffer.highlight_hit(row, col)
-        buffer.move_prev_cursor()
-        print("Hit " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.get_inventory())
-      end
-    end
+    M.hit_terrain(row, col, terrain)
+  elseif curr ~= defs.floor then -- assume other characters are terrain
+    M.hit_terrain(row, col, {
+      name = curr,
+      damage = 0,
+    })
   end
 
   local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
@@ -68,12 +39,75 @@ M.player_move = function(event)
   -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.player)
 end
 
-M.get_weapon = function()
+--- collect items from your corpse
+---@param row any
+---@param col any
+M.hit_corpse = function(row, col)
+  for _, value in ipairs(state.corpse.items) do
+    table.insert(state.inventory.items, value)
+  end
+  buffer.replace_char_at(row, col, defs.floor)
+  print("Got your corpse. " .. M.show_inventory())
+end
+
+--- eat health immediately, or pick up item
+---@param row any
+---@param col any
+---@param item any
+M.hit_item = function(row, col, item)
+  if item.health then
+    state.inventory.health = state.inventory.health + item.health
+    buffer.replace_char_at(row, col, defs.floor)
+    print("Ate a " .. item.name .. ". " .. M.show_inventory())
+  else
+    table.insert(state.inventory.items, item.char)
+    buffer.replace_char_at(row, col, defs.floor)
+    print("Got a " .. item.name .. ". " .. M.show_inventory())
+  end
+end
+
+--- bounce off enemies, unless you kill them
+---@param row any
+---@param col any
+M.hit_enemy = function(row, col)
+  local enemy_index, enemy = state.get_enemy(row, col)
+  if enemy then
+    local weapon = M.use_wepon() or { name = "slap", damage = 1 }
+    enemy.health = enemy.health - weapon.damage
+    if enemy.health <= 0 then
+      buffer.replace_char_at(row, col, defs.floor)
+      table.remove(state.enemies, enemy_index)
+      state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
+      print("Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+    else
+      buffer.highlight_hit(row, col)
+      buffer.move_prev_cursor()
+      print("Hit " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+    end
+  end
+end
+
+--- bounce off terrain, optionally take damage
+---@param row any
+---@param col any
+---@param terrain any
+M.hit_terrain = function(row, col, terrain)
+  buffer.highlight_hit(row, col)
+  -- bounce off terrain
+  buffer.move_prev_cursor()
+  if terrain.damage then
+    M.hit_by(terrain.name, terrain.damage, { row = state.prev_cursor.row, col = state.prev_cursor.col })
+  else
+    print("Bumped a " .. terrain.name .. ". " .. M.show_inventory())
+  end
+end
+
+M.use_wepon = function()
   local char = table.remove(state.inventory.items)
   return defs.item_defs[char]
 end
 
-M.get_inventory = function()
+M.show_inventory = function()
   local i = state.inventory
 
   local parts = {}
@@ -102,14 +136,14 @@ M.hit_by = function(by, damage, target)
   state.inventory.health = state.inventory.health - damage
   if state.inventory.health <= 0 then
     buffer.replace_char_at(target.row, target.col, defs.corpse)
-    print("YOU DIED " .. M.get_inventory())
+    print("YOU DIED " .. M.show_inventory())
     M.alive = false
     state.corpse = { row = target.row, col = target.col, items = state.inventory.items }
   else
     -- TODO: hit player highlight not working
     -- highlight is set, but cursor overrides it
     buffer.highlight_hit(target.row, target.col)
-    print("Hurt by " .. by .. ". " .. M.get_inventory())
+    print("Hurt by " .. by .. ". " .. M.show_inventory())
   end
 end
 

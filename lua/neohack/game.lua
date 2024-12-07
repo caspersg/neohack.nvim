@@ -73,7 +73,7 @@ M.start_game = function()
   -- TODO: on buff enter, send cursor to player
 
   buffer.disable_buf_features()
-  print("Start game " .. player.get_inventory())
+  print("Start game " .. player.show_inventory())
 end
 
 function M.end_game()
