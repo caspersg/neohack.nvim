@@ -17,7 +17,13 @@ M.player_move = function(event)
 
   local row, col, curr = buffer.get_under_cursor()
   local item = defs.item_defs[curr]
-  if item and item.health then
+  if row == state.corpse.row and col == state.corpse.col then
+    for _, value in ipairs(state.corpse.items) do
+      table.insert(state.inventory.items, value)
+    end
+    buffer.replace_char_at(row, col, defs.floor)
+    print("Got your corpse. " .. M.get_inventory())
+  elseif item and item.health then
     state.inventory.health = state.inventory.health + item.health
     buffer.replace_char_at(row, col, defs.floor)
     print("Ate a " .. item.name .. ". " .. M.get_inventory())
@@ -95,9 +101,10 @@ end
 M.hit_by = function(by, damage, target)
   state.inventory.health = state.inventory.health - damage
   if state.inventory.health <= 0 then
-    buffer.replace_char_at(target.row, target.col, defs.dead)
+    buffer.replace_char_at(target.row, target.col, defs.corpse)
     print("YOU DIED " .. M.get_inventory())
     M.alive = false
+    state.corpse = { row = target.row, col = target.col, items = state.inventory.items }
   else
     -- TODO: hit player highlight not working
     -- highlight is set, but cursor overrides it

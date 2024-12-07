@@ -230,7 +230,7 @@ M.enemy_defs = {
 }
 
 M.player = "@"
-M.dead = "X"
+M.corpse = "X"
 M.floor = " "
 
 return M

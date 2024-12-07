@@ -24,6 +24,7 @@ Because you have vim motions, your player can attach and teleport from a distanc
 - [x] insert char from inventory to use it
 - [ ] eat letters
 - [x] health items
+- [x] collect your corpse
 - [ ] treesitter parser highlighter
 - [ ] reset buffer settings on game end, so you can play in your code
 - [ ] copy to new buffer on game start

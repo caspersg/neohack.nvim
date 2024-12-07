@@ -15,6 +15,8 @@ local M = {
   prev_cursor = { row = 1, col = 1 },
   --- list of enemies
   enemies = {},
+  --- previous player corpse
+  corpse = { row = nil, col = nil, items = {} },
 }
 
 --- Initialize the game state
