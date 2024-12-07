@@ -17,15 +17,24 @@ Because you have vim motions, your player can attach and teleport from a distanc
 - [x] enemy death
 - [x] more diverse movements
 - [x] highlight hits
-- [x] generate map dynamically
 - [x] deal with player changes
 - [x] scan for new enemies when inserted
 - [x] highlight enemies
-- [x] write buffer once per tick
+- [ ] use items as weapons
 - [ ] insert char from inventory to use it
 - [ ] eat letters
+- [ ] health items
+- [ ] treesitter parser highlighter
 - [ ] reset buffer settings on game end, so you can play in your code
+- [ ] copy to new buffer on game start
 - [ ] highlight hurt
 - [ ] miss hits
+- [ ] async enemy movements
 - [ ] refactor all the code
+- [ ] show visible map and hide unexplored sections
+- [ ] map generation
+    - [x] generate random map progressively
+    - [ ] have some structure to generated maps
 - [ ] performance
+    - [x] write buffer once per tick
+    - [x] store map as 2D array
