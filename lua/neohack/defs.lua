@@ -80,8 +80,8 @@ M.item_defs = {
   ["$"] = {
     char = "$",
     name = "coin",
-    damage = 0,
-    hit_rate = 1,
+    damage = 1,
+    hit_rate = 0.7,
   },
   p = {
     char = "p",
@@ -92,7 +92,7 @@ M.item_defs = {
   u = {
     char = "u",
     name = "magnet",
-    damage = 0,
+    damage = 1,
     hit_rate = 0.5,
   },
   ["!"] = {
@@ -112,7 +112,7 @@ M.item_defs = {
     name = "plus",
     damage = 0,
     hit_rate = 0.5,
-    health = 1,
+    health = 0.1,
   },
 }
 

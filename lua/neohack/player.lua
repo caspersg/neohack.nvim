@@ -60,7 +60,7 @@ M.hit_item = function(row, col, item)
     buffer.replace_char_at(row, col, defs.floor)
     print("Ate a " .. item.name .. ". " .. M.show_inventory())
   else
-    table.insert(state.inventory.items, item.char)
+    table.insert(state.inventory.items, 1, item.char)
     buffer.replace_char_at(row, col, defs.floor)
     print("Got a " .. item.name .. ". " .. M.show_inventory())
   end
@@ -117,7 +117,7 @@ M.peek_weapon = function()
 end
 
 M.use_weapon = function()
-  local char = table.remove(state.inventory.items)
+  local char = table.remove(state.inventory.items, 1)
   return defs.item_defs[char]
 end
 
@@ -139,7 +139,7 @@ M.drop_item = function(char)
   for i = #state.inventory.items, 1, -1 do
     if state.inventory.items[i] == char then
       table.remove(state.inventory.items, i)
-      print("Dropped " .. char)
+      print("Dropped " .. char .. ". " .. M.show_inventory())
       return char
     end
   end
