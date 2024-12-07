@@ -118,11 +118,13 @@ M.highlight_hit = function(row, col, highlight, timeout)
   end, timeout)
 end
 
+M.set_cursor = function(row, col)
+  vim.api.nvim_win_set_cursor(0, { row, col - 1 })
+end
+
 M.move_prev_cursor = function()
   -- TODO: show the bouncing effect
-  -- vim.defer_fn(function()
-  vim.api.nvim_win_set_cursor(0, { state.prev_cursor.row, state.prev_cursor.col - 1 })
-  -- end, 200)
+  M.set_cursor(state.prev_cursor.row, state.prev_cursor.col)
 end
 
 -- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?

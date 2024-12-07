@@ -21,7 +21,9 @@ M.start_game = function()
   M.game_bufnr = buffer.copy_buffer()
   state.init_state()
   buffer.read_buf()
-  state.enemies = map.scan_and_get_enemies()
+  local enemies, first_floor = map.scan_and_get_enemies()
+  state.enemies = enemies
+  buffer.set_cursor(first_floor.row, first_floor.col)
   M.lock_inventory = false
   player.alive = true
 

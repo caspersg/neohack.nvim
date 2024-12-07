@@ -48,10 +48,14 @@ M.update = function(event)
 end
 
 M.scan_and_get_enemies = function()
+  local first_floor = nil
   local enemy_positions = {}
   local lines = buffer.lines
   for row, line in ipairs(lines) do
     for col, char in ipairs(line) do
+      if char == defs.floor and not first_floor then
+        first_floor = { row = row, col = col }
+      end
       local enemy_def = defs.enemy_defs[char]
       local item_def = defs.item_defs[char]
       if enemy_def then
@@ -67,7 +71,7 @@ M.scan_and_get_enemies = function()
   end
 
   -- print("found enemies " .. vim.inspect(enemy_positions))
-  return enemy_positions
+  return enemy_positions, first_floor or { row = 1, col = 1 }
 end
 
 M.generate_new_map_sections = function()
