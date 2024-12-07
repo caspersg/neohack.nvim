@@ -10,6 +10,15 @@ local defs = require("neohack.defs")
 local state = require("neohack.state")
 local namespace = vim.api.nvim_create_namespace("NeoHack")
 
+M.copy_buffer = function()
+  local current_bufnr = vim.api.nvim_get_current_buf()
+  local lines = vim.api.nvim_buf_get_lines(current_bufnr, 0, -1, false)
+  local new_bufnr = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_buf_set_lines(new_bufnr, 0, -1, false, lines)
+  vim.api.nvim_set_current_buf(new_bufnr)
+  return new_bufnr
+end
+
 ---apply the callback to move to the next frame
 ---@param callback function
 M.tick = function(callback)
@@ -110,31 +119,18 @@ end
 M.disable_buf_features = function()
   local bufnr = 0
   M.buf_settings = {
-    syntax = vim.api.nvim_buf_get_option(bufnr, "syntax"),
-    treesitter = require("nvim-treesitter.configs").get_module("highlight").enable,
-    lsp = vim.lsp.get_clients(),
-    filetype = vim.api.nvim_buf_get_option(bufnr, "filetype"),
     spell = vim.wo[bufnr].spell,
     hlsearch = vim.api.nvim_get_option("hlsearch"),
     wrap = vim.wo[bufnr].wrap,
     listchars = vim.o.listchars,
   }
-  vim.api.nvim_buf_set_option(bufnr, "syntax", "OFF")
-  require("nvim-treesitter.configs").setup({ highlight = { enable = false } })
-  vim.lsp.stop_client(vim.lsp.get_clients())
   vim.api.nvim_buf_clear_namespace(bufnr, -1, 0, -1)
 
-  vim.api.nvim_buf_set_option(bufnr, "filetype", "text")
   vim.api.nvim_buf_set_option(bufnr, "spell", false)
-  vim.cmd("syntax off")
   vim.cmd.nohlsearch()
   vim.cmd("set nowrap")
-  vim.cmd("LspStop")
-
-  -- TODO: disable code complete
   vim.o.listchars = ""
-  -- vim.api.nvim_buf_clear_namespace(0, -1, 0, -1)
-  -- M.highlight_hit(1, 1)
+  -- TODO: disable code complete
 end
 
 M.enable_buf_features = function()
@@ -142,16 +138,6 @@ M.enable_buf_features = function()
   vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
 
   if M.buf_settings then
-    vim.api.nvim_buf_set_option(bufnr, "filetype", M.buf_settings.filetype)
-    if M.buf_settings.syntax ~= "OFF" then
-      vim.api.nvim_buf_set_option(bufnr, "syntax", M.buf_settings.syntax)
-    end
-    if M.buf_settings.treesitter then
-      require("nvim-treesitter.configs").setup({ highlight = { enable = true } })
-    end
-    -- for _, client in pairs(M.buf_settings.lsp) do
-    --   vim.lsp.buf_attach_client(bufnr, client.id)
-    -- end
     vim.api.nvim_buf_set_option(bufnr, "spell", M.buf_settings.spell)
     if M.buf_settings.spell then
       vim.cmd("set spell")
@@ -163,14 +149,6 @@ M.enable_buf_features = function()
       vim.cmd("set wrap")
     end
     vim.o.listchars = M.buf_settings.listchars
-
-    -- TODO: need to reload buffer then LspRestart
-    -- probably better to just kill the buffer
-    if M.buf_settings.lsp then
-      vim.defer_fn(function()
-        vim.cmd("LspRestart")
-      end, 5000)
-    end
   end
 end
 
