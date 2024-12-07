@@ -2,8 +2,11 @@
 Roguelike game built inside neovim
 
 Move your cursor to move your player.
+Because you have vim motions, your player can attack and teleport from a distance.
 Move to an enemy to attack it.
-Because you have vim motions, your player can attach and teleport from a distance.
+Move to an item to pick it up.
+Inventory is used left to right for each attack.
+Insert text to drop items from you inventory, then pick it up to reorder inventory.
 
 ## TODO
 - [x] track cursor movement
