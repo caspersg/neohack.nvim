@@ -151,6 +151,7 @@ M.new_enemy = function(enemy_def, row, col)
   end
   enemy.row = row
   enemy.col = col
+  enemy.hit_highlight = nil
   return enemy
 end
 

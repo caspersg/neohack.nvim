@@ -156,6 +156,10 @@ M.enemy_move = function(event)
   -- move enemies
   for index, enemy in ipairs(state.enemies) do
     M.move_closer_to(index, enemy, { row = finalRow, col = finalCol })
+    if enemy.hit_highlight then
+      buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
+    end
+    enemy.hit_highlight = nil
   end
 end
 

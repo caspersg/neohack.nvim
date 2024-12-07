@@ -75,7 +75,8 @@ M.hit_enemy = function(row, col)
     local weapon = M.use_weapon() or defs.slap
     if math.random() > weapon.hit_rate then
       buffer.move_prev_cursor()
-      buffer.highlight_hit(row, col, defs.missing_highlight, 400)
+      enemy.hit_highlight = defs.missing_highlight
+      -- buffer.highlight_hit(row, col, defs.missing_highlight, 400)
       print("Missed " .. enemy.name .. ". " .. M.show_inventory())
     else
       enemy.health = enemy.health - weapon.damage
@@ -85,7 +86,8 @@ M.hit_enemy = function(row, col)
         state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
         print("Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory())
       else
-        buffer.highlight_hit(row, col, defs.hitting_highlight, 400)
+        enemy.hit_highlight = defs.hitting_highlight
+        -- buffer.highlight_hit(row, col, defs.hitting_highlight, 400)
         buffer.move_prev_cursor()
         print("Hit " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
       end
