@@ -11,8 +11,6 @@ local player = require("neohack.player")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local AutoCmdGroup = "NeoHackGameTick"
-local group = vim.api.nvim_create_augroup(AutoCmdGroup, { clear = true })
 
 M.start_game = function()
   if M.game_bufnr then
@@ -27,52 +25,37 @@ M.start_game = function()
   M.lock_inventory = false
   player.alive = true
 
-  vim.api.nvim_create_autocmd({
-    "CursorMoved",
-  }, {
-    group = group,
-    buffer = 0,
-    callback = function(event)
-      if not M.lock_inventory then
-        state.moves = state.moves + 1
-        -- print("tick")
-        M.tick(event)
-        map.update(event)
-      else
-        print("inv_locked")
+  buffer.set_autocmd(function()
+    if not M.lock_inventory then
+      -- print("tick")
+      state.moves = state.moves + 1
+      M.tick()
+      map.update()
+    else
+      print("skipped tick")
+    end
+  end, function()
+    M.lock_inventory = true
+    -- using inventory happens outside the tick
+    -- don't use cached buffer, manipulate the buf directly
+    local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+    local line = vim.api.nvim_get_current_line()
+    local char = line:sub(col, col)
+    if char ~= defs.floor then
+      local dropped = player.drop_item(char)
+      if not dropped then
+        -- not in inventory so overwrite it
+        -- so force undo the entire change
+        -- vim.api.nvim_input("<Esc>u") ends up eating the item
+        -- vim.cmd("undo") -- activates cmp
+        vim.cmd("normal! u")
+        vim.cmd("normal! a") -- stay in insert
+        print("Don't have a " .. char)
       end
-    end,
-  })
-
-  vim.api.nvim_create_autocmd({
-    -- "TextChanged",
-    "TextChangedI",
-  }, {
-    group = group,
-    buffer = 0,
-    callback = function(event)
-      M.lock_inventory = true
-      -- using inventory happens outside the tick
-      -- don't use cached buffer, manipulate the buf directly
-      local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-      local line = vim.api.nvim_get_current_line()
-      local char = line:sub(col, col)
-      if char ~= defs.floor then
-        local dropped = player.drop_item(char)
-        if not dropped then
-          -- not in inventory so overwrite it
-          -- so force undo the entire change
-          -- vim.api.nvim_input("<Esc>u") ends up eating the item
-          -- vim.cmd("undo") -- activates cmp
-          vim.cmd("normal! u")
-          vim.cmd("normal! a") -- stay in insert
-          print("Don't have a " .. char)
-        end
-      end
-      M.lock_inventory = false
-      map.update(event)
-    end,
-  })
+    end
+    M.lock_inventory = false
+    map.update()
+  end)
 
   -- TODO: on buff enter, send cursor to player
 
@@ -82,24 +65,23 @@ end
 
 function M.end_game()
   if M.game_bufnr then
-    vim.api.nvim_clear_autocmds({ buffer = M.game_bufnr, group = AutoCmdGroup })
+    buffer.unset_autocmd()
+    buffer.bufnr = nil
   end
 
   buffer.restore_original_settings()
 end
 
-M.tick = function(event)
+M.tick = function()
   -- vim.api.nvim_buf_add_highlight(0, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
   buffer.tick(function()
-    player.player_move(event)
+    player.player_move()
     -- FIXME: enemy moves trigger a tick
-    -- vim.defer_fn(function()
-    M.enemy_move(event)
+  end, function()
+    M.enemy_move()
     if not player.alive then
       M.end_game()
     end
-    -- end, 10)
-    -- TODO: add back
     map.generate_new_map_sections()
   end)
 end
@@ -150,7 +132,7 @@ M.move_closer_to = function(index, mover, target)
   end
 end
 
-M.enemy_move = function(event)
+M.enemy_move = function()
   -- get player again after hitting things
   local finalRow, finalCol = buffer.get_under_cursor()
   -- move enemies

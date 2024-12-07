@@ -9,7 +9,7 @@ local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 
-M.player_move = function(event)
+M.player_move = function()
   -- print("tick " .. vim.inspect(event))
   -- if we're not writing @s then this isn't needed
   -- it removes dropped items too

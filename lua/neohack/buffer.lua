@@ -2,31 +2,73 @@
 ---
 
 local M = {
+  bufnr = nil,
   lines = {},
   buf_settings = nil,
+  cursorMoved = nil,
+  textChanged = nil,
 }
 
 local defs = require("neohack.defs")
 local state = require("neohack.state")
 local namespace = vim.api.nvim_create_namespace("NeoHack")
+local AutoCmdGroup = "NeoHackGameTick"
+
+M.set_autocmd = function(cursorMoved, textChanged)
+  local group = vim.api.nvim_create_augroup(AutoCmdGroup, { clear = true })
+  M.cursorMoved = cursorMoved or M.cursorMoved
+  M.textChanged = textChanged or M.textChanged
+  vim.api.nvim_create_autocmd({
+    "CursorMoved",
+  }, {
+    group = group,
+    buffer = M.bufnr,
+    callback = M.cursorMoved,
+  })
+
+  vim.api.nvim_create_autocmd({
+    -- "TextChanged",
+    "TextChangedI",
+  }, {
+    group = group,
+    buffer = M.bufnr,
+    callback = M.textChanged,
+  })
+end
+
+M.unset_autocmd = function()
+  vim.api.nvim_clear_autocmds({ buffer = M.bufnr, group = AutoCmdGroup })
+  vim.api.nvim_del_augroup_by_name(AutoCmdGroup)
+end
 
 M.copy_buffer = function()
   local current_bufnr = vim.api.nvim_get_current_buf()
   local lines = vim.api.nvim_buf_get_lines(current_bufnr, 0, -1, false)
-  local new_bufnr = vim.api.nvim_create_buf(true, false)
-  vim.api.nvim_buf_set_lines(new_bufnr, 0, -1, false, lines)
-  vim.api.nvim_set_current_buf(new_bufnr)
-  return new_bufnr
+  M.bufnr = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_buf_set_lines(M.bufnr, 0, -1, false, lines)
+  vim.api.nvim_set_current_buf(M.bufnr)
+  return M.bufnr
 end
 
 ---apply the callback to move to the next frame
----@param callback function
-M.tick = function(callback)
+---@param player_move function
+---@param enemy_move function
+M.tick = function(player_move, enemy_move)
+  M.unset_autocmd()
   M.read_buf()
 
-  callback()
+  player_move()
 
   M.write_buf()
+
+  vim.defer_fn(function()
+    --   print("enemy_move")
+    enemy_move()
+    M.write_buf()
+    vim.defer_fn(function()
+      M.set_autocmd(nil, nil)
+    end, 1)
+  end, 500)
 end
 
 M.read_buf = function()
