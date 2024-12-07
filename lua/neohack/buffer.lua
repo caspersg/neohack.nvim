@@ -98,6 +98,16 @@ M.set_highlight = function(row, col, highlight)
   end
 end
 
+M.highlight_cursor_hit = function()
+  vim.api.nvim_set_hl(0, "CursorLine", defs.cursor_hit_highlight)
+  vim.api.nvim_set_hl(0, "CursorColumn", defs.cursor_hit_highlight)
+
+  vim.defer_fn(function()
+    vim.api.nvim_set_hl(0, "CursorLine", M.buf_settings.cursorline_hl)
+    vim.api.nvim_set_hl(0, "CursorColumn", M.buf_settings.cursorcolumn_hl)
+  end, 50)
+end
+
 M.highlight_hit = function(row, col, highlight, timeout)
   M.set_highlight(row, col, highlight)
   -- TODO: use custom highlight
@@ -116,15 +126,20 @@ M.move_prev_cursor = function()
 end
 
 -- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?
-M.disable_buf_features = function()
+M.setup_game_buffer = function()
   local bufnr = 0
   M.buf_settings = {
     spell = vim.wo[bufnr].spell,
     hlsearch = vim.api.nvim_get_option("hlsearch"),
     wrap = vim.wo[bufnr].wrap,
     listchars = vim.o.listchars,
+    cursorline_hl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false }),
+    cursorcolumn_hl = vim.api.nvim_get_hl(0, { name = "CursorColumn", link = false }),
   }
   vim.api.nvim_buf_clear_namespace(bufnr, -1, 0, -1)
+
+  vim.api.nvim_buf_set_option(0, "cursorline", true)
+  vim.api.nvim_buf_set_option(0, "cursorcolumn", true)
 
   vim.api.nvim_buf_set_option(bufnr, "spell", false)
   vim.cmd.nohlsearch()
@@ -133,7 +148,7 @@ M.disable_buf_features = function()
   -- TODO: disable code complete
 end
 
-M.enable_buf_features = function()
+M.restore_original_settings = function()
   local bufnr = 0
   vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
 

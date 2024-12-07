@@ -27,7 +27,7 @@ Because you have vim motions, your player can attach and teleport from a distanc
 - [x] collect your corpse
 - [ ] treesitter parser highlighter
 - [x] copy to new buffer on game start
-- [ ] highlight hurt
+- [x] highlight hurt
 - [ ] miss hits
 - [ ] async enemy movements
 - [ ] refactor all the code

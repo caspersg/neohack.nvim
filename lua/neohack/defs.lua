@@ -237,5 +237,6 @@ M.item_highlight = "Directory"
 M.enemy_highlight = "ErrorMsg"
 M.hit_by_highlight = "CurSearch"
 M.hitting_highlight = "Search"
+M.cursor_hit_highlight = { bg = "#8f1122" }
 
 return M

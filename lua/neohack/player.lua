@@ -145,7 +145,8 @@ M.hit_by = function(attacker, target)
   else
     -- TODO: hit player highlight not working
     -- highlight is set, but cursor overrides it
-    buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 150)
+    buffer.highlight_cursor_hit()
+    buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
     print("Hurt by " .. attacker.name .. ". " .. M.show_inventory())
   end
 end

@@ -73,7 +73,7 @@ M.start_game = function()
 
   -- TODO: on buff enter, send cursor to player
 
-  buffer.disable_buf_features()
+  buffer.setup_game_buffer()
   print("Start game " .. player.show_inventory())
 end
 
@@ -82,7 +82,7 @@ function M.end_game()
     vim.api.nvim_clear_autocmds({ buffer = M.game_bufnr, group = AutoCmdGroup })
   end
 
-  buffer.enable_buf_features()
+  buffer.restore_original_settings()
 end
 
 M.tick = function(event)
