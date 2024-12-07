@@ -233,4 +233,9 @@ M.player = "@"
 M.corpse = "X"
 M.floor = " "
 
+M.item_highlight = "Directory"
+M.enemy_highlight = "ErrorMsg"
+M.hit_by_highlight = "CurSearch"
+M.hitting_highlight = "Search"
+
 return M

@@ -80,7 +80,7 @@ M.hit_enemy = function(row, col)
       state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
       print("Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory())
     else
-      buffer.highlight_hit(row, col)
+      buffer.highlight_hit(row, col, defs.hitting_highlight, 300)
       buffer.move_prev_cursor()
       print("Hit " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory())
     end
@@ -92,11 +92,14 @@ end
 ---@param col any
 ---@param terrain any
 M.hit_terrain = function(row, col, terrain)
-  buffer.highlight_hit(row, col)
+  buffer.highlight_hit(row, col, defs.hitting_highlight, 150)
   -- bounce off terrain
   buffer.move_prev_cursor()
   if terrain.damage then
-    M.hit_by(terrain.name, terrain.damage, { row = state.prev_cursor.row, col = state.prev_cursor.col })
+    M.hit_by(
+      { name = terrain.name, damage = terrain.damage, row = row, col = col },
+      { row = state.prev_cursor.row, col = state.prev_cursor.col }
+    )
   else
     print("Bumped a " .. terrain.name .. ". " .. M.show_inventory())
   end
@@ -132,8 +135,8 @@ M.drop_item = function(char)
   return nil
 end
 
-M.hit_by = function(by, damage, target)
-  state.inventory.health = state.inventory.health - damage
+M.hit_by = function(attacker, target)
+  state.inventory.health = state.inventory.health - attacker.damage
   if state.inventory.health <= 0 then
     buffer.replace_char_at(target.row, target.col, defs.corpse)
     print("YOU DIED " .. M.show_inventory())
@@ -142,8 +145,8 @@ M.hit_by = function(by, damage, target)
   else
     -- TODO: hit player highlight not working
     -- highlight is set, but cursor overrides it
-    buffer.highlight_hit(target.row, target.col)
-    print("Hurt by " .. by .. ". " .. M.show_inventory())
+    buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 150)
+    print("Hurt by " .. attacker.name .. ". " .. M.show_inventory())
   end
 end
 

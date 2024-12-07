@@ -29,7 +29,7 @@ end
 
 M.update = function(event)
   -- add new enemies to enemy list
-  for _, value in ipairs(M.find_enemies_in_buffer()) do
+  for _, value in ipairs(M.scan_and_get_enemies()) do
     table.insert(state.enemies, value)
   end
 
@@ -47,19 +47,21 @@ M.update = function(event)
   -- end
 end
 
-M.find_enemies_in_buffer = function()
+M.scan_and_get_enemies = function()
   local enemy_positions = {}
   local lines = buffer.lines
   for row, line in ipairs(lines) do
-    for col = 1, #line do
-      local char = line[col]
+    for col, char in ipairs(line) do
       local enemy_def = defs.enemy_defs[char]
+      local item_def = defs.item_defs[char]
       if enemy_def then
         local foundRow = state.get_enemy(row, col)
         if not foundRow then
           -- keep existing enemy record
           table.insert(enemy_positions, M.new_enemy(enemy_def, row, col))
         end
+      elseif item_def then
+        buffer.set_highlight(row, col, defs.item_highlight)
       end
     end
   end
@@ -108,7 +110,7 @@ M.generate_new_map_sections = function()
 
   -- add generated enemies to enemy list
   if new_section_generated then
-    for _, value in ipairs(M.find_enemies_in_buffer()) do
+    for _, value in ipairs(M.scan_and_get_enemies()) do
       table.insert(state.enemies, value)
     end
   end

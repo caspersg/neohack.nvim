@@ -21,7 +21,7 @@ M.start_game = function()
   M.game_bufnr = buffer.copy_buffer()
   state.init_state()
   buffer.read_buf()
-  state.enemies = map.find_enemies_in_buffer()
+  state.enemies = map.scan_and_get_enemies()
   M.lock_inventory = false
   player.alive = true
 
@@ -34,6 +34,7 @@ M.start_game = function()
       if not M.lock_inventory then
         -- print("tick")
         M.tick(event)
+        map.update(event)
       else
         print("inv_locked")
       end
@@ -107,7 +108,7 @@ local function make_move(mover, move)
     buffer.set_highlight(mover.row, mover.col, nil)
 
     buffer.replace_char_at(move.row, move.col, mover.char)
-    buffer.set_highlight(move.row, move.col, "ErrorMsg")
+    buffer.set_highlight(move.row, move.col, defs.enemy_highlight)
     mover.row = move.row
     mover.col = move.col
   end
@@ -130,7 +131,7 @@ M.move_closer_to = function(index, mover, target)
         -- print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
         if char == defs.player then
           -- hit player
-          player.hit_by(mover.name .. index, mover.damage, target)
+          player.hit_by(mover, target)
           return
         else
           make_move(mover, move)

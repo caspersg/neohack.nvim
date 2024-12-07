@@ -98,14 +98,14 @@ M.set_highlight = function(row, col, highlight)
   end
 end
 
-M.highlight_hit = function(row, col)
-  M.set_highlight(row, col, "CurSearch")
+M.highlight_hit = function(row, col, highlight, timeout)
+  M.set_highlight(row, col, highlight)
   -- TODO: use custom highlight
   -- vim.api.nvim_buf_add_highlight(0, namespace, "NeoHackHit", row, col-1, col)
   -- Remove the virtual text after 500ms
   vim.defer_fn(function()
     vim.api.nvim_buf_clear_namespace(0, namespace, row - 1, row)
-  end, 200)
+  end, timeout)
 end
 
 M.move_prev_cursor = function()
