@@ -244,7 +244,8 @@ M.enemy_defs = {
 }
 
 M.player = "@"
-M.corpse = "X"
+M.player_corpse = "X"
+M.enemy_corpse = "x"
 M.floor = " "
 
 M.item_highlight = "Directory"

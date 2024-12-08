@@ -33,6 +33,7 @@ Insert text to drop items from you inventory, then pick it up to reorder invento
 - [x] highlight hurt
 - [x] miss hits and dodges
 - [x] delete to pickup
+- [x] enemies drop loot
 - [ ] use registers for inventory
 - [ ] async enemy movements
 - [ ] refactor all the code

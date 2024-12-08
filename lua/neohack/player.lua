@@ -6,6 +6,7 @@ local M = {
 }
 
 local defs = require("neohack.defs")
+local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 
@@ -44,13 +45,22 @@ end
 --- collect items from your corpse
 ---@param row any
 ---@param col any
-M.hit_corpse = function(row, col)
+M.hit_player_corpse = function(row, col)
   for _, value in ipairs(state.corpse.items) do
     table.insert(state.inventory.items, value)
   end
   -- delete to pickup
   -- buffer.replace_char_at(row, col, defs.floor)
   print("Got your corpse. " .. M.show_inventory())
+end
+
+M.hit_enemy_corpse = function(row, col)
+  if math.random() < 0.5 then
+    local char = map.pick_random(defs.item_defs)
+    M.hit_item(row, col, defs.item_defs[char])
+  else
+    print("Empty corpse.")
+  end
 end
 
 --- eat health immediately, or pick up item
@@ -84,7 +94,7 @@ M.hit_enemy = function(row, col)
     else
       enemy.health = enemy.health - weapon.damage
       if enemy.health <= 0 then
-        buffer.replace_char_at(row, col, defs.floor)
+        buffer.replace_char_at(row, col, defs.enemy_corpse)
         table.remove(state.enemies, enemy_index)
         state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
         print("Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory())
@@ -165,7 +175,7 @@ M.hit_by = function(attacker, target)
   else
     state.inventory.health = state.inventory.health - attacker.damage
     if state.inventory.health <= 0 then
-      buffer.replace_char_at(target.row, target.col, defs.corpse)
+      buffer.replace_char_at(target.row, target.col, defs.player_corpse)
       print("YOU DIED " .. M.show_inventory())
       M.alive = false
       state.corpse = { row = target.row, col = target.col, items = state.inventory.items }

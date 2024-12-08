@@ -33,7 +33,12 @@ M.handle_changed = function()
     local all_items = true
     for i = 1, #deleted_chars do
       local char = deleted_chars:sub(i, i)
-      if not defs.item_defs[char] and char ~= defs.floor and char ~= defs.corpse then
+      if
+        not defs.item_defs[char]
+        and char ~= defs.floor
+        and char ~= defs.player_corpse
+        and char ~= defs.enemy_corpse
+      then
         all_items = false
       end
     end
@@ -46,8 +51,10 @@ M.handle_changed = function()
       for i = 1, #deleted_chars do
         local char = deleted_chars:sub(i, i)
         local item = defs.item_defs[char]
-        if char == defs.corpse then
-          player.hit_corpse(row, col)
+        if char == defs.player_corpse then
+          player.hit_player_corpse(row, col)
+        elseif char == defs.enemy_corpse then
+          player.hit_enemy_corpse(row, col)
         elseif item then
           player.hit_item(row, col, item)
         end
