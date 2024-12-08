@@ -27,7 +27,7 @@ M.moves_by_distance = function(mover, target)
   return moves_with_distances
 end
 
-M.update = function(event)
+M.update = function()
   -- add new enemies to enemy list
   for _, value in ipairs(M.scan_and_get_enemies()) do
     table.insert(state.enemies, value)

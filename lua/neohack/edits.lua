@@ -25,6 +25,8 @@ M.handle_insert = function()
 end
 
 M.handle_changed = function()
+  -- happens outside the tick
+  -- don't use cached buffer, manipulate the buf directly
   local deleted_chars = vim.fn.getreg('"')
   if #deleted_chars > 0 then
     print("Deleted characters: '" .. deleted_chars .. "'")
@@ -39,18 +41,21 @@ M.handle_changed = function()
       vim.cmd("normal! u")
       print("Can't pickup non items '" .. deleted_chars .. "'")
     else
+      -- local row, col = buffer.get_under_cursor()
+      local row, col = unpack(vim.api.nvim_win_get_cursor(0))
       for i = 1, #deleted_chars do
         local char = deleted_chars:sub(i, i)
-        local row, col = buffer.get_under_cursor()
         local item = defs.item_defs[char]
         if item then
           player.hit_item(row, col, item)
         end
         -- fill in the deleted column
-        buffer.insert_char_at(row, col, defs.floor)
+        -- buffer.insert_char_at(row, col, defs.floor)
       end
-      -- TODO: fix doubling of enemies
-      buffer.write_buf()
+      -- TODO: insert floor and fix doubling of enemies
+      -- local line = vim.api.nvim_get_current_line()
+      -- local new_line = line:sub(1, col) .. string.rep(defs.floor, #deleted_chars) .. line:sub(col + 1)
+      -- vim.api.nvim_set_current_line(new_line)
     end
   end
   vim.fn.setreg('"', "")

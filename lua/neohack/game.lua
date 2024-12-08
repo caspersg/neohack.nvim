@@ -3,7 +3,7 @@
 
 local M = {
   game_bufnr = nil,
-  lock_inventory = false,
+  lock_tick = false,
 }
 
 local defs = require("neohack.defs")
@@ -25,7 +25,7 @@ M.start_game = function()
   local enemies, first_floor = map.scan_and_get_enemies()
   state.enemies = enemies
   buffer.set_cursor(first_floor.row, first_floor.col)
-  M.lock_inventory = false
+  M.lock_tick = false
   player.alive = true
 
   vim.api.nvim_create_autocmd({
@@ -34,11 +34,11 @@ M.start_game = function()
     group = group,
     buffer = 0,
     callback = function(event)
-      if not M.lock_inventory then
+      if not M.lock_tick then
         state.moves = state.moves + 1
         -- print("tick")
         M.tick(event)
-        map.update(event)
+        map.update()
       else
         print("inv_locked")
       end
@@ -52,10 +52,10 @@ M.start_game = function()
     group = group,
     buffer = 0,
     callback = function(event)
-      M.lock_inventory = true
+      M.lock_tick = true
       edits.handle_insert()
-      M.lock_inventory = false
-      map.update(event)
+      M.lock_tick = false
+      map.update()
     end,
   })
 
@@ -66,9 +66,9 @@ M.start_game = function()
     group = group,
     buffer = 0,
     callback = function()
-      -- M.lock_inventory = true
+      -- M.lock_tick = true
       edits.handle_changed()
-      -- M.lock_inventory = false
+      -- M.lock_tick = false
     end,
   })
 
