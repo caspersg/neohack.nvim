@@ -9,9 +9,10 @@ local defs = require("neohack.defs")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
+local message = require("neohack.message")
 
 M.player_move = function(event)
-  -- print("tick " .. vim.inspect(event))
+  -- message.notify("tick " .. vim.inspect(event))
   -- if we're not writing @s then this isn't needed
   -- it removes dropped items too
   -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.floor)
@@ -66,7 +67,7 @@ M.hit_player_corpse = function(row, col)
   end
   -- delete to pickup
   -- buffer.replace_char_at(row, col, defs.floor)
-  print("Got your corpse. " .. M.show_inventory())
+  message.notify("Got your corpse. " .. M.show_inventory())
 end
 
 M.hit_enemy_corpse = function(row, col)
@@ -74,7 +75,7 @@ M.hit_enemy_corpse = function(row, col)
     local char = map.pick_random(defs.item_defs)
     M.hit_item(row, col, defs.item_defs[char])
   else
-    print("Empty corpse.")
+    message.notify("Empty corpse.")
   end
 end
 
@@ -87,10 +88,10 @@ M.hit_item = function(row, col, item)
   -- buffer.replace_char_at(row, col, defs.floor)
   if item.health then
     state.inventory.health = state.inventory.health + item.health
-    print("Ate a " .. item.name .. ". " .. M.show_inventory())
+    message.notify("Ate a " .. item.name .. ". " .. M.show_inventory())
   else
     table.insert(state.inventory.items, 1, item.char)
-    print("Got a " .. item.name .. ". " .. M.show_inventory())
+    message.notify("Got a " .. item.name .. ". " .. M.show_inventory())
   end
 end
 
@@ -105,19 +106,21 @@ M.hit_enemy = function(row, col)
       buffer.move_prev_cursor()
       enemy.hit_highlight = defs.missing_highlight
       -- buffer.highlight_hit(row, col, defs.missing_highlight, 400)
-      print("Missed " .. enemy.name .. ". " .. M.show_inventory())
+      message.notify("Missed " .. enemy.name .. ". " .. M.show_inventory())
     else
       enemy.health = enemy.health - weapon.damage
       if enemy.health <= 0 then
         buffer.replace_char_at(row, col, defs.enemy_corpse)
         table.remove(state.enemies, enemy_index)
         state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
-        print("Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+        message.notify(
+          "Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory()
+        )
       else
         enemy.hit_highlight = defs.hitting_highlight
         -- buffer.highlight_hit(row, col, defs.hitting_highlight, 400)
         buffer.move_prev_cursor()
-        print("Hit " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+        message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
       end
     end
   end
@@ -137,7 +140,7 @@ M.hit_terrain = function(row, col, terrain)
       { row = state.prev_cursor.row, col = state.prev_cursor.col }
     )
   else
-    print("Bumped a " .. terrain.name .. ". " .. M.show_inventory())
+    message.notify("Bumped a " .. terrain.name .. ". " .. M.show_inventory())
   end
 end
 
@@ -169,7 +172,7 @@ M.drop_item = function(char)
   for i = #state.inventory.items, 1, -1 do
     if state.inventory.items[i] == char then
       table.remove(state.inventory.items, i)
-      print("Dropped " .. char .. ". " .. M.show_inventory())
+      message.notify("Dropped " .. char .. ". " .. M.show_inventory())
       return char
     end
   end
@@ -177,7 +180,7 @@ M.drop_item = function(char)
 end
 
 M.dodge = function(mover, target)
-  print("Dodged " .. mover.name .. ". " .. M.show_inventory())
+  message.notify("Dodged " .. mover.name .. ". " .. M.show_inventory())
 end
 
 --- player was hit by something
@@ -191,7 +194,7 @@ M.hit_by = function(attacker, target)
     state.inventory.health = state.inventory.health - attacker.damage
     if state.inventory.health <= 0 then
       buffer.replace_char_at(target.row, target.col, defs.player_corpse)
-      print("YOU DIED " .. M.show_inventory())
+      message.notify("YOU DIED " .. M.show_inventory())
       M.alive = false
       state.corpse = { row = target.row, col = target.col, items = state.inventory.items }
     else
@@ -199,7 +202,7 @@ M.hit_by = function(attacker, target)
       -- highlight is set, but cursor overrides it
       buffer.highlight_cursor(defs.cursor_hit_highlight)
       buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
-      print("Hurt by " .. attacker.name .. ". " .. M.show_inventory())
+      message.notify("Hurt by " .. attacker.name .. ". " .. M.show_inventory())
     end
   end
 end

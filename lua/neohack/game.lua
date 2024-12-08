@@ -7,6 +7,7 @@ local M = {
 }
 
 local defs = require("neohack.defs")
+local message = require("neohack.message")
 local edits = require("neohack.edits")
 local player = require("neohack.player")
 local map = require("neohack.map")
@@ -36,11 +37,11 @@ M.start_game = function()
     callback = function(event)
       if not M.lock_tick then
         state.moves = state.moves + 1
-        -- print("tick")
+        -- message.notify("tick")
         M.tick(event)
         map.update()
       else
-        print("inv_locked")
+        message.notify("inv_locked")
       end
     end,
   })
@@ -73,7 +74,7 @@ M.start_game = function()
   })
 
   buffer.setup_game_buffer()
-  print("Start game " .. player.show_inventory())
+  message.notify("Start game " .. player.show_inventory())
 end
 
 function M.end_game()
@@ -118,16 +119,16 @@ end
 ---@param target any 1 indexed
 M.move_closer_to = function(index, mover, target)
   local moves = map.moves_by_distance(mover, target)
-  -- print("moves " .. vim.inspect(moves))
+  -- message.notify("moves " .. vim.inspect(moves))
   if math.random() < mover.randomness then
     -- randomly do a random move
-    -- print("random move")
+    -- message.notify("random move")
     make_move(mover, moves[math.random(#moves)])
   else
     for move_index, move in ipairs(moves) do
       local char = buffer.get_char_at(move.row, move.col)
       if char then
-        -- print("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
+        -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
         -- invincible for a couple of moves
         if char == defs.player then
           if state.moves < 2 then

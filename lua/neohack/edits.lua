@@ -3,6 +3,7 @@ local M = {}
 local player = require("neohack.player")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
+local message = require("neohack.message")
 
 M.handle_insert = function()
   -- using inventory happens outside the tick
@@ -19,7 +20,7 @@ M.handle_insert = function()
       -- vim.cmd("undo") -- activates cmp
       vim.cmd("normal! u")
       vim.cmd("normal! a") -- stay in insert
-      print("Don't have a " .. char)
+      message.notify("Don't have a " .. char)
     end
   end
 end
@@ -29,7 +30,7 @@ M.handle_changed = function()
   -- don't use cached buffer, manipulate the buf directly
   local deleted_chars = vim.fn.getreg('"')
   if #deleted_chars > 0 then
-    print("Deleted characters: '" .. deleted_chars .. "'")
+    -- message.notify("Deleted characters: '" .. deleted_chars .. "'")
     local all_items = true
     for i = 1, #deleted_chars do
       local char = deleted_chars:sub(i, i)
@@ -39,7 +40,7 @@ M.handle_changed = function()
     end
     if not all_items then
       vim.cmd("normal! u")
-      print("Can't pickup non items '" .. deleted_chars .. "'")
+      message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
       -- local row, col = buffer.get_under_cursor()
       local row, col = unpack(vim.api.nvim_win_get_cursor(0))

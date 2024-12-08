@@ -21,6 +21,8 @@ local M = {
   moves = 0,
 }
 
+local message = require("neohack.message")
+
 --- Initialize the game state
 M.init_state = function()
   M.inventory = {
@@ -42,7 +44,7 @@ end
 M.get_enemy = function(row, col)
   for index, value in ipairs(M.enemies) do
     if value.row == row and value.col == col then
-      -- print("got enemy " .. index .. " " .. vim.inspect(value))
+      -- message.notify("got enemy " .. index .. " " .. vim.inspect(value))
       return index, value
     end
   end

@@ -4,6 +4,7 @@
 local M = {}
 
 local defs = require("neohack.defs")
+local message = require("neohack.message")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 
@@ -70,7 +71,7 @@ M.scan_and_get_enemies = function()
     end
   end
 
-  -- print("found enemies " .. vim.inspect(enemy_positions))
+  -- message.notify("found enemies " .. vim.inspect(enemy_positions))
   return enemy_positions, first_floor or { row = 1, col = 1 }
 end
 
@@ -86,7 +87,7 @@ M.generate_new_map_sections = function()
   local currentCols = #buffer.lines[row]
 
   if (row + range) > currentRows then
-    print("generating")
+    message.notify("generating")
     new_section_generated = true
 
     for i = 1, generateCount do

@@ -7,6 +7,7 @@ local M = {
 }
 
 local defs = require("neohack.defs")
+local message = require("neohack.message")
 local state = require("neohack.state")
 local namespace = vim.api.nvim_create_namespace("NeoHack")
 
@@ -76,7 +77,7 @@ M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
   local char_under_cursor = M.lines[row][col]
-  -- print("on " .. row .. " " .. col .. " " .. char_under_cursor)
+  -- message.notify("on " .. row .. " " .. col .. " " .. char_under_cursor)
   return row, col, char_under_cursor
 end
 
@@ -96,7 +97,7 @@ M.set_highlight = function(row, col, highlight)
   vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
   if highlight then
     vim.defer_fn(function()
-      -- print("hi " .. row .. " " .. col)
+      -- message.notify("hi " .. row .. " " .. col)
       vim.api.nvim_buf_add_highlight(0, namespace, highlight, row - 1, col - 1, col)
     end, 1)
   end
