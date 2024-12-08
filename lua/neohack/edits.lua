@@ -33,7 +33,7 @@ M.handle_changed = function()
     local all_items = true
     for i = 1, #deleted_chars do
       local char = deleted_chars:sub(i, i)
-      if not defs.item_defs[char] and char ~= defs.floor then
+      if not defs.item_defs[char] and char ~= defs.floor and char ~= defs.corpse then
         all_items = false
       end
     end
@@ -46,7 +46,9 @@ M.handle_changed = function()
       for i = 1, #deleted_chars do
         local char = deleted_chars:sub(i, i)
         local item = defs.item_defs[char]
-        if item then
+        if char == defs.corpse then
+          player.hit_corpse(row, col)
+        elseif item then
           player.hit_item(row, col, item)
         end
         -- fill in the deleted column

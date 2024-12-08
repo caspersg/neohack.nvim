@@ -17,7 +17,8 @@ M.player_move = function(event)
 
   local row, col, curr = buffer.get_under_cursor()
   if row == state.corpse.row and col == state.corpse.col then
-    M.hit_corpse(row, col)
+    -- delete to pickup
+    -- M.hit_corpse(row, col)
   elseif defs.item_defs[curr] then
     -- delete to pickup
     -- M.hit_item(row, col, defs.item_defs[curr])
@@ -47,7 +48,8 @@ M.hit_corpse = function(row, col)
   for _, value in ipairs(state.corpse.items) do
     table.insert(state.inventory.items, value)
   end
-  buffer.replace_char_at(row, col, defs.floor)
+  -- delete to pickup
+  -- buffer.replace_char_at(row, col, defs.floor)
   print("Got your corpse. " .. M.show_inventory())
 end
 
