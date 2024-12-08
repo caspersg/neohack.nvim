@@ -4,7 +4,7 @@ Roguelike game built inside neovim
 Move your cursor to move your player.
 Because you have vim motions, your player can attack and teleport from a distance.
 Move to an enemy to attack it.
-Move to an item to pick it up.
+Delete items to pick them up.
 Inventory is used left to right for each attack.
 Insert text to drop items from you inventory, then pick it up to reorder inventory.
 
@@ -32,7 +32,8 @@ Insert text to drop items from you inventory, then pick it up to reorder invento
 - [x] copy to new buffer on game start
 - [x] highlight hurt
 - [x] miss hits and dodges
-- [ ] delete to pickup
+- [x] delete to pickup
+- [ ] use registers for inventory
 - [ ] async enemy movements
 - [ ] refactor all the code
 - [ ] show visible map and hide unexplored sections

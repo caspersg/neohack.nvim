@@ -7,6 +7,7 @@ local M = {
 }
 
 local defs = require("neohack.defs")
+local edits = require("neohack.edits")
 local player = require("neohack.player")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
@@ -52,23 +53,7 @@ M.start_game = function()
     buffer = 0,
     callback = function(event)
       M.lock_inventory = true
-      -- using inventory happens outside the tick
-      -- don't use cached buffer, manipulate the buf directly
-      local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-      local line = vim.api.nvim_get_current_line()
-      local char = line:sub(col, col)
-      if char ~= defs.floor then
-        local dropped = player.drop_item(char)
-        if not dropped then
-          -- not in inventory so overwrite it
-          -- so force undo the entire change
-          -- vim.api.nvim_input("<Esc>u") ends up eating the item
-          -- vim.cmd("undo") -- activates cmp
-          vim.cmd("normal! u")
-          vim.cmd("normal! a") -- stay in insert
-          print("Don't have a " .. char)
-        end
-      end
+      edits.handle_insert()
       M.lock_inventory = false
       map.update(event)
     end,
@@ -81,22 +66,9 @@ M.start_game = function()
     group = group,
     buffer = 0,
     callback = function()
-      local deleted_chars = vim.fn.getreg('"')
-      print("Deleted characters: " .. deleted_chars)
-      if #deleted_chars > 1 then
-        vim.cmd("normal! u")
-        print("Can't pickup" .. deleted_chars)
-      elseif #deleted_chars == 1 then
-        local row, col = buffer.get_under_cursor()
-        local item = defs.item_defs[deleted_chars]
-        if item then
-          player.hit_item(row, col, item)
-        end
-        -- fill in the deleted column
-        buffer.insert_char_at(row, col, defs.floor)
-        buffer.write_buf()
-      end
-      vim.fn.setreg('"', "")
+      -- M.lock_inventory = true
+      edits.handle_changed()
+      -- M.lock_inventory = false
     end,
   })
 
