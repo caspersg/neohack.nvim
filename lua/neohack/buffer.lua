@@ -22,6 +22,8 @@ end
 ---apply the callback to move to the next frame
 ---@param callback function
 M.tick = function(callback)
+  print("buffer tick")
+
   M.read_buf()
 
   callback()

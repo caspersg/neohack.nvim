@@ -7,6 +7,7 @@ local M = {
 }
 
 local defs = require("neohack.defs")
+local diff = require("neohack.diff")
 local edits = require("neohack.edits")
 local player = require("neohack.player")
 local map = require("neohack.map")
@@ -37,8 +38,12 @@ M.start_game = function()
       if not M.lock_tick then
         state.moves = state.moves + 1
         -- print("tick")
+        print("before tick")
+        diff.detect_changes()
         M.tick(event)
-        map.update()
+        -- map.update()
+        print("after tick")
+        diff.detect_changes()
       else
         print("inv_locked")
       end
@@ -53,9 +58,9 @@ M.start_game = function()
     buffer = 0,
     callback = function(event)
       M.lock_tick = true
-      edits.handle_insert()
+      -- edits.handle_insert()
       M.lock_tick = false
-      map.update()
+      -- map.update()
     end,
   })
 
@@ -67,8 +72,9 @@ M.start_game = function()
     buffer = 0,
     callback = function()
       -- M.lock_tick = true
-      edits.handle_changed()
+      -- edits.handle_changed()
       -- M.lock_tick = false
+      -- diff.detect_changes()
     end,
   })
 
@@ -96,7 +102,7 @@ M.tick = function(event)
     end
     -- end, 10)
     -- TODO: add back
-    map.generate_new_map_sections()
+    -- map.generate_new_map_sections()
   end)
 end
 
