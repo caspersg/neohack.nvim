@@ -74,7 +74,31 @@ M.start_game = function()
     end,
   })
 
-  -- TODO: on buff enter, send cursor to player
+  vim.fn.setreg('"', "")
+  vim.api.nvim_create_autocmd({
+    "TextChanged",
+  }, {
+    group = group,
+    buffer = 0,
+    callback = function()
+      local deleted_chars = vim.fn.getreg('"')
+      print("Deleted characters: " .. deleted_chars)
+      if #deleted_chars > 1 then
+        vim.cmd("normal! u")
+        print("Can't pickup" .. deleted_chars)
+      elseif #deleted_chars == 1 then
+        local row, col = buffer.get_under_cursor()
+        local item = defs.item_defs[deleted_chars]
+        if item then
+          player.hit_item(row, col, item)
+        end
+        -- fill in the deleted column
+        buffer.insert_char_at(row, col, defs.floor)
+        buffer.write_buf()
+      end
+      vim.fn.setreg('"', "")
+    end,
+  })
 
   buffer.setup_game_buffer()
   print("Start game " .. player.show_inventory())

@@ -32,6 +32,7 @@ Insert text to drop items from you inventory, then pick it up to reorder invento
 - [x] copy to new buffer on game start
 - [x] highlight hurt
 - [x] miss hits and dodges
+- [ ] delete to pickup
 - [ ] async enemy movements
 - [ ] refactor all the code
 - [ ] show visible map and hide unexplored sections

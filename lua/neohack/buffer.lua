@@ -88,6 +88,10 @@ M.replace_char_at = function(row, col, new_char)
   M.lines[row][col] = new_char
 end
 
+M.insert_char_at = function(row, col, new_char)
+  table.insert(M.lines[row], col, new_char)
+end
+
 M.set_highlight = function(row, col, highlight)
   vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
   if highlight then

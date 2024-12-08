@@ -19,7 +19,8 @@ M.player_move = function(event)
   if row == state.corpse.row and col == state.corpse.col then
     M.hit_corpse(row, col)
   elseif defs.item_defs[curr] then
-    M.hit_item(row, col, defs.item_defs[curr])
+    -- delete to pickup
+    -- M.hit_item(row, col, defs.item_defs[curr])
   elseif defs.enemy_defs[curr] then
     M.hit_enemy(row, col)
   elseif defs.terrain_defs[curr] then
@@ -55,13 +56,13 @@ end
 ---@param col any
 ---@param item any
 M.hit_item = function(row, col, item)
+  -- delete to pickup
+  -- buffer.replace_char_at(row, col, defs.floor)
   if item.health then
     state.inventory.health = state.inventory.health + item.health
-    buffer.replace_char_at(row, col, defs.floor)
     print("Ate a " .. item.name .. ". " .. M.show_inventory())
   else
     table.insert(state.inventory.items, 1, item.char)
-    buffer.replace_char_at(row, col, defs.floor)
     print("Got a " .. item.name .. ". " .. M.show_inventory())
   end
 end
