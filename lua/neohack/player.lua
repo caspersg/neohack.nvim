@@ -42,6 +42,21 @@ M.player_move = function(event)
   -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.player)
 end
 
+M.can_pickup = function(char)
+  return not defs.item_defs[char] and char ~= defs.floor and char ~= defs.player_corpse and char ~= defs.enemy_corpse
+end
+
+M.pickup = function(row, col, char)
+  local item = defs.item_defs[char]
+  if char == defs.player_corpse then
+    M.hit_player_corpse(row, col)
+  elseif char == defs.enemy_corpse then
+    M.hit_enemy_corpse(row, col)
+  elseif item then
+    M.hit_item(row, col, item)
+  end
+end
+
 --- collect items from your corpse
 ---@param row any
 ---@param col any
