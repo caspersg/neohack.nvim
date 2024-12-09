@@ -5,6 +5,7 @@ local M = {}
 
 local game = require("neohack.game")
 local message = require("neohack.message")
+local actions = require("neohack.actions")
 
 M.start_game = function()
   game.start_game()
@@ -21,6 +22,7 @@ M.setup = function(opts)
   -- vim.cmd("hi NeoHackHit ctermbg=Red guibg=Red")
   -- vim.api.nvim_set_hl(vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", { fg = "Red", bg = "Black" })
 
+  actions.leader_key = "g"
   message.notify_func = print
   -- message.notify_func = function(s)
   --   vim.notify(s, vim.log.levels.INFO)

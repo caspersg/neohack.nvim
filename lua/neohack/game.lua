@@ -15,6 +15,7 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local AutoCmdGroup = "NeoHackGameTick"
 local group = vim.api.nvim_create_augroup(AutoCmdGroup, { clear = true })
+local actions = require("neohack.actions")
 
 M.start_game = function()
   if M.game_bufnr then
@@ -73,7 +74,8 @@ M.start_game = function()
     end,
   })
 
-  buffer.setup_game_buffer()
+  local bufnr = buffer.setup_game_buffer()
+  actions.setup(bufnr)
   message.notify("Start game " .. player.show_inventory())
 end
 
