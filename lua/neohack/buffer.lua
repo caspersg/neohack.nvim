@@ -128,8 +128,10 @@ M.set_cursor = function(row, col)
 end
 
 M.move_prev_cursor = function()
-  -- TODO: show the bouncing effect
+  -- TODO: show the bouncing effect using smear-cursor
+  -- vim.defer_fn(function()
   M.set_cursor(state.prev_cursor.row, state.prev_cursor.col)
+  -- end, 10)
 end
 
 -- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?
@@ -153,6 +155,9 @@ M.setup_game_buffer = function()
   vim.cmd("set nowrap")
   vim.o.listchars = ""
   -- TODO: disable code complete
+
+  require("smear_cursor").setup({ cursor_color = "#178f11", normal_bg = "#282828" })
+  -- require("smear_cursor").setup({ cursor_color = "#ff8800", stiffness = 0.9, trailing_stiffness = 0.1, trailing_exponent = 1, gamma = 1, volume_reduction_exponent = -0.1, })
 end
 
 M.restore_original_settings = function()
@@ -172,6 +177,7 @@ M.restore_original_settings = function()
     end
     vim.o.listchars = M.buf_settings.listchars
   end
+  require("smear_cursor").toggle() -- off by default
 end
 
 return M
