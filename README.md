@@ -28,19 +28,36 @@ Insert text to drop items from you inventory, then pick it up to reorder invento
 - [x] unknown letters are terrain
 - [x] health items
 - [x] collect your corpse
+    - [ ] drop full inventory chars
 - [ ] treesitter parser highlighter
 - [x] copy to new buffer on game start
 - [x] highlight hurt
 - [x] miss hits and dodges
 - [x] delete to pickup
+    - [ ] insert floor on delete
 - [x] enemies drop loot
 - [ ] use registers for inventory
+- [ ] nerd font chars
+- [ ] animate cursor
+- [ ] figure out how to disable on change event listener
+- [ ] stats in status line
 - [ ] async enemy movements
 - [ ] refactor all the code
 - [ ] show visible map and hide unexplored sections
+- [ ] hand as reusable item
+- [ ] wearable items
+- [ ] actions
+    - [ ] show inventory
+    - [ ] show stats
+    - [ ] eat and consumable items from inventory
+    - [ ] configurable action leader
+    - [ ] use which-key to show actions and inventory
+- [ ] item and enemy generation from dictionary
+- [ ] item and enemy variations with different colours
 - [ ] map generation
     - [x] generate random map progressively
     - [ ] have some structure to generated maps
+    - [ ] new buffer for down
 - [ ] performance
     - [x] write buffer once per tick
     - [x] store map as 2D array
