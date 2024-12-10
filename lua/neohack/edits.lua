@@ -18,7 +18,10 @@ M.handle_insert = function()
       -- so force undo the entire change
       -- vim.api.nvim_input("<Esc>u") ends up eating the item
       -- vim.cmd("undo") -- activates cmp
+      -- TODO: fix disappearing items when last one not in inventory
       vim.cmd("normal! u")
+      -- local backspace_key = vim.api.nvim_replace_termcodes("<BS>", true, false, true)
+      -- vim.api.nvim_feedkeys(backspace_key, "i", true)
       vim.cmd("normal! a") -- stay in insert
       message.notify("Don't have a " .. char)
     end
