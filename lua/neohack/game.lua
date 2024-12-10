@@ -3,7 +3,6 @@
 
 local M = {
   game_bufnr = nil,
-  lock_tick = false,
 }
 
 local defs = require("neohack.defs")
@@ -27,59 +26,71 @@ M.start_game = function()
   local enemies, first_floor = map.scan_and_get_enemies()
   state.enemies = enemies
   buffer.set_cursor(first_floor.row, first_floor.col)
-  M.lock_tick = false
   player.alive = true
-
-  vim.api.nvim_create_autocmd({
-    "CursorMoved",
-  }, {
-    group = group,
-    buffer = 0,
-    callback = function(event)
-      if not M.lock_tick then
-        state.moves = state.moves + 1
-        -- message.notify("tick")
-        M.tick(event)
-        map.update()
-      else
-        message.notify("inv_locked")
-      end
-    end,
-  })
-
-  vim.api.nvim_create_autocmd({
-    -- "TextChanged",
-    "TextChangedI",
-  }, {
-    group = group,
-    buffer = 0,
-    callback = function(event)
-      M.lock_tick = true
-      edits.handle_insert()
-      M.lock_tick = false
-      map.update()
-    end,
-  })
-
   vim.fn.setreg('"', "")
-  vim.api.nvim_create_autocmd({
-    "TextChanged",
-  }, {
-    group = group,
-    buffer = 0,
-    callback = function()
-      -- M.lock_tick = true
-      edits.handle_changed()
-      -- M.lock_tick = false
-    end,
-  })
+
+  M.add_handlers()
 
   local bufnr = buffer.setup_game_buffer()
   actions.setup(bufnr)
   message.notify("Start game " .. player.show_inventory())
 end
 
-function M.end_game()
+M.add_handlers = function()
+  M.add_moved_handlers()
+  M.add_insert_handlers()
+  M.add_change_handlers()
+end
+
+M.remove_handlers = function()
+  vim.api.nvim_clear_autocmds({ group = AutoCmdGroup })
+end
+
+M.add_moved_handlers = function()
+  vim.api.nvim_create_autocmd({
+    "CursorMoved",
+  }, {
+    group = group,
+    buffer = 0,
+    callback = function(event)
+      -- message.notify("tick")
+      M.remove_handlers()
+      state.moves = state.moves + 1
+      M.tick(event)
+      map.update()
+      M.add_handlers()
+    end,
+  })
+end
+
+M.add_insert_handlers = function()
+  vim.api.nvim_create_autocmd({
+    "TextChangedI",
+  }, {
+    group = group,
+    buffer = 0,
+    callback = function()
+      -- message.notify("insert")
+      edits.handle_insert()
+      map.update()
+    end,
+  })
+end
+
+M.add_change_handlers = function()
+  vim.api.nvim_create_autocmd({
+    "TextChanged",
+  }, {
+    group = group,
+    buffer = 0,
+    callback = function()
+      -- message.notify("changed")
+      edits.handle_changed()
+    end,
+  })
+end
+
+M.end_game = function()
   if M.game_bufnr then
     vim.api.nvim_clear_autocmds({ buffer = M.game_bufnr, group = AutoCmdGroup })
   end
