@@ -26,6 +26,9 @@ M.handle_insert = function()
       message.notify("Don't have a " .. char)
     end
   end
+
+  -- only allow insertion of one char at a time for now
+  vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<ESC>", true, false, true), "i", true)
 end
 
 M.handle_changed = function()
