@@ -18,11 +18,14 @@ M.start_game = function()
   if M.game_bufnr then
     M.end_game()
   end
+
   buffer.handle_moved = M.handle_moved
   buffer.handle_insert = M.handle_insert
   buffer.handle_changed = M.handle_changed
   M.game_bufnr = buffer.copy_buffer()
+  message.open()
   state.init_state()
+
   buffer.read_buf()
   local enemies, first_floor = map.scan_and_get_enemies()
   state.enemies = enemies

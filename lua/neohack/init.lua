@@ -23,7 +23,8 @@ M.setup = function(opts)
   -- vim.api.nvim_set_hl(vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", { fg = "Red", bg = "Black" })
 
   actions.leader_key = "g"
-  message.notify_func = print
+  -- message.notify_func = print
+  message.notify_func = message.send_to_message_buf
   -- message.notify_func = function(s)
   --   vim.notify(s, vim.log.levels.INFO)
   -- end

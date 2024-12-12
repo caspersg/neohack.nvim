@@ -41,6 +41,7 @@ Insert text to drop items from you inventory, then pick it up to reorder invento
 - [ ] animate cursor
 - [ ] figure out how to disable on change event listener
 - [ ] stats in status line
+- [x] messages in split
 - [ ] async enemy movements
 - [ ] refactor all the code
 - [ ] show visible map and hide unexplored sections
