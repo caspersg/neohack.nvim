@@ -52,21 +52,21 @@ M.scan_and_get_enemies = function()
   local first_floor = nil
   local enemy_positions = {}
   local lines = buffer.lines
-  for row, line in ipairs(lines) do
-    for col, char in ipairs(line) do
-      if char == defs.floor and not first_floor then
-        first_floor = { row = row, col = col }
+  for row_index, line in ipairs(lines) do
+    for col_index, col in ipairs(line) do
+      if col.char == defs.floor and not first_floor then
+        first_floor = { row = row_index, col = col_index }
       end
-      local enemy_def = defs.enemy_defs[char]
-      local item_def = defs.item_defs[char]
+      local enemy_def = defs.enemy_defs[col.char]
+      local item_def = defs.item_defs[col.char]
       if enemy_def then
-        local foundRow = state.get_enemy(row, col)
+        local foundRow = state.get_enemy(row_index, col_index)
         if not foundRow then
           -- keep existing enemy record
-          table.insert(enemy_positions, M.new_enemy(enemy_def, row, col))
+          table.insert(enemy_positions, M.new_enemy(enemy_def, row_index, col_index))
         end
       elseif item_def then
-        buffer.set_highlight(row, col, defs.item_highlight)
+        buffer.set_highlight(row_index, col_index, defs.item_highlight)
       end
     end
   end
@@ -93,7 +93,7 @@ M.generate_new_map_sections = function()
     for i = 1, generateCount do
       local newLine = {}
       for j = 1, currentCols do
-        table.insert(newLine, M.pick_random_char())
+        table.insert(newLine, { char = M.pick_random_char(), visible = true })
       end
       table.insert(buffer.lines, newLine)
     end
@@ -108,7 +108,7 @@ M.generate_new_map_sections = function()
         table.insert(newCols, M.pick_random_char())
       end
       for index, newCol in ipairs(newCols) do
-        table.insert(buffer.lines[i], newCol)
+        table.insert(buffer.lines[i], { char = newCol, visible = true })
       end
     end
   end

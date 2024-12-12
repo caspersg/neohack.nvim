@@ -48,6 +48,7 @@ M.add_insert_handlers = function()
     buffer = 0,
     callback = function()
       M.handle_insert()
+      M.write_buf()
     end,
   })
 end
@@ -79,7 +80,8 @@ end
 ---apply the callback to move to the next frame
 ---@param callback function
 M.tick = function(callback)
-  M.read_buf()
+  -- can't read into buf, as it overwrites hidden state
+  -- M.read_buf()
 
   callback()
 
@@ -92,7 +94,7 @@ M.read_buf = function()
   for index, value in ipairs(lines) do
     local result = {}
     for i = 1, #value do
-      result[i] = value:sub(i, i)
+      result[i] = { char = value:sub(i, i), visible = true }
     end
     M.lines[index] = result
   end
@@ -100,8 +102,12 @@ end
 
 M.write_buf = function()
   local lines = {}
-  for index, value in ipairs(M.lines) do
-    lines[index] = table.concat(value)
+  for row_index, row in ipairs(M.lines) do
+    local value = {}
+    for _, col in ipairs(row) do
+      table.insert(value, col.char)
+    end
+    lines[row_index] = table.concat(value)
   end
   vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
 end
@@ -115,7 +121,10 @@ M.get_char_at = function(row, col)
   if not line then
     return nil
   end
-  local char = line[col]
+  if not line[col] then
+    return nil
+  end
+  local char = line[col].char
   local cursorRow, cursorCol = unpack(vim.api.nvim_win_get_cursor(0))
   cursorCol = cursorCol + 1
   if row == cursorRow and col == cursorCol then
@@ -132,7 +141,7 @@ end
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
-  local char_under_cursor = M.lines[row][col]
+  local char_under_cursor = M.lines[row][col].char
   -- message.notify("on " .. row .. " " .. col .. " " .. char_under_cursor)
   return row, col, char_under_cursor
 end
@@ -142,11 +151,11 @@ end
 ---@param col integer 1 indexed
 ---@param new_char string single char
 M.replace_char_at = function(row, col, new_char)
-  M.lines[row][col] = new_char
+  M.lines[row][col].char = new_char
 end
 
 M.insert_char_at = function(row, col, new_char)
-  table.insert(M.lines[row], col, new_char)
+  table.insert(M.lines[row], col, { char = new_char, visible = true })
 end
 
 M.set_highlight = function(row, col, highlight)
