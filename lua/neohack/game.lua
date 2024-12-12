@@ -62,15 +62,13 @@ M.add_moved_handlers = function()
 end
 
 M.add_insert_handlers = function()
-  vim.api.nvim_create_autocmd({
-    "TextChangedI",
-  }, {
+  vim.api.nvim_create_autocmd("InsertCharPre", {
     group = group,
     buffer = 0,
     callback = function()
-      -- message.notify("insert")
-      edits.handle_insert()
-      map.update()
+      local char = vim.api.nvim_get_vvar("char")
+      edits.handle_insert(char)
+      -- map.update()
     end,
   })
 end
