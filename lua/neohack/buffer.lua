@@ -4,12 +4,66 @@
 local M = {
   lines = {},
   buf_settings = nil,
+  handle_moved = nil,
+  handle_insert = nil,
+  handle_changed = nil,
+  AutoCmdGroup = "NeoHackGameTick",
 }
 
 local defs = require("neohack.defs")
 local message = require("neohack.message")
 local state = require("neohack.state")
 local namespace = vim.api.nvim_create_namespace("NeoHack")
+local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
+
+M.add_handlers = function()
+  M.add_moved_handlers()
+  M.add_insert_handlers()
+  M.add_change_handlers()
+end
+
+M.remove_handlers = function()
+  vim.api.nvim_clear_autocmds({ group = M.AutoCmdGroup })
+end
+
+M.add_moved_handlers = function()
+  vim.api.nvim_create_autocmd({
+    "CursorMoved",
+  }, {
+    group = group,
+    buffer = 0,
+    callback = function()
+      M.remove_handlers()
+      M.handle_moved()
+      M.add_handlers()
+    end,
+  })
+end
+
+M.add_insert_handlers = function()
+  vim.api.nvim_create_autocmd("InsertCharPre", {
+    group = group,
+    buffer = 0,
+    callback = function()
+      M.handle_insert()
+    end,
+  })
+end
+
+M.add_change_handlers = function()
+  vim.api.nvim_create_autocmd({
+    "TextChanged",
+  }, {
+    group = group,
+    buffer = 0,
+    callback = function()
+      M.remove_handlers()
+      M.handle_changed()
+      -- M.write_buf()
+      M.add_handlers()
+    end,
+  })
+end
 
 M.copy_buffer = function()
   local current_bufnr = vim.api.nvim_get_current_buf()

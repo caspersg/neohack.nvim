@@ -50,6 +50,7 @@ M.handle_changed = function()
       vim.cmd("normal! u")
       message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
+      -- TODO: find a way to insert floor into the next frame
       -- local row, col = buffer.get_under_cursor()
       local row, col = unpack(vim.api.nvim_win_get_cursor(0))
       for i = 1, #deleted_chars do
@@ -59,11 +60,9 @@ M.handle_changed = function()
         -- buffer.insert_char_at(row, col, defs.floor)
       end
       -- TODO: insert floor and fix doubling of enemies
-      vim.schedule(function()
-        local line = vim.api.nvim_get_current_line()
-        local new_line = line:sub(1, col) .. string.rep(defs.floor, #deleted_chars) .. line:sub(col + 1)
-        vim.api.nvim_set_current_line(new_line)
-      end)
+      local line = vim.api.nvim_get_current_line()
+      local new_line = line:sub(1, col) .. string.rep(defs.floor, #deleted_chars) .. line:sub(col + 1)
+      vim.api.nvim_set_current_line(new_line)
     end
   end
   vim.fn.setreg('"', "")

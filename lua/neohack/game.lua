@@ -12,14 +12,15 @@ local player = require("neohack.player")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local AutoCmdGroup = "NeoHackGameTick"
-local group = vim.api.nvim_create_augroup(AutoCmdGroup, { clear = true })
 local actions = require("neohack.actions")
 
 M.start_game = function()
   if M.game_bufnr then
     M.end_game()
   end
+  buffer.handle_moved = M.handle_moved
+  buffer.handle_insert = M.handle_insert
+  buffer.handle_changed = M.handle_changed
   M.game_bufnr = buffer.copy_buffer()
   state.init_state()
   buffer.read_buf()
@@ -29,66 +30,34 @@ M.start_game = function()
   player.alive = true
   vim.fn.setreg('"', "")
 
-  M.add_handlers()
+  buffer.add_handlers()
 
   local bufnr = buffer.setup_game_buffer()
   actions.setup(bufnr)
   message.notify("Start game " .. player.show_inventory())
 end
 
-M.add_handlers = function()
-  M.add_moved_handlers()
-  M.add_insert_handlers()
-  M.add_change_handlers()
+M.handle_moved = function()
+  -- message.notify("tick")
+  state.moves = state.moves + 1
+  M.tick()
+  map.update()
 end
 
-M.remove_handlers = function()
-  vim.api.nvim_clear_autocmds({ group = AutoCmdGroup })
+M.handle_insert = function()
+  local char = vim.api.nvim_get_vvar("char")
+  edits.handle_insert(char)
+  -- map.update()
 end
 
-M.add_moved_handlers = function()
-  vim.api.nvim_create_autocmd({
-    "CursorMoved",
-  }, {
-    group = group,
-    buffer = 0,
-    callback = function(event)
-      -- message.notify("tick")
-      state.moves = state.moves + 1
-      M.tick(event)
-      map.update()
-    end,
-  })
-end
-
-M.add_insert_handlers = function()
-  vim.api.nvim_create_autocmd("InsertCharPre", {
-    group = group,
-    buffer = 0,
-    callback = function()
-      local char = vim.api.nvim_get_vvar("char")
-      edits.handle_insert(char)
-      -- map.update()
-    end,
-  })
-end
-
-M.add_change_handlers = function()
-  vim.api.nvim_create_autocmd({
-    "TextChanged",
-  }, {
-    group = group,
-    buffer = 0,
-    callback = function()
-      -- message.notify("changed")
-      edits.handle_changed()
-    end,
-  })
+M.handle_changed = function()
+  -- message.notify("changed")
+  edits.handle_changed()
 end
 
 M.end_game = function()
   if M.game_bufnr then
-    vim.api.nvim_clear_autocmds({ buffer = M.game_bufnr, group = AutoCmdGroup })
+    buffer.remove_handlers()
   end
 
   buffer.restore_original_settings()
