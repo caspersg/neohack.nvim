@@ -53,12 +53,10 @@ M.add_moved_handlers = function()
     group = group,
     buffer = 0,
     callback = function(event)
-      -- M.remove_handlers()
-      message.notify("tick")
+      -- message.notify("tick")
       state.moves = state.moves + 1
       M.tick(event)
       map.update()
-      -- M.add_handlers()
     end,
   })
 end
@@ -70,11 +68,9 @@ M.add_insert_handlers = function()
     group = group,
     buffer = 0,
     callback = function()
-      -- M.remove_handlers()
-      message.notify("insert")
+      -- message.notify("insert")
       edits.handle_insert()
       map.update()
-      -- M.add_handlers()
     end,
   })
 end
@@ -86,10 +82,8 @@ M.add_change_handlers = function()
     group = group,
     buffer = 0,
     callback = function()
-      -- M.remove_handlers()
-      message.notify("changed")
+      -- message.notify("changed")
       edits.handle_changed()
-      -- M.add_handlers()
     end,
   })
 end
