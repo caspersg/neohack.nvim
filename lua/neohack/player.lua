@@ -11,6 +11,10 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local message = require("neohack.message")
 
+M.is_dead = function()
+  return not M.alive or state.inventory.health <= 0
+end
+
 M.player_move = function(event)
   -- message.notify("tick " .. vim.inspect(event))
   -- if we're not writing @s then this isn't needed
@@ -193,10 +197,11 @@ M.hit_by = function(attacker, target)
   else
     state.inventory.health = state.inventory.health - attacker.damage
     if state.inventory.health <= 0 then
-      buffer.replace_char_at(target.row, target.col, defs.player_corpse)
-      message.notify("YOU DIED " .. M.show_inventory())
+      -- TODO: fix not ending game when we die
       M.alive = false
+      message.notify("YOU DIED " .. M.show_inventory())
       state.corpse = { row = target.row, col = target.col, items = state.inventory.items }
+      buffer.replace_char_at(target.row, target.col, defs.player_corpse)
     else
       -- TODO: hit player highlight not working
       -- highlight is set, but cursor overrides it

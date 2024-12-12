@@ -17,9 +17,11 @@ local namespace = vim.api.nvim_create_namespace("NeoHack")
 local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
 
 M.add_handlers = function()
-  M.add_moved_handlers()
-  M.add_insert_handlers()
-  M.add_change_handlers()
+  if M.handle_moved and M.handle_insert and M.handle_changed then
+    M.add_moved_handlers()
+    M.add_insert_handlers()
+    M.add_change_handlers()
+  end
 end
 
 M.remove_handlers = function()

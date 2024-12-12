@@ -39,28 +39,37 @@ end
 
 M.handle_moved = function()
   -- message.notify("tick")
+  if player.is_dead() then
+    M.end_game()
+  end
   state.moves = state.moves + 1
   M.tick()
   map.update()
 end
 
 M.handle_insert = function()
+  if player.is_dead() then
+    M.end_game()
+  end
   local char = vim.api.nvim_get_vvar("char")
   edits.handle_insert(char)
   -- map.update()
 end
 
 M.handle_changed = function()
+  if player.is_dead() then
+    M.end_game()
+  end
   -- message.notify("changed")
   edits.handle_changed()
 end
 
 M.end_game = function()
-  if M.game_bufnr then
-    buffer.remove_handlers()
-  end
-
+  buffer.remove_handlers()
   buffer.restore_original_settings()
+  buffer.handle_move = nil
+  buffer.handle_insert = nil
+  buffer.handle_changed = nil
 end
 
 M.tick = function(event)
@@ -70,7 +79,7 @@ M.tick = function(event)
     -- FIXME: enemy moves trigger a tick
     -- vim.defer_fn(function()
     M.enemy_move(event)
-    if not player.alive then
+    if player.is_dead() then
       M.end_game()
     end
     -- end, 10)
