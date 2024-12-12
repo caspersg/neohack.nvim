@@ -25,7 +25,7 @@ M.player_move = function(event)
   if row == state.corpse.row and col == state.corpse.col then
     -- delete to pickup
     -- M.hit_corpse(row, col)
-  elseif defs.item_defs[curr] then
+  elseif defs.item_defs[curr] or curr == defs.enemy_corpse then
     -- delete to pickup
     -- M.hit_item(row, col, defs.item_defs[curr])
   elseif defs.enemy_defs[curr] then
