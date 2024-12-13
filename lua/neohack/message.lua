@@ -4,12 +4,10 @@ local M = {
 }
 
 M.open = function()
-  if not M.message_buf then
-    vim.cmd("10 split")
-    vim.cmd("enew")
-    M.message_buf = vim.api.nvim_get_current_buf()
-    vim.api.nvim_command("wincmd p")
-  end
+  vim.cmd("10 split")
+  vim.cmd("enew")
+  M.message_buf = vim.api.nvim_get_current_buf()
+  vim.api.nvim_command("wincmd p")
 end
 
 M.notify = function(message)
