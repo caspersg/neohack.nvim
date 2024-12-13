@@ -140,19 +140,25 @@ M.write_buf = function()
   vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
 end
 
+M.get_thing_at = function(row, col)
+  local line = M.lines[row]
+  if not line then
+    return nil
+  end
+  return line[col]
+end
+
 ---get the character at a position
 ---@param row integer 1 indexed
 ---@param col integer 1 indexed
 ---@return string|nil single char
 M.get_char_at = function(row, col)
-  local line = M.lines[row]
-  if not line then
+  local thing = M.get_thing_at(row, col)
+  if not thing then
     return nil
   end
-  if not line[col] then
-    return nil
-  end
-  local char = line[col].char
+  local char = thing.char
+  -- TODO: do we need to return player here?
   local cursorRow, cursorCol = unpack(vim.api.nvim_win_get_cursor(0))
   cursorCol = cursorCol + 1
   if row == cursorRow and col == cursorCol then
@@ -178,9 +184,9 @@ end
 --- replace the char
 ---@param row integer 1 indexed
 ---@param col integer 1 indexed
----@param new_char string single char
-M.replace_char_at = function(row, col, new_char)
-  M.lines[row][col].char = new_char
+---@param thing any the item or enemy or whatever
+M.replace_char_at = function(row, col, thing)
+  M.lines[row][col] = thing
 end
 
 M.insert_char_at = function(row, col, new_char)

@@ -64,10 +64,10 @@ M.handle_changed = function()
       -- local row, col = unpack(vim.api.nvim_win_get_cursor(0))
       for i = startCol, endCol do
         local char = line:sub(i, i)
-        player.pickup(row, i, char)
+        player.pickup(char)
         -- fill in the deleted column in the next frame
         -- message.notify("replace pickup " .. i)
-        buffer.replace_char_at(row, i, defs.floor)
+        buffer.replace_char_at(row, i, { char = defs.floor })
       end
       -- in the real buffer too, otherwise it only updates on the next tick
       local new_line = line:sub(1, startCol) .. string.rep(defs.floor, #deleted_chars) .. line:sub(endCol or #line)

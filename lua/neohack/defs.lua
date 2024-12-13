@@ -306,6 +306,10 @@ M.get_thing = function(char)
 end
 
 M.to_pos = function(char)
+  local enemy = M.enemy_defs[char]
+  if enemy then
+    return M.new_enemy(enemy)
+  end
   local thing = M.get_thing(char)
   local block_vision = false
   if thing then
@@ -316,6 +320,18 @@ M.to_pos = function(char)
     visible = true,
     block_vision = block_vision,
   }
+end
+
+M.new_enemy = function(enemy_def, row, col)
+  local enemy = {}
+  for k, v in pairs(enemy_def) do
+    enemy[k] = v
+  end
+  enemy.row = row
+  enemy.col = col
+  enemy.hit_highlight = nil
+  enemy.visible = true
+  return enemy
 end
 
 return M
