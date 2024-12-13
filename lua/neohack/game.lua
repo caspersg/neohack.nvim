@@ -47,7 +47,6 @@ M.handle_moved = function()
   end
   state.moves = state.moves + 1
   M.tick()
-  map.update()
 end
 
 M.handle_insert = function()
@@ -68,26 +67,27 @@ M.handle_changed = function()
 end
 
 M.end_game = function()
+  map.all_visible()
   buffer.remove_handlers()
-  buffer.restore_original_settings()
   buffer.handle_move = nil
   buffer.handle_insert = nil
   buffer.handle_changed = nil
+  buffer.restore_original_settings()
 end
 
 M.tick = function(event)
   -- vim.api.nvim_buf_add_highlight(0, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
   buffer.tick(function()
     player.player_move(event)
-    -- FIXME: enemy moves trigger a tick
-    -- vim.defer_fn(function()
+
     M.enemy_move(event)
     if player.is_dead() then
       M.end_game()
     end
-    -- end, 10)
-    -- TODO: add back
+
     map.generate_new_map_sections()
+    map.update()
+    map.show_visible()
   end)
 end
 

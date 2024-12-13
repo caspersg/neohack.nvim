@@ -58,21 +58,51 @@ M.scan_and_get_enemies = function()
         first_floor = { row = row_index, col = col_index }
       end
       local enemy_def = defs.enemy_defs[col.char]
-      local item_def = defs.item_defs[col.char]
       if enemy_def then
         local foundRow = state.get_enemy(row_index, col_index)
         if not foundRow then
           -- keep existing enemy record
           table.insert(enemy_positions, M.new_enemy(enemy_def, row_index, col_index))
         end
-      elseif item_def then
-        buffer.set_highlight(row_index, col_index, defs.item_highlight)
       end
     end
   end
 
   -- message.notify("found enemies " .. vim.inspect(enemy_positions))
   return enemy_positions, first_floor or { row = 1, col = 1 }
+end
+
+M.show_visible = function()
+  local row, col = buffer.get_under_cursor()
+  local lines = buffer.lines
+  for row_index, line in ipairs(lines) do
+    for col_index, char in ipairs(line) do
+      if M.manhattan_distance(row_index, col_index, row, col) > 6 then
+        char.visible = false
+        buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
+      else
+        char.visible = true
+
+        local enemy_def = defs.enemy_defs[char.char]
+        local item_def = defs.item_defs[char.char]
+        if item_def then
+          buffer.set_highlight(row_index, col_index, defs.item_highlight)
+        elseif enemy_def then
+          buffer.set_highlight(row_index, col_index, defs.enemy_highlight)
+        end
+      end
+    end
+  end
+end
+
+M.all_visible = function()
+  local lines = buffer.lines
+  for _, line in ipairs(lines) do
+    for _, char in ipairs(line) do
+      char.visible = true
+    end
+  end
+  buffer.write_buf()
 end
 
 M.generate_new_map_sections = function()

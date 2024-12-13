@@ -7,11 +7,7 @@ local message = require("neohack.message")
 
 M.handle_insert = function(char)
   -- using inventory happens outside the tick
-  -- don't use cached buffer, manipulate the buf directly
-  -- local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-  -- local line = vim.api.nvim_get_current_line()
-  -- local char = line:sub(col, col)
-  message.notify("handle_insert '" .. char .. "'")
+  -- message.notify("handle_insert '" .. char .. "'")
 
   local row, col = buffer.get_under_cursor()
   if char ~= defs.floor then
@@ -42,7 +38,7 @@ M.handle_changed = function()
   -- don't use cached buffer, manipulate the buf directly
   -- otherwise changed event gets triggered
   local deleted_chars = vim.fn.getreg('"')
-  message.notify("handle_changed '" .. deleted_chars .. "'")
+  -- message.notify("handle_changed '" .. deleted_chars .. "'")
   -- this could be deleted chars, or changed chars after an insert
 
   if #deleted_chars > 0 then

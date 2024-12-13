@@ -217,8 +217,8 @@ M.enemy_defs = {
     randomness = 0.0,
     damage = 1,
   },
-  ["."] = {
-    char = ".",
+  ["*"] = {
+    char = "*",
     name = "ball",
     health = 2,
     moves = M.moves.diag,
@@ -247,7 +247,9 @@ M.player = "@"
 M.player_corpse = "X"
 M.enemy_corpse = "x"
 M.floor = " "
+M.not_visible = "."
 
+M.hidden_highlight = "LineNr"
 M.item_highlight = "Directory"
 M.enemy_highlight = "ErrorMsg"
 M.hit_by_highlight = "CurSearch"

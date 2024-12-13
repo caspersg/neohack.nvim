@@ -113,7 +113,11 @@ M.write_buf = function()
   for row_index, row in ipairs(M.lines) do
     local value = {}
     for _, col in ipairs(row) do
-      table.insert(value, col.char)
+      if col.visible then
+        table.insert(value, col.char)
+      else
+        table.insert(value, defs.not_visible)
+      end
     end
     lines[row_index] = table.concat(value)
   end
