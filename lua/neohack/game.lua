@@ -98,16 +98,19 @@ end
 local function make_move(mover, move)
   local char = buffer.get_char_at(move.row, move.col)
   if char == defs.floor and move.row > 0 and move.col > 0 then
-    message.notify("making move " .. vim.inspect(mover) .. " " .. vim.inspect(move))
+    -- message.notify("making move " .. vim.inspect(mover) .. " " .. vim.inspect(move))
     buffer.replace_char_at(mover.row, mover.col, { char = defs.floor })
     buffer.set_highlight(mover.row, mover.col, nil)
 
     buffer.replace_char_at(move.row, move.col, mover)
-    buffer.set_highlight(move.row, move.col, defs.enemy_highlight)
+    -- TODO: without this it leaves a hit to the enemy location
+    if move.visible then
+      buffer.set_highlight(move.row, move.col, defs.enemy_highlight)
+    end
     mover.row = move.row
     mover.col = move.col
   else
-    message.notify("can't move to " .. vim.inspect(mover) .. " " .. vim.inspect(move))
+    -- message.notify("can't move to " .. vim.inspect(mover) .. " " .. vim.inspect(move))
   end
 end
 
@@ -149,7 +152,7 @@ M.enemy_move = function()
   local finalRow, finalCol = buffer.get_under_cursor()
   -- move enemies
   local enemies = map.scan_buf()
-  message.notify("enemies " .. vim.inspect(enemies))
+  -- message.notify("enemies " .. vim.inspect(enemies))
   for _, enemy in ipairs(enemies) do
     M.move_closer_to(enemy, { row = finalRow, col = finalCol })
     if enemy.hit_highlight then

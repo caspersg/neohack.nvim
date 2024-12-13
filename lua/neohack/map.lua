@@ -109,6 +109,7 @@ M.show_visible_line_of_sight = function(view_distance)
         or M.manhattan_distance(row_index, col_index, player_row, player_col) > view_distance
       then
         char.visible = false
+        buffer.set_highlight(row_index, col_index, nil)
         buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
       else
         char.visible = true
@@ -147,7 +148,7 @@ M.generate_new_map_sections = function(view_distance)
   local currentCols = #buffer.lines[row]
 
   if (row + range) > currentRows then
-    message.notify("generating")
+    -- message.notify("generating")
     new_section_generated = true
 
     for i = 1, generateCount do
