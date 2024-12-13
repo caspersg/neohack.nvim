@@ -7,6 +7,7 @@ Move to an enemy to attack it.
 Delete items to pick them up.
 Inventory is used left to right for each attack.
 Insert text to drop items from you inventory, then pick it up to reorder inventory.
+Yank to search.
 
 ## TODO
 - [x] track cursor movement
@@ -44,11 +45,13 @@ Insert text to drop items from you inventory, then pick it up to reorder invento
 - [x] messages in split
 - [ ] async enemy movements
 - [ ] refactor all the code
-- [ ] show visible map and hide unexplored sections
+- [x] show visible map and hide unexplored sections
+    - [x] distance
+    - [x] line of sight
 - [ ] hand as reusable item
 - [ ] wearable items
 - [ ] actions
-    - [ ] show inventory
+    - [x] show inventory
     - [ ] show stats
     - [ ] eat and consumable items from inventory
     - [ ] configurable action leader
