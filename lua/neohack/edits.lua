@@ -77,4 +77,32 @@ M.handle_changed = function()
   vim.fn.setreg('"', "")
 end
 
+M.handle_yanked = function()
+  local yanked_chars = vim.fn.getreg('"')
+  -- message.notify("handle_yanked '" .. yanked_chars .. "'")
+
+  local seen = {}
+  for i = 1, #yanked_chars do
+    local char = yanked_chars:sub(i, i)
+    local item_def = defs.item_defs[char]
+    local enemy_def = defs.enemy_defs[char]
+    local terrain_def = defs.terrain_defs[char]
+    if item_def then
+      table.insert(seen, { type = "item", name = item_def.name, char = char })
+    elseif enemy_def then
+      table.insert(seen, { type = "enemy", name = enemy_def.name, char = char })
+    elseif terrain_def then
+      table.insert(seen, { type = "terrain", name = terrain_def.name, char = char })
+    end
+  end
+  local msg = {}
+  for _, item in ipairs(seen) do
+    table.insert(msg, "a " .. item.name)
+  end
+  message.notify("Seen " .. table.concat(msg, ","))
+
+  -- this blocks the change from seeing
+  -- vim.fn.setreg('"', "")
+end
+
 return M

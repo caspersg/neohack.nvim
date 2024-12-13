@@ -22,6 +22,7 @@ M.start_game = function()
   buffer.handle_moved = M.handle_moved
   buffer.handle_insert = M.handle_insert
   buffer.handle_changed = M.handle_changed
+  buffer.handle_yanked = M.handle_yanked
   M.game_bufnr = buffer.copy_buffer()
   message.open()
   state.init_state()
@@ -66,12 +67,18 @@ M.handle_changed = function()
   edits.handle_changed()
 end
 
+M.handle_yanked = function()
+  -- message.notify("yanked")
+  edits.handle_yanked()
+end
+
 M.end_game = function()
   map.all_visible()
   buffer.remove_handlers()
   buffer.handle_move = nil
   buffer.handle_insert = nil
   buffer.handle_changed = nil
+  buffer.handle_yanked = nil
   buffer.restore_original_settings()
 end
 

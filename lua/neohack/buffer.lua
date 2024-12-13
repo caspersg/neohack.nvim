@@ -7,6 +7,7 @@ local M = {
   handle_moved = nil,
   handle_insert = nil,
   handle_changed = nil,
+  handle_yanked = nil,
   AutoCmdGroup = "NeoHackGameTick",
 }
 
@@ -17,10 +18,11 @@ local namespace = vim.api.nvim_create_namespace("NeoHack")
 local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
 
 M.add_handlers = function()
-  if M.handle_moved and M.handle_insert and M.handle_changed then
+  if M.handle_moved and M.handle_insert and M.handle_changed and M.handle_yanked then
     M.add_moved_handlers()
     M.add_insert_handlers()
     M.add_change_handlers()
+    M.add_yank_handlers()
   end
 end
 
@@ -72,6 +74,20 @@ M.add_change_handlers = function()
       --     M.add_handlers()
       --   end)
       -- end)
+    end,
+  })
+end
+
+M.add_yank_handlers = function()
+  vim.api.nvim_create_autocmd({
+    "TextYankPost",
+  }, {
+    group = group,
+    buffer = 0,
+    callback = function()
+      M.remove_handlers()
+      M.handle_yanked()
+      M.add_handlers()
     end,
   })
 end
