@@ -130,7 +130,12 @@ M.terrain_defs = {
   ["_"] = {
     char = "_",
     name = "stick",
-    damage = 1,
+    damage = 0,
+  },
+  ["-"] = {
+    char = "-",
+    name = "railing",
+    damage = 0,
   },
   o = {
     char = "o",
@@ -224,14 +229,6 @@ M.enemy_defs = {
     moves = M.moves.diag,
     randomness = 0.5,
     damage = 0,
-  },
-  ["-"] = {
-    char = "-",
-    name = "laser",
-    health = 1,
-    moves = M.moves.right,
-    randomness = 0.0,
-    damage = 2,
   },
   A = {
     char = "A",

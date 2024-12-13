@@ -153,6 +153,7 @@ end
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
+  -- TODO: deal with empty lines
   local char_under_cursor = M.lines[row][col].char
   -- message.notify("on " .. row .. " " .. col .. " " .. char_under_cursor)
   return row, col, char_under_cursor
