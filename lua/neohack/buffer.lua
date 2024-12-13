@@ -194,7 +194,6 @@ M.insert_char_at = function(row, col, new_char)
 end
 
 M.set_highlight = function(row, col, highlight)
-  vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
   if highlight then
     vim.defer_fn(function()
       -- message.notify("hi " .. row .. " " .. col)

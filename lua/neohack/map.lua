@@ -105,12 +105,12 @@ M.show_visible_line_of_sight = function(view_distance)
   for row_index, line in ipairs(lines) do
     for col_index, char in ipairs(line) do
       if
-        not M.is_visible_line_of_sight(player_row, player_col, row_index, col_index, lines)
-        or M.manhattan_distance(row_index, col_index, player_row, player_col) > view_distance
+        M.manhattan_distance(row_index, col_index, player_row, player_col) > view_distance
+        or not M.is_visible_line_of_sight(player_row, player_col, row_index, col_index, lines)
       then
         char.visible = false
-        buffer.set_highlight(row_index, col_index, nil)
-        buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
+        -- setting highlights individually for non visible chars hurts performance a lot
+        -- buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
       else
         char.visible = true
 
