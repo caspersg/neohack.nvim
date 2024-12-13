@@ -17,7 +17,9 @@ end
 local function split_string_into_lines(s)
   local lines = {}
   for line in s:gmatch("([^\n]*)\n?") do
-    table.insert(lines, line)
+    if line ~= "\n" and #line > 0 then
+      table.insert(lines, line)
+    end
   end
   return lines
 end
