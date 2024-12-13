@@ -15,10 +15,6 @@ local state = require("neohack.state")
 local actions = require("neohack.actions")
 
 M.start_game = function()
-  if M.game_bufnr then
-    M.end_game()
-  end
-
   buffer.handle_moved = M.handle_moved
   buffer.handle_insert = M.handle_insert
   buffer.handle_changed = M.handle_changed
