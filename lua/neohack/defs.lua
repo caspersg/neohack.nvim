@@ -255,4 +255,26 @@ M.missing_highlight = "Question"
 M.cursor_hit_highlight = { bg = "#8f1122" }
 M.cursor_dodge_highlight = { bg = "#8f5d11" }
 
+M.pick_random = function(def)
+  local keys = {}
+  for key in pairs(def) do
+    table.insert(keys, key)
+  end
+  local random_key = keys[math.random(1, #keys)]
+  local char = def[random_key].char
+  return char
+end
+
+M.pick_random_char = function()
+  local char = M.floor
+  if math.random() < 0.1 then
+    char = M.pick_random(M.terrain_defs)
+  elseif math.random() < 0.03 then
+    char = M.pick_random(M.item_defs)
+  elseif math.random() < 0.01 then
+    char = M.pick_random(M.enemy_defs)
+  end
+  return char
+end
+
 return M

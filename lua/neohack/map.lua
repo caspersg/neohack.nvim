@@ -7,6 +7,7 @@ local defs = require("neohack.defs")
 local message = require("neohack.message")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
+local player = require("neohack.player")
 
 M.manhattan_distance = function(r1, c1, r2, c2)
   return math.abs(r1 - r2) + math.abs(c1 - c2)
@@ -72,12 +73,61 @@ M.scan_and_get_enemies = function()
   return enemy_positions, first_floor or { row = 1, col = 1 }
 end
 
-M.show_visible = function()
-  local row, col = buffer.get_under_cursor()
+--- Returns true if there is a line of sight between the player and the target
+--- Using Bresenham's line algorithm
+---@param row any
+---@param col any
+---@param target_row any
+---@param target_col any
+---@param lines any
+---@return boolean
+M.is_visible_line_of_sight = function(row, col, target_row, target_col, lines)
+  -- distance
+  local dx = math.abs(target_col - col)
+  local dy = math.abs(target_row - row)
+  -- direction
+  local sx = col < target_col and 1 or -1
+  local sy = row < target_row and 1 or -1
+  -- error term
+  local err = dx - dy
+
+  -- TODO: don't block if an item on the same as player
+  while true do
+    if row == target_row and col == target_col then
+      -- direct line of sight visible
+      return true
+    elseif
+      lines[row]
+      and lines[row][col]
+      -- TODO: add block_vision
+      -- and lines[player_row][player_col].block_vision
+      and lines[row][col].char ~= defs.floor
+    then
+      -- hidden
+      return false
+    end
+    -- keep looking
+    local e2 = 2 * err
+    if e2 > -dy then
+      err = err - dy
+      col = col + sx
+    end
+    if e2 < dx then
+      err = err + dx
+      row = row + sy
+    end
+  end
+end
+
+M.show_visible_line_of_sight = function()
+  local player_row, player_col = buffer.get_under_cursor()
   local lines = buffer.lines
   for row_index, line in ipairs(lines) do
     for col_index, char in ipairs(line) do
-      if M.manhattan_distance(row_index, col_index, row, col) > 6 then
+      if
+        not M.is_visible_line_of_sight(player_row, player_col, row_index, col_index, lines)
+        or M.manhattan_distance(row_index, col_index, player_row, player_col) > player.view_distance
+      then
         char.visible = false
         buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
       else
@@ -123,7 +173,7 @@ M.generate_new_map_sections = function()
     for i = 1, generateCount do
       local newLine = {}
       for j = 1, currentCols do
-        table.insert(newLine, { char = M.pick_random_char(), visible = true })
+        table.insert(newLine, { char = defs.pick_random_char(), visible = true })
       end
       table.insert(buffer.lines, newLine)
     end
@@ -135,7 +185,7 @@ M.generate_new_map_sections = function()
     for i = 1, line_count do
       local newCols = {}
       for j = 1, generateCount do
-        table.insert(newCols, M.pick_random_char())
+        table.insert(newCols, defs.pick_random_char())
       end
       for index, newCol in ipairs(newCols) do
         table.insert(buffer.lines[i], { char = newCol, visible = true })
@@ -151,28 +201,6 @@ M.generate_new_map_sections = function()
   end
 
   return new_section_generated
-end
-
-M.pick_random = function(def)
-  local keys = {}
-  for key in pairs(def) do
-    table.insert(keys, key)
-  end
-  local random_key = keys[math.random(1, #keys)]
-  local char = def[random_key].char
-  return char
-end
-
-M.pick_random_char = function()
-  local char = defs.floor
-  if math.random() < 0.1 then
-    char = M.pick_random(defs.terrain_defs)
-  elseif math.random() < 0.03 then
-    char = M.pick_random(defs.item_defs)
-  elseif math.random() < 0.01 then
-    char = M.pick_random(defs.enemy_defs)
-  end
-  return char
 end
 
 M.new_enemy = function(enemy_def, row, col)

@@ -94,7 +94,7 @@ M.tick = function(event)
 
     map.generate_new_map_sections()
     map.update()
-    map.show_visible()
+    map.show_visible_line_of_sight()
   end)
 end
 

@@ -3,10 +3,10 @@
 
 local M = {
   alive = true,
+  view_distance = 10,
 }
 
 local defs = require("neohack.defs")
-local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local message = require("neohack.message")
@@ -76,7 +76,7 @@ end
 
 M.hit_enemy_corpse = function(row, col)
   if math.random() < 0.5 then
-    local char = map.pick_random(defs.item_defs)
+    local char = defs.pick_random(defs.item_defs)
     M.hit_item(row, col, defs.item_defs[char])
   else
     message.notify("Empty corpse.")
