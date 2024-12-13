@@ -1,0 +1,159 @@
+--- map stuff
+---
+
+local M = {}
+
+local defs = require("neohack.defs")
+local message = require("neohack.message")
+local buffer = require("neohack.buffer")
+local state = require("neohack.state")
+
+M.manhattan_distance = function(r1, c1, r2, c2)
+  return math.abs(r1 - r2) + math.abs(c1 - c2)
+end
+
+---comment
+---@param mover any 1 indexed
+---@param target any 1 indexed
+---@return table sorted moves sorted by closest
+M.moves_by_distance = function(mover, target)
+  local moves_with_distances = {}
+  for index, move in pairs(mover.moves(mover)) do
+    local distance = M.manhattan_distance(move.row, move.col, target.row, target.col)
+    table.insert(moves_with_distances, { dir = move.dir, row = move.row, col = move.col, dist = distance })
+  end
+  table.sort(moves_with_distances, function(a, b)
+    return a.dist < b.dist
+  end)
+  return moves_with_distances
+end
+
+M.update = function()
+  -- add new enemies to enemy list
+  for _, value in ipairs(M.scan_and_get_enemies()) do
+    table.insert(state.enemies, value)
+  end
+
+  -- TODO: do we need to mark the player?
+  -- remove extra @s
+  -- local cRow, cCol = buffer.get_under_cursor()
+  -- local lines = buffer.lines
+  -- for row, line in ipairs(lines) do
+  --   for col = 1, #line do
+  --     local char = line:sub(col, col)
+  --     if char == defs.player and (cRow ~= row or cCol ~= col) then
+  --       buffer.replace_char_at(row, col, defs.floor)
+  --     end
+  --   end
+  -- end
+end
+
+M.scan_and_get_enemies = function()
+  local first_floor = nil
+  local enemy_positions = {}
+  local lines = buffer.lines
+  for row, line in ipairs(lines) do
+    for col, char in ipairs(line) do
+      if char == defs.floor and not first_floor then
+        first_floor = { row = row, col = col }
+      end
+      local enemy_def = defs.enemy_defs[char]
+      local item_def = defs.item_defs[char]
+      if enemy_def then
+        local foundRow = state.get_enemy(row, col)
+        if not foundRow then
+          -- keep existing enemy record
+          table.insert(enemy_positions, M.new_enemy(enemy_def, row, col))
+        end
+      elseif item_def then
+        buffer.set_highlight(row, col, defs.item_highlight)
+      end
+    end
+  end
+
+  -- message.notify("found enemies " .. vim.inspect(enemy_positions))
+  return enemy_positions, first_floor or { row = 1, col = 1 }
+end
+
+M.generate_new_map_sections = function()
+  local row, col, curr = buffer.get_under_cursor()
+  local new_section_generated = false
+
+  -- Define the range within which to generate new map sections
+  local range = 2
+  local generateCount = 1
+
+  local currentRows = #buffer.lines
+  local currentCols = #buffer.lines[row]
+
+  if (row + range) > currentRows then
+    message.notify("generating")
+    new_section_generated = true
+
+    for i = 1, generateCount do
+      local newLine = {}
+      for j = 1, currentCols do
+        table.insert(newLine, M.pick_random_char())
+      end
+      table.insert(buffer.lines, newLine)
+    end
+  end
+
+  if (col + range) > currentCols then
+    new_section_generated = true
+    local line_count = #buffer.lines
+    for i = 1, line_count do
+      local newCols = {}
+      for j = 1, generateCount do
+        table.insert(newCols, M.pick_random_char())
+      end
+      for index, newCol in ipairs(newCols) do
+        table.insert(buffer.lines[i], newCol)
+      end
+    end
+  end
+
+  -- add generated enemies to enemy list
+  if new_section_generated then
+    for _, value in ipairs(M.scan_and_get_enemies()) do
+      table.insert(state.enemies, value)
+    end
+  end
+
+  return new_section_generated
+end
+
+M.pick_random = function(def)
+  local keys = {}
+  for key in pairs(def) do
+    table.insert(keys, key)
+  end
+  local random_key = keys[math.random(1, #keys)]
+  local char = def[random_key].char
+  return char
+end
+
+M.pick_random_char = function()
+  local char = defs.floor
+  if math.random() < 0.1 then
+    char = M.pick_random(defs.terrain_defs)
+  elseif math.random() < 0.03 then
+    char = M.pick_random(defs.item_defs)
+  elseif math.random() < 0.01 then
+    char = M.pick_random(defs.enemy_defs)
+  end
+  return char
+end
+
+M.new_enemy = function(enemy_def, row, col)
+  local enemy = {}
+  for k, v in pairs(enemy_def) do
+    enemy[k] = v
+  end
+  enemy.row = row
+  enemy.col = col
+  enemy.hit_highlight = nil
+  return enemy
+end
+
+return M

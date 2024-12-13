@@ -1,0 +1,259 @@
+--- the definitions of the game pieces and movements
+---
+
+local M = {}
+
+-- movements
+M.moves = {
+  four = function(mover)
+    return {
+      { dir = "up", row = mover.row - 1, col = mover.col },
+      { dir = "down", row = mover.row + 1, col = mover.col },
+      { dir = "left", row = mover.row, col = mover.col - 1 },
+      { dir = "right", row = mover.row, col = mover.col + 1 },
+      { dir = "stay", row = mover.row, col = mover.col },
+    }
+  end,
+  eight = function(mover)
+    return {
+      { dir = "up", row = mover.row - 1, col = mover.col },
+      { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
+      { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
+      { dir = "down", row = mover.row + 1, col = mover.col },
+      { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
+      { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
+      { dir = "left", row = mover.row, col = mover.col - 1 },
+      { dir = "right", row = mover.row, col = mover.col + 1 },
+      -- { dir = "stay", row = mover.row, col = mover.col },
+    }
+  end,
+  jump = function(mover)
+    return {
+      { dir = "up", row = mover.row - 2, col = mover.col },
+      { dir = "down", row = mover.row + 2, col = mover.col },
+      { dir = "left", row = mover.row, col = mover.col - 2 },
+      { dir = "right", row = mover.row, col = mover.col + 2 },
+      { dir = "stay", row = mover.row, col = mover.col },
+    }
+  end,
+  diag = function(mover)
+    return {
+      { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
+      { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
+      { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
+      { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
+    }
+  end,
+  sideways = function(mover)
+    return {
+      { dir = "left", row = mover.row, col = mover.col - 1 },
+      { dir = "right", row = mover.row, col = mover.col + 1 },
+    }
+  end,
+  vert = function(mover)
+    return {
+      { dir = "up", row = mover.row - 1, col = mover.col },
+      { dir = "down", row = mover.row + 1, col = mover.col },
+    }
+  end,
+  left = function(mover)
+    return {
+      { dir = "left", row = mover.row, col = mover.col - 1 },
+    }
+  end,
+  right = function(mover)
+    return {
+      { dir = "right", row = mover.row, col = mover.col + 1 },
+    }
+  end,
+}
+
+M.dodge_rate = 0.3
+
+M.slap = {
+  name = "slap",
+  damage = 1,
+  hit_rate = 0.5,
+}
+
+M.item_defs = {
+  ["$"] = {
+    char = "$",
+    name = "coin",
+    damage = 1,
+    hit_rate = 0.6,
+  },
+  p = {
+    char = "p",
+    name = "pork sword",
+    damage = 3,
+    hit_rate = 0.69,
+  },
+  u = {
+    char = "u",
+    name = "magnet",
+    damage = 1,
+    hit_rate = 0.7,
+  },
+  ["!"] = {
+    char = "!",
+    name = "long sword",
+    damage = 5,
+    hit_rate = 0.8,
+  },
+  l = {
+    char = "l",
+    name = "wooden leg",
+    damage = 3,
+    hit_rate = 0.6,
+  },
+  ["+"] = {
+    char = "+",
+    name = "plus",
+    damage = 0,
+    hit_rate = 0.5,
+    health = 1,
+  },
+}
+
+M.terrain_defs = {
+  ["#"] = {
+    char = "#",
+    name = "wall",
+    damage = 0,
+  },
+  ["|"] = {
+    char = "|",
+    name = "pole",
+    damage = 0,
+  },
+  ["_"] = {
+    char = "_",
+    name = "stick",
+    damage = 1,
+  },
+  o = {
+    char = "o",
+    name = "small hole",
+    damage = 1,
+  },
+  ["0"] = {
+    char = "0",
+    name = "snake pit",
+    damage = 3,
+  },
+}
+
+M.enemy_defs = {
+  s = {
+    char = "s",
+    name = "snake",
+    health = 3,
+    moves = M.moves.four,
+    randomness = 0.3,
+    damage = 1,
+  },
+  r = {
+    char = "r",
+    name = "rat",
+    health = 1,
+    moves = M.moves.eight,
+    randomness = 0.8,
+    damage = 1,
+  },
+  g = {
+    char = "g",
+    name = "goblin",
+    health = 8,
+    moves = M.moves.four,
+    randomness = 0.2,
+    damage = 2,
+  },
+  f = {
+    char = "f",
+    name = "frog",
+    health = 1,
+    moves = M.moves.jump,
+    randomness = 0.4,
+    damage = 1,
+  },
+  b = {
+    char = "b",
+    name = "bat",
+    health = 2,
+    moves = M.moves.diag,
+    randomness = 0.9,
+    damage = 1,
+  },
+  ["="] = {
+    char = "=",
+    name = "haunted log",
+    health = 1,
+    moves = M.moves.sideways,
+    randomness = 0.0,
+    damage = 1,
+  },
+  ["("] = {
+    char = "(",
+    name = "boom",
+    health = 1,
+    moves = M.moves.left,
+    randomness = 0.0,
+    damage = 1,
+  },
+  [")"] = {
+    char = ")",
+    name = "boom",
+    health = 2,
+    moves = M.moves.right,
+    randomness = 0.0,
+    damage = 1,
+  },
+  ['"'] = {
+    char = '"',
+    name = "spikes",
+    health = 2,
+    moves = M.moves.vert,
+    randomness = 0.0,
+    damage = 1,
+  },
+  ["."] = {
+    char = ".",
+    name = "ball",
+    health = 2,
+    moves = M.moves.diag,
+    randomness = 0.5,
+    damage = 0,
+  },
+  ["-"] = {
+    char = "-",
+    name = "laser",
+    health = 1,
+    moves = M.moves.right,
+    randomness = 0.0,
+    damage = 2,
+  },
+  A = {
+    char = "A",
+    name = "cheese wizzard",
+    health = 11,
+    moves = M.moves.diag,
+    randomness = 0.9,
+    damage = 3,
+  },
+}
+
+M.player = "@"
+M.player_corpse = "X"
+M.enemy_corpse = "x"
+M.floor = " "
+
+M.item_highlight = "Directory"
+M.enemy_highlight = "ErrorMsg"
+M.hit_by_highlight = "CurSearch"
+M.hitting_highlight = "Search"
+M.missing_highlight = "Question"
+M.cursor_hit_highlight = { bg = "#8f1122" }
+M.cursor_dodge_highlight = { bg = "#8f5d11" }
+
+return M

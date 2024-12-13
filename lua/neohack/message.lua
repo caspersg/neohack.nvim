@@ -1,0 +1,31 @@
+local M = {
+  notify_func = nil,
+  message_buf = nil,
+}
+
+M.open = function()
+  if not M.message_buf then
+    vim.cmd("10 split")
+    vim.cmd("enew")
+    M.message_buf = vim.api.nvim_get_current_buf()
+    vim.api.nvim_command("wincmd p")
+  end
+end
+
+M.notify = function(message)
+  M.notify_func(message)
+end
+
+M.send_to_message_buf = function(message)
+  vim.schedule(function()
+    vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, { message })
+    local win_ids = vim.fn.win_findbuf(M.message_buf)
+    if #win_ids > 0 then
+      local win_id = win_ids[1]
+      local line_count = vim.api.nvim_buf_line_count(M.message_buf)
+      vim.api.nvim_win_set_cursor(win_id, { line_count, 0 })
+    end
+  end)
+end
+
+return M
