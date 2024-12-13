@@ -48,7 +48,9 @@ M.add_insert_handlers = function()
     buffer = 0,
     callback = function()
       M.handle_insert()
-      M.write_buf()
+      vim.schedule(function()
+        M.write_buf()
+      end)
     end,
   })
 end
@@ -62,8 +64,14 @@ M.add_change_handlers = function()
     callback = function()
       M.remove_handlers()
       M.handle_changed()
-      -- M.write_buf()
       M.add_handlers()
+      -- causes recursive calls
+      -- vim.schedule(function()
+      --   M.write_buf()
+      --   vim.schedule(function()
+      --     M.add_handlers()
+      --   end)
+      -- end)
     end,
   })
 end
