@@ -36,9 +36,6 @@ M.handle_changed = function()
   -- happens outside the tick
   -- don't use cached buffer, manipulate the buf directly
   -- otherwise changed event gets triggered
-  -- TODO: insert floor and fix doubling of enemies
-  -- TODO: find a way to insert floor into the next frame
-  -- TODO: fix bumping into terrain on pickup
   local deleted_chars = vim.fn.getreg('"')
   if #deleted_chars > 0 then
     -- message.notify("Deleted characters: '" .. deleted_chars .. "'")
@@ -58,12 +55,14 @@ M.handle_changed = function()
       for i = 1, #deleted_chars do
         local char = deleted_chars:sub(i, i)
         player.pickup(row, col, char)
-        -- fill in the deleted column
-        buffer.replace_char_at(row, col, defs.floor)
+        -- fill in the deleted column in the next frame
+        -- message.notify("replace pickup " .. col + i - 1)
+        buffer.replace_char_at(row, col + i - 1, defs.floor)
       end
-      -- local line = vim.api.nvim_get_current_line()
-      -- local new_line = line:sub(1, col) .. string.rep(defs.floor, #deleted_chars) .. line:sub(col + 1)
-      -- vim.api.nvim_set_current_line(new_line)
+      -- in the real buffer too, otherwise it only updates on the next tick
+      local line = vim.api.nvim_get_current_line()
+      local new_line = line:sub(1, col) .. string.rep(defs.floor, #deleted_chars) .. line:sub(col + #deleted_chars - 1)
+      vim.api.nvim_set_current_line(new_line)
     end
   end
   vim.fn.setreg('"', "")
