@@ -14,9 +14,17 @@ M.notify = function(message)
   M.notify_func(message)
 end
 
+local function split_string_into_lines(s)
+  local lines = {}
+  for line in s:gmatch("([^\n]*)\n?") do
+    table.insert(lines, line)
+  end
+  return lines
+end
+
 M.send_to_message_buf = function(message)
   vim.schedule(function()
-    vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, { message })
+    vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, split_string_into_lines(message))
     local win_ids = vim.fn.win_findbuf(M.message_buf)
     if #win_ids > 0 then
       local win_id = win_ids[1]

@@ -59,7 +59,7 @@ M.handle_changed = function()
       message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
       -- deleted not always under cursor
-      -- TODO: handle changes on one line
+      -- handles changes on one line
       -- TODO: handle changes on multiple lines
       local line = vim.api.nvim_get_current_line()
       local startCol, endCol = line:find(deleted_chars, 1, true)
@@ -74,7 +74,6 @@ M.handle_changed = function()
         buffer.replace_char_at(row, i, defs.floor)
       end
       -- in the real buffer too, otherwise it only updates on the next tick
-      -- local line = vim.api.nvim_get_current_line()
       local new_line = line:sub(1, startCol) .. string.rep(defs.floor, #deleted_chars) .. line:sub(endCol or #line)
       vim.api.nvim_set_current_line(new_line)
     end
