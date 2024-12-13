@@ -100,7 +100,7 @@ M.is_visible_line_of_sight = function(row, col, target_row, target_col, lines)
       lines[row]
       and lines[row][col]
       -- TODO: add block_vision
-      -- and lines[player_row][player_col].block_vision
+      and lines[row][col].block_vision
       and lines[row][col].char ~= defs.floor
     then
       -- hidden
@@ -160,7 +160,7 @@ M.generate_new_map_sections = function()
   local new_section_generated = false
 
   -- Define the range within which to generate new map sections
-  local range = 2
+  local range = player.view_distance
   local generateCount = 1
 
   local currentRows = #buffer.lines
