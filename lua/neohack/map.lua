@@ -75,10 +75,10 @@ end
 
 --- Returns true if there is a line of sight between the player and the target
 --- Using Bresenham's line algorithm
----@param row any
----@param col any
----@param target_row any
----@param target_col any
+---@param row number
+---@param col number
+---@param target_row number
+---@param target_col number
 ---@param lines any
 ---@return boolean
 M.is_visible_line_of_sight = function(row, col, target_row, target_col, lines)
@@ -173,7 +173,7 @@ M.generate_new_map_sections = function()
     for i = 1, generateCount do
       local newLine = {}
       for j = 1, currentCols do
-        table.insert(newLine, { char = defs.pick_random_char(), visible = true })
+        table.insert(newLine, defs.to_pos(defs.pick_random_char()))
       end
       table.insert(buffer.lines, newLine)
     end
@@ -188,7 +188,7 @@ M.generate_new_map_sections = function()
         table.insert(newCols, defs.pick_random_char())
       end
       for index, newCol in ipairs(newCols) do
-        table.insert(buffer.lines[i], { char = newCol, visible = true })
+        table.insert(buffer.lines[i], defs.to_pos(newCol))
       end
     end
   end

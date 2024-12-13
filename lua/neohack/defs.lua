@@ -74,6 +74,7 @@ M.slap = {
   name = "slap",
   damage = 1,
   hit_rate = 0.5,
+  block_vision = false,
 }
 
 M.item_defs = {
@@ -82,30 +83,35 @@ M.item_defs = {
     name = "coin",
     damage = 1,
     hit_rate = 0.6,
+    block_vision = false,
   },
   p = {
     char = "p",
     name = "pork sword",
     damage = 3,
     hit_rate = 0.69,
+    block_vision = false,
   },
   u = {
     char = "u",
     name = "magnet",
     damage = 1,
     hit_rate = 0.7,
+    block_vision = false,
   },
   ["!"] = {
     char = "!",
     name = "long sword",
     damage = 5,
     hit_rate = 0.8,
+    block_vision = false,
   },
   l = {
     char = "l",
     name = "wooden leg",
     damage = 3,
     hit_rate = 0.6,
+    block_vision = false,
   },
   ["+"] = {
     char = "+",
@@ -113,6 +119,7 @@ M.item_defs = {
     damage = 0,
     hit_rate = 0.5,
     health = 1,
+    block_vision = false,
   },
 }
 
@@ -121,31 +128,37 @@ M.terrain_defs = {
     char = "#",
     name = "wall",
     damage = 0,
+    block_vision = true,
   },
   ["|"] = {
     char = "|",
     name = "pole",
     damage = 0,
+    block_vision = true,
   },
   ["_"] = {
     char = "_",
     name = "stick",
     damage = 0,
+    block_vision = true,
   },
   ["-"] = {
     char = "-",
     name = "railing",
     damage = 0,
+    block_vision = true,
   },
   o = {
     char = "o",
     name = "small hole",
     damage = 1,
+    block_vision = false,
   },
   ["0"] = {
     char = "0",
     name = "snake pit",
     damage = 3,
+    block_vision = false,
   },
 }
 
@@ -157,6 +170,7 @@ M.enemy_defs = {
     moves = M.moves.four,
     randomness = 0.3,
     damage = 1,
+    block_vision = false,
   },
   r = {
     char = "r",
@@ -165,6 +179,7 @@ M.enemy_defs = {
     moves = M.moves.eight,
     randomness = 0.8,
     damage = 1,
+    block_vision = false,
   },
   g = {
     char = "g",
@@ -173,6 +188,7 @@ M.enemy_defs = {
     moves = M.moves.four,
     randomness = 0.2,
     damage = 2,
+    block_vision = true,
   },
   f = {
     char = "f",
@@ -181,6 +197,7 @@ M.enemy_defs = {
     moves = M.moves.jump,
     randomness = 0.4,
     damage = 1,
+    block_vision = false,
   },
   b = {
     char = "b",
@@ -189,6 +206,7 @@ M.enemy_defs = {
     moves = M.moves.diag,
     randomness = 0.9,
     damage = 1,
+    block_vision = false,
   },
   ["="] = {
     char = "=",
@@ -197,6 +215,7 @@ M.enemy_defs = {
     moves = M.moves.sideways,
     randomness = 0.0,
     damage = 1,
+    block_vision = true,
   },
   ["("] = {
     char = "(",
@@ -205,6 +224,7 @@ M.enemy_defs = {
     moves = M.moves.left,
     randomness = 0.0,
     damage = 1,
+    block_vision = true,
   },
   [")"] = {
     char = ")",
@@ -213,6 +233,7 @@ M.enemy_defs = {
     moves = M.moves.right,
     randomness = 0.0,
     damage = 1,
+    block_vision = true,
   },
   ['"'] = {
     char = '"',
@@ -221,6 +242,7 @@ M.enemy_defs = {
     moves = M.moves.vert,
     randomness = 0.0,
     damage = 1,
+    block_vision = true,
   },
   ["*"] = {
     char = "*",
@@ -229,6 +251,7 @@ M.enemy_defs = {
     moves = M.moves.diag,
     randomness = 0.5,
     damage = 0,
+    block_vision = false,
   },
   A = {
     char = "A",
@@ -237,6 +260,7 @@ M.enemy_defs = {
     moves = M.moves.diag,
     randomness = 0.9,
     damage = 3,
+    block_vision = true,
   },
 }
 
@@ -275,6 +299,23 @@ M.pick_random_char = function()
     char = M.pick_random(M.enemy_defs)
   end
   return char
+end
+
+M.get_thing = function(char)
+  return M.item_defs[char] or M.enemy_defs[char] or M.terrain_defs[char]
+end
+
+M.to_pos = function(char)
+  local thing = M.get_thing(char)
+  local block_vision = false
+  if thing then
+    block_vision = thing.block_vision
+  end
+  return {
+    char = char,
+    visible = true,
+    block_vision = block_vision,
+  }
 end
 
 return M

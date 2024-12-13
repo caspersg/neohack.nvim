@@ -118,7 +118,7 @@ M.read_buf = function()
   for index, value in ipairs(lines) do
     local result = {}
     for i = 1, #value do
-      result[i] = { char = value:sub(i, i), visible = true }
+      result[i] = defs.to_pos(value:sub(i, i))
     end
     M.lines[index] = result
   end
@@ -184,7 +184,7 @@ M.replace_char_at = function(row, col, new_char)
 end
 
 M.insert_char_at = function(row, col, new_char)
-  table.insert(M.lines[row], col, { char = new_char, visible = true })
+  table.insert(M.lines[row], col, defs.to_pos(new_char))
 end
 
 M.set_highlight = function(row, col, highlight)
