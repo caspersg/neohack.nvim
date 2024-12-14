@@ -280,6 +280,10 @@ M.new_random_of_type = function(defs, row, col)
     table.insert(keys, key)
   end
   local random_key = keys[math.random(1, #keys)]
+  if random_key == M.player_corpse then
+    -- don't randomly pick a player corpse
+    return M.new_floor(row, col)
+  end
   local entity = Entity.new(defs[random_key], row, col)
   return entity
 end
