@@ -16,6 +16,7 @@ local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local message = require("neohack.message")
+local moves = require("neohack.moves")
 
 ---comment
 ---@return boolean

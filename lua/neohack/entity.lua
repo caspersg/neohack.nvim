@@ -28,12 +28,6 @@ function Entity.new(def, row, col)
   return instance
 end
 
----get all possible moves
----@return Move[]
-function Entity:moves()
-  return self.moves(self)
-end
-
 ---comment
 ---@param row integer
 ---@param col integer
@@ -41,8 +35,8 @@ end
 function Entity:moves_by_distance(row, col)
   ---@type Move[]
   local moves_with_distances = {}
-  for _, move in pairs(self:moves()) do
-    local distance = move:manhattan_distance(row, col)
+  for _, move in pairs(self.moves) do
+    local distance = move.manhattan_distance(self.row, self.col, row, col)
     table.insert(moves_with_distances, Move.new({ dir = move.dir, row = move.row, col = move.col, dist = distance }))
   end
   table.sort(moves_with_distances, function(a, b)

@@ -60,6 +60,7 @@ Yank to search.
     - [ ] eat and consumable items from inventory
     - [ ] configurable action leader
     - [ ] use which-key to show actions and inventory
+    - [x] kick
 - [ ] item and enemy generation from dictionary
 - [ ] item and enemy variations with different colours
 - [ ] map generation

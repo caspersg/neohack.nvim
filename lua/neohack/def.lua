@@ -7,7 +7,7 @@
 --- @field durability nil | number
 --- @field damage nil | number
 --- @field hit_rate nil | number
---- @field moves nil | fun(entity: Entity): Move[] -- the moves this entity can make
+--- @field moves nil | Move[] -- the moves this entity can make
 --- @field randomness nil | number
 local Def = {}
 Def.__index = Def

@@ -4,6 +4,8 @@ local M = {
 
 local player = require("neohack.player")
 local message = require("neohack.message")
+local event = require("neohack.event")
+local buffer = require("neohack.buffer")
 
 ---comment
 M.inventory = function()
@@ -17,18 +19,20 @@ M.wield = function()
 end
 
 ---comment
+M.kick = function()
+  local direction = M.prompt("Kick direction? hjkl")
+  event.kick(direction)
+  buffer.write_buf()
+end
+
+---comment
 ---@param bufnr number
 M.setup = function(bufnr)
   -- TODO: this doesn't work well
   -- M.remove_keymaps(bufnr)
-  vim.keymap.set("n", M.leader_key .. "i", M.inventory, {
-    buffer = bufnr,
-    desc = "inventory",
-  })
-  vim.keymap.set("n", M.leader_key .. "w", M.wield, {
-    buffer = bufnr,
-    desc = "wield",
-  })
+  vim.keymap.set("n", M.leader_key .. "i", M.inventory, { buffer = bufnr, desc = "inventory" })
+  vim.keymap.set("n", M.leader_key .. "w", M.wield, { buffer = bufnr, desc = "wield" })
+  vim.keymap.set("n", M.leader_key .. "k", M.kick, { buffer = bufnr, desc = "kick" })
 end
 
 ---remove all existing keymaps for the leader

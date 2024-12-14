@@ -1,8 +1,8 @@
 ---
 --- @class Move
 --- @field dir string
---- @field row integer
---- @field col integer
+--- @field row integer relative row
+--- @field col integer relative col
 --- @field dist integer? distance from some target
 ---
 local Move = {}
@@ -18,11 +18,13 @@ function Move.new(args)
 end
 
 ---comment
----@param targetRow integer
----@param targetCol integer
+---@param mover_row integer
+---@param mover_col integer
+---@param target_row integer
+---@param target_col integer
 ---@return integer distance
-function Move:manhattan_distance(targetRow, targetCol)
-  return math.abs(self.row - targetRow) + math.abs(self.col - targetCol)
+function Move.manhattan_distance(mover_row, mover_col, target_row, target_col)
+  return math.abs(mover_row - target_row) + math.abs(mover_col - target_col)
 end
 
 return Move
