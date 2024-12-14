@@ -8,6 +8,8 @@ local M = {
   view_distance = 10,
   ---@type number
   dodge_rate = 0.3,
+  ---@type number
+  corpse_chance = 0.5,
 }
 
 local defs = require("neohack.defs")
@@ -83,9 +85,11 @@ end
 
 ---comment
 M.hit_enemy_corpse = function()
-  if math.random() < 0.5 then
+  if math.random() < M.corpse_chance then
     local item = defs.new_random_of_type(defs.item_defs)
-    M.hit_item(item)
+    if item.type ~= defs.DefType.floor then
+      M.hit_item(item)
+    end
   else
     message.notify("Empty corpse.")
   end
