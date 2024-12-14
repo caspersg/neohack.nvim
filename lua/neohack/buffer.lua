@@ -5,6 +5,7 @@
 --- -- @field lines table<integer, table<integer, Entity>>
 ---@field cells Entity[][]
 local M = {
+  bufnr = nil,
   cells = {},
   buf_settings = nil,
   handle_moved = nil,
@@ -40,7 +41,7 @@ M.add_moved_handlers = function()
     "CursorMoved",
   }, {
     group = group,
-    buffer = 0,
+    buffer = M.bufnr,
     callback = function()
       M.remove_handlers()
       M.handle_moved()
@@ -53,7 +54,7 @@ end
 M.add_insert_handlers = function()
   vim.api.nvim_create_autocmd("InsertCharPre", {
     group = group,
-    buffer = 0,
+    buffer = M.bufnr,
     callback = function()
       M.handle_insert()
       vim.schedule(function()
@@ -69,7 +70,7 @@ M.add_change_handlers = function()
     "TextChanged",
   }, {
     group = group,
-    buffer = 0,
+    buffer = M.bufnr,
     callback = function()
       M.remove_handlers()
       M.handle_changed()
@@ -91,7 +92,7 @@ M.add_yank_handlers = function()
     "TextYankPost",
   }, {
     group = group,
-    buffer = 0,
+    buffer = M.bufnr,
     callback = function()
       M.remove_handlers()
       M.handle_yanked()
@@ -108,6 +109,7 @@ M.copy_buffer = function()
   local new_bufnr = vim.api.nvim_create_buf(true, false)
   vim.api.nvim_buf_set_lines(new_bufnr, 0, -1, false, lines)
   vim.api.nvim_set_current_buf(new_bufnr)
+  M.bufnr = new_bufnr
   return new_bufnr
 end
 
@@ -125,7 +127,7 @@ end
 ---comment
 M.read_buf = function()
   local new_cells = {} -- prepare a new frame
-  local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
+  local lines = vim.api.nvim_buf_get_lines(M.bufnr, 0, -1, false)
   for row, value in ipairs(lines) do
     local result = {}
     for col = 1, #value do
@@ -152,7 +154,7 @@ M.write_buf = function()
     end
     lines[row_index] = table.concat(value)
   end
-  vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+  vim.api.nvim_buf_set_lines(M.bufnr, 0, -1, false, lines)
 end
 
 ---comment
@@ -232,7 +234,7 @@ M.set_highlight = function(row, col, highlight)
   if highlight then
     vim.defer_fn(function()
       -- message.notify("hi " .. row .. " " .. col)
-      vim.api.nvim_buf_add_highlight(0, namespace, highlight, row - 1, col - 1, col)
+      vim.api.nvim_buf_add_highlight(M.bufnr, namespace, highlight, row - 1, col - 1, col)
     end, 1)
   end
 end
@@ -257,10 +259,10 @@ end
 M.highlight_hit = function(row, col, highlight, timeout)
   M.set_highlight(row, col, highlight)
   -- TODO: use custom highlight
-  -- vim.api.nvim_buf_add_highlight(0, namespace, "NeoHackHit", row, col-1, col)
+  -- vim.api.nvim_buf_add_highlight(M.bufnr, namespace, "NeoHackHit", row, col-1, col)
   -- Remove the virtual text after 500ms
   vim.defer_fn(function()
-    vim.api.nvim_buf_clear_namespace(0, namespace, row - 1, row)
+    vim.api.nvim_buf_clear_namespace(M.bufnr, namespace, row - 1, row)
   end, timeout)
 end
 
@@ -283,11 +285,15 @@ end
 ---comment
 ---@return integer bufnr
 M.setup_game_buffer = function()
-  local bufnr = 0
+  local bufnr = M.bufnr
+  local winnr = 0
+  if not bufnr then
+    error("No buffer found")
+  end
   M.buf_settings = {
-    spell = vim.wo[bufnr].spell,
+    spell = vim.wo[winnr].spell,
     hlsearch = vim.api.nvim_get_option("hlsearch"),
-    wrap = vim.wo[bufnr].wrap,
+    wrap = vim.wo[winnr].wrap,
     listchars = vim.o.listchars,
     cursorline_hl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false }),
     cursorcolumn_hl = vim.api.nvim_get_hl(0, { name = "CursorColumn", link = false }),
@@ -295,8 +301,8 @@ M.setup_game_buffer = function()
 
   vim.api.nvim_buf_clear_namespace(bufnr, -1, 0, -1)
 
-  vim.api.nvim_buf_set_option(0, "cursorline", true)
-  vim.api.nvim_buf_set_option(0, "cursorcolumn", true)
+  vim.api.nvim_buf_set_option(bufnr, "cursorline", true)
+  vim.api.nvim_buf_set_option(bufnr, "cursorcolumn", true)
 
   vim.api.nvim_buf_set_option(bufnr, "spell", false)
   vim.cmd.nohlsearch()
@@ -311,8 +317,11 @@ end
 
 ---comment
 M.restore_original_settings = function()
-  local bufnr = 0
-  vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
+  local bufnr = M.bufnr
+  if not bufnr then
+    error("No buffer found")
+  end
+  vim.api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
 
   if M.buf_settings then
     vim.api.nvim_buf_set_option(bufnr, "spell", M.buf_settings.spell)
