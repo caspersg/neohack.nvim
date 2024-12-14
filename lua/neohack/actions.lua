@@ -11,6 +11,12 @@ M.inventory = function()
 end
 
 ---comment
+M.wield = function()
+  local char = M.prompt("Wield what? You have " .. player.get_inventory_item_chars())
+  player.wield(char)
+end
+
+---comment
 ---@param bufnr number
 M.setup = function(bufnr)
   -- TODO: this doesn't work well
@@ -18,6 +24,10 @@ M.setup = function(bufnr)
   vim.keymap.set("n", M.leader_key .. "i", M.inventory, {
     buffer = bufnr,
     desc = "inventory",
+  })
+  vim.keymap.set("n", M.leader_key .. "w", M.wield, {
+    buffer = bufnr,
+    desc = "wield",
   })
 end
 
@@ -37,6 +47,17 @@ M.remove_keymaps = function(bufnr)
       vim.api.nvim_del_keymap("n", keymap.lhs)
     end
   end
+end
+
+---comment
+---@param prompt string
+---@return string
+M.prompt = function(prompt)
+  local result
+  vim.ui.input({ prompt = prompt }, function(input)
+    result = input
+  end)
+  return result
 end
 
 return M

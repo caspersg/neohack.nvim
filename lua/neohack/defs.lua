@@ -23,6 +23,7 @@ M.not_visible = "."
 M.slap = Def.new({
   type = M.DefType.item,
   name = "slap",
+  char = "slap", -- TODO: is this needed?
   damage = 1,
   hit_rate = 0.5,
   block_vision = false,

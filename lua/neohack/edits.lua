@@ -13,7 +13,7 @@ M.handle_insert = function(char)
 
   local row, col = buffer.get_under_cursor()
   if char ~= defs.floor.char then
-    local entity = player.drop_item(char)
+    local entity = player.retrieve_item(char)
     if not entity then
       -- undo the insert
       vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<BS>", true, false, true), "n", true)
@@ -25,7 +25,6 @@ M.handle_insert = function(char)
       -- -- local backspace_key = vim.api.nvim_replace_termcodes("<BS>", true, false, true)
       -- -- vim.api.nvim_feedkeys(backspace_key, "i", true)
       -- vim.cmd("normal! a") -- stay in insert
-      message.notify("Don't have a " .. char)
     else
       buffer.insert_entity_at_cell(row, col, entity)
     end

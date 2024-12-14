@@ -51,6 +51,7 @@ Yank to search.
     - [x] line of sight
 - [ ] hand as reusable item
 - [ ] wearable items
+    - [ ] wield slots
 - [ ] actions
     - [x] show inventory
     - [ ] show stats
