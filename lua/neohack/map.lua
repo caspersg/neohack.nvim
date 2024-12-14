@@ -149,7 +149,7 @@ M.generate_new_map_sections = function(view_distance)
     for i = 1, generateCount do
       local newLine = {}
       for j = 1, rowOfPlayerColCount do
-        table.insert(newLine, defs.pick_random_char(i, j))
+        table.insert(newLine, defs.new_random_entity(i, j))
       end
       table.insert(buffer.cells, newLine)
     end
@@ -163,7 +163,7 @@ M.generate_new_map_sections = function(view_distance)
       if (col + range) > currentRowColCount and math.abs(row - i) < range then
         local newCells = {}
         for j = 1, generateCount do
-          table.insert(newCells, defs.pick_random_char(i, j))
+          table.insert(newCells, defs.new_random_entity(i, j))
         end
         for _, newCel in ipairs(newCells) do
           table.insert(buffer.cells[i], newCel)

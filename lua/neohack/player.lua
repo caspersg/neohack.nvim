@@ -56,14 +56,16 @@ M.can_pickup = function(char)
 end
 
 ---comment
----@param item Entity
-M.pickup = function(item)
-  if item.char == defs.player_corpse then
+---@param entity Entity
+M.pickup = function(entity)
+  if entity.char == defs.player_corpse then
     M.hit_player_corpse()
-  elseif item.char == defs.enemy_corpse then
+  elseif entity.char == defs.enemy_corpse then
     M.hit_enemy_corpse()
-  elseif item then
-    M.hit_item(item)
+  elseif entity.type == defs.DefType.item then
+    M.hit_item(entity)
+  else
+    -- do nothing
   end
 end
 
@@ -72,14 +74,15 @@ M.hit_player_corpse = function()
   for _, value in ipairs(state.corpse.items) do
     table.insert(state.inventory.items, value)
   end
+  state.corpse = { row = nil, col = nil, items = {} }
   message.notify("Got your corpse. " .. M.show_inventory())
 end
 
 ---comment
 M.hit_enemy_corpse = function()
   if math.random() < 0.5 then
-    local char = defs.new_random_of_type(defs.item_defs)
-    M.hit_item(defs.item_defs[char])
+    local item = defs.new_random_of_type(defs.item_defs)
+    M.hit_item(item)
   else
     message.notify("Empty corpse.")
   end
@@ -92,7 +95,7 @@ M.hit_item = function(item)
     state.inventory.health = state.inventory.health + item.health
     message.notify("Ate a " .. item.name .. ". " .. M.show_inventory())
   else
-    table.insert(state.inventory.items, 1, item.char)
+    table.insert(state.inventory.items, 1, item)
     message.notify("Got a " .. item.name .. ". " .. M.show_inventory())
   end
 end
@@ -105,6 +108,7 @@ M.hit_enemy = function(row, col)
   if enemy then
     ---@type Def
     local weapon = M.use_weapon() or defs.slap
+    -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
     if math.random() > weapon.hit_rate then
       buffer.move_prev_cursor()
       enemy.hit_highlight = defs.missing_highlight
@@ -112,9 +116,10 @@ M.hit_enemy = function(row, col)
     else
       enemy.health = enemy.health - weapon.damage
       if enemy.health <= 0 then
-        state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
+        table.insert(state.inventory.bodies, enemy)
         message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
         enemy.char = defs.enemy_corpse
+        enemy.block_vision = false
         -- buffer.set_entity_at_cell(row, col, { char = defs.enemy_corpse })
       else
         enemy.hit_highlight = defs.hitting_highlight
@@ -141,17 +146,15 @@ M.hit_terrain = function(row, col, terrain)
 end
 
 ---comment
----@return Def
+---@return Entity
 M.peek_weapon = function()
-  local char = state.inventory.items[1]
-  return defs.item_defs[char]
+  return state.inventory.items[1]
 end
 
 ---comment
----@return Def
+---@return Entity
 M.use_weapon = function()
-  local char = table.remove(state.inventory.items, 1)
-  return defs.item_defs[char]
+  return table.remove(state.inventory.items, 1)
 end
 
 ---comment
@@ -160,13 +163,14 @@ M.show_inventory = function()
   local i = state.inventory
 
   local parts = {}
-  for k, v in pairs(i.bodies) do
-    table.insert(parts, defs.enemy_defs[k].name .. "=" .. tostring(v))
+  -- print("bodies " .. vim.inspect(i.bodies))
+  for _, body in pairs(i.bodies) do
+    table.insert(parts, body.name)
   end
   local bodies = table.concat(parts, " ")
   local items_str = ""
-  for _, v in pairs(i.items) do
-    items_str = items_str .. defs.item_defs[v].name
+  for _, item in pairs(i.items) do
+    items_str = items_str .. item.char
   end
   return "health: " .. i.health .. ", items: " .. items_str .. ", bodies: " .. bodies
 end
@@ -178,7 +182,7 @@ M.drop_item = function(char)
   for i = #state.inventory.items, 1, -1 do
     if state.inventory.items[i].char == char then
       local entity = table.remove(state.inventory.items, i)
-      message.notify("Dropped " .. char .. ". " .. M.show_inventory())
+      message.notify("Dropped " .. entity.char .. ". " .. M.show_inventory())
       return entity
     end
   end
