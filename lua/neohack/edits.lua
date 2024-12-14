@@ -12,7 +12,7 @@ M.handle_insert = function(char)
   -- message.notify("handle_insert '" .. char .. "'")
 
   local row, col = buffer.get_under_cursor()
-  if char ~= defs.floor then
+  if char ~= defs.floor.char then
     local entity = player.drop_item(char)
     if not entity then
       -- undo the insert
@@ -64,18 +64,19 @@ M.handle_changed = function()
       local startCol, endCol = line:find(deleted_chars, 1, true)
 
       local row = buffer.get_under_cursor()
-      -- local row, col = unpack(vim.api.nvim_win_get_cursor(0))
       if startCol and endCol then
-        for i = startCol, endCol do
-          local char = line:sub(i, i)
-          player.pickup(char)
-          -- fill in the deleted column in the next frame
-          -- message.notify("replace pickup " .. i)
-          buffer.set_entity_at_cell(row, i, defs.new_floor(row, i))
+        for col = startCol, endCol do
+          local entity = buffer.get_entity_at_pos(row, col)
+          if entity then
+            player.pickup(entity)
+            -- fill in the deleted column in the next frame
+            -- message.notify("replace pickup " .. i)
+          end
+          buffer.set_entity_at_cell(row, col, defs.new_floor(row, col))
         end
       end
       -- in the real buffer too, otherwise it only updates on the next tick
-      local new_line = line:sub(1, startCol) .. string.rep(defs.floor, #deleted_chars) .. line:sub(endCol or #line)
+      local new_line = line:sub(1, startCol) .. string.rep(defs.floor.char, #deleted_chars) .. line:sub(endCol or #line)
       vim.api.nvim_set_current_line(new_line)
     end
   end

@@ -4,6 +4,7 @@
 local M = {
   alive = true,
   view_distance = 10,
+  dodge_rate = 0.3,
 }
 
 local defs = require("neohack.defs")
@@ -19,27 +20,22 @@ end
 
 ---comment
 M.player_move = function()
-  -- message.notify("tick " .. vim.inspect(event))
-  -- if we're not writing @s then this isn't needed
-  -- it removes dropped items too
-  -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.floor)
-
-  local row, col, curr = buffer.get_under_cursor()
+  local row, col, entity = buffer.get_under_cursor()
+  -- TODO: refactor to put hit logic
   if row == state.corpse.row and col == state.corpse.col then
     -- delete to pickup
     -- M.hit_corpse(row, col)
-  elseif defs.item_defs[curr] or curr == defs.enemy_corpse then
+  elseif entity.type == defs.DefType.item then
     -- delete to pickup
     -- M.hit_item(row, col, defs.item_defs[curr])
-  elseif defs.enemy_defs[curr] then
-    M.hit_enemy(row, col)
-  elseif defs.terrain_defs[curr] then
-    local terrain = defs.terrain_defs[curr]
-    M.hit_terrain(row, col, terrain)
-  elseif curr == defs.floor then
+  elseif entity.type == defs.DefType.floor then
     -- do nothing
+  elseif entity.type == defs.DefType.enemy then
+    M.hit_enemy(row, col)
+  elseif entity.type == defs.DefType.terrain then
+    M.hit_terrain(row, col, entity)
   else -- assume other characters are terrain
-    M.hit_terrain(row, col, defs.new_unknown(row, col, curr))
+    M.hit_terrain(row, col, entity)
   end
 
   local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
@@ -53,16 +49,18 @@ end
 ---@param char string
 ---@return boolean
 M.can_pickup = function(char)
-  return not defs.item_defs[char] and char ~= defs.floor and char ~= defs.player_corpse and char ~= defs.enemy_corpse
+  return not defs.item_defs[char]
+    and char ~= defs.floor.char
+    and char ~= defs.player_corpse
+    and char ~= defs.enemy_corpse
 end
 
 ---comment
----@param char string
-M.pickup = function(char)
-  local item = defs.item_defs[char]
-  if char == defs.player_corpse then
+---@param item Entity
+M.pickup = function(item)
+  if item.char == defs.player_corpse then
     M.hit_player_corpse()
-  elseif char == defs.enemy_corpse then
+  elseif item.char == defs.enemy_corpse then
     M.hit_enemy_corpse()
   elseif item then
     M.hit_item(item)
@@ -103,14 +101,13 @@ end
 ---@param row integer
 ---@param col integer
 M.hit_enemy = function(row, col)
-  local thing = buffer.get_thing_at(row, col)
-  local enemy = thing and defs.enemy_defs[thing.char]
+  local enemy = buffer.get_entity_at_pos(row, col)
   if enemy then
+    ---@type Def
     local weapon = M.use_weapon() or defs.slap
     if math.random() > weapon.hit_rate then
       buffer.move_prev_cursor()
       enemy.hit_highlight = defs.missing_highlight
-      -- buffer.highlight_hit(row, col, defs.missing_highlight, 400)
       message.notify("Missed " .. enemy.name .. ". " .. M.show_inventory())
     else
       enemy.health = enemy.health - weapon.damage
@@ -121,7 +118,6 @@ M.hit_enemy = function(row, col)
         -- buffer.set_entity_at_cell(row, col, { char = defs.enemy_corpse })
       else
         enemy.hit_highlight = defs.hitting_highlight
-        -- buffer.highlight_hit(row, col, defs.hitting_highlight, 400)
         buffer.move_prev_cursor()
         message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
       end
@@ -200,7 +196,7 @@ end
 ---@param row integer
 ---@param col integer
 M.hit_by = function(attacker, row, col)
-  if math.random() < defs.dodge_rate then
+  if math.random() < M.dodge_rate then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else

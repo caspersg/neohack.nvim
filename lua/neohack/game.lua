@@ -75,7 +75,7 @@ end
 M.end_game = function()
   map.all_visible()
   buffer.remove_handlers()
-  buffer.handle_move = nil
+  buffer.handle_moved = nil
   buffer.handle_insert = nil
   buffer.handle_changed = nil
   buffer.handle_yanked = nil
@@ -103,7 +103,7 @@ end
 ---@param move Move
 local function make_move(mover, move)
   local char = buffer.get_char_at(move.row, move.col)
-  if char == defs.floor and move.row > 0 and move.col > 0 then
+  if char == defs.floor.char and move.row > 0 and move.col > 0 then
     -- message.notify("making move " .. vim.inspect(mover) .. " " .. vim.inspect(move))
     buffer.set_entity_at_cell(mover.row, mover.col, defs.new_floor(mover.row, mover.col))
     buffer.set_highlight(mover.row, mover.col, nil)
@@ -120,9 +120,10 @@ end
 
 ---comment
 ---@param mover Entity
----@param target Entity
-M.move_closer_to = function(mover, target)
-  local moves = mover:moves_by_distance(target)
+---@param row integer
+---@param col integer
+M.move_closer_to = function(mover, row, col)
+  local moves = mover:moves_by_distance(row, col)
   -- message.notify("moves " .. vim.inspect(moves))
   if math.random() < mover.randomness then
     -- randomly do a random move
@@ -139,7 +140,7 @@ M.move_closer_to = function(mover, target)
             player.dodge(mover)
           else
             -- hit player
-            player.hit_by(mover, target)
+            player.hit_by(mover, row, col)
           end
           return
         else
@@ -159,7 +160,7 @@ M.enemy_move = function()
   local enemies = map.scan_buf()
   -- message.notify("enemies " .. vim.inspect(enemies))
   for _, enemy in ipairs(enemies) do
-    M.move_closer_to(enemy, { row = finalRow, col = finalCol })
+    M.move_closer_to(enemy, finalRow, finalCol)
     if enemy.hit_highlight then
       buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
     end

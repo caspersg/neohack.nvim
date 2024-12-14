@@ -15,7 +15,7 @@ M.scan_buf = function()
   local cells = buffer.cells
   for row_index, line in ipairs(cells) do
     for col_index, col in ipairs(line) do
-      if col.char == defs.floor and not first_floor then
+      if col.char == defs.floor.char and not first_floor then
         first_floor = { row = row_index, col = col_index }
       end
       local enemy_def = defs.enemy_defs[col.char]
@@ -60,7 +60,7 @@ M.is_visible_line_of_sight = function(row, col, target_row, target_col, cells)
       and cells[row][col]
       -- TODO: add block_vision
       and cells[row][col].block_vision
-      and cells[row][col].char ~= defs.floor
+      and cells[row][col].char ~= defs.floor.char
     then
       -- hidden
       return false
@@ -76,6 +76,16 @@ M.is_visible_line_of_sight = function(row, col, target_row, target_col, cells)
       row = row + sy
     end
   end
+end
+
+---comment
+---@param r1 integer
+---@param r2 integer
+---@param c1 integer
+---@param c2 integer
+---@return integer distance
+M.manhattan_distance = function(r1, c1, r2, c2)
+  return math.abs(r1 - r2) + math.abs(c1 - c2)
 end
 
 ---comment
@@ -122,7 +132,7 @@ end
 ---@param view_distance integer
 ---@return boolean
 M.generate_new_map_sections = function(view_distance)
-  local row, col, _ = buffer.get_under_cursor()
+  local row, col = buffer.get_under_cursor()
   local new_section_generated = false
 
   -- Define the range within which to generate new map sections
@@ -130,7 +140,7 @@ M.generate_new_map_sections = function(view_distance)
   local generateCount = 1
 
   local rowCount = #buffer.cells
-  local currentRowCountofCols = #buffer.cells[row]
+  local rowOfPlayerColCount = #buffer.cells[row]
 
   if (row + range) > rowCount then
     -- message.notify("generating")
@@ -138,23 +148,26 @@ M.generate_new_map_sections = function(view_distance)
 
     for i = 1, generateCount do
       local newLine = {}
-      for j = 1, currentRowCountofCols do
+      for j = 1, rowOfPlayerColCount do
         table.insert(newLine, defs.pick_random_char(i, j))
       end
       table.insert(buffer.cells, newLine)
     end
   end
 
-  if (col + range) > currentRowCountofCols then
+  if (col + range) > rowOfPlayerColCount then
     new_section_generated = true
     local line_count = #buffer.cells
     for i = 1, line_count do
-      local newCells = {}
-      for j = 1, generateCount do
-        table.insert(newCells, defs.pick_random_char(i, j))
-      end
-      for _, newCel in ipairs(newCells) do
-        table.insert(buffer.cells[i], newCel)
+      local currentRowColCount = #buffer.cells[i]
+      if (col + range) > currentRowColCount and math.abs(row - i) < range then
+        local newCells = {}
+        for j = 1, generateCount do
+          table.insert(newCells, defs.pick_random_char(i, j))
+        end
+        for _, newCel in ipairs(newCells) do
+          table.insert(buffer.cells[i], newCel)
+        end
       end
     end
   end

@@ -4,7 +4,7 @@ local Move = require("neohack.move")
 --- @class Entity : Def
 --- @field row integer
 --- @field col integer
---- @field hit_highlight boolean
+--- @field hit_highlight string
 --- @field visible boolean
 local Entity = setmetatable({}, { __index = Def })
 Entity.__index = Entity
@@ -24,7 +24,7 @@ function Entity.new(def, row, col)
   instance.row = row
   instance.col = col
   instance.visible = true
-  instance.hit_highlight = false
+  instance.hit_highlight = nil
   return instance
 end
 
@@ -35,13 +35,14 @@ function Entity:moves()
 end
 
 ---comment
----@param target Entity
+---@param row integer
+---@param col integer
 ---@return Move[] sorted moves sorted by closest
-function Entity:moves_by_distance(target)
+function Entity:moves_by_distance(row, col)
   ---@type Move[]
   local moves_with_distances = {}
   for _, move in pairs(self:moves()) do
-    local distance = move:manhattan_distance(target.row, target.col)
+    local distance = move:manhattan_distance(row, col)
     table.insert(moves_with_distances, Move.new({ dir = move.dir, row = move.row, col = move.col, dist = distance }))
   end
   table.sort(moves_with_distances, function(a, b)

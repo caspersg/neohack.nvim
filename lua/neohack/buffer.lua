@@ -159,7 +159,7 @@ end
 ---@param row integer
 ---@param col integer
 ---@return Entity?
-M.get_thing_at = function(row, col)
+M.get_entity_at_pos = function(row, col)
   local line = M.cells[row]
   if not line then
     return nil
@@ -172,7 +172,7 @@ end
 ---@param col integer 1 indexed
 ---@return string? single char
 M.get_char_at = function(row, col)
-  local thing = M.get_thing_at(row, col)
+  local thing = M.get_entity_at_pos(row, col)
   if not thing then
     return nil
   end
@@ -190,14 +190,14 @@ end
 --- get cursor position and char under cursor
 ---@return integer -- row 1 indexed
 ---@return integer -- col 1 indexed
----@return string -- single char
+---@return Entity
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
   -- TODO: deal with empty lines
-  local char_under_cursor = M.cells[row][col].char
+  local entity = M.cells[row][col]
   -- message.notify("on " .. row .. " " .. col .. " " .. char_under_cursor)
-  return row, col, char_under_cursor
+  return row, col, entity
 end
 
 --- replace the entity at a position

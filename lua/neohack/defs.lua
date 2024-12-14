@@ -7,102 +7,144 @@ local Def = require("neohack.def")
 
 local M = {}
 
-M.dodge_rate = 0.3
+-- enum of Def type values
+M.DefType = {
+  terrain = "terrain",
+  item = "item",
+  enemy = "enemy",
+  floor = "floor",
+}
 
-M.slap = {
+M.player = "@"
+M.enemy_corpse = "x"
+M.player_corpse = "X"
+M.not_visible = "."
+
+M.slap = Def.new({
+  type = M.DefType.item,
   name = "slap",
   damage = 1,
   hit_rate = 0.5,
   block_vision = false,
-}
+})
 
+---@type table<string, Def>
 M.item_defs = {
-  ["$"] = {
+  ["$"] = Def.new({
+    type = M.DefType.item,
     char = "$",
     name = "coin",
     damage = 1,
     hit_rate = 0.6,
     block_vision = false,
-  },
-  p = {
+  }),
+  p = Def.new({
+    type = M.DefType.item,
     char = "p",
     name = "pork sword",
     damage = 3,
     hit_rate = 0.69,
     block_vision = false,
-  },
-  u = {
+  }),
+  u = Def.new({
+    type = M.DefType.item,
     char = "u",
     name = "magnet",
     damage = 1,
     hit_rate = 0.7,
     block_vision = false,
-  },
-  ["!"] = {
+  }),
+  ["!"] = Def.new({
+    type = M.DefType.item,
     char = "!",
     name = "long sword",
     damage = 5,
     hit_rate = 0.8,
     block_vision = false,
-  },
-  l = {
+  }),
+  l = Def.new({
+    type = M.DefType.item,
     char = "l",
     name = "wooden leg",
     damage = 3,
     hit_rate = 0.6,
     block_vision = false,
-  },
-  ["+"] = {
+  }),
+  ["+"] = Def.new({
+    type = M.DefType.item,
     char = "+",
     name = "plus",
     damage = 0,
     hit_rate = 0.5,
     health = 1,
     block_vision = false,
-  },
+  }),
+  [M.enemy_corpse] = Def.new({
+    type = M.DefType.item,
+    char = M.enemy_corpse,
+    name = "corpse",
+    damage = 0,
+    hit_rate = 0.5,
+    block_vision = false,
+  }),
+  [M.player_corpse] = Def.new({
+    type = M.DefType.item,
+    name = "player corpse",
+    char = "X",
+    damage = 0,
+    hit_rate = 0.5,
+    block_vision = false,
+  }),
 }
 
 M.terrain_defs = {
-  ["#"] = {
+  ["#"] = Def.new({
+    type = M.DefType.terrain,
     char = "#",
     name = "wall",
     damage = 0,
     block_vision = true,
-  },
-  ["|"] = {
+  }),
+  ["|"] = Def.new({
+    type = M.DefType.terrain,
     char = "|",
     name = "pole",
     damage = 0,
     block_vision = true,
-  },
-  ["_"] = {
+  }),
+  ["_"] = Def.new({
+    type = M.DefType.terrain,
     char = "_",
     name = "stick",
     damage = 0,
     block_vision = true,
-  },
-  ["-"] = {
+  }),
+  ["-"] = Def.new({
+    type = M.DefType.terrain,
     char = "-",
     name = "railing",
     damage = 0,
     block_vision = true,
-  },
-  o = {
+  }),
+  o = Def.new({
+    type = M.DefType.terrain,
     char = "o",
     name = "small hole",
     damage = 1,
     block_vision = false,
-  },
-  ["0"] = {
+  }),
+  ["0"] = Def.new({
+    type = M.DefType.terrain,
     char = "0",
     name = "snake pit",
     damage = 3,
     block_vision = false,
-  },
+  }),
 }
 
 M.enemy_defs = {
-  s = {
+  s = Def.new({
+    type = M.DefType.enemy,
     char = "s",
     name = "snake",
     health = 3,
@@ -110,8 +152,9 @@ M.enemy_defs = {
     randomness = 0.3,
     damage = 1,
     block_vision = false,
-  },
-  r = {
+  }),
+  r = Def.new({
+    type = M.DefType.enemy,
     char = "r",
     name = "rat",
     health = 1,
@@ -119,8 +162,9 @@ M.enemy_defs = {
     randomness = 0.8,
     damage = 1,
     block_vision = false,
-  },
-  g = {
+  }),
+  g = Def.new({
+    type = M.DefType.enemy,
     char = "g",
     name = "goblin",
     health = 8,
@@ -128,8 +172,9 @@ M.enemy_defs = {
     randomness = 0.2,
     damage = 2,
     block_vision = true,
-  },
-  f = {
+  }),
+  f = Def.new({
+    type = M.DefType.enemy,
     char = "f",
     name = "frog",
     health = 1,
@@ -137,8 +182,9 @@ M.enemy_defs = {
     randomness = 0.4,
     damage = 1,
     block_vision = false,
-  },
-  b = {
+  }),
+  b = Def.new({
+    type = M.DefType.enemy,
     char = "b",
     name = "bat",
     health = 2,
@@ -146,8 +192,9 @@ M.enemy_defs = {
     randomness = 0.9,
     damage = 1,
     block_vision = false,
-  },
-  ["="] = {
+  }),
+  ["="] = Def.new({
+    type = M.DefType.enemy,
     char = "=",
     name = "haunted log",
     health = 1,
@@ -155,8 +202,9 @@ M.enemy_defs = {
     randomness = 0.0,
     damage = 1,
     block_vision = true,
-  },
-  ["("] = {
+  }),
+  ["("] = Def.new({
+    type = M.DefType.enemy,
     char = "(",
     name = "boom",
     health = 1,
@@ -164,8 +212,9 @@ M.enemy_defs = {
     randomness = 0.0,
     damage = 1,
     block_vision = true,
-  },
-  [")"] = {
+  }),
+  [")"] = Def.new({
+    type = M.DefType.enemy,
     char = ")",
     name = "boom",
     health = 2,
@@ -173,8 +222,9 @@ M.enemy_defs = {
     randomness = 0.0,
     damage = 1,
     block_vision = true,
-  },
-  ['"'] = {
+  }),
+  ['"'] = Def.new({
+    type = M.DefType.enemy,
     char = '"',
     name = "spikes",
     health = 2,
@@ -182,8 +232,9 @@ M.enemy_defs = {
     randomness = 0.0,
     damage = 1,
     block_vision = true,
-  },
-  ["*"] = {
+  }),
+  ["*"] = Def.new({
+    type = M.DefType.enemy,
     char = "*",
     name = "ball",
     health = 2,
@@ -191,8 +242,9 @@ M.enemy_defs = {
     randomness = 0.5,
     damage = 0,
     block_vision = false,
-  },
-  A = {
+  }),
+  A = Def.new({
+    type = M.DefType.enemy,
     char = "A",
     name = "cheese wizzard",
     health = 11,
@@ -200,14 +252,15 @@ M.enemy_defs = {
     randomness = 0.9,
     damage = 3,
     block_vision = true,
-  },
+  }),
 }
 
-M.player = "@"
-M.player_corpse = "X"
-M.enemy_corpse = "x"
-M.floor = " "
-M.not_visible = "."
+M.floor = Def.new({
+  type = M.DefType.floor,
+  name = "floor",
+  char = " ",
+  block_vision = false,
+})
 
 M.hidden_highlight = "LineNr"
 M.item_highlight = "Directory"
@@ -248,7 +301,7 @@ end
 ---comment
 ---@param char string
 ---@return Def
-M.get_def_from = function(char)
+M.get_def_from_char = function(char)
   return M.item_defs[char] or M.enemy_defs[char] or M.terrain_defs[char]
 end
 
@@ -258,11 +311,14 @@ end
 ---@param col integer
 ---@return Def
 M.new_entity_from_char = function(char, row, col)
+  if char == M.floor.char then
+    return M.new_floor(row, col)
+  end
   local enemy = M.enemy_defs[char]
   if enemy then
     return Entity.new(enemy, row, col)
   end
-  local def = M.get_def_from(char)
+  local def = M.get_def_from_char(char)
   if def then
     return Entity.new(def, row, col)
   end
@@ -274,13 +330,15 @@ end
 ---@param col integer
 ---@return Entity
 M.new_floor = function(row, col)
-  local def = Def.new({
-    type = "floor",
-    name = "floor",
-    char = M.floor,
-    block_vision = false,
-  })
-  return Entity.new(def, row, col)
+  return Entity.new(M.floor, row, col)
+end
+
+---comment
+---@param row integer
+---@param col integer
+---@return Entity
+M.new_player_corpse = function(row, col)
+  return Entity.new(M.item_defs[M.player_corpse], row, col)
 end
 
 ---comment
@@ -295,20 +353,6 @@ M.new_unknown = function(row, col, char)
     char = char,
     block_vision = false,
     damage = 0,
-  })
-  return Entity.new(def, row, col)
-end
-
----comment
----@param row integer
----@param col integer
----@return Entity
-M.new_player_corpse = function(row, col)
-  local def = Def.new({
-    type = "terrain",
-    name = "player corpse",
-    char = M.player_corpse,
-    block_vision = false,
   })
   return Entity.new(def, row, col)
 end
