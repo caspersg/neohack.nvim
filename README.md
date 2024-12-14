@@ -69,3 +69,8 @@ Yank to search.
 - [ ] performance
     - [x] write buffer once per tick
     - [x] store map as 2D array
+- [ ] easy run
+    - [ ] minimal neovim config with single command to run
+    - [ ] slash screen
+    - [ ] bundled exe?
+
