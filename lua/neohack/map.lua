@@ -137,15 +137,13 @@ M.generate_new_map_sections = function(view_distance)
 
   -- Define the range within which to generate new map sections
   local range = view_distance
-  local generateCount = 1
 
   local rowCount = #buffer.cells
   local rowOfPlayerColCount = #buffer.cells[row]
 
   if (row + range) > rowCount then
     -- message.notify("generating")
-    new_section_generated = true
-
+    local generateCount = (row + range) - rowCount
     for i = 1, generateCount do
       local newLine = {}
       for j = 1, rowOfPlayerColCount do
@@ -161,6 +159,7 @@ M.generate_new_map_sections = function(view_distance)
     for i = 1, line_count do
       local currentRowColCount = #buffer.cells[i]
       if (col + range) > currentRowColCount and math.abs(row - i) < range then
+        local generateCount = (col + range) - currentRowColCount
         local newCells = {}
         for j = 1, generateCount do
           table.insert(newCells, defs.new_random_entity(i, j))
