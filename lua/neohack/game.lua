@@ -73,13 +73,15 @@ end
 
 ---comment
 M.end_game = function()
-  map.all_visible()
-  buffer.remove_handlers()
-  buffer.handle_moved = nil
-  buffer.handle_insert = nil
-  buffer.handle_changed = nil
-  buffer.handle_yanked = nil
-  buffer.restore_original_settings()
+  vim.schedule(function()
+    map.all_visible()
+    buffer.remove_handlers()
+    buffer.handle_moved = nil
+    buffer.handle_insert = nil
+    buffer.handle_changed = nil
+    buffer.handle_yanked = nil
+    buffer.restore_original_settings()
+  end)
 end
 
 ---comment
