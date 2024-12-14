@@ -1,72 +1,11 @@
 --- the definitions of the game pieces and movements
 ---
 
-local M = {}
+local Moves = require("neohack.moves")
+local Entity = require("neohack.entity")
+local Def = require("neohack.def")
 
--- movements
-M.moves = {
-  four = function(mover)
-    return {
-      { dir = "up", row = mover.row - 1, col = mover.col },
-      { dir = "down", row = mover.row + 1, col = mover.col },
-      { dir = "left", row = mover.row, col = mover.col - 1 },
-      { dir = "right", row = mover.row, col = mover.col + 1 },
-      { dir = "stay", row = mover.row, col = mover.col },
-    }
-  end,
-  eight = function(mover)
-    return {
-      { dir = "up", row = mover.row - 1, col = mover.col },
-      { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
-      { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
-      { dir = "down", row = mover.row + 1, col = mover.col },
-      { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
-      { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
-      { dir = "left", row = mover.row, col = mover.col - 1 },
-      { dir = "right", row = mover.row, col = mover.col + 1 },
-      -- { dir = "stay", row = mover.row, col = mover.col },
-    }
-  end,
-  jump = function(mover)
-    return {
-      { dir = "up", row = mover.row - 2, col = mover.col },
-      { dir = "down", row = mover.row + 2, col = mover.col },
-      { dir = "left", row = mover.row, col = mover.col - 2 },
-      { dir = "right", row = mover.row, col = mover.col + 2 },
-      { dir = "stay", row = mover.row, col = mover.col },
-    }
-  end,
-  diag = function(mover)
-    return {
-      { dir = "upleft", row = mover.row - 1, col = mover.col - 1 },
-      { dir = "upright", row = mover.row - 1, col = mover.col + 1 },
-      { dir = "downleft", row = mover.row + 1, col = mover.col - 1 },
-      { dir = "downright", row = mover.row + 1, col = mover.col + 1 },
-    }
-  end,
-  sideways = function(mover)
-    return {
-      { dir = "left", row = mover.row, col = mover.col - 1 },
-      { dir = "right", row = mover.row, col = mover.col + 1 },
-    }
-  end,
-  vert = function(mover)
-    return {
-      { dir = "up", row = mover.row - 1, col = mover.col },
-      { dir = "down", row = mover.row + 1, col = mover.col },
-    }
-  end,
-  left = function(mover)
-    return {
-      { dir = "left", row = mover.row, col = mover.col - 1 },
-    }
-  end,
-  right = function(mover)
-    return {
-      { dir = "right", row = mover.row, col = mover.col + 1 },
-    }
-  end,
-}
+local M = {}
 
 M.dodge_rate = 0.3
 
@@ -167,7 +106,7 @@ M.enemy_defs = {
     char = "s",
     name = "snake",
     health = 3,
-    moves = M.moves.four,
+    moves = Moves.four,
     randomness = 0.3,
     damage = 1,
     block_vision = false,
@@ -176,7 +115,7 @@ M.enemy_defs = {
     char = "r",
     name = "rat",
     health = 1,
-    moves = M.moves.eight,
+    moves = Moves.eight,
     randomness = 0.8,
     damage = 1,
     block_vision = false,
@@ -185,7 +124,7 @@ M.enemy_defs = {
     char = "g",
     name = "goblin",
     health = 8,
-    moves = M.moves.four,
+    moves = Moves.four,
     randomness = 0.2,
     damage = 2,
     block_vision = true,
@@ -194,7 +133,7 @@ M.enemy_defs = {
     char = "f",
     name = "frog",
     health = 1,
-    moves = M.moves.jump,
+    moves = Moves.jump,
     randomness = 0.4,
     damage = 1,
     block_vision = false,
@@ -203,7 +142,7 @@ M.enemy_defs = {
     char = "b",
     name = "bat",
     health = 2,
-    moves = M.moves.diag,
+    moves = Moves.diag,
     randomness = 0.9,
     damage = 1,
     block_vision = false,
@@ -212,7 +151,7 @@ M.enemy_defs = {
     char = "=",
     name = "haunted log",
     health = 1,
-    moves = M.moves.sideways,
+    moves = Moves.sideways,
     randomness = 0.0,
     damage = 1,
     block_vision = true,
@@ -221,7 +160,7 @@ M.enemy_defs = {
     char = "(",
     name = "boom",
     health = 1,
-    moves = M.moves.left,
+    moves = Moves.left,
     randomness = 0.0,
     damage = 1,
     block_vision = true,
@@ -230,7 +169,7 @@ M.enemy_defs = {
     char = ")",
     name = "boom",
     health = 2,
-    moves = M.moves.right,
+    moves = Moves.right,
     randomness = 0.0,
     damage = 1,
     block_vision = true,
@@ -239,7 +178,7 @@ M.enemy_defs = {
     char = '"',
     name = "spikes",
     health = 2,
-    moves = M.moves.vert,
+    moves = Moves.vert,
     randomness = 0.0,
     damage = 1,
     block_vision = true,
@@ -248,7 +187,7 @@ M.enemy_defs = {
     char = "*",
     name = "ball",
     health = 2,
-    moves = M.moves.diag,
+    moves = Moves.diag,
     randomness = 0.5,
     damage = 0,
     block_vision = false,
@@ -257,7 +196,7 @@ M.enemy_defs = {
     char = "A",
     name = "cheese wizzard",
     health = 11,
-    moves = M.moves.diag,
+    moves = Moves.diag,
     randomness = 0.9,
     damage = 3,
     block_vision = true,
@@ -279,59 +218,99 @@ M.missing_highlight = "Question"
 M.cursor_hit_highlight = { bg = "#8f1122" }
 M.cursor_dodge_highlight = { bg = "#8f5d11" }
 
-M.pick_random = function(def)
+---comment
+---@param defs Def
+---@return Entity
+M.new_random_of_type = function(defs, row, col)
   local keys = {}
-  for key in pairs(def) do
+  for key in pairs(defs) do
     table.insert(keys, key)
   end
   local random_key = keys[math.random(1, #keys)]
-  local char = def[random_key].char
-  return char
+  local entity = Entity.new(defs[random_key], row, col)
+  return entity
 end
 
-M.pick_random_char = function()
-  local char = M.floor
+---comment
+---@return Entity
+M.new_random_entity = function(row, col)
+  local entity = M.new_floor(row, col)
   if math.random() < 0.1 then
-    char = M.pick_random(M.terrain_defs)
+    entity = M.new_random_of_type(M.terrain_defs, row, col)
   elseif math.random() < 0.03 then
-    char = M.pick_random(M.item_defs)
+    entity = M.new_random_of_type(M.item_defs, row, col)
   elseif math.random() < 0.01 then
-    char = M.pick_random(M.enemy_defs)
+    entity = M.new_random_of_type(M.enemy_defs, row, col)
   end
-  return char
+  return entity
 end
 
-M.get_thing = function(char)
+---comment
+---@param char string
+---@return Def
+M.get_def_from = function(char)
   return M.item_defs[char] or M.enemy_defs[char] or M.terrain_defs[char]
 end
 
-M.to_pos = function(char)
+---comment
+---@param char any
+---@param row integer
+---@param col integer
+---@return Def
+M.new_entity_from_char = function(char, row, col)
   local enemy = M.enemy_defs[char]
   if enemy then
-    return M.new_enemy(enemy)
+    return Entity.new(enemy, row, col)
   end
-  local thing = M.get_thing(char)
-  local block_vision = false
-  if thing then
-    block_vision = thing.block_vision
+  local def = M.get_def_from(char)
+  if def then
+    return Entity.new(def, row, col)
   end
-  return {
-    char = char,
-    visible = true,
-    block_vision = block_vision,
-  }
+  return M.new_unknown(row, col, char)
 end
 
-M.new_enemy = function(enemy_def, row, col)
-  local enemy = {}
-  for k, v in pairs(enemy_def) do
-    enemy[k] = v
-  end
-  enemy.row = row
-  enemy.col = col
-  enemy.hit_highlight = nil
-  enemy.visible = true
-  return enemy
+---comment
+---@param row integer
+---@param col integer
+---@return Entity
+M.new_floor = function(row, col)
+  local def = Def.new({
+    type = "floor",
+    name = "floor",
+    char = M.floor,
+    block_vision = false,
+  })
+  return Entity.new(def, row, col)
+end
+
+---comment
+---@param row integer
+---@param col integer
+---@param char string
+---@return Entity
+M.new_unknown = function(row, col, char)
+  local def = Def.new({
+    type = "terrain",
+    name = "unknown",
+    char = char,
+    block_vision = false,
+    damage = 0,
+  })
+  return Entity.new(def, row, col)
+end
+
+---comment
+---@param row integer
+---@param col integer
+---@return Entity
+M.new_player_corpse = function(row, col)
+  local def = Def.new({
+    type = "terrain",
+    name = "player corpse",
+    char = M.player_corpse,
+    block_vision = false,
+  })
+  return Entity.new(def, row, col)
 end
 
 return M

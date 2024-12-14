@@ -3,6 +3,7 @@ local M = {
   message_buf = nil,
 }
 
+---comment
 M.open = function()
   vim.cmd("10 split")
   vim.cmd("enew")
@@ -10,10 +11,15 @@ M.open = function()
   vim.api.nvim_command("wincmd p")
 end
 
+---comment
+---@param message string
 M.notify = function(message)
   M.notify_func(message)
 end
 
+---comment
+---@param s string
+---@return string[]
 local function split_string_into_lines(s)
   local lines = {}
   for line in s:gmatch("([^\n]*)\n?") do
@@ -24,6 +30,8 @@ local function split_string_into_lines(s)
   return lines
 end
 
+---comment
+---@param message string
 M.send_to_message_buf = function(message)
   vim.schedule(function()
     vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, split_string_into_lines(message))

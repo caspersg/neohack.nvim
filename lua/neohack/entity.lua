@@ -1,0 +1,53 @@
+local Def = require("neohack.def")
+local Move = require("neohack.move")
+
+--- @class Entity : Def
+--- @field row integer
+--- @field col integer
+--- @field hit_highlight boolean
+--- @field visible boolean
+local Entity = setmetatable({}, { __index = Def })
+Entity.__index = Entity
+
+---comment
+---@param def Def a def
+---@param row integer
+---@param col integer
+---@return Entity
+function Entity.new(def, row, col)
+  ---@class Entity
+  local instance = Def.new(def)
+  setmetatable(instance, Entity)
+  -- if def.row < 1 or def.col < 1 then
+  --   error("Invalid cell coordinates " .. def.row .. " " .. def.col)
+  -- end
+  instance.row = row
+  instance.col = col
+  instance.visible = true
+  instance.hit_highlight = false
+  return instance
+end
+
+---get all possible moves
+---@return Move[]
+function Entity:moves()
+  return self.moves(self)
+end
+
+---comment
+---@param target Entity
+---@return Move[] sorted moves sorted by closest
+function Entity:moves_by_distance(target)
+  ---@type Move[]
+  local moves_with_distances = {}
+  for _, move in pairs(self:moves()) do
+    local distance = move:manhattan_distance(target.row, target.col)
+    table.insert(moves_with_distances, Move.new({ dir = move.dir, row = move.row, col = move.col, dist = distance }))
+  end
+  table.sort(moves_with_distances, function(a, b)
+    return a.dist < b.dist
+  end)
+  return moves_with_distances
+end
+
+return Entity

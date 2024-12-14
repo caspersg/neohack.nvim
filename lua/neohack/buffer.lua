@@ -1,8 +1,11 @@
 --- all the interactions with the buffer that backs the map
 ---
 
+---@class Buffer
+--- -- @field lines table<integer, table<integer, Entity>>
+---@field cells Entity[][]
 local M = {
-  lines = {},
+  cells = {},
   buf_settings = nil,
   handle_moved = nil,
   handle_insert = nil,
@@ -12,11 +15,11 @@ local M = {
 }
 
 local defs = require("neohack.defs")
-local message = require("neohack.message")
 local state = require("neohack.state")
 local namespace = vim.api.nvim_create_namespace("NeoHack")
 local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
 
+---comment
 M.add_handlers = function()
   if M.handle_moved and M.handle_insert and M.handle_changed and M.handle_yanked then
     M.add_moved_handlers()
@@ -26,10 +29,12 @@ M.add_handlers = function()
   end
 end
 
+---comment
 M.remove_handlers = function()
   vim.api.nvim_clear_autocmds({ group = M.AutoCmdGroup })
 end
 
+---comment
 M.add_moved_handlers = function()
   vim.api.nvim_create_autocmd({
     "CursorMoved",
@@ -44,6 +49,7 @@ M.add_moved_handlers = function()
   })
 end
 
+---comment
 M.add_insert_handlers = function()
   vim.api.nvim_create_autocmd("InsertCharPre", {
     group = group,
@@ -57,6 +63,7 @@ M.add_insert_handlers = function()
   })
 end
 
+---comment
 M.add_change_handlers = function()
   vim.api.nvim_create_autocmd({
     "TextChanged",
@@ -78,6 +85,7 @@ M.add_change_handlers = function()
   })
 end
 
+---comment
 M.add_yank_handlers = function()
   vim.api.nvim_create_autocmd({
     "TextYankPost",
@@ -92,6 +100,8 @@ M.add_yank_handlers = function()
   })
 end
 
+---comment
+---@return integer bufnr
 M.copy_buffer = function()
   local current_bufnr = vim.api.nvim_get_current_buf()
   local lines = vim.api.nvim_buf_get_lines(current_bufnr, 0, -1, false)
@@ -102,7 +112,7 @@ M.copy_buffer = function()
 end
 
 ---apply the callback to move to the next frame
----@param callback function
+---@param callback function()
 M.tick = function(callback)
   -- can't read into buf, as it overwrites hidden state
   -- M.read_buf()
@@ -112,21 +122,26 @@ M.tick = function(callback)
   M.write_buf()
 end
 
+---comment
 M.read_buf = function()
-  M.lines = {} -- clear the previous buffer
+  local new_cells = {} -- prepare a new frame
   local lines = vim.api.nvim_buf_get_lines(0, 0, -1, false)
-  for index, value in ipairs(lines) do
+  for row, value in ipairs(lines) do
     local result = {}
-    for i = 1, #value do
-      result[i] = defs.to_pos(value:sub(i, i))
+    for col = 1, #value do
+      local char = value:sub(col, col)
+      result[col] = defs.new_entity_from_char(char, row, col)
     end
-    M.lines[index] = result
+    new_cells[row] = result
   end
+  -- replace the old frame
+  M.cells = new_cells
 end
 
+---comment
 M.write_buf = function()
   local lines = {}
-  for row_index, row in ipairs(M.lines) do
+  for row_index, row in ipairs(M.cells) do
     local value = {}
     for _, col in ipairs(row) do
       if col.visible then
@@ -140,8 +155,12 @@ M.write_buf = function()
   vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
 end
 
+---comment
+---@param row integer
+---@param col integer
+---@return Entity?
 M.get_thing_at = function(row, col)
-  local line = M.lines[row]
+  local line = M.cells[row]
   if not line then
     return nil
   end
@@ -151,7 +170,7 @@ end
 ---get the character at a position
 ---@param row integer 1 indexed
 ---@param col integer 1 indexed
----@return string|nil single char
+---@return string? single char
 M.get_char_at = function(row, col)
   local thing = M.get_thing_at(row, col)
   if not thing then
@@ -169,30 +188,46 @@ M.get_char_at = function(row, col)
 end
 
 --- get cursor position and char under cursor
----@return integer -- 1 indexed
----@return integer -- 1 indexed
+---@return integer -- row 1 indexed
+---@return integer -- col 1 indexed
 ---@return string -- single char
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
   -- TODO: deal with empty lines
-  local char_under_cursor = M.lines[row][col].char
+  local char_under_cursor = M.cells[row][col].char
   -- message.notify("on " .. row .. " " .. col .. " " .. char_under_cursor)
   return row, col, char_under_cursor
 end
 
---- replace the char
+--- replace the entity at a position
 ---@param row integer 1 indexed
 ---@param col integer 1 indexed
----@param thing any the item or enemy or whatever
-M.replace_char_at = function(row, col, thing)
-  M.lines[row][col] = thing
+---@param entity Entity the item or enemy or whatever
+M.set_entity_at_cell = function(row, col, entity)
+  entity.row = row
+  entity.col = col
+  M.cells[row][col] = entity
 end
 
-M.insert_char_at = function(row, col, new_char)
-  table.insert(M.lines[row], col, defs.to_pos(new_char))
+---comment
+---@param row integer
+---@param col integer
+---@param entity Entity
+M.insert_entity_at_cell = function(row, col, entity)
+  entity.row = row
+  entity.col = col
+  table.insert(M.cells[row], col, entity)
+  -- increment the remaining cols in the row
+  for i = col + 1, #M.cells[row] do
+    M.cells[row][i].col = i
+  end
 end
 
+---comment
+---@param row integer
+---@param col integer
+---@param highlight string?
 M.set_highlight = function(row, col, highlight)
   if highlight then
     vim.defer_fn(function()
@@ -202,6 +237,8 @@ M.set_highlight = function(row, col, highlight)
   end
 end
 
+---comment
+---@param highlight table
 M.highlight_cursor = function(highlight)
   vim.api.nvim_set_hl(0, "CursorLine", highlight)
   vim.api.nvim_set_hl(0, "CursorColumn", highlight)
@@ -212,6 +249,11 @@ M.highlight_cursor = function(highlight)
   end, 50)
 end
 
+---comment
+---@param row integer
+---@param col integer
+---@param highlight string
+---@param timeout integer
 M.highlight_hit = function(row, col, highlight, timeout)
   M.set_highlight(row, col, highlight)
   -- TODO: use custom highlight
@@ -222,10 +264,14 @@ M.highlight_hit = function(row, col, highlight, timeout)
   end, timeout)
 end
 
+---comment
+---@param row integer
+---@param col integer
 M.set_cursor = function(row, col)
   vim.api.nvim_win_set_cursor(0, { row, col - 1 })
 end
 
+---comment
 M.move_prev_cursor = function()
   -- TODO: show the bouncing effect using smear-cursor
   -- vim.defer_fn(function()
@@ -234,6 +280,8 @@ M.move_prev_cursor = function()
 end
 
 -- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?
+---comment
+---@return integer bufnr
 M.setup_game_buffer = function()
   local bufnr = 0
   M.buf_settings = {
@@ -261,6 +309,7 @@ M.setup_game_buffer = function()
   return bufnr
 end
 
+---comment
 M.restore_original_settings = function()
   local bufnr = 0
   vim.api.nvim_buf_clear_namespace(0, namespace, 0, -1)
