@@ -19,6 +19,7 @@ M.player = "@"
 M.enemy_corpse = "x"
 M.player_corpse = "X"
 M.not_visible = "."
+M.nerd_sword = "󰓥"
 
 M.slap = Def.new({
   type = M.DefType.item,
@@ -77,6 +78,14 @@ M.item_defs = {
     damage = 0,
     hit_rate = 0.5,
     health = 1,
+    block_vision = false,
+  }),
+  [M.nerd_sword] = Def.new({
+    type = M.DefType.item,
+    char = M.nerd_sword,
+    name = "nerd sword",
+    damage = 4,
+    hit_rate = 0.7,
     block_vision = false,
   }),
   [M.enemy_corpse] = Def.new({
