@@ -4,21 +4,29 @@ local M = {
 }
 
 M.open = function()
-  if not M.message_buf then
-    vim.cmd("10 split")
-    vim.cmd("enew")
-    M.message_buf = vim.api.nvim_get_current_buf()
-    vim.api.nvim_command("wincmd p")
-  end
+  vim.cmd("10 split")
+  vim.cmd("enew")
+  M.message_buf = vim.api.nvim_get_current_buf()
+  vim.api.nvim_command("wincmd p")
 end
 
 M.notify = function(message)
   M.notify_func(message)
 end
 
+local function split_string_into_lines(s)
+  local lines = {}
+  for line in s:gmatch("([^\n]*)\n?") do
+    if line ~= "\n" and #line > 0 then
+      table.insert(lines, line)
+    end
+  end
+  return lines
+end
+
 M.send_to_message_buf = function(message)
   vim.schedule(function()
-    vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, { message })
+    vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, split_string_into_lines(message))
     local win_ids = vim.fn.win_findbuf(M.message_buf)
     if #win_ids > 0 then
       local win_id = win_ids[1]

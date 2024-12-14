@@ -7,10 +7,9 @@ local message = require("neohack.message")
 
 M.handle_insert = function(char)
   -- using inventory happens outside the tick
-  -- don't use cached buffer, manipulate the buf directly
-  -- local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-  -- local line = vim.api.nvim_get_current_line()
-  -- local char = line:sub(col, col)
+  -- message.notify("handle_insert '" .. char .. "'")
+
+  local row, col = buffer.get_under_cursor()
   if char ~= defs.floor then
     local dropped = player.drop_item(char)
     if not dropped then
@@ -25,21 +24,23 @@ M.handle_insert = function(char)
       -- -- vim.api.nvim_feedkeys(backspace_key, "i", true)
       -- vim.cmd("normal! a") -- stay in insert
       message.notify("Don't have a " .. char)
+    else
+      buffer.insert_char_at(row, col, char)
     end
+  else
+    -- you can always drop some floor??
+    buffer.insert_char_at(row, col, char)
   end
-
-  -- only allow insertion of one char at a time for now
-  -- vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<ESC>", true, false, true), "i", true)
 end
 
 M.handle_changed = function()
   -- happens outside the tick
   -- don't use cached buffer, manipulate the buf directly
   -- otherwise changed event gets triggered
-  -- TODO: insert floor and fix doubling of enemies
-  -- TODO: find a way to insert floor into the next frame
-  -- TODO: fix bumping into terrain on pickup
   local deleted_chars = vim.fn.getreg('"')
+  -- message.notify("handle_changed '" .. deleted_chars .. "'")
+  -- this could be deleted chars, or changed chars after an insert
+
   if #deleted_chars > 0 then
     -- message.notify("Deleted characters: '" .. deleted_chars .. "'")
     local all_items = true
@@ -53,20 +54,57 @@ M.handle_changed = function()
       vim.cmd("normal! u")
       message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
-      -- local row, col = buffer.get_under_cursor()
-      local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-      for i = 1, #deleted_chars do
-        local char = deleted_chars:sub(i, i)
-        player.pickup(row, col, char)
-        -- fill in the deleted column
-        -- buffer.insert_char_at(row, col, defs.floor)
-      end
+      -- deleted not always under cursor
+      -- handles changes on one line
+      -- TODO: handle changes on multiple lines
       local line = vim.api.nvim_get_current_line()
-      local new_line = line:sub(1, col) .. string.rep(defs.floor, #deleted_chars) .. line:sub(col + 1)
+      local startCol, endCol = line:find(deleted_chars, 1, true)
+
+      local row = buffer.get_under_cursor()
+      -- local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+      if startCol and endCol then
+        for i = startCol, endCol do
+          local char = line:sub(i, i)
+          player.pickup(char)
+          -- fill in the deleted column in the next frame
+          -- message.notify("replace pickup " .. i)
+          buffer.replace_char_at(row, i, { char = defs.floor })
+        end
+      end
+      -- in the real buffer too, otherwise it only updates on the next tick
+      local new_line = line:sub(1, startCol) .. string.rep(defs.floor, #deleted_chars) .. line:sub(endCol or #line)
       vim.api.nvim_set_current_line(new_line)
     end
   end
   vim.fn.setreg('"', "")
+end
+
+M.handle_yanked = function()
+  local yanked_chars = vim.fn.getreg('"')
+  -- message.notify("handle_yanked '" .. yanked_chars .. "'")
+
+  local seen = {}
+  for i = 1, #yanked_chars do
+    local char = yanked_chars:sub(i, i)
+    local item_def = defs.item_defs[char]
+    local enemy_def = defs.enemy_defs[char]
+    local terrain_def = defs.terrain_defs[char]
+    if item_def then
+      table.insert(seen, { type = "item", name = item_def.name, char = char })
+    elseif enemy_def then
+      table.insert(seen, { type = "enemy", name = enemy_def.name, char = char })
+    elseif terrain_def then
+      table.insert(seen, { type = "terrain", name = terrain_def.name, char = char })
+    end
+  end
+  local msg = {}
+  for _, item in ipairs(seen) do
+    table.insert(msg, "a " .. item.name)
+  end
+  message.notify("Seen " .. table.concat(msg, ","))
+
+  -- this blocks the change from seeing
+  -- vim.fn.setreg('"', "")
 end
 
 return M

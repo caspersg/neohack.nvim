@@ -15,20 +15,16 @@ local state = require("neohack.state")
 local actions = require("neohack.actions")
 
 M.start_game = function()
-  if M.game_bufnr then
-    M.end_game()
-  end
-
   buffer.handle_moved = M.handle_moved
   buffer.handle_insert = M.handle_insert
   buffer.handle_changed = M.handle_changed
+  buffer.handle_yanked = M.handle_yanked
   M.game_bufnr = buffer.copy_buffer()
   message.open()
   state.init_state()
 
   buffer.read_buf()
-  local enemies, first_floor = map.scan_and_get_enemies()
-  state.enemies = enemies
+  local _, first_floor = map.scan_buf()
   buffer.set_cursor(first_floor.row, first_floor.col)
   player.alive = true
   vim.fn.setreg('"', "")
@@ -47,7 +43,6 @@ M.handle_moved = function()
   end
   state.moves = state.moves + 1
   M.tick()
-  map.update()
 end
 
 M.handle_insert = function()
@@ -56,7 +51,6 @@ M.handle_insert = function()
   end
   local char = vim.api.nvim_get_vvar("char")
   edits.handle_insert(char)
-  -- map.update()
 end
 
 M.handle_changed = function()
@@ -67,47 +61,59 @@ M.handle_changed = function()
   edits.handle_changed()
 end
 
+M.handle_yanked = function()
+  -- message.notify("yanked")
+  edits.handle_yanked()
+end
+
 M.end_game = function()
+  map.all_visible()
   buffer.remove_handlers()
-  buffer.restore_original_settings()
   buffer.handle_move = nil
   buffer.handle_insert = nil
   buffer.handle_changed = nil
+  buffer.handle_yanked = nil
+  buffer.restore_original_settings()
 end
 
-M.tick = function(event)
+M.tick = function()
   -- vim.api.nvim_buf_add_highlight(0, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
   buffer.tick(function()
-    player.player_move(event)
-    -- FIXME: enemy moves trigger a tick
-    -- vim.defer_fn(function()
-    M.enemy_move(event)
+    player.player_move()
+
+    M.enemy_move()
     if player.is_dead() then
       M.end_game()
     end
-    -- end, 10)
-    -- TODO: add back
-    map.generate_new_map_sections()
+
+    map.generate_new_map_sections(player.view_distance)
+    map.show_visible_line_of_sight(player.view_distance)
   end)
 end
 
 local function make_move(mover, move)
   local char = buffer.get_char_at(move.row, move.col)
   if char == defs.floor and move.row > 0 and move.col > 0 then
-    buffer.replace_char_at(mover.row, mover.col, defs.floor)
+    -- message.notify("making move " .. vim.inspect(mover) .. " " .. vim.inspect(move))
+    buffer.replace_char_at(mover.row, mover.col, { char = defs.floor })
     buffer.set_highlight(mover.row, mover.col, nil)
 
-    buffer.replace_char_at(move.row, move.col, mover.char)
-    buffer.set_highlight(move.row, move.col, defs.enemy_highlight)
+    buffer.replace_char_at(move.row, move.col, mover)
+    -- TODO: without this it leaves a hit to the enemy location
+    if move.visible then
+      buffer.set_highlight(move.row, move.col, defs.enemy_highlight)
+    end
     mover.row = move.row
     mover.col = move.col
+  else
+    -- message.notify("can't move to " .. vim.inspect(mover) .. " " .. vim.inspect(move))
   end
 end
 
 ---comment
 ---@param mover any 1 indexed
 ---@param target any 1 indexed
-M.move_closer_to = function(index, mover, target)
+M.move_closer_to = function(mover, target)
   local moves = map.moves_by_distance(mover, target)
   -- message.notify("moves " .. vim.inspect(moves))
   if math.random() < mover.randomness then
@@ -115,14 +121,14 @@ M.move_closer_to = function(index, mover, target)
     -- message.notify("random move")
     make_move(mover, moves[math.random(#moves)])
   else
-    for move_index, move in ipairs(moves) do
+    for _, move in ipairs(moves) do
       local char = buffer.get_char_at(move.row, move.col)
       if char then
         -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
         -- invincible for a couple of moves
         if char == defs.player then
           if state.moves < 2 then
-            player.dodge(mover, target)
+            player.dodge(mover)
           else
             -- hit player
             player.hit_by(mover, target)
@@ -137,12 +143,14 @@ M.move_closer_to = function(index, mover, target)
   end
 end
 
-M.enemy_move = function(event)
+M.enemy_move = function()
   -- get player again after hitting things
   local finalRow, finalCol = buffer.get_under_cursor()
   -- move enemies
-  for index, enemy in ipairs(state.enemies) do
-    M.move_closer_to(index, enemy, { row = finalRow, col = finalCol })
+  local enemies = map.scan_buf()
+  -- message.notify("enemies " .. vim.inspect(enemies))
+  for _, enemy in ipairs(enemies) do
+    M.move_closer_to(enemy, { row = finalRow, col = finalCol })
     if enemy.hit_highlight then
       buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
     end

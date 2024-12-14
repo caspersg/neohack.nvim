@@ -3,10 +3,10 @@
 
 local M = {
   alive = true,
+  view_distance = 10,
 }
 
 local defs = require("neohack.defs")
-local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local message = require("neohack.message")
@@ -15,7 +15,7 @@ M.is_dead = function()
   return not M.alive or state.inventory.health <= 0
 end
 
-M.player_move = function(event)
+M.player_move = function()
   -- message.notify("tick " .. vim.inspect(event))
   -- if we're not writing @s then this isn't needed
   -- it removes dropped items too
@@ -25,7 +25,7 @@ M.player_move = function(event)
   if row == state.corpse.row and col == state.corpse.col then
     -- delete to pickup
     -- M.hit_corpse(row, col)
-  elseif defs.item_defs[curr] then
+  elseif defs.item_defs[curr] or curr == defs.enemy_corpse then
     -- delete to pickup
     -- M.hit_item(row, col, defs.item_defs[curr])
   elseif defs.enemy_defs[curr] then
@@ -51,45 +51,37 @@ M.can_pickup = function(char)
   return not defs.item_defs[char] and char ~= defs.floor and char ~= defs.player_corpse and char ~= defs.enemy_corpse
 end
 
-M.pickup = function(row, col, char)
+M.pickup = function(char)
   local item = defs.item_defs[char]
   if char == defs.player_corpse then
-    M.hit_player_corpse(row, col)
+    M.hit_player_corpse()
   elseif char == defs.enemy_corpse then
-    M.hit_enemy_corpse(row, col)
+    M.hit_enemy_corpse()
   elseif item then
-    M.hit_item(row, col, item)
+    M.hit_item(item)
   end
 end
 
 --- collect items from your corpse
----@param row any
----@param col any
-M.hit_player_corpse = function(row, col)
+M.hit_player_corpse = function()
   for _, value in ipairs(state.corpse.items) do
     table.insert(state.inventory.items, value)
   end
-  -- delete to pickup
-  -- buffer.replace_char_at(row, col, defs.floor)
   message.notify("Got your corpse. " .. M.show_inventory())
 end
 
-M.hit_enemy_corpse = function(row, col)
+M.hit_enemy_corpse = function()
   if math.random() < 0.5 then
-    local char = map.pick_random(defs.item_defs)
-    M.hit_item(row, col, defs.item_defs[char])
+    local char = defs.pick_random(defs.item_defs)
+    M.hit_item(defs.item_defs[char])
   else
     message.notify("Empty corpse.")
   end
 end
 
 --- eat health immediately, or pick up item
----@param row any
----@param col any
 ---@param item any
-M.hit_item = function(row, col, item)
-  -- delete to pickup
-  -- buffer.replace_char_at(row, col, defs.floor)
+M.hit_item = function(item)
   if item.health then
     state.inventory.health = state.inventory.health + item.health
     message.notify("Ate a " .. item.name .. ". " .. M.show_inventory())
@@ -103,7 +95,8 @@ end
 ---@param row any
 ---@param col any
 M.hit_enemy = function(row, col)
-  local enemy_index, enemy = state.get_enemy(row, col)
+  local thing = buffer.get_thing_at(row, col)
+  local enemy = thing and defs.enemy_defs[thing.char]
   if enemy then
     local weapon = M.use_weapon() or defs.slap
     if math.random() > weapon.hit_rate then
@@ -114,12 +107,9 @@ M.hit_enemy = function(row, col)
     else
       enemy.health = enemy.health - weapon.damage
       if enemy.health <= 0 then
-        buffer.replace_char_at(row, col, defs.enemy_corpse)
-        table.remove(state.enemies, enemy_index)
+        buffer.replace_char_at(row, col, { char = defs.enemy_corpse })
         state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
-        message.notify(
-          "Killed " .. enemy.name .. enemy_index .. " with a " .. weapon.name .. ". " .. M.show_inventory()
-        )
+        message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
       else
         enemy.hit_highlight = defs.hitting_highlight
         -- buffer.highlight_hit(row, col, defs.hitting_highlight, 400)
@@ -183,7 +173,7 @@ M.drop_item = function(char)
   return nil
 end
 
-M.dodge = function(mover, target)
+M.dodge = function(mover)
   message.notify("Dodged " .. mover.name .. ". " .. M.show_inventory())
 end
 
@@ -193,7 +183,7 @@ end
 M.hit_by = function(attacker, target)
   if math.random() < defs.dodge_rate then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
-    M.dodge(attacker, target)
+    M.dodge(attacker)
   else
     state.inventory.health = state.inventory.health - attacker.damage
     if state.inventory.health <= 0 then
@@ -201,7 +191,7 @@ M.hit_by = function(attacker, target)
       M.alive = false
       message.notify("YOU DIED " .. M.show_inventory())
       state.corpse = { row = target.row, col = target.col, items = state.inventory.items }
-      buffer.replace_char_at(target.row, target.col, defs.player_corpse)
+      buffer.replace_char_at(target.row, target.col, { char = defs.player_corpse })
     else
       -- TODO: hit player highlight not working
       -- highlight is set, but cursor overrides it
