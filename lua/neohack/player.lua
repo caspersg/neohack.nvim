@@ -4,6 +4,7 @@
 local M = {
   alive = true,
   view_distance = 10,
+  dodge_rate = 0.3,
 }
 
 local defs = require("neohack.defs")
@@ -11,33 +12,30 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local message = require("neohack.message")
 
+---comment
+---@return boolean
 M.is_dead = function()
   return not M.alive or state.inventory.health <= 0
 end
 
+---comment
 M.player_move = function()
-  -- message.notify("tick " .. vim.inspect(event))
-  -- if we're not writing @s then this isn't needed
-  -- it removes dropped items too
-  -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.floor)
-
-  local row, col, curr = buffer.get_under_cursor()
+  local row, col, entity = buffer.get_under_cursor()
+  -- TODO: refactor to put hit logic
   if row == state.corpse.row and col == state.corpse.col then
     -- delete to pickup
     -- M.hit_corpse(row, col)
-  elseif defs.item_defs[curr] or curr == defs.enemy_corpse then
+  elseif entity.type == defs.DefType.item then
     -- delete to pickup
     -- M.hit_item(row, col, defs.item_defs[curr])
-  elseif defs.enemy_defs[curr] then
+  elseif entity.type == defs.DefType.floor then
+    -- do nothing
+  elseif entity.type == defs.DefType.enemy then
     M.hit_enemy(row, col)
-  elseif defs.terrain_defs[curr] then
-    local terrain = defs.terrain_defs[curr]
-    M.hit_terrain(row, col, terrain)
-  elseif curr ~= defs.floor then -- assume other characters are terrain
-    M.hit_terrain(row, col, {
-      name = curr or "unknown",
-      damage = 0,
-    })
+  elseif entity.type == defs.DefType.terrain then
+    M.hit_terrain(row, col, entity)
+  else -- assume other characters are terrain
+    M.hit_terrain(row, col, entity)
   end
 
   local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
@@ -47,18 +45,27 @@ M.player_move = function()
   -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.player)
 end
 
+---comment
+---@param char string
+---@return boolean
 M.can_pickup = function(char)
-  return not defs.item_defs[char] and char ~= defs.floor and char ~= defs.player_corpse and char ~= defs.enemy_corpse
+  return not defs.item_defs[char]
+    and char ~= defs.floor.char
+    and char ~= defs.player_corpse
+    and char ~= defs.enemy_corpse
 end
 
-M.pickup = function(char)
-  local item = defs.item_defs[char]
-  if char == defs.player_corpse then
+---comment
+---@param entity Entity
+M.pickup = function(entity)
+  if entity.char == defs.player_corpse then
     M.hit_player_corpse()
-  elseif char == defs.enemy_corpse then
+  elseif entity.char == defs.enemy_corpse then
     M.hit_enemy_corpse()
-  elseif item then
-    M.hit_item(item)
+  elseif entity.type == defs.DefType.item then
+    M.hit_item(entity)
+  else
+    -- do nothing
   end
 end
 
@@ -67,52 +74,55 @@ M.hit_player_corpse = function()
   for _, value in ipairs(state.corpse.items) do
     table.insert(state.inventory.items, value)
   end
+  state.corpse = { row = nil, col = nil, items = {} }
   message.notify("Got your corpse. " .. M.show_inventory())
 end
 
+---comment
 M.hit_enemy_corpse = function()
   if math.random() < 0.5 then
-    local char = defs.pick_random(defs.item_defs)
-    M.hit_item(defs.item_defs[char])
+    local item = defs.new_random_of_type(defs.item_defs)
+    M.hit_item(item)
   else
     message.notify("Empty corpse.")
   end
 end
 
 --- eat health immediately, or pick up item
----@param item any
+---@param item Entity
 M.hit_item = function(item)
   if item.health then
     state.inventory.health = state.inventory.health + item.health
     message.notify("Ate a " .. item.name .. ". " .. M.show_inventory())
   else
-    table.insert(state.inventory.items, 1, item.char)
+    table.insert(state.inventory.items, 1, item)
     message.notify("Got a " .. item.name .. ". " .. M.show_inventory())
   end
 end
 
 --- bounce off enemies, unless you kill them
----@param row any
----@param col any
+---@param row integer
+---@param col integer
 M.hit_enemy = function(row, col)
-  local thing = buffer.get_thing_at(row, col)
-  local enemy = thing and defs.enemy_defs[thing.char]
+  local enemy = buffer.get_entity_at_pos(row, col)
   if enemy then
+    ---@type Def
     local weapon = M.use_weapon() or defs.slap
+    -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
     if math.random() > weapon.hit_rate then
       buffer.move_prev_cursor()
       enemy.hit_highlight = defs.missing_highlight
-      -- buffer.highlight_hit(row, col, defs.missing_highlight, 400)
       message.notify("Missed " .. enemy.name .. ". " .. M.show_inventory())
     else
       enemy.health = enemy.health - weapon.damage
       if enemy.health <= 0 then
-        buffer.replace_char_at(row, col, { char = defs.enemy_corpse })
-        state.inventory.bodies[enemy.char] = (state.inventory.bodies[enemy.char] or 0) + 1
+        table.insert(state.inventory.bodies, enemy)
         message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+        enemy.char = defs.enemy_corpse
+        enemy.block_vision = false
+        -- buffer.set_entity_at_cell(row, col, { char = defs.enemy_corpse })
       else
         enemy.hit_highlight = defs.hitting_highlight
-        -- buffer.highlight_hit(row, col, defs.hitting_highlight, 400)
         buffer.move_prev_cursor()
         message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
       end
@@ -121,67 +131,76 @@ M.hit_enemy = function(row, col)
 end
 
 --- bounce off terrain, optionally take damage
----@param row any
----@param col any
----@param terrain any
+---@param row integer
+---@param col integer
+---@param terrain Entity
 M.hit_terrain = function(row, col, terrain)
   buffer.highlight_hit(row, col, defs.hitting_highlight, 150)
   -- bounce off terrain
   buffer.move_prev_cursor()
   if terrain.damage then
-    M.hit_by(
-      { name = terrain.name, damage = terrain.damage, row = row, col = col },
-      { row = state.prev_cursor.row, col = state.prev_cursor.col }
-    )
+    M.hit_by(terrain, state.prev_cursor.row, state.prev_cursor.col)
   else
     message.notify("Bumped a " .. terrain.name .. ". " .. M.show_inventory())
   end
 end
 
+---comment
+---@return Entity
 M.peek_weapon = function()
-  local char = state.inventory.items[1]
-  return defs.item_defs[char]
+  return state.inventory.items[1]
 end
 
+---comment
+---@return Entity
 M.use_weapon = function()
-  local char = table.remove(state.inventory.items, 1)
-  return defs.item_defs[char]
+  return table.remove(state.inventory.items, 1)
 end
 
+---comment
+---@return string
 M.show_inventory = function()
   local i = state.inventory
 
   local parts = {}
-  for k, v in pairs(i.bodies) do
-    table.insert(parts, defs.enemy_defs[k].name .. "=" .. tostring(v))
+  -- print("bodies " .. vim.inspect(i.bodies))
+  for _, body in pairs(i.bodies) do
+    table.insert(parts, body.name)
   end
   local bodies = table.concat(parts, " ")
-  local items_str = table.concat(i.items, "")
+  local items_str = ""
+  for _, item in pairs(i.items) do
+    items_str = items_str .. item.char
+  end
   return "health: " .. i.health .. ", items: " .. items_str .. ", bodies: " .. bodies
 end
 
 ---drop the oldest item that matches char
----@param char any
+---@param char string
+---@return Entity?
 M.drop_item = function(char)
   for i = #state.inventory.items, 1, -1 do
-    if state.inventory.items[i] == char then
-      table.remove(state.inventory.items, i)
-      message.notify("Dropped " .. char .. ". " .. M.show_inventory())
-      return char
+    if state.inventory.items[i].char == char then
+      local entity = table.remove(state.inventory.items, i)
+      message.notify("Dropped " .. entity.char .. ". " .. M.show_inventory())
+      return entity
     end
   end
   return nil
 end
 
+---comment
+---@param mover Entity
 M.dodge = function(mover)
   message.notify("Dodged " .. mover.name .. ". " .. M.show_inventory())
 end
 
 --- player was hit by something
----@param attacker any
----@param target any
-M.hit_by = function(attacker, target)
-  if math.random() < defs.dodge_rate then
+---@param attacker Entity
+---@param row integer
+---@param col integer
+M.hit_by = function(attacker, row, col)
+  if math.random() < M.dodge_rate then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else
@@ -190,8 +209,8 @@ M.hit_by = function(attacker, target)
       -- TODO: fix not ending game when we die
       M.alive = false
       message.notify("YOU DIED " .. M.show_inventory())
-      state.corpse = { row = target.row, col = target.col, items = state.inventory.items }
-      buffer.replace_char_at(target.row, target.col, { char = defs.player_corpse })
+      state.corpse = { row = row, col = col, items = state.inventory.items }
+      buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
     else
       -- TODO: hit player highlight not working
       -- highlight is set, but cursor overrides it

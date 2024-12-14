@@ -37,6 +37,7 @@ Yank to search.
 - [x] delete to pickup
     - [ ] insert floor on delete
 - [x] enemies drop loot
+- [x] refactor to have types
 - [ ] use registers for inventory
 - [ ] nerd font chars
 - [ ] animate cursor

@@ -5,14 +5,16 @@ local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local message = require("neohack.message")
 
+---comment
+---@param char string
 M.handle_insert = function(char)
   -- using inventory happens outside the tick
   -- message.notify("handle_insert '" .. char .. "'")
 
   local row, col = buffer.get_under_cursor()
-  if char ~= defs.floor then
-    local dropped = player.drop_item(char)
-    if not dropped then
+  if char ~= defs.floor.char then
+    local entity = player.drop_item(char)
+    if not entity then
       -- undo the insert
       vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<BS>", true, false, true), "n", true)
       -- not in inventory so overwrite it
@@ -25,14 +27,15 @@ M.handle_insert = function(char)
       -- vim.cmd("normal! a") -- stay in insert
       message.notify("Don't have a " .. char)
     else
-      buffer.insert_char_at(row, col, char)
+      buffer.insert_entity_at_cell(row, col, entity)
     end
   else
     -- you can always drop some floor??
-    buffer.insert_char_at(row, col, char)
+    buffer.insert_entity_at_cell(row, col, defs.new_floor(row, col))
   end
 end
 
+---comment
 M.handle_changed = function()
   -- happens outside the tick
   -- don't use cached buffer, manipulate the buf directly
@@ -61,24 +64,26 @@ M.handle_changed = function()
       local startCol, endCol = line:find(deleted_chars, 1, true)
 
       local row = buffer.get_under_cursor()
-      -- local row, col = unpack(vim.api.nvim_win_get_cursor(0))
       if startCol and endCol then
-        for i = startCol, endCol do
-          local char = line:sub(i, i)
-          player.pickup(char)
-          -- fill in the deleted column in the next frame
-          -- message.notify("replace pickup " .. i)
-          buffer.replace_char_at(row, i, { char = defs.floor })
+        for col = startCol, endCol do
+          local entity = buffer.get_entity_at_pos(row, col)
+          if entity then
+            player.pickup(entity)
+            -- fill in the deleted column in the next frame
+            -- message.notify("replace pickup " .. i)
+          end
+          buffer.set_entity_at_cell(row, col, defs.new_floor(row, col))
         end
       end
       -- in the real buffer too, otherwise it only updates on the next tick
-      local new_line = line:sub(1, startCol) .. string.rep(defs.floor, #deleted_chars) .. line:sub(endCol or #line)
+      local new_line = line:sub(1, startCol) .. string.rep(defs.floor.char, #deleted_chars) .. line:sub(endCol or #line)
       vim.api.nvim_set_current_line(new_line)
     end
   end
   vim.fn.setreg('"', "")
 end
 
+---comment
 M.handle_yanked = function()
   local yanked_chars = vim.fn.getreg('"')
   -- message.notify("handle_yanked '" .. yanked_chars .. "'")

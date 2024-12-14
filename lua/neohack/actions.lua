@@ -1,13 +1,17 @@
 local M = {
   leader_key = nil,
 }
+
 local player = require("neohack.player")
 local message = require("neohack.message")
 
+---comment
 M.inventory = function()
   message.notify(player.show_inventory())
 end
 
+---comment
+---@param bufnr number
 M.setup = function(bufnr)
   -- TODO: this doesn't work well
   -- M.remove_keymaps(bufnr)
@@ -18,7 +22,7 @@ M.setup = function(bufnr)
 end
 
 ---remove all existing keymaps for the leader
----@param bufnr any
+---@param bufnr number
 M.remove_keymaps = function(bufnr)
   local global_keymaps = vim.api.nvim_get_keymap("n")
   for _, keymap in ipairs(global_keymaps) do

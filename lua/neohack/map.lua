@@ -4,39 +4,18 @@
 local M = {}
 
 local defs = require("neohack.defs")
-local message = require("neohack.message")
 local buffer = require("neohack.buffer")
 
-M.manhattan_distance = function(r1, c1, r2, c2)
-  return math.abs(r1 - r2) + math.abs(c1 - c2)
-end
-
----comment
----@param mover any 1 indexed
----@param target any 1 indexed
----@return table sorted moves sorted by closest
-M.moves_by_distance = function(mover, target)
-  local moves_with_distances = {}
-  for _, move in pairs(mover.moves(mover)) do
-    local distance = M.manhattan_distance(move.row, move.col, target.row, target.col)
-    table.insert(moves_with_distances, { dir = move.dir, row = move.row, col = move.col, dist = distance })
-  end
-  table.sort(moves_with_distances, function(a, b)
-    return a.dist < b.dist
-  end)
-  return moves_with_distances
-end
-
 --- scan the buf, looking for points of interest
----@return table enemies
+---@return Entity[] enemies
 ---@return table the first floor tile in top left
 M.scan_buf = function()
   local first_floor = nil
   local enemies = {}
-  local lines = buffer.lines
-  for row_index, line in ipairs(lines) do
+  local cells = buffer.cells
+  for row_index, line in ipairs(cells) do
     for col_index, col in ipairs(line) do
-      if col.char == defs.floor and not first_floor then
+      if col.char == defs.floor.char and not first_floor then
         first_floor = { row = row_index, col = col_index }
       end
       local enemy_def = defs.enemy_defs[col.char]
@@ -55,13 +34,13 @@ end
 
 --- Returns true if there is a line of sight between the player and the target
 --- Using Bresenham's line algorithm
----@param row number
----@param col number
----@param target_row number
----@param target_col number
----@param lines any
+---@param row integer
+---@param col integer
+---@param target_row integer
+---@param target_col integer
+---@param cells Entity[][]
 ---@return boolean
-M.is_visible_line_of_sight = function(row, col, target_row, target_col, lines)
+M.is_visible_line_of_sight = function(row, col, target_row, target_col, cells)
   -- distance
   local dx = math.abs(target_col - col)
   local dy = math.abs(target_row - row)
@@ -77,11 +56,11 @@ M.is_visible_line_of_sight = function(row, col, target_row, target_col, lines)
       -- direct line of sight visible
       return true
     elseif
-      lines[row]
-      and lines[row][col]
+      cells[row]
+      and cells[row][col]
       -- TODO: add block_vision
-      and lines[row][col].block_vision
-      and lines[row][col].char ~= defs.floor
+      and cells[row][col].block_vision
+      and cells[row][col].char ~= defs.floor.char
     then
       -- hidden
       return false
@@ -99,14 +78,26 @@ M.is_visible_line_of_sight = function(row, col, target_row, target_col, lines)
   end
 end
 
+---comment
+---@param r1 integer
+---@param r2 integer
+---@param c1 integer
+---@param c2 integer
+---@return integer distance
+M.manhattan_distance = function(r1, c1, r2, c2)
+  return math.abs(r1 - r2) + math.abs(c1 - c2)
+end
+
+---comment
+---@param view_distance integer
 M.show_visible_line_of_sight = function(view_distance)
   local player_row, player_col = buffer.get_under_cursor()
-  local lines = buffer.lines
-  for row_index, line in ipairs(lines) do
+  local cells = buffer.cells
+  for row_index, line in ipairs(cells) do
     for col_index, char in ipairs(line) do
       if
         M.manhattan_distance(row_index, col_index, player_row, player_col) > view_distance
-        or not M.is_visible_line_of_sight(player_row, player_col, row_index, col_index, lines)
+        or not M.is_visible_line_of_sight(player_row, player_col, row_index, col_index, cells)
       then
         char.visible = false
         -- setting highlights individually for non visible chars hurts performance a lot
@@ -126,9 +117,10 @@ M.show_visible_line_of_sight = function(view_distance)
   end
 end
 
+---comment
 M.all_visible = function()
-  local lines = buffer.lines
-  for _, line in ipairs(lines) do
+  local cells = buffer.cells
+  for _, line in ipairs(cells) do
     for _, char in ipairs(line) do
       char.visible = true
     end
@@ -136,40 +128,45 @@ M.all_visible = function()
   buffer.write_buf()
 end
 
+---comment
+---@param view_distance integer
+---@return boolean
 M.generate_new_map_sections = function(view_distance)
-  local row, col, _ = buffer.get_under_cursor()
+  local row, col = buffer.get_under_cursor()
   local new_section_generated = false
 
   -- Define the range within which to generate new map sections
   local range = view_distance
-  local generateCount = 1
 
-  local currentRows = #buffer.lines
-  local currentCols = #buffer.lines[row]
+  local rowCount = #buffer.cells
+  local rowOfPlayerColCount = #buffer.cells[row]
 
-  if (row + range) > currentRows then
+  if (row + range) > rowCount then
     -- message.notify("generating")
-    new_section_generated = true
-
+    local generateCount = (row + range) - rowCount
     for i = 1, generateCount do
       local newLine = {}
-      for j = 1, currentCols do
-        table.insert(newLine, defs.to_pos(defs.pick_random_char()))
+      for j = 1, rowOfPlayerColCount do
+        table.insert(newLine, defs.new_random_entity(i, j))
       end
-      table.insert(buffer.lines, newLine)
+      table.insert(buffer.cells, newLine)
     end
   end
 
-  if (col + range) > currentCols then
+  if (col + range) > rowOfPlayerColCount then
     new_section_generated = true
-    local line_count = #buffer.lines
+    local line_count = #buffer.cells
     for i = 1, line_count do
-      local newCols = {}
-      for j = 1, generateCount do
-        table.insert(newCols, defs.pick_random_char())
-      end
-      for _, newCol in ipairs(newCols) do
-        table.insert(buffer.lines[i], defs.to_pos(newCol))
+      local currentRowColCount = #buffer.cells[i]
+      if (col + range) > currentRowColCount and math.abs(row - i) < range then
+        local generateCount = (col + range) - currentRowColCount
+        local newCells = {}
+        for j = 1, generateCount do
+          table.insert(newCells, defs.new_random_entity(i, j))
+        end
+        for _, newCel in ipairs(newCells) do
+          table.insert(buffer.cells[i], newCel)
+        end
       end
     end
   end

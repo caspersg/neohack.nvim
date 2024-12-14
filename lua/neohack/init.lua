@@ -7,10 +7,12 @@ local game = require("neohack.game")
 local message = require("neohack.message")
 local actions = require("neohack.actions")
 
+---comment
 M.start_game = function()
   game.start_game()
 end
 
+---comment
 M.end_game = function()
   game.end_game()
 end

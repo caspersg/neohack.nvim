@@ -5,18 +5,29 @@ local M = {
   --- the player's inventory
   inventory = {
     --- a stack of items, most recently picked up will be used
+    ---@type Entity[]
     items = {},
     --- player health
+    ---@type number
     health = 0,
     --- list of dead bodies
+    ---@type Entity[]
     bodies = {},
   },
   --- the previous cursor position
   prev_cursor = { row = 1, col = 1 },
   --- previous player corpse
-  corpse = { row = nil, col = nil, items = {} },
+  corpse = {
+    ---@type integer
+    row = nil,
+    ---@type integer
+    col = nil,
+    ---@type Entity[]
+    items = {},
+  },
   --- moves counter
-  moves = 0,
+  ---@type integer
+  move_counter = 0,
 }
 
 --- Initialize the game state
@@ -28,7 +39,7 @@ M.init_state = function()
     bodies = {},
   }
   M.prev_cursor = { row = 1, col = 1 }
-  M.moves = 0
+  M.move_counter = 0
 end
 
 return M
