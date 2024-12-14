@@ -115,19 +115,28 @@ M.hit_enemy = function(row, col)
     if math.random() > weapon.hit_rate then
       buffer.move_prev_cursor()
       enemy.hit_highlight = defs.missing_highlight
-      message.notify("Missed " .. enemy.name .. ". " .. M.show_inventory())
+      message.notify("Missed " .. enemy.name)
     else
-      enemy.health = enemy.health - weapon.damage
+      local damage = weapon.damage
+      if weapon.durability <= 0 then
+        damage = weapon.damage * 0.1
+      end
+      enemy.health = enemy.health - damage
       if enemy.health <= 0 then
         table.insert(state.inventory.bodies, enemy)
-        message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+        message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
         enemy.char = defs.enemy_corpse
         enemy.block_vision = false
         -- buffer.set_entity_at_cell(row, col, { char = defs.enemy_corpse })
       else
         enemy.hit_highlight = defs.hitting_highlight
         buffer.move_prev_cursor()
-        message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+        message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
+      end
+
+      weapon.durability = weapon.durability - 1
+      if weapon.durability <= 0 then
+        message.notify("Broke " .. weapon.name)
       end
     end
   end
