@@ -9,6 +9,10 @@ Inventory is used left to right for each attack.
 Insert text to drop items from you inventory, then pick it up to reorder inventory.
 Yank to search.
 
+## Install
+
+`luarocks install luautf8`
+
 ## TODO
 - [x] track cursor movement
 - [x] bounce off walls

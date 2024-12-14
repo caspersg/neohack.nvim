@@ -15,6 +15,7 @@ local M = {
   AutoCmdGroup = "NeoHackGameTick",
 }
 
+-- local utf8 = require("utf8")
 -- local utf8 = require("lua-utf8")
 local defs = require("neohack.defs")
 local state = require("neohack.state")
@@ -129,10 +130,9 @@ end
 M.read_buf = function()
   local new_cells = {} -- prepare a new frame
   local lines = vim.api.nvim_buf_get_lines(M.bufnr, 0, -1, false)
-  for row, value in ipairs(lines) do
+  for row, line in ipairs(lines) do
     local result = {}
-    for col = 1, #value do
-      local char = value:sub(col, col)
+    for col, char in utf8.codes(line) do
       if char ~= " " then
         local e = defs.new_entity_from_char(char, row, col)
         print("read char " .. char .. " e " .. vim.inspect(e))
