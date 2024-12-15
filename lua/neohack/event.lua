@@ -1,0 +1,98 @@
+--- game events
+---
+
+local M = {}
+
+local defs = require("neohack.defs")
+local message = require("neohack.message")
+local player = require("neohack.player")
+local map = require("neohack.map")
+local buffer = require("neohack.buffer")
+local state = require("neohack.state")
+local moves = require("neohack.moves")
+
+---comment
+---@param mover Entity
+---@param move Move
+M.make_move = function(mover, move)
+  local new_row, new_col = mover.row + move.row, mover.col + move.col
+  local char = buffer.get_char_at(new_row, new_col)
+  if char == defs.floor.char and new_row > 0 and new_col > 0 then
+    -- message.notify("making move " .. vim.inspect(mover) .. " " .. vim.inspect(move))
+    buffer.set_entity_at_cell(mover.row, mover.col, defs.new_floor(mover.row, mover.col))
+    buffer.set_highlight(mover.row, mover.col, nil)
+
+    buffer.set_entity_at_cell(new_row, new_col, mover)
+    -- TODO: without this it leaves a hit to the enemy location
+    if mover.visible then
+      buffer.set_highlight(new_row, new_col, defs.enemy_highlight)
+    end
+  else
+    -- message.notify("can't move to " .. vim.inspect(mover) .. " " .. vim.inspect(move))
+  end
+end
+
+---comment
+---@param mover Entity
+---@param row integer
+---@param col integer
+M.move_closer_to = function(mover, row, col)
+  local move_list = mover:moves_by_distance(row, col)
+  -- message.notify("moves " .. vim.inspect(moves))
+  if math.random() < mover.randomness then
+    -- randomly do a random move
+    -- message.notify("random move")
+    M.make_move(mover, move_list[math.random(#move_list)])
+  else
+    for _, move in ipairs(move_list) do
+      local char = buffer.get_char_at(move.row, move.col)
+      if char then
+        -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
+        -- invincible for a couple of moves
+        if char == defs.player then
+          if state.move_counter < 2 then
+            player.dodge(mover)
+          else
+            -- hit player
+            player.hit_by(mover, row, col)
+          end
+          return
+        else
+          M.make_move(mover, move)
+          return
+        end
+      end
+    end
+  end
+end
+
+---comment
+M.move_enemies = function()
+  -- get player again after hitting things
+  local finalRow, finalCol = buffer.get_under_cursor()
+  -- move enemies
+  local enemies = map.scan_buf()
+  -- message.notify("enemies " .. vim.inspect(enemies))
+  for _, enemy in ipairs(enemies) do
+    M.move_closer_to(enemy, finalRow, finalCol)
+    if enemy.hit_highlight then
+      buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
+    end
+    enemy.hit_highlight = nil
+  end
+end
+
+M.kick = function(direction)
+  local move = moves.directions[direction]
+  local player_row, player_col = buffer.get_under_cursor()
+  local kick_row, kick_col = player_row + move.row, player_col + move.col
+  local target = buffer.get_entity_at_pos(kick_row, kick_col)
+  if target then
+    M.make_move(target, move)
+    message.notify("Kicked " .. target.name)
+  else
+    message.notify("Kicked the air")
+  end
+end
+
+return M

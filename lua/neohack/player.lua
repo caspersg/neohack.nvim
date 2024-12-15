@@ -2,15 +2,21 @@
 ---
 
 local M = {
+  ---@type boolean
   alive = true,
+  ---@type number
   view_distance = 10,
+  ---@type number
   dodge_rate = 0.3,
+  ---@type number
+  corpse_chance = 0.5,
 }
 
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local message = require("neohack.message")
+local moves = require("neohack.moves")
 
 ---comment
 ---@return boolean
@@ -80,9 +86,11 @@ end
 
 ---comment
 M.hit_enemy_corpse = function()
-  if math.random() < 0.5 then
+  if math.random() < M.corpse_chance then
     local item = defs.new_random_of_type(defs.item_defs)
-    M.hit_item(item)
+    if item.type ~= defs.DefType.floor then
+      M.hit_item(item)
+    end
   else
     message.notify("Empty corpse.")
   end
@@ -107,24 +115,33 @@ M.hit_enemy = function(row, col)
   local enemy = buffer.get_entity_at_pos(row, col)
   if enemy then
     ---@type Def
-    local weapon = M.use_weapon() or defs.slap
+    local weapon = M.get_weapon()
     -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
     if math.random() > weapon.hit_rate then
       buffer.move_prev_cursor()
       enemy.hit_highlight = defs.missing_highlight
-      message.notify("Missed " .. enemy.name .. ". " .. M.show_inventory())
+      message.notify("Missed " .. enemy.name)
     else
-      enemy.health = enemy.health - weapon.damage
+      local damage = weapon.damage
+      if weapon.durability <= 0 then
+        damage = weapon.damage * 0.1
+      end
+      enemy.health = enemy.health - damage
       if enemy.health <= 0 then
         table.insert(state.inventory.bodies, enemy)
-        message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+        message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
         enemy.char = defs.enemy_corpse
         enemy.block_vision = false
         -- buffer.set_entity_at_cell(row, col, { char = defs.enemy_corpse })
       else
         enemy.hit_highlight = defs.hitting_highlight
         buffer.move_prev_cursor()
-        message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. ". " .. M.show_inventory())
+        message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
+      end
+
+      weapon.durability = weapon.durability - 1
+      if weapon.durability <= 0 then
+        message.notify("Broke " .. weapon.name)
       end
     end
   end
@@ -147,14 +164,8 @@ end
 
 ---comment
 ---@return Entity
-M.peek_weapon = function()
-  return state.inventory.items[1]
-end
-
----comment
----@return Entity
-M.use_weapon = function()
-  return table.remove(state.inventory.items, 1)
+M.get_weapon = function()
+  return state.inventory.weapon_slot or defs.slap
 end
 
 ---comment
@@ -168,25 +179,50 @@ M.show_inventory = function()
     table.insert(parts, body.name)
   end
   local bodies = table.concat(parts, " ")
+  local items_str = M.get_inventory_item_chars()
+  local weapon = M.get_weapon().name
+  return "health: " .. i.health .. ", wield: " .. weapon .. ", items: " .. items_str .. ", bodies: " .. bodies
+end
+
+---comment
+---@return string
+M.get_inventory_item_chars = function()
   local items_str = ""
-  for _, item in pairs(i.items) do
+  for _, item in pairs(state.inventory.items) do
     items_str = items_str .. item.char
   end
-  return "health: " .. i.health .. ", items: " .. items_str .. ", bodies: " .. bodies
+  return items_str
 end
 
 ---drop the oldest item that matches char
 ---@param char string
 ---@return Entity?
-M.drop_item = function(char)
+M.retrieve_item = function(char)
   for i = #state.inventory.items, 1, -1 do
     if state.inventory.items[i].char == char then
       local entity = table.remove(state.inventory.items, i)
-      message.notify("Dropped " .. entity.char .. ". " .. M.show_inventory())
+      message.notify("Retrieved " .. entity.char .. ". " .. M.show_inventory())
       return entity
     end
   end
+  message.notify("No " .. char .. " to retrieve")
   return nil
+end
+
+M.wield = function(char)
+  -- unwield the current weapon
+  local i = state.inventory
+  if i.weapon_slot then
+    table.insert(state.inventory.items, 1, i.weapon_slot)
+    message.notify("Stowed " .. i.weapon_slot.name .. ". " .. M.show_inventory())
+    i.weapon_slot = nil
+  end
+
+  local item = M.retrieve_item(char)
+  if item then
+    i.weapon_slot = item
+    message.notify("Wielded " .. item.name .. ". " .. M.show_inventory())
+  end
 end
 
 ---comment
@@ -209,7 +245,9 @@ M.hit_by = function(attacker, row, col)
       -- TODO: fix not ending game when we die
       M.alive = false
       message.notify("YOU DIED " .. M.show_inventory())
-      state.corpse = { row = row, col = col, items = state.inventory.items }
+      local items = state.inventory.items
+      table.insert(items, state.inventory.weapon_slot)
+      state.corpse = { row = row, col = col, items = items }
       buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
     else
       -- TODO: hit player highlight not working

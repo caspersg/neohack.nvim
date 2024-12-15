@@ -4,12 +4,14 @@
 local M = {
   --- the player's inventory
   inventory = {
-    --- a stack of items, most recently picked up will be used
-    ---@type Entity[]
-    items = {},
     --- player health
     ---@type number
     health = 0,
+    --- a stack of items, most recently picked up will be used
+    ---@type Entity[]
+    items = {},
+    ---@type Entity
+    weapon_slot = nil,
     --- list of dead bodies
     ---@type Entity[]
     bodies = {},
