@@ -62,8 +62,10 @@ M.move_closer_to = function(mover, row, col)
     -- message.notify("random move")
     M.make_move(mover, move_list[math.random(#move_list)])
   else
+    -- message.notify("move " .. mover.name .. vim.inspect(move_list))
     for _, move in ipairs(move_list) do
-      local char = buffer.get_char_at(move.row, move.col)
+      local char = buffer.get_char_at(mover.row + move.row, mover.col + move.col)
+      -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.row + move.row .. " c:" .. mover.col + move.col)
       if char then
         -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
         -- invincible for a couple of moves

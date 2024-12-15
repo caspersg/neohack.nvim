@@ -174,18 +174,17 @@ end
 ---@param col integer 1 indexed
 ---@return string? single char
 M.get_char_at = function(row, col)
-  local thing = M.get_entity_at_pos(row, col)
-  if not thing then
-    return nil
-  end
-  local char = thing.char
   -- TODO: do we need to return player here?
   local cursorRow, cursorCol = unpack(vim.api.nvim_win_get_cursor(0))
   cursorCol = cursorCol + 1
   if row == cursorRow and col == cursorCol then
     return defs.player
   else
-    return char
+    local thing = M.get_entity_at_pos(row, col)
+    if not thing then
+      return nil
+    end
+    return thing.char
   end
 end
 
