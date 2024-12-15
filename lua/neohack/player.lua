@@ -2,16 +2,28 @@
 ---
 
 local M = {
-  ---@type boolean
+  ---@type boolean is player alive?
   alive = true,
-  ---@type number
+
+  ---@type number how far player can see
   view_distance = 10,
-  ---@type number
+  ---@type number player ability to  dodge attacks
   dodge_rate = 0.3,
-  ---@type number
-  corpse_chance = 0.5,
-  ---@type number
-  sneak_chance = 0.5,
+  ---@type number player ability to hit
+  weapon_skill = 0.5,
+  ---@type number player ability to search
+  search_skill = 0.5,
+  ---@type number player ability to sneak
+  sneak_skill = 0.5,
+
+  ---@type number required to search a corpse
+  corpse_threshold = 0.5,
+  ---@type number required to sneak
+  sneak_threshold = 0.5,
+  ---@type number required to dodge
+  dodge_threshold = 0.5,
+  ---@type number required to hit
+  hit_threshold = 0.5,
 }
 
 local defs = require("neohack.defs")
@@ -19,6 +31,7 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local message = require("neohack.message")
 local moves = require("neohack.moves")
+local Entity = require("neohack.entity")
 
 ---comment
 ---@return boolean
@@ -27,17 +40,40 @@ M.is_dead = function()
 end
 
 ---comment
+---@param skill number the actors skill
+---@param advantage number some additional offset
+---@param resistance number chance against
+---@param threshold number required to succeed
+---@return boolean
+M.action_success = function(skill, advantage, resistance, threshold)
+  -- random is either helpful or harmful
+  local random = math.random() - 0.5
+  local success_chance = skill + advantage - resistance + random
+  message.notify(
+    "action_success chance: "
+      .. success_chance
+      .. ", skill:"
+      .. skill
+      .. ", advantage: "
+      .. advantage
+      .. ", resistance: "
+      .. resistance
+      .. ", random: "
+      .. random
+      .. ", threshold: "
+      .. threshold
+  )
+  return success_chance > threshold
+end
+
+---comment
 M.player_sneak_move = function()
   local row, col, entity = buffer.get_under_cursor()
-  -- TODO: what should determine sneakable?
-  -- start with not blocking vision
-  if math.random() < M.sneak_chance then
+  if M.action_success(M.sneak_skill, 0, entity.vision, M.sneak_threshold) then
+    message.notify("Sneaked past a " .. entity.name)
+  else
     buffer.move_prev_cursor()
     message.notify("Sneaked failed")
-  elseif entity.block_vision then
-    M.hit_terrain(row, col, entity)
-  else
-    message.notify("Sneaked past a " .. entity.name)
   end
 end
 
@@ -84,7 +120,7 @@ M.pickup = function(entity)
   if entity.char == defs.player_corpse then
     M.hit_player_corpse()
   elseif entity.char == defs.enemy_corpse then
-    M.hit_enemy_corpse()
+    M.hit_enemy_corpse(entity)
   elseif entity.type == defs.DefType.item then
     M.hit_item(entity)
   else
@@ -102,8 +138,9 @@ M.hit_player_corpse = function()
 end
 
 ---comment
-M.hit_enemy_corpse = function()
-  if math.random() < M.corpse_chance then
+---@param entity Entity
+M.hit_enemy_corpse = function(entity)
+  if M.action_success(M.search_skill, 0, entity.randomness or 0, M.corpse_threshold) then
     local item = defs.new_random_of_type(defs.item_defs)
     if item.type ~= defs.DefType.floor then
       M.hit_item(item)
@@ -134,33 +171,40 @@ M.hit_enemy = function(row, col)
     ---@type Def
     local weapon = M.get_weapon()
     -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
-    if math.random() > weapon.hit_rate then
+    if M.action_success(M.weapon_skill, weapon.hit_rate, enemy.vision, M.hit_threshold) then
+      M.hit_enemy_success(enemy, weapon)
+    else
       buffer.move_prev_cursor()
       enemy.hit_highlight = defs.missing_highlight
       message.notify("Missed " .. enemy.name)
-    else
-      local damage = weapon.damage
-      if weapon.durability <= 0 then
-        damage = weapon.damage * 0.1
-      end
-      enemy.health = enemy.health - damage
-      if enemy.health <= 0 then
-        table.insert(state.inventory.bodies, enemy)
-        message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
-        enemy.char = defs.enemy_corpse
-        enemy.block_vision = false
-        -- buffer.set_entity_at_cell(row, col, { char = defs.enemy_corpse })
-      else
-        enemy.hit_highlight = defs.hitting_highlight
-        buffer.move_prev_cursor()
-        message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
-      end
-
-      weapon.durability = weapon.durability - 1
-      if weapon.durability <= 0 then
-        message.notify("Broke " .. weapon.name)
-      end
     end
+  end
+end
+
+---comment
+---@param enemy Entity
+---@param weapon Entity
+M.hit_enemy_success = function(enemy, weapon)
+  local damage = weapon.damage
+  if weapon.durability <= 0 then
+    damage = weapon.damage * 0.1
+  end
+  enemy.health = enemy.health - damage
+  if enemy.health <= 0 then
+    table.insert(state.inventory.bodies, enemy)
+    message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
+    enemy.char = defs.enemy_corpse
+    enemy.block_vision = false
+    -- buffer.set_entity_at_cell(row, col, { char = defs.enemy_corpse })
+  else
+    enemy.hit_highlight = defs.hitting_highlight
+    buffer.move_prev_cursor()
+    message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
+  end
+
+  weapon.durability = weapon.durability - 1
+  if weapon.durability <= 0 then
+    message.notify("Broke " .. weapon.name)
   end
 end
 
@@ -182,7 +226,7 @@ end
 ---comment
 ---@return Entity
 M.get_weapon = function()
-  return state.inventory.weapon_slot or defs.slap
+  return state.inventory.weapon_slot or Entity.new(defs.slap, 0, 0)
 end
 
 ---comment
@@ -253,7 +297,8 @@ end
 ---@param row integer
 ---@param col integer
 M.hit_by = function(attacker, row, col)
-  if math.random() < M.dodge_rate then
+  -- test dodge success
+  if M.action_success(M.dodge_rate, 0, attacker.hit_rate, M.dodge_threshold) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else

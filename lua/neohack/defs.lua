@@ -40,6 +40,7 @@ M.item_defs = {
     durability = 50,
     hit_rate = 0.6,
     block_vision = false,
+    vision = 0,
   }),
   p = Def.new({
     type = M.DefType.item,
@@ -49,6 +50,7 @@ M.item_defs = {
     durability = 5,
     hit_rate = 0.69,
     block_vision = false,
+    vision = 0,
   }),
   u = Def.new({
     type = M.DefType.item,
@@ -58,6 +60,7 @@ M.item_defs = {
     durability = 50,
     hit_rate = 0.7,
     block_vision = false,
+    vision = 0,
   }),
   ["!"] = Def.new({
     type = M.DefType.item,
@@ -67,6 +70,7 @@ M.item_defs = {
     durability = 10,
     hit_rate = 0.8,
     block_vision = false,
+    vision = 0,
   }),
   l = Def.new({
     type = M.DefType.item,
@@ -76,6 +80,7 @@ M.item_defs = {
     durability = 4,
     hit_rate = 0.6,
     block_vision = false,
+    vision = 0,
   }),
   ["+"] = Def.new({
     type = M.DefType.item,
@@ -86,6 +91,7 @@ M.item_defs = {
     hit_rate = 0.5,
     health = 1,
     block_vision = false,
+    vision = 0,
   }),
   [M.enemy_corpse] = Def.new({
     type = M.DefType.item,
@@ -95,6 +101,7 @@ M.item_defs = {
     durability = 2,
     hit_rate = 0.5,
     block_vision = false,
+    vision = 0.5,
   }),
   [M.player_corpse] = Def.new({
     type = M.DefType.item,
@@ -104,6 +111,7 @@ M.item_defs = {
     durability = 5,
     hit_rate = 0.5,
     block_vision = false,
+    vision = 0.5,
   }),
 }
 
@@ -113,42 +121,54 @@ M.terrain_defs = {
     char = "#",
     name = "wall",
     damage = 0,
+    hit_rate = 0.5,
     block_vision = true,
+    vision = 1,
   }),
   ["|"] = Def.new({
     type = M.DefType.terrain,
     char = "|",
     name = "pole",
     damage = 0,
+    hit_rate = 0.5,
     block_vision = true,
+    vision = 1,
   }),
   ["_"] = Def.new({
     type = M.DefType.terrain,
     char = "_",
     name = "stick",
     damage = 0,
+    hit_rate = 0.5,
     block_vision = true,
+    vision = 1,
   }),
   ["-"] = Def.new({
     type = M.DefType.terrain,
     char = "-",
     name = "railing",
     damage = 0,
+    hit_rate = 0.5,
     block_vision = true,
+    vision = 1,
   }),
   o = Def.new({
     type = M.DefType.terrain,
     char = "o",
     name = "small hole",
     damage = 1,
+    hit_rate = 0.5,
     block_vision = false,
+    vision = 1,
   }),
   ["0"] = Def.new({
     type = M.DefType.terrain,
     char = "0",
     name = "snake pit",
     damage = 3,
+    hit_rate = 0.5,
     block_vision = false,
+    vision = 0.7,
   }),
 }
 
@@ -161,7 +181,9 @@ M.enemy_defs = {
     moves = Moves.four,
     randomness = 0.3,
     damage = 1,
+    hit_rate = 0.5,
     block_vision = false,
+    vision = 0.2,
   }),
   r = Def.new({
     type = M.DefType.enemy,
@@ -171,7 +193,9 @@ M.enemy_defs = {
     moves = Moves.eight,
     randomness = 0.8,
     damage = 1,
+    hit_rate = 0.5,
     block_vision = false,
+    vision = 0.6,
   }),
   g = Def.new({
     type = M.DefType.enemy,
@@ -181,7 +205,9 @@ M.enemy_defs = {
     moves = Moves.four,
     randomness = 0.2,
     damage = 2,
+    hit_rate = 0.5,
     block_vision = true,
+    vision = 0.7,
   }),
   f = Def.new({
     type = M.DefType.enemy,
@@ -191,7 +217,9 @@ M.enemy_defs = {
     moves = Moves.jump,
     randomness = 0.4,
     damage = 1,
+    hit_rate = 0.5,
     block_vision = false,
+    vision = 0.3,
   }),
   b = Def.new({
     type = M.DefType.enemy,
@@ -201,7 +229,9 @@ M.enemy_defs = {
     moves = Moves.diag,
     randomness = 0.9,
     damage = 1,
+    hit_rate = 0.5,
     block_vision = false,
+    vision = 0.1,
   }),
   ["="] = Def.new({
     type = M.DefType.enemy,
@@ -211,7 +241,9 @@ M.enemy_defs = {
     moves = Moves.sideways,
     randomness = 0.0,
     damage = 1,
+    hit_rate = 0.5,
     block_vision = true,
+    vision = 0.01,
   }),
   ["("] = Def.new({
     type = M.DefType.enemy,
@@ -221,7 +253,9 @@ M.enemy_defs = {
     moves = Moves.left,
     randomness = 0.0,
     damage = 1,
+    hit_rate = 0.5,
     block_vision = true,
+    vision = 0.01,
   }),
   [")"] = Def.new({
     type = M.DefType.enemy,
@@ -231,7 +265,9 @@ M.enemy_defs = {
     moves = Moves.right,
     randomness = 0.0,
     damage = 1,
+    hit_rate = 0.5,
     block_vision = true,
+    vision = 0.01,
   }),
   ['"'] = Def.new({
     type = M.DefType.enemy,
@@ -241,7 +277,9 @@ M.enemy_defs = {
     moves = Moves.vert,
     randomness = 0.0,
     damage = 1,
+    hit_rate = 0.5,
     block_vision = true,
+    vision = 0.01,
   }),
   ["*"] = Def.new({
     type = M.DefType.enemy,
@@ -251,7 +289,9 @@ M.enemy_defs = {
     moves = Moves.diag,
     randomness = 0.5,
     damage = 0,
+    hit_rate = 0.5,
     block_vision = false,
+    vision = 0.01,
   }),
   A = Def.new({
     type = M.DefType.enemy,
@@ -261,7 +301,9 @@ M.enemy_defs = {
     moves = Moves.diag,
     randomness = 0.9,
     damage = 3,
+    hit_rate = 0.5,
     block_vision = true,
+    vision = 0.9,
   }),
 }
 
@@ -270,6 +312,7 @@ M.floor = Def.new({
   name = "floor",
   char = " ",
   block_vision = false,
+  vision = 0.01,
 })
 
 M.hidden_highlight = "LineNr"
