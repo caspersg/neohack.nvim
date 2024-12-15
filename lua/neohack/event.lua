@@ -12,6 +12,24 @@ local state = require("neohack.state")
 local moves = require("neohack.moves")
 
 ---comment
+---@return boolean
+M.in_sneak_move = function()
+  local mode = vim.api.nvim_get_mode().mode
+  local block_visual = "\22"
+  --- TODO: should line or block mode be different?
+  return mode == "v" or mode == "V" or mode == block_visual
+end
+
+---comment
+M.player_move = function()
+  if M.in_sneak_move() then
+    player.player_sneak_move()
+  else
+    player.player_hit_move()
+  end
+end
+
+---comment
 ---@param mover Entity
 ---@param move Move
 M.make_move = function(mover, move)
@@ -44,8 +62,10 @@ M.move_closer_to = function(mover, row, col)
     -- message.notify("random move")
     M.make_move(mover, move_list[math.random(#move_list)])
   else
+    -- message.notify("move " .. mover.name .. vim.inspect(move_list))
     for _, move in ipairs(move_list) do
-      local char = buffer.get_char_at(move.row, move.col)
+      local char = buffer.get_char_at(mover.row + move.row, mover.col + move.col)
+      -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.row + move.row .. " c:" .. mover.col + move.col)
       if char then
         -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
         -- invincible for a couple of moves

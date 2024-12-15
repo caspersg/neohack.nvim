@@ -69,9 +69,8 @@ Yank to search.
     - [x] cut/delete - pickup items
     - [x] insert - drop items
     - [x] change/replace - both pickup and drop
-    - [ ] visual - move without attacking / sneaking
-        - [ ] some terrain can be sneaked past
-    - [ ] OR visual - target for build/fuse?
+    - [x] visual - move without attacking ie sneaking
+        - [x] an entity stat for sneakability
     - [x] yank - examine, works in combination with sneaking
     - [ ] jumplist - ???
 - [ ] item and enemy generation from dictionary

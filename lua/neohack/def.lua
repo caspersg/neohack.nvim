@@ -6,9 +6,10 @@
 --- @field health nil | number
 --- @field durability nil | number
 --- @field damage nil | number
---- @field hit_rate nil | number
+--- @field hit_rate nil | number -- how accurate entity is as a weapon
 --- @field moves nil | Move[] -- the moves this entity can make
---- @field randomness nil | number
+--- @field randomness nil | number -- how chaotic entity is
+--- @field vision nil | number -- how well entity can see movements and attacks
 local Def = {}
 Def.__index = Def
 
@@ -26,6 +27,7 @@ function Def.new(args)
 
   instance.moves = args.moves
   instance.randomness = args.randomness
+  instance.vision = args.vision
   -- TODO: add per entity highlight
   return instance
 end
