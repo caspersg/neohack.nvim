@@ -75,6 +75,7 @@ M.player_sneak_move = function()
     buffer.move_prev_cursor()
     message.notify("Sneaked failed")
   end
+  M.store_previous_position()
 end
 
 ---comment
@@ -97,11 +98,15 @@ M.player_hit_move = function()
     M.hit_terrain(row, col, entity)
   end
 
-  local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
-  state.prev_cursor = { row = prevRow, col = prevCol + 1 }
+  M.store_previous_position()
   -- TODO: do we need to mark the player?
   -- mark the player position
   -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.player)
+end
+
+M.store_previous_position = function()
+  local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
+  state.prev_cursor = { row = prevRow, col = prevCol + 1 }
 end
 
 ---comment
