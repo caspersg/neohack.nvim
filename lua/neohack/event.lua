@@ -12,6 +12,18 @@ local state = require("neohack.state")
 local moves = require("neohack.moves")
 
 ---comment
+M.player_move = function()
+  local mode = vim.api.nvim_get_mode().mode
+  local block_visual = "\22"
+  if mode == "v" or mode == "V" or mode == block_visual then
+    --- TODO: should line or block mode be different?
+    player.player_sneak_move()
+  else
+    player.player_hit_move()
+  end
+end
+
+---comment
 ---@param mover Entity
 ---@param move Move
 M.make_move = function(mover, move)

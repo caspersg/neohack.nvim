@@ -88,9 +88,10 @@ end
 M.tick = function()
   -- vim.api.nvim_buf_add_highlight(M.bufnr, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
   buffer.tick(function()
-    player.player_move()
+    event.player_move()
 
     event.move_enemies()
+
     if player.is_dead() then
       M.end_game()
     end

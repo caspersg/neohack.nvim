@@ -27,24 +27,8 @@ M.is_dead = function()
 end
 
 ---comment
-M.player_move = function()
+M.player_sneak_move = function()
   local row, col, entity = buffer.get_under_cursor()
-
-  local mode = vim.api.nvim_get_mode().mode
-  local block_visual = "\22"
-  if mode == "v" or mode == "V" or mode == block_visual then
-    --- TODO: should line or block mode be different?
-    M.player_sneak_move(row, col, entity)
-  else
-    M.player_hit_move(row, col, entity)
-  end
-end
-
----comment
----@param row integer
----@param col integer
----@param entity Entity
-M.player_sneak_move = function(row, col, entity)
   -- TODO: what should determine sneakable?
   -- start with not blocking vision
   if math.random() < M.sneak_chance then
@@ -58,11 +42,9 @@ M.player_sneak_move = function(row, col, entity)
 end
 
 ---comment
----@param row integer
----@param col integer
----@param entity Entity
-M.player_hit_move = function(row, col, entity)
-  -- TODO: refactor to put hit logic
+M.player_hit_move = function()
+  local row, col, entity = buffer.get_under_cursor()
+  -- TODO: refactor to put hit logic inside the entity
   if row == state.corpse.row and col == state.corpse.col then
     -- delete to pickup
     -- M.hit_corpse(row, col)
