@@ -62,7 +62,9 @@ M.handle_changed = function()
     M.end_game()
   end
   -- message.notify("changed")
-  edits.handle_changed()
+  if not event.in_sneak_move() then
+    edits.handle_changed()
+  end
 end
 
 ---comment
