@@ -26,6 +26,7 @@ local M = {
   hit_threshold = 0.5,
 }
 
+local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
@@ -160,10 +161,10 @@ end
 M.hit_item = function(item)
   if item.health then
     state.inventory.health = state.inventory.health + item.health
-    message.notify("Ate a " .. item.name .. ". " .. M.show_inventory())
+    message.notify("Ate a " .. item.name .. ". health:" .. state.inventory.health)
   else
     table.insert(state.inventory.items, 1, item)
-    message.notify("Got a " .. item.name .. ". " .. M.show_inventory())
+    message.notify("Got a " .. item.name)
   end
 end
 
@@ -267,7 +268,7 @@ M.retrieve_item = function(char)
   for i = #state.inventory.items, 1, -1 do
     if state.inventory.items[i].char == char then
       local entity = table.remove(state.inventory.items, i)
-      message.notify("Retrieved " .. entity.char .. ". " .. M.show_inventory())
+      message.notify("Retrieved " .. entity.char)
       return entity
     end
   end
@@ -289,6 +290,35 @@ M.wield = function(char)
     i.weapon_slot = item
     message.notify("Wielded " .. item.name .. ". " .. M.show_inventory())
   end
+end
+
+---comment
+---@param item_chars string[]
+M.fuse = function(item_chars)
+  local items = {}
+  for _, char in ipairs(item_chars) do
+    table.insert(items, M.retrieve_item(char))
+  end
+  for _, item in ipairs(items) do
+    if not item then
+      -- don't have them all so put them back
+      for _, i in ipairs(items) do
+        M.hit_item(i)
+      end
+      message.notify("Missing some items " .. table.concat(item_chars, ""))
+      return
+    end
+  end
+  message.notify("Fusing " .. vim.inspect(items))
+
+  -- got all items, fuse them
+  local new_def = items[1]
+  for i = 2, #items do
+    new_def = Def.merge(new_def, items[i])
+  end
+  local new_item = Entity.new(new_def, 0, 0)
+  message.notify("Fused " .. table.concat(item_chars, "") .. " into " .. new_item.name)
+  M.hit_item(new_item)
 end
 
 ---comment

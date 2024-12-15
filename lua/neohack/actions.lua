@@ -26,6 +26,12 @@ M.kick = function()
 end
 
 ---comment
+M.fuse = function()
+  local item_chars = M.prompt("Fuse what? You have " .. player.get_inventory_item_chars())
+  player.fuse(M.split_string(item_chars))
+end
+
+---comment
 ---@param bufnr number
 M.setup = function(bufnr)
   -- TODO: this doesn't work well
@@ -33,6 +39,7 @@ M.setup = function(bufnr)
   vim.keymap.set("n", M.leader_key .. "i", M.inventory, { buffer = bufnr, desc = "inventory" })
   vim.keymap.set("n", M.leader_key .. "w", M.wield, { buffer = bufnr, desc = "wield" })
   vim.keymap.set("n", M.leader_key .. "k", M.kick, { buffer = bufnr, desc = "kick" })
+  vim.keymap.set("n", M.leader_key .. "f", M.fuse, { buffer = bufnr, desc = "fuse" })
 end
 
 ---remove all existing keymaps for the leader
@@ -62,6 +69,17 @@ M.prompt = function(prompt)
     result = input
   end)
   return result
+end
+
+---comment
+---@param str string
+---@return string[]
+M.split_string = function(str)
+  local chars = {}
+  for char in str:gmatch(".") do
+    table.insert(chars, char)
+  end
+  return chars
 end
 
 return M
