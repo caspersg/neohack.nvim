@@ -61,6 +61,19 @@ Yank to search.
     - [ ] configurable action leader
     - [ ] use which-key to show actions and inventory
     - [x] kick
+    - [ ] fuse items, by merging the item's stats
+    - [ ] build terrain, same but with terrain
+      - [ ] pick up terrain, or only for in place
+- [ ] vim features
+    - [x] normal mode - move and attack
+    - [x] cut/delete - pickup items
+    - [x] insert - drop items
+    - [x] change/replace - both pickup and drop
+    - [ ] visual - move without attacking / sneaking
+        - [ ] some terrain can be sneaked past
+    - [ ] OR visual - target for build/fuse?
+    - [x] yank - examine, works in combination with sneaking
+    - [ ] jumplist - ???
 - [ ] item and enemy generation from dictionary
 - [ ] item and enemy variations with different colours
 - [ ] map generation
