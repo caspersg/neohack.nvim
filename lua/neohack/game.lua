@@ -99,7 +99,8 @@ M.tick = function()
     end
 
     map.generate_new_map_sections(player.view_distance)
-    map.show_visible_line_of_sight(player.view_distance)
+    -- TODO: add back
+    -- map.show_visible_line_of_sight(player.view_distance)
   end)
 end
 

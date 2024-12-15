@@ -142,6 +142,37 @@ M.new_random_entity = function(row, col)
   return entity
 end
 
+-- Define constants for terrain types
+local FLOOR = "floor"
+local WALL = "wall"
+
+--- Generate rooms and hallways using Drunkard's Walk algorithm
+---@param map table
+---@param start_row integer
+---@param start_col integer
+---@param walk_length integer
+local function drunkards_walk(map, start_row, start_col, walk_length)
+  local row, col = start_row, start_col
+  local directions = {
+    { 0, 1 }, -- right
+    { 1, 0 }, -- down
+    { 0, -1 }, -- left
+    { -1, 0 }, -- up
+  }
+
+  for _ = 1, walk_length do
+    -- Choose a random direction
+    local dir = directions[math.random(#directions)]
+    row = row + dir[1]
+    col = col + dir[2]
+
+    -- Ensure we're within map boundaries
+    if row > 0 and row <= #map and col > 0 and col <= #map[row] then
+      map[row][col] = FLOOR
+    end
+  end
+end
+
 ---comment
 ---@param view_distance integer
 ---@return boolean
