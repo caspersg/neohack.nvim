@@ -342,20 +342,6 @@ M.new_random_of_type = function(defs, row, col)
 end
 
 ---comment
----@return Entity
-M.new_random_entity = function(row, col)
-  local entity = M.new_floor(row, col)
-  if math.random() < 0.1 then
-    entity = M.new_random_of_type(M.terrain_defs, row, col)
-  elseif math.random() < 0.03 then
-    entity = M.new_random_of_type(M.item_defs, row, col)
-  elseif math.random() < 0.01 then
-    entity = M.new_random_of_type(M.enemy_defs, row, col)
-  end
-  return entity
-end
-
----comment
 ---@param char string
 ---@return Def
 M.get_def_from_char = function(char)

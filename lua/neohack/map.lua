@@ -129,6 +129,20 @@ M.all_visible = function()
 end
 
 ---comment
+---@return Entity
+M.new_random_entity = function(row, col)
+  local entity = defs.new_floor(row, col)
+  if math.random() < 0.1 then
+    entity = defs.new_random_of_type(M.terrain_defs, row, col)
+  elseif math.random() < 0.03 then
+    entity = defs.new_random_of_type(M.item_defs, row, col)
+  elseif math.random() < 0.01 then
+    entity = defs.new_random_of_type(M.enemy_defs, row, col)
+  end
+  return entity
+end
+
+---comment
 ---@param view_distance integer
 ---@return boolean
 M.generate_new_map_sections = function(view_distance)
@@ -147,7 +161,7 @@ M.generate_new_map_sections = function(view_distance)
     for i = 1, generateCount do
       local newLine = {}
       for j = 1, rowOfPlayerColCount do
-        table.insert(newLine, defs.new_random_entity(i, j))
+        table.insert(newLine, M.new_random_entity(i, j))
       end
       table.insert(buffer.cells, newLine)
     end
