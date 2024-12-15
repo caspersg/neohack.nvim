@@ -312,7 +312,7 @@ M.floor = Def.new({
   name = "floor",
   char = " ",
   block_vision = false,
-  vision = 0.01,
+  vision = -0.5,
 })
 
 M.hidden_highlight = "LineNr"
