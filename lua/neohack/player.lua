@@ -276,6 +276,8 @@ M.retrieve_item = function(char)
   return nil
 end
 
+---comment
+---@param char string
 M.wield = function(char)
   -- unwield the current weapon
   local i = state.inventory
@@ -319,6 +321,16 @@ M.fuse = function(item_chars)
   local new_item = Entity.new(new_def, 0, 0)
   message.notify("Fused " .. table.concat(item_chars, "") .. " into " .. new_item.name)
   M.hit_item(new_item)
+end
+
+---comment
+---@param char string
+M.examine = function(char)
+  local item = M.retrieve_item(char)
+  if item then
+    M.hit_item(item)
+    message.notify("Examine " .. vim.inspect(item))
+  end
 end
 
 ---comment
