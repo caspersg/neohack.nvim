@@ -70,7 +70,7 @@ Yank to search.
     - [x] insert - drop items
     - [x] change/replace - both pickup and drop
     - [x] visual - move without attacking ie sneaking
-        - [ ] an entity stat for sneakability
+        - [x] an entity stat for sneakability
     - [x] yank - examine, works in combination with sneaking
     - [ ] jumplist - ???
 - [ ] item and enemy generation from dictionary
