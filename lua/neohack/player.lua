@@ -10,6 +10,8 @@ local M = {
   dodge_rate = 0.3,
   ---@type number
   corpse_chance = 0.5,
+  ---@type number
+  sneak_chance = 0.5,
 }
 
 local defs = require("neohack.defs")
@@ -45,7 +47,10 @@ end
 M.player_sneak_move = function(row, col, entity)
   -- TODO: what should determine sneakable?
   -- start with not blocking vision
-  if entity.block_vision then
+  if math.random() < M.sneak_chance then
+    buffer.move_prev_cursor()
+    message.notify("Sneaked failed")
+  elseif entity.block_vision then
     M.hit_terrain(row, col, entity)
   else
     message.notify("Sneaked past a " .. entity.name)
