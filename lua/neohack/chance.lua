@@ -29,4 +29,39 @@ M.action_success = function(skill, advantage, resistance, threshold)
   return success_chance > threshold
 end
 
+--- Determine the highest threshold bucket met by an action's success chance
+--- @param skill number the actor's skill
+--- @param advantage number some additional offset
+--- @param resistance number chance against
+--- @param thresholds number[] array of thresholds to check
+--- @return number | nil
+M.action_success_bucket = function(skill, advantage, resistance, thresholds)
+  -- Random is either helpful or harmful
+  local random = math.random() - 0.5
+  local success_chance = skill + advantage - resistance + random
+  message.notify(
+    "action_success chance: "
+      .. success_chance
+      .. ", skill: "
+      .. skill
+      .. ", advantage: "
+      .. advantage
+      .. ", resistance: "
+      .. resistance
+      .. ", random: "
+      .. random
+      .. ", thresholds: "
+      .. table.concat(thresholds, ", ")
+  )
+
+  local highest_threshold_met = nil
+  for _, threshold in ipairs(thresholds) do
+    if success_chance > threshold then
+      highest_threshold_met = threshold
+    end
+  end
+
+  return highest_threshold_met
+end
+
 return M

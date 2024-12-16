@@ -15,6 +15,8 @@ local M = {
   search_skill = 0.5,
   ---@type number player ability to sneak
   sneak_skill = 0.5,
+  ---@type number player ability to fuse
+  fuse_skill = 0.5,
 
   ---@type number required to search a corpse
   corpse_threshold = 0.5,
@@ -24,6 +26,10 @@ local M = {
   dodge_threshold = 0.5,
   ---@type number required to hit
   hit_threshold = 0.5,
+  ---@type number player ability to sneak
+  fuse_low_threshold = 0.3,
+  ---@type number player ability to sneak
+  fuse_high_threshold = 0.8,
 }
 
 local fuse = require("neohack.fuse")
@@ -288,7 +294,10 @@ M.fuse = function(item_chars)
   -- got all items, fuse them
   local new_def = items[1]
   for i = 2, #items do
-    new_def = fuse.fuse(new_def, items[i])
+    local latest = fuse.fuse(new_def, items[i], M.fuse_skill, M.fuse_low_threshold, M.fuse_high_threshold)
+    if latest then
+      new_def = latest
+    end
   end
   local new_item = Entity.new(new_def, 0, 0)
   message.notify("Fused " .. table.concat(item_chars, "") .. " into " .. new_item.name)
