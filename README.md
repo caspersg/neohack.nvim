@@ -5,10 +5,9 @@ Move your cursor to move your player.
 Because you have vim motions, your player can attack and teleport from a distance.
 Move to an enemy to attack it.
 Delete items to pick them up.
-Inventory is used left to right for each attack.
 Insert text to drop items from you inventory, then pick it up to reorder inventory.
 Yank to search.
-Visual mode is sneaking to avoid attacking and being hit.
+Visual mode is sneaking which searches, avoids attacking, and avoids being hit.
 
 Actions
 - <leader>i show inventory

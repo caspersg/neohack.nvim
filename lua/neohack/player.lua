@@ -2,22 +2,6 @@
 ---
 
 local M = {
-  ---@type boolean is player alive?
-  alive = true,
-
-  ---@type number how far player can see
-  view_distance = 10,
-  ---@type number player ability to  dodge attacks
-  dodge_rate = 0.3,
-  ---@type number player ability to hit
-  weapon_skill = 0.5,
-  ---@type number player ability to search
-  search_skill = 0.5,
-  ---@type number player ability to sneak
-  sneak_skill = 0.5,
-  ---@type number player ability to fuse
-  fuse_skill = 0.5,
-
   ---@type number required to search a corpse
   corpse_threshold = 0.5,
   ---@type number required to sneak
@@ -43,13 +27,13 @@ local chance = require("neohack.chance")
 ---comment
 ---@return boolean
 M.is_dead = function()
-  return not M.alive or state.inventory.health <= 0
+  return not state.player.alive or state.player.health <= 0
 end
 
 ---comment
 M.player_sneak_move = function()
   local _, _, entity = buffer.get_under_cursor()
-  if chance.action_success(M.sneak_skill, 0, entity.vision, M.sneak_threshold) then
+  if chance.action_success(state.player.attributes.sneak_skill, 0, entity.vision, M.sneak_threshold) then
     message.notify("Sneaked past a " .. entity.name)
   else
     buffer.move_prev_cursor()
@@ -116,7 +100,7 @@ end
 --- collect items from your corpse
 M.pickup_player_corpse = function()
   for _, value in ipairs(state.corpse.items) do
-    table.insert(state.inventory.items, value)
+    table.insert(state.player.items, value)
   end
   state.corpse = { row = nil, col = nil, items = {} }
   message.notify("Got your corpse. " .. M.show_inventory())
@@ -125,7 +109,7 @@ end
 ---comment
 ---@param entity Entity
 M.pickup_enemy_corpse = function(entity)
-  if chance.action_success(M.search_skill, 0, entity.randomness or 0, M.corpse_threshold) then
+  if chance.action_success(state.player.attributes.search_skill, 0, entity.randomness or 0, M.corpse_threshold) then
     local item = defs.new_random_of_type(defs.item_defs)
     if item.type ~= defs.DefType.floor then
       M.pickup_item(item)
@@ -138,7 +122,7 @@ end
 --- pick up item
 ---@param item Entity
 M.pickup_item = function(item)
-  table.insert(state.inventory.items, 1, item)
+  table.insert(state.player.items, 1, item)
   message.notify("Got a " .. item.name)
 end
 
@@ -150,7 +134,7 @@ M.hit_enemy = function(row, col)
   if enemy then
     local weapon = M.get_weapon()
     -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
-    if chance.action_success(M.weapon_skill, weapon.hit_rate, enemy.vision, M.hit_threshold) then
+    if chance.action_success(state.player.attributes.weapon_skill, weapon.hit_rate, enemy.vision, M.hit_threshold) then
       M.hit_enemy_success(enemy, weapon)
     else
       buffer.move_prev_cursor()
@@ -170,7 +154,7 @@ M.hit_enemy_success = function(enemy, weapon)
   end
   enemy.health = enemy.health - damage
   if enemy.health <= 0 then
-    table.insert(state.inventory.bodies, enemy)
+    table.insert(state.player.bodies, enemy)
     message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
     enemy.char = defs.enemy_corpse
     enemy.block_vision = false
@@ -205,30 +189,30 @@ end
 ---comment
 ---@return Entity
 M.get_weapon = function()
-  return state.inventory.weapon_slot or Entity.new(defs.slap, 0, 0)
+  return state.player.weapon_slot or Entity.new(defs.slap, 0, 0)
 end
 
 ---comment
 ---@return string
 M.show_inventory = function()
-  local i = state.inventory
+  local p = state.player
 
   local parts = {}
   -- print("bodies " .. vim.inspect(i.bodies))
-  for _, body in pairs(i.bodies) do
+  for _, body in pairs(p.bodies) do
     table.insert(parts, body.name)
   end
   local bodies = table.concat(parts, " ")
   local items_str = M.get_inventory_item_chars()
   local weapon = M.get_weapon().name
-  return "health: " .. i.health .. ", wield: " .. weapon .. ", items: " .. items_str .. ", bodies: " .. bodies
+  return "health: " .. p.health .. ", wield: " .. weapon .. ", items: " .. items_str .. ", bodies: " .. bodies
 end
 
 ---comment
 ---@return string
 M.get_inventory_item_chars = function()
   local items_str = ""
-  for _, item in pairs(state.inventory.items) do
+  for _, item in pairs(state.player.items) do
     items_str = items_str .. item.char
   end
   return items_str
@@ -238,9 +222,9 @@ end
 ---@param char string
 ---@return Entity?
 M.retrieve_item = function(char)
-  for i = #state.inventory.items, 1, -1 do
-    if state.inventory.items[i].char == char then
-      local entity = table.remove(state.inventory.items, i)
+  for i = #state.player.items, 1, -1 do
+    if state.player.items[i].char == char then
+      local entity = table.remove(state.player.items, i)
       message.notify("Retrieved " .. entity.char)
       return entity
     end
@@ -253,16 +237,16 @@ end
 ---@param char string
 M.wield = function(char)
   -- unwield the current weapon
-  local i = state.inventory
-  if i.weapon_slot then
-    table.insert(state.inventory.items, 1, i.weapon_slot)
-    message.notify("Stowed " .. i.weapon_slot.name .. ". " .. M.show_inventory())
-    i.weapon_slot = nil
+  local p = state.player
+  if p.weapon_slot then
+    table.insert(state.player.items, 1, p.weapon_slot)
+    message.notify("Stowed " .. p.weapon_slot.name .. ". " .. M.show_inventory())
+    p.weapon_slot = nil
   end
 
   local item = M.retrieve_item(char)
   if item then
-    i.weapon_slot = item
+    p.weapon_slot = item
     message.notify("Wielded " .. item.name .. ". " .. M.show_inventory())
   end
 end
@@ -289,7 +273,8 @@ M.fuse = function(item_chars)
   -- got all items, fuse them
   local new_def = items[1]
   for i = 2, #items do
-    local latest = fuse.fuse(new_def, items[i], M.fuse_skill, M.fuse_low_threshold, M.fuse_high_threshold)
+    local latest =
+      fuse.fuse(new_def, items[i], state.player.attributes.fuse_skill, M.fuse_low_threshold, M.fuse_high_threshold)
     if latest then
       new_def = latest
     end
@@ -314,9 +299,9 @@ end
 M.eat = function(char)
   local item = M.retrieve_item(char)
   if item then
-    state.inventory.health = state.inventory.health + (item.health or 0) - (item.damage or 0)
+    state.player.health = state.player.health + (item.health or 0) - (item.damage or 0)
     -- TODO what other affects could eating have?
-    message.notify("Ate a " .. item.name .. ". health:" .. state.inventory.health)
+    message.notify("Ate a " .. item.name .. ". health:" .. state.player.health)
   end
 end
 
@@ -332,17 +317,17 @@ end
 ---@param col integer
 M.hit_by = function(attacker, row, col)
   -- test dodge success
-  if chance.action_success(M.dodge_rate, 0, attacker.hit_rate, M.dodge_threshold) then
+  if chance.action_success(state.player.attributes.dodge_rate, 0, attacker.hit_rate, M.dodge_threshold) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else
-    state.inventory.health = state.inventory.health - attacker.damage
-    if state.inventory.health <= 0 then
+    state.player.health = state.player.health - attacker.damage
+    if state.player.health <= 0 then
       -- TODO: fix not ending game when we die
-      M.alive = false
+      state.player.alive = false
       message.notify("YOU DIED " .. M.show_inventory())
-      local items = state.inventory.items
-      table.insert(items, state.inventory.weapon_slot)
+      local items = state.player.items
+      table.insert(items, state.player.weapon_slot)
       state.corpse = { row = row, col = col, items = items }
       buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
     else
