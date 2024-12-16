@@ -14,33 +14,43 @@ end
 
 ---comment
 M.wield = function()
-  local char = M.prompt("Wield what? You have " .. player.get_inventory_item_chars())
-  player.wield(char)
+  local char = M.prompt_one("Wield what? You have " .. player.get_inventory_item_chars())
+  if char then
+    player.wield(char)
+  end
 end
 
 ---comment
 M.kick = function()
-  local direction = M.prompt("Kick direction? hjkl")
-  event.kick(direction)
-  buffer.write_buf()
+  local direction = M.prompt_one("Kick direction? hjkl")
+  if direction then
+    event.kick(direction)
+    buffer.write_buf()
+  end
 end
 
 ---comment
 M.fuse = function()
-  local item_chars = M.prompt("Fuse what? You have " .. player.get_inventory_item_chars())
-  player.fuse(M.split_string(item_chars))
+  local chars = M.prompt("Fuse what? You have " .. player.get_inventory_item_chars())
+  if chars then
+    player.fuse(M.split_string(chars))
+  end
 end
 
 ---comment
 M.look = function()
-  local char = M.prompt("Look at what? You have " .. player.get_inventory_item_chars())
-  player.look(char)
+  local chars = M.prompt("Look at what? You have " .. player.get_inventory_item_chars())
+  if chars then
+    player.look(M.split_string(chars))
+  end
 end
 
 ---comment
 M.eat = function()
-  local char = M.prompt("Eat what? You have " .. player.get_inventory_item_chars())
-  player.eat(char)
+  local chars = M.prompt("Eat what? You have " .. player.get_inventory_item_chars())
+  if chars then
+    player.eat(M.split_string(chars))
+  end
 end
 
 ---comment
@@ -87,6 +97,15 @@ M.prompt = function(prompt)
   vim.ui.input({ prompt = prompt }, function(input)
     result = input
   end)
+  return result
+end
+
+M.prompt_one = function(prompt)
+  local result = M.prompt(prompt)
+  if result and #result ~= 1 then
+    message.notify("1 only")
+    return nil
+  end
   return result
 end
 

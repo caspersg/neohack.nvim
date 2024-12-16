@@ -225,6 +225,7 @@ M.retrieve_item = function(char)
   for i = #state.player.items, 1, -1 do
     if state.player.items[i].char == char then
       local entity = table.remove(state.player.items, i)
+      -- TODO: deal with retrieve for action being too verbose
       message.notify("Retrieved " .. entity.char)
       return entity
     end
@@ -285,35 +286,39 @@ M.fuse = function(item_chars)
 end
 
 ---comment
----@param char string
-M.look = function(char)
-  local item = M.retrieve_item(char)
-  if item then
-    M.pickup_item(item)
-    message.notify("Looked at " .. item:look())
+---@param chars string[]
+M.look = function(chars)
+  for _, char in ipairs(chars) do
+    local item = M.retrieve_item(char)
+    if item then
+      M.pickup_item(item)
+      message.notify("Looked at " .. item:look())
+    end
   end
 end
 
 ---comment
----@param char string
-M.eat = function(char)
-  local item = M.retrieve_item(char)
-  if item then
-    local p = state.player
-    p.health = p.health + (item.health or 0) - chance.action_eat(0.8, item.damage)
-    p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(1, item.vision)
-    p.attributes.dodge_skill = p.attributes.dodge_skill + chance.action_eat(0.1, item.randomness)
-    p.attributes.weapon_skill = p.attributes.weapon_skill + chance.action_eat(0.05, item.hit_rate)
-    p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(0.1, item.vision)
-    p.attributes.sneak_skill = p.attributes.sneak_skill + chance.action_eat(0.1, item.vision)
-    p.attributes.fuse_skill = p.attributes.fuse_skill + chance.action_eat(0.1, item.randomness)
+---@param chars string[]
+M.eat = function(chars)
+  for _, char in ipairs(chars) do
+    local item = M.retrieve_item(char)
+    if item then
+      local p = state.player
+      p.health = p.health + (item.health or 0) - chance.action_eat(0.8, item.damage)
+      p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(1, item.vision)
+      p.attributes.dodge_skill = p.attributes.dodge_skill + chance.action_eat(0.1, item.randomness)
+      p.attributes.weapon_skill = p.attributes.weapon_skill + chance.action_eat(0.05, item.hit_rate)
+      p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(0.1, item.vision)
+      p.attributes.sneak_skill = p.attributes.sneak_skill + chance.action_eat(0.1, item.vision)
+      p.attributes.fuse_skill = p.attributes.fuse_skill + chance.action_eat(0.1, item.randomness)
 
-    p.attributes.eat_skill = p.attributes.eat_skill + 0.01
+      p.attributes.eat_skill = p.attributes.eat_skill + 0.01
 
-    -- TODO what other affects could eating have?
-    message.notify("Ate a " .. item.name .. ". health:" .. p.health .. " " .. vim.inspect(p.attributes))
-    local row, col = buffer.get_under_cursor()
-    M.check_dead(row, col)
+      -- TODO what other affects could eating have?
+      message.notify("Ate a " .. item.name .. ". health:" .. p.health .. " " .. vim.inspect(p.attributes))
+      local row, col = buffer.get_under_cursor()
+      M.check_dead(row, col)
+    end
   end
 end
 
