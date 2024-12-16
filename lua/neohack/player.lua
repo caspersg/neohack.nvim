@@ -26,13 +26,13 @@ local M = {
   hit_threshold = 0.5,
 }
 
-local Def = require("neohack.def")
+local fuse = require("neohack.fuse")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local message = require("neohack.message")
-local moves = require("neohack.moves")
 local Entity = require("neohack.entity")
+local chance = require("neohack.chance")
 
 ---comment
 ---@return boolean
@@ -41,36 +41,9 @@ M.is_dead = function()
 end
 
 ---comment
----@param skill number the actors skill
----@param advantage number some additional offset
----@param resistance number chance against
----@param threshold number required to succeed
----@return boolean
-M.action_success = function(skill, advantage, resistance, threshold)
-  -- random is either helpful or harmful
-  local random = math.random() - 0.5
-  local success_chance = skill + advantage - resistance + random
-  message.notify(
-    "action_success chance: "
-      .. success_chance
-      .. ", skill:"
-      .. skill
-      .. ", advantage: "
-      .. advantage
-      .. ", resistance: "
-      .. resistance
-      .. ", random: "
-      .. random
-      .. ", threshold: "
-      .. threshold
-  )
-  return success_chance > threshold
-end
-
----comment
 M.player_sneak_move = function()
-  local row, col, entity = buffer.get_under_cursor()
-  if M.action_success(M.sneak_skill, 0, entity.vision, M.sneak_threshold) then
+  local _, _, entity = buffer.get_under_cursor()
+  if chance.action_success(M.sneak_skill, 0, entity.vision, M.sneak_threshold) then
     message.notify("Sneaked past a " .. entity.name)
   else
     buffer.move_prev_cursor()
@@ -146,7 +119,7 @@ end
 ---comment
 ---@param entity Entity
 M.hit_enemy_corpse = function(entity)
-  if M.action_success(M.search_skill, 0, entity.randomness or 0, M.corpse_threshold) then
+  if chance.action_success(M.search_skill, 0, entity.randomness or 0, M.corpse_threshold) then
     local item = defs.new_random_of_type(defs.item_defs)
     if item.type ~= defs.DefType.floor then
       M.hit_item(item)
@@ -174,10 +147,9 @@ end
 M.hit_enemy = function(row, col)
   local enemy = buffer.get_entity_at_pos(row, col)
   if enemy then
-    ---@type Def
     local weapon = M.get_weapon()
     -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
-    if M.action_success(M.weapon_skill, weapon.hit_rate, enemy.vision, M.hit_threshold) then
+    if chance.action_success(M.weapon_skill, weapon.hit_rate, enemy.vision, M.hit_threshold) then
       M.hit_enemy_success(enemy, weapon)
     else
       buffer.move_prev_cursor()
@@ -316,7 +288,7 @@ M.fuse = function(item_chars)
   -- got all items, fuse them
   local new_def = items[1]
   for i = 2, #items do
-    new_def = Def.merge(new_def, items[i])
+    new_def = fuse.fuse(new_def, items[i])
   end
   local new_item = Entity.new(new_def, 0, 0)
   message.notify("Fused " .. table.concat(item_chars, "") .. " into " .. new_item.name)
@@ -345,7 +317,7 @@ end
 ---@param col integer
 M.hit_by = function(attacker, row, col)
   -- test dodge success
-  if M.action_success(M.dodge_rate, 0, attacker.hit_rate, M.dodge_threshold) then
+  if chance.action_success(M.dodge_rate, 0, attacker.hit_rate, M.dodge_threshold) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else
