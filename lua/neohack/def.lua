@@ -32,4 +32,20 @@ function Def.new(args)
   return instance
 end
 
+---comment
+---@return string description
+function Def:look()
+  return self.char
+    .. ":"
+    .. self.name
+    .. " health:"
+    .. (self.health or 0)
+    .. " durability:"
+    .. (self.durability or 0)
+    .. " damage:"
+    .. (self.damage or 0)
+    .. " hit_rate:"
+    .. (self.hit_rate or 0)
+end
+
 return Def

@@ -306,11 +306,11 @@ end
 
 ---comment
 ---@param char string
-M.examine = function(char)
+M.look = function(char)
   local item = M.retrieve_item(char)
   if item then
     M.hit_item(item)
-    message.notify("Examine " .. vim.inspect(item))
+    message.notify("Looked at " .. item:look())
   end
 end
 

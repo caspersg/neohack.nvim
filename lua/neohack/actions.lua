@@ -32,9 +32,9 @@ M.fuse = function()
 end
 
 ---comment
-M.examine = function()
-  local char = M.prompt("Examine what? You have " .. player.get_inventory_item_chars())
-  player.examine(char)
+M.look = function()
+  local char = M.prompt("Look at what? You have " .. player.get_inventory_item_chars())
+  player.look(char)
 end
 ---comment
 ---@param bufnr number
@@ -45,7 +45,7 @@ M.setup = function(bufnr)
   vim.keymap.set("n", M.leader_key .. "w", M.wield, { buffer = bufnr, desc = "wield" })
   vim.keymap.set("n", M.leader_key .. "k", M.kick, { buffer = bufnr, desc = "kick" })
   vim.keymap.set("n", M.leader_key .. "f", M.fuse, { buffer = bufnr, desc = "fuse" })
-  vim.keymap.set("n", M.leader_key .. "e", M.examine, { buffer = bufnr, desc = "examine" })
+  vim.keymap.set("n", M.leader_key .. "l", M.look, { buffer = bufnr, desc = "look" })
 end
 
 ---remove all existing keymaps for the leader

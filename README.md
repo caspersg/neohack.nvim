@@ -12,7 +12,7 @@ Visual mode is sneaking to avoid attacking and being hit.
 
 Actions
 - <leader>i show inventory
-- <leader>e examine item in inventory
+- <leader>l look at item in inventory
 - <leader>w wield item as weapon
 - <leader>f fuse multiple items into one item
 - <leader>k kick in a direction
@@ -70,6 +70,7 @@ Actions
     - [ ] use which-key to show actions and inventory
     - [x] kick
     - [x] fuse items, by merging the item's stats
+    - [x] look at items to see stats
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
 - [ ] vim features
@@ -79,7 +80,7 @@ Actions
     - [x] change/replace - both pickup and drop
     - [x] visual - move without attacking ie sneaking
         - [x] an entity stat for sneakability
-    - [x] yank - examine, works in combination with sneaking
+    - [x] yank - search, works in combination with sneaking
     - [ ] jumplist - ???
 - [ ] item and enemy generation from dictionary
 - [ ] item and enemy variations with different colours
