@@ -36,16 +36,29 @@ M.look = function()
   local char = M.prompt("Look at what? You have " .. player.get_inventory_item_chars())
   player.look(char)
 end
+
+---comment
+M.eat = function()
+  local char = M.prompt("Eat what? You have " .. player.get_inventory_item_chars())
+  player.eat(char)
+end
+
 ---comment
 ---@param bufnr number
 M.setup = function(bufnr)
-  -- TODO: this doesn't work well
+  -- TODO: this doesn't work well do something to clean up other keymaps
   -- M.remove_keymaps(bufnr)
-  vim.keymap.set("n", M.leader_key .. "i", M.inventory, { buffer = bufnr, desc = "inventory" })
-  vim.keymap.set("n", M.leader_key .. "w", M.wield, { buffer = bufnr, desc = "wield" })
-  vim.keymap.set("n", M.leader_key .. "k", M.kick, { buffer = bufnr, desc = "kick" })
-  vim.keymap.set("n", M.leader_key .. "f", M.fuse, { buffer = bufnr, desc = "fuse" })
-  vim.keymap.set("n", M.leader_key .. "l", M.look, { buffer = bufnr, desc = "look" })
+
+  local function map(key, func, desc)
+    vim.keymap.set("n", M.leader_key .. key, func, { buffer = bufnr, desc = desc })
+  end
+
+  map("i", M.inventory, "inventory")
+  map("w", M.wield, "wield")
+  map("k", M.kick, "kick")
+  map("f", M.fuse, "fuse")
+  map("l", M.look, "look")
+  map("e", M.eat, "eat")
 end
 
 ---remove all existing keymaps for the leader

@@ -138,13 +138,8 @@ end
 --- eat health immediately, or pick up item
 ---@param item Entity
 M.hit_item = function(item)
-  if item.health then
-    state.inventory.health = state.inventory.health + item.health
-    message.notify("Ate a " .. item.name .. ". health:" .. state.inventory.health)
-  else
-    table.insert(state.inventory.items, 1, item)
-    message.notify("Got a " .. item.name)
-  end
+  table.insert(state.inventory.items, 1, item)
+  message.notify("Got a " .. item.name)
 end
 
 --- bounce off enemies, unless you kill them
@@ -311,6 +306,17 @@ M.look = function(char)
   if item then
     M.hit_item(item)
     message.notify("Looked at " .. item:look())
+  end
+end
+
+---comment
+---@param char string
+M.eat = function(char)
+  local item = M.retrieve_item(char)
+  if item then
+    state.inventory.health = state.inventory.health + (item.health or 0) - (item.damage or 0)
+    -- TODO what other affects could eating have?
+    message.notify("Ate a " .. item.name .. ". health:" .. state.inventory.health)
   end
 end
 
