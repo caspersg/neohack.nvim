@@ -8,6 +8,14 @@ Delete items to pick them up.
 Inventory is used left to right for each attack.
 Insert text to drop items from you inventory, then pick it up to reorder inventory.
 Yank to search.
+Visual mode is sneaking to avoid attacking and being hit.
+
+Actions
+- <leader>i show inventory
+- <leader>e examine item in inventory
+- <leader>w wield item as weapon
+- <leader>f fuse multiple items into one item
+- <leader>k kick in a direction
 
 ## TODO
 - [x] track cursor movement
