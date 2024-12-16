@@ -4,10 +4,10 @@
 local utils = require("neohack.utils")
 
 local default_attributes = {
-  ---@type number how far player can see
+  ---@type integer how far player can see
   view_distance = 10,
   ---@type number player ability to  dodge attacks
-  dodge_rate = 0.3,
+  dodge_skill = 0.5,
   ---@type number player ability to hit
   weapon_skill = 0.5,
   ---@type number player ability to search
@@ -16,6 +16,8 @@ local default_attributes = {
   sneak_skill = 0.5,
   ---@type number player ability to fuse
   fuse_skill = 0.5,
+  ---@type number player ability to eat
+  eat_skill = 0.1,
 }
 
 local M = {
@@ -26,7 +28,7 @@ local M = {
     --- player health
     ---@type number
     health = 0,
-    attributes = utils.table_deep_copy(default_attributes),
+    attributes = default_attributes,
     --- a stack of items, most recently picked up will be used
     ---@type Entity[]
     items = {},

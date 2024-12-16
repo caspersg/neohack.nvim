@@ -1,6 +1,7 @@
 local M = {}
 
 local message = require("neohack.message")
+local state = require("neohack.state")
 
 ---comment
 ---@param skill number the actors skill
@@ -62,6 +63,11 @@ M.action_success_bucket = function(skill, advantage, resistance, thresholds)
   end
 
   return highest_threshold_met
+end
+
+M.action_eat = function(advantage, item_attribute)
+  local random = math.random()
+  return item_attribute and (advantage * (state.player.attributes.eat_skill + random) * item_attribute) or 0
 end
 
 return M

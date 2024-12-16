@@ -299,9 +299,21 @@ end
 M.eat = function(char)
   local item = M.retrieve_item(char)
   if item then
-    state.player.health = state.player.health + (item.health or 0) - (item.damage or 0)
+    local p = state.player
+    p.health = p.health + (item.health or 0) - chance.action_eat(0.8, item.damage)
+    p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(1, item.vision)
+    p.attributes.dodge_skill = p.attributes.dodge_skill + chance.action_eat(0.1, item.randomness)
+    p.attributes.weapon_skill = p.attributes.weapon_skill + chance.action_eat(0.05, item.hit_rate)
+    p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(0.1, item.vision)
+    p.attributes.sneak_skill = p.attributes.sneak_skill + chance.action_eat(0.1, item.vision)
+    p.attributes.fuse_skill = p.attributes.fuse_skill + chance.action_eat(0.1, item.randomness)
+
+    p.attributes.eat_skill = p.attributes.eat_skill + 0.01
+
     -- TODO what other affects could eating have?
-    message.notify("Ate a " .. item.name .. ". health:" .. state.player.health)
+    message.notify("Ate a " .. item.name .. ". health:" .. p.health .. " " .. vim.inspect(p.attributes))
+    local row, col = buffer.get_under_cursor()
+    M.check_dead(row, col)
   end
 end
 
@@ -311,26 +323,34 @@ M.dodge = function(mover)
   message.notify("Dodged " .. mover.name .. ". " .. M.show_inventory())
 end
 
+---comment
+---@return boolean true if player is now dead
+M.check_dead = function(row, col)
+  if state.player.health <= 0 then
+    -- TODO: fix not ending game when we die
+    state.player.alive = false
+    message.notify("YOU DIED " .. M.show_inventory())
+    local items = state.player.items
+    table.insert(items, state.player.weapon_slot)
+    state.corpse = { row = row, col = col, items = items }
+    buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
+    return true
+  end
+  return false
+end
+
 --- player was hit by something
 ---@param attacker Entity
 ---@param row integer
 ---@param col integer
 M.hit_by = function(attacker, row, col)
   -- test dodge success
-  if chance.action_success(state.player.attributes.dodge_rate, 0, attacker.hit_rate, M.dodge_threshold) then
+  if chance.action_success(state.player.attributes.dodge_skill, 0, attacker.hit_rate, M.dodge_threshold) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else
     state.player.health = state.player.health - attacker.damage
-    if state.player.health <= 0 then
-      -- TODO: fix not ending game when we die
-      state.player.alive = false
-      message.notify("YOU DIED " .. M.show_inventory())
-      local items = state.player.items
-      table.insert(items, state.player.weapon_slot)
-      state.corpse = { row = row, col = col, items = items }
-      buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
-    else
+    if not M.check_dead(row, col) then
       -- TODO: hit player highlight not working
       -- highlight is set, but cursor overrides it
       buffer.highlight_cursor(defs.cursor_hit_highlight)
