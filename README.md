@@ -69,7 +69,7 @@ Actions
     - [ ] configurable action leader
     - [ ] use which-key to show actions and inventory
     - [x] kick
-    - [ ] fuse items, by merging the item's stats
+    - [x] fuse items, by merging the item's stats
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
 - [ ] vim features
