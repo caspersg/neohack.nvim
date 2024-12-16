@@ -66,6 +66,7 @@ Actions
     - [x] show inventory
     - [ ] show stats
     - [x] eat items from inventory
+        - [ ] different eat affects
     - [ ] configurable action leader
     - [ ] use which-key to show actions and inventory
     - [x] kick

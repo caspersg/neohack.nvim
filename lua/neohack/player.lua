@@ -103,18 +103,18 @@ end
 ---@param entity Entity
 M.pickup = function(entity)
   if entity.char == defs.player_corpse then
-    M.hit_player_corpse()
+    M.pickup_player_corpse()
   elseif entity.char == defs.enemy_corpse then
-    M.hit_enemy_corpse(entity)
+    M.pickup_enemy_corpse(entity)
   elseif entity.type == defs.DefType.item then
-    M.hit_item(entity)
+    M.pickup_item(entity)
   else
     -- do nothing
   end
 end
 
 --- collect items from your corpse
-M.hit_player_corpse = function()
+M.pickup_player_corpse = function()
   for _, value in ipairs(state.corpse.items) do
     table.insert(state.inventory.items, value)
   end
@@ -124,20 +124,20 @@ end
 
 ---comment
 ---@param entity Entity
-M.hit_enemy_corpse = function(entity)
+M.pickup_enemy_corpse = function(entity)
   if chance.action_success(M.search_skill, 0, entity.randomness or 0, M.corpse_threshold) then
     local item = defs.new_random_of_type(defs.item_defs)
     if item.type ~= defs.DefType.floor then
-      M.hit_item(item)
+      M.pickup_item(item)
     end
   else
     message.notify("Empty corpse.")
   end
 end
 
---- eat health immediately, or pick up item
+--- pick up item
 ---@param item Entity
-M.hit_item = function(item)
+M.pickup_item = function(item)
   table.insert(state.inventory.items, 1, item)
   message.notify("Got a " .. item.name)
 end
@@ -278,7 +278,7 @@ M.fuse = function(item_chars)
     if not item then
       -- don't have them all so put them back
       for _, i in ipairs(items) do
-        M.hit_item(i)
+        M.pickup_item(i)
       end
       message.notify("Missing some items " .. table.concat(item_chars, ""))
       return
@@ -296,7 +296,7 @@ M.fuse = function(item_chars)
   end
   local new_item = Entity.new(new_def, 0, 0)
   message.notify("Fused " .. table.concat(item_chars, "") .. " into " .. new_item.name)
-  M.hit_item(new_item)
+  M.pickup_item(new_item)
 end
 
 ---comment
@@ -304,7 +304,7 @@ end
 M.look = function(char)
   local item = M.retrieve_item(char)
   if item then
-    M.hit_item(item)
+    M.pickup_item(item)
     message.notify("Looked at " .. item:look())
   end
 end
