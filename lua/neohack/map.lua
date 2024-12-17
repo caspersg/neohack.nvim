@@ -105,7 +105,7 @@ M.show_visible_line_of_sight = function(view_distance)
         -- buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
       else
         entity.visible = true
-        local hi = entity:highlight()
+        local hi = entity:get_highlight()
         if hi then
           buffer.set_highlight(row_index, col_index, hi)
         end
