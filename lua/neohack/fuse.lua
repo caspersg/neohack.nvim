@@ -1,0 +1,144 @@
+local M = {}
+
+local Def = require("neohack.def")
+local message = require("neohack.message")
+local chance = require("neohack.chance")
+
+---Fuses attributes from two into one with some chance
+---@param one Def
+---@param two Def
+---@param skill number
+---@param low_chance number
+---@param high_chance number
+---@return Def | nil
+function M.fuse(one, two, skill, low_chance, high_chance)
+  local n = setmetatable({}, Def)
+  n.type = one.type
+  n.block_vision = one.block_vision or two.block_vision
+  n.char = one.char or two.char
+  n.name = M.combine_strings_exclusive_alternating(one.name, two.name)
+  n.moves = M.combine_arrays_exclusive_alternating(one.moves, two.moves)
+
+  local met = chance.action_success_bucket(skill, 0.1, 0, { 0, low_chance, high_chance })
+  if met == nil then
+    message.notify("Fuse failed for " .. two.name)
+    return nil
+  end
+
+  local function select_attribute(func)
+    return func(one.health, two.health),
+      func(one.durability, two.durability),
+      func(one.damage, two.damage),
+      func(one.hit_rate, two.hit_rate),
+      func(one.randomness, two.randomness),
+      func(one.vision, two.vision)
+  end
+  if met == 0 then
+    message.notify("Fuse of low quality for " .. two.name)
+    n.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision = select_attribute(M.min)
+  elseif met == low_chance then
+    message.notify("Fuse of mid quality for " .. two.name)
+    n.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision = select_attribute(M.average_numbers)
+  else
+    message.notify("Fuse of high quality for " .. two.name)
+    n.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision = select_attribute(M.max)
+  end
+
+  return n
+end
+
+M.handle_nil = function(one, two)
+  if one == nil and two == nil then
+    return nil
+  elseif one == nil then
+    return two
+  elseif two == nil then
+    return one
+  end
+end
+
+--- Combine two strings by picking an alternating character from each, exclusively
+--- @param one string
+--- @param two string
+--- @return string
+M.combine_strings_exclusive_alternating = function(one, two)
+  local combined = {}
+  local len1, len2 = #one, #two
+  local max_len = math.max(len1, len2)
+
+  for i = 1, max_len do
+    if i % 2 == 1 then
+      if i <= len1 then
+        table.insert(combined, one:sub(i, i))
+      end
+    else
+      if i <= len2 then
+        table.insert(combined, two:sub(i, i))
+      end
+    end
+  end
+
+  return table.concat(combined)
+end
+
+--- Combine two arrays by picking an alternating element from each, exclusively
+--- @param one table | nil
+--- @param two table | nil
+--- @return table | nil
+M.combine_arrays_exclusive_alternating = function(one, two)
+  if one == nil or two == nil then
+    return M.handle_nil(one, two)
+  end
+  local combined = {}
+  local len1, len2 = #one, #two
+  local max_len = math.max(len1, len2)
+
+  for i = 1, max_len do
+    if i % 2 == 1 then
+      if i <= len1 then
+        table.insert(combined, one[i])
+      end
+    else
+      if i <= len2 then
+        table.insert(combined, two[i])
+      end
+    end
+  end
+
+  return combined
+end
+
+--- min of two numbers, handling nil values
+--- @param one number | nil
+--- @param two number | nil
+--- @return number | nil
+M.min = function(one, two)
+  if one == nil or two == nil then
+    return M.handle_nil(one, two)
+  end
+  return math.min(one, two)
+end
+
+--- Average two numbers, handling nil values
+--- @param one number | nil
+--- @param two number | nil
+--- @return number | nil
+M.average_numbers = function(one, two)
+  if one == nil or two == nil then
+    return M.handle_nil(one, two)
+  end
+  return (one + two) / 2
+end
+
+--- max of two numbers, handling nil values
+--- @param one number | nil
+--- @param two number | nil
+--- @return number | nil
+M.max = function(one, two)
+  if one == nil or two == nil then
+    return M.handle_nil(one, two)
+  end
+  return math.max(one, two)
+end
+
+return M

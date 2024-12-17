@@ -27,6 +27,7 @@ M.setup = function(opts)
   --- TODO: separate map generate seed from the rest
   math.randomseed(12345)
 
+  -- local leader could be an idea
   actions.leader_key = "g"
   -- message.notify_func = print
   message.notify_func = message.send_to_message_buf

@@ -41,6 +41,7 @@ M.item_defs = {
     hit_rate = 0.6,
     block_vision = false,
     vision = 0,
+    randomness = 0.1,
   }),
   p = Def.new({
     type = M.DefType.item,
@@ -49,8 +50,10 @@ M.item_defs = {
     damage = 3,
     durability = 5,
     hit_rate = 0.69,
+    health = 2,
     block_vision = false,
-    vision = 0,
+    vision = 0.1,
+    randomness = 0.5,
   }),
   u = Def.new({
     type = M.DefType.item,
@@ -60,7 +63,8 @@ M.item_defs = {
     durability = 50,
     hit_rate = 0.7,
     block_vision = false,
-    vision = 0,
+    vision = 0.5,
+    randomness = 0.01,
   }),
   ["!"] = Def.new({
     type = M.DefType.item,
@@ -71,6 +75,7 @@ M.item_defs = {
     hit_rate = 0.8,
     block_vision = false,
     vision = 0,
+    randomness = 0.01,
   }),
   l = Def.new({
     type = M.DefType.item,
@@ -79,8 +84,10 @@ M.item_defs = {
     damage = 3,
     durability = 4,
     hit_rate = 0.6,
+    health = 0.1,
     block_vision = false,
-    vision = 0,
+    vision = 0.1,
+    randomness = 0.7,
   }),
   ["+"] = Def.new({
     type = M.DefType.item,
@@ -89,9 +96,10 @@ M.item_defs = {
     damage = 0,
     durability = 10,
     hit_rate = 0.5,
-    health = 1,
+    health = 2,
     block_vision = false,
     vision = 0,
+    randomness = 0.01,
   }),
   [M.enemy_corpse] = Def.new({
     type = M.DefType.item,
@@ -100,8 +108,10 @@ M.item_defs = {
     damage = 0,
     durability = 2,
     hit_rate = 0.5,
+    health = 0.5,
     block_vision = false,
     vision = 0.5,
+    randomness = 0.8,
   }),
   [M.player_corpse] = Def.new({
     type = M.DefType.item,
@@ -110,8 +120,10 @@ M.item_defs = {
     damage = 0,
     durability = 5,
     hit_rate = 0.5,
+    health = 0.5,
     block_vision = false,
     vision = 0.5,
+    randomness = 0.01,
   }),
 }
 

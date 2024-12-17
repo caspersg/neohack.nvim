@@ -5,9 +5,16 @@ Move your cursor to move your player.
 Because you have vim motions, your player can attack and teleport from a distance.
 Move to an enemy to attack it.
 Delete items to pick them up.
-Inventory is used left to right for each attack.
 Insert text to drop items from you inventory, then pick it up to reorder inventory.
 Yank to search.
+Visual mode is sneaking which searches, avoids attacking, and avoids being hit.
+
+Actions
+- <leader>i show inventory
+- <leader>l look at item in inventory
+- <leader>w wield item as weapon
+- <leader>f fuse multiple items into one item
+- <leader>k kick in a direction
 
 ## TODO
 - [x] track cursor movement
@@ -57,11 +64,15 @@ Yank to search.
 - [ ] actions
     - [x] show inventory
     - [ ] show stats
-    - [ ] eat and consumable items from inventory
+    - [x] eat items from inventory
+        - [x] eat affects attributes
+        - [ ] different eat affects
+        - [ ] eat corpses
     - [ ] configurable action leader
     - [ ] use which-key to show actions and inventory
     - [x] kick
-    - [ ] fuse items, by merging the item's stats
+    - [x] fuse items, by merging the item's stats
+    - [x] look at items to see stats
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
 - [ ] vim features
@@ -71,7 +82,7 @@ Yank to search.
     - [x] change/replace - both pickup and drop
     - [x] visual - move without attacking ie sneaking
         - [x] an entity stat for sneakability
-    - [x] yank - examine, works in combination with sneaking
+    - [x] yank - search, works in combination with sneaking
     - [ ] jumplist - ???
 - [ ] item and enemy generation from dictionary
 - [ ] item and enemy variations with different colours

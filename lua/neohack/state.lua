@@ -1,12 +1,34 @@
 --- the overall game
 ---
 
+local utils = require("neohack.utils")
+
+local default_attributes = {
+  ---@type integer how far player can see
+  view_distance = 10,
+  ---@type number player ability to  dodge attacks
+  dodge_skill = 0.5,
+  ---@type number player ability to hit
+  weapon_skill = 0.5,
+  ---@type number player ability to search
+  search_skill = 0.5,
+  ---@type number player ability to sneak
+  sneak_skill = 0.5,
+  ---@type number player ability to fuse
+  fuse_skill = 0.5,
+  ---@type number player ability to eat
+  eat_skill = 0.1,
+}
+
 local M = {
-  --- the player's inventory
-  inventory = {
+  --- the player state
+  player = {
+    ---@type boolean is player alive?
+    alive = true,
     --- player health
     ---@type number
     health = 0,
+    attributes = default_attributes,
     --- a stack of items, most recently picked up will be used
     ---@type Entity[]
     items = {},
@@ -18,6 +40,10 @@ local M = {
   },
   --- the previous cursor position
   prev_cursor = { row = 1, col = 1 },
+  --- moves counter
+  ---@type integer
+  move_counter = 0,
+
   --- previous player corpse
   corpse = {
     ---@type integer
@@ -27,21 +53,21 @@ local M = {
     ---@type Entity[]
     items = {},
   },
-  --- moves counter
-  ---@type integer
-  move_counter = 0,
 }
 
 --- Initialize the game state
 M.init_state = function()
-  M.inventory = {
+  M.player = {
     -- a stack of items, most recently picked up will be used
-    items = {},
     health = 10,
+    attributes = utils.table_deep_copy(default_attributes),
+    items = {},
+    weapon_slot = nil,
     bodies = {},
   }
   M.prev_cursor = { row = 1, col = 1 }
   M.move_counter = 0
+  -- keep corpse as that's from the previous game
 end
 
 return M

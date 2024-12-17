@@ -27,7 +27,7 @@ M.start_game = function()
   buffer.read_buf()
   local _, first_floor = map.scan_buf()
   buffer.set_cursor(first_floor.row, first_floor.col)
-  player.alive = true
+  state.player.alive = true
   vim.fn.setreg('"', "")
 
   buffer.add_handlers()
@@ -98,8 +98,8 @@ M.tick = function()
       M.end_game()
     end
 
-    map.generate_new_map_sections(player.view_distance)
-    map.show_visible_line_of_sight(player.view_distance)
+    map.generate_new_map_sections(state.player.attributes.view_distance)
+    map.show_visible_line_of_sight(state.player.attributes.view_distance)
   end)
 end
 

@@ -14,25 +14,61 @@ end
 
 ---comment
 M.wield = function()
-  local char = M.prompt("Wield what? You have " .. player.get_inventory_item_chars())
-  player.wield(char)
+  local char = M.prompt_one("Wield what? You have " .. player.get_inventory_item_chars())
+  if char then
+    player.wield(char)
+  end
 end
 
 ---comment
 M.kick = function()
-  local direction = M.prompt("Kick direction? hjkl")
-  event.kick(direction)
-  buffer.write_buf()
+  local direction = M.prompt_one("Kick direction? hjkl")
+  if direction then
+    event.kick(direction)
+    buffer.write_buf()
+  end
+end
+
+---comment
+M.fuse = function()
+  local chars = M.prompt("Fuse what? You have " .. player.get_inventory_item_chars())
+  if chars then
+    player.fuse(M.split_string(chars))
+  end
+end
+
+---comment
+M.look = function()
+  local chars = M.prompt("Look at what? You have " .. player.get_inventory_item_chars())
+  if chars then
+    player.look(M.split_string(chars))
+  end
+end
+
+---comment
+M.eat = function()
+  local chars = M.prompt("Eat what? You have " .. player.get_inventory_item_chars())
+  if chars then
+    player.eat(M.split_string(chars))
+  end
 end
 
 ---comment
 ---@param bufnr number
 M.setup = function(bufnr)
-  -- TODO: this doesn't work well
+  -- TODO: this doesn't work well do something to clean up other keymaps
   -- M.remove_keymaps(bufnr)
-  vim.keymap.set("n", M.leader_key .. "i", M.inventory, { buffer = bufnr, desc = "inventory" })
-  vim.keymap.set("n", M.leader_key .. "w", M.wield, { buffer = bufnr, desc = "wield" })
-  vim.keymap.set("n", M.leader_key .. "k", M.kick, { buffer = bufnr, desc = "kick" })
+
+  local function map(key, func, desc)
+    vim.keymap.set("n", M.leader_key .. key, func, { buffer = bufnr, desc = desc })
+  end
+
+  map("i", M.inventory, "inventory")
+  map("w", M.wield, "wield")
+  map("k", M.kick, "kick")
+  map("f", M.fuse, "fuse")
+  map("l", M.look, "look")
+  map("e", M.eat, "eat")
 end
 
 ---remove all existing keymaps for the leader
@@ -62,6 +98,26 @@ M.prompt = function(prompt)
     result = input
   end)
   return result
+end
+
+M.prompt_one = function(prompt)
+  local result = M.prompt(prompt)
+  if result and #result ~= 1 then
+    message.notify("1 only")
+    return nil
+  end
+  return result
+end
+
+---comment
+---@param str string
+---@return string[]
+M.split_string = function(str)
+  local chars = {}
+  for char in str:gmatch(".") do
+    table.insert(chars, char)
+  end
+  return chars
 end
 
 return M
