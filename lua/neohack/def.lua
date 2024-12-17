@@ -48,4 +48,12 @@ function Def:look()
     .. (self.hit_rate or 0)
 end
 
+-- enum of Def type values
+Def.DefType = {
+  terrain = "terrain",
+  item = "item",
+  enemy = "enemy",
+  floor = "floor",
+}
+
 return Def

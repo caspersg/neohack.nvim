@@ -245,7 +245,9 @@ M.highlight_cursor = function(highlight)
   vim.api.nvim_set_hl(0, "CursorColumn", highlight)
 
   vim.defer_fn(function()
+    ---@diagnostic disable-next-line: undefined-field
     vim.api.nvim_set_hl(0, "CursorLine", M.buf_settings.cursorline_hl)
+    ---@diagnostic disable-next-line: undefined-field
     vim.api.nvim_set_hl(0, "CursorColumn", M.buf_settings.cursorcolumn_hl)
   end, 50)
 end
@@ -323,16 +325,21 @@ M.restore_original_settings = function()
   vim.api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
 
   if M.buf_settings then
+    ---@diagnostic disable-next-line: undefined-field
     vim.api.nvim_buf_set_option(bufnr, "spell", M.buf_settings.spell)
+    ---@diagnostic disable-next-line: undefined-field
     if M.buf_settings.spell then
       vim.cmd("set spell")
     end
+    ---@diagnostic disable-next-line: undefined-field
     if M.buf_settings.hlsearch then
       vim.cmd("set hlsearch")
     end
+    ---@diagnostic disable-next-line: undefined-field
     if M.buf_settings.wrap then
       vim.cmd("set wrap")
     end
+    ---@diagnostic disable-next-line: undefined-field
     vim.o.listchars = M.buf_settings.listchars
   end
   require("smear_cursor").toggle() -- off by default

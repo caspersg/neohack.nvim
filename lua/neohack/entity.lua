@@ -45,4 +45,19 @@ function Entity:moves_by_distance(row, col)
   return moves_with_distances
 end
 
+Entity.item_highlight = "Directory"
+Entity.enemy_highlight = "ErrorMsg"
+
+---comment
+---@return string | nil
+function Entity:highlight()
+  if self.type == Def.DefType.item then
+    return Entity.item_highlight
+  elseif self.type == Def.DefType.enemy then
+    return Entity.enemy_highlight
+  else
+    return nil
+  end
+end
+
 return Entity

@@ -3,6 +3,7 @@
 
 local M = {}
 
+local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 
@@ -94,23 +95,19 @@ M.show_visible_line_of_sight = function(view_distance)
   local player_row, player_col = buffer.get_under_cursor()
   local cells = buffer.cells
   for row_index, line in ipairs(cells) do
-    for col_index, char in ipairs(line) do
+    for col_index, entity in ipairs(line) do
       if
         M.manhattan_distance(row_index, col_index, player_row, player_col) > view_distance
         or not M.is_visible_line_of_sight(player_row, player_col, row_index, col_index, cells)
       then
-        char.visible = false
+        entity.visible = false
         -- setting highlights individually for non visible chars hurts performance a lot
         -- buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
       else
-        char.visible = true
-
-        local enemy_def = defs.enemy_defs[char.char]
-        local item_def = defs.item_defs[char.char]
-        if item_def then
-          buffer.set_highlight(row_index, col_index, defs.item_highlight)
-        elseif enemy_def then
-          buffer.set_highlight(row_index, col_index, defs.enemy_highlight)
+        entity.visible = true
+        local hi = entity:highlight()
+        if hi then
+          buffer.set_highlight(row_index, col_index, hi)
         end
       end
     end
