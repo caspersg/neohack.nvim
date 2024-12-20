@@ -44,6 +44,8 @@ local M = {
   ---@type integer
   move_counter = 0,
 
+  current_bufnr = nil,
+
   --- previous player corpse
   corpse = {
     ---@type integer

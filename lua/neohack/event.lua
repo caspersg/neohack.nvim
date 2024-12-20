@@ -92,7 +92,7 @@ M.move_enemies = function()
   -- get player again after hitting things
   local finalRow, finalCol = buffer.get_under_cursor()
   -- move enemies
-  local enemies = map.scan_buf()
+  local enemies = map.scan_buf(state.current_bufnr)
   -- message.notify("enemies " .. vim.inspect(enemies))
   for _, enemy in ipairs(enemies) do
     M.move_closer_to(enemy, finalRow, finalCol)

@@ -6,6 +6,7 @@ local player = require("neohack.player")
 local message = require("neohack.message")
 local event = require("neohack.event")
 local buffer = require("neohack.buffer")
+local state = require("neohack.state")
 
 ---comment
 M.inventory = function()
@@ -25,7 +26,7 @@ M.kick = function()
   local direction = M.prompt_one("Kick direction? hjkl")
   if direction then
     event.kick(direction)
-    buffer.write_buf()
+    buffer[state.current_bufnr].write_buf()
   end
 end
 

@@ -2,7 +2,7 @@
 ---
 
 local M = {
-  game_bufnr = nil,
+  game_levels = {},
 }
 
 local message = require("neohack.message")
@@ -16,24 +16,23 @@ local event = require("neohack.event")
 
 ---comment
 M.start_game = function()
-  buffer.handle_moved = M.handle_moved
-  buffer.handle_insert = M.handle_insert
-  buffer.handle_changed = M.handle_changed
-  buffer.handle_yanked = M.handle_yanked
-  M.game_bufnr = buffer.copy_buffer()
   message.open()
   state.init_state()
-
-  buffer.read_buf()
-  local _, first_floor = map.scan_buf()
-  buffer.set_cursor(first_floor.row, first_floor.col)
   state.player.alive = true
   vim.fn.setreg('"', "")
 
-  buffer.add_handlers()
-
-  local bufnr = buffer.setup_game_buffer()
-  actions.setup(bufnr)
+  if #buffer.buffers == 0 then
+    local bufnr = buffer.create_new_buffer({
+      handle_moved = M.handle_moved,
+      handle_insert = M.handle_insert,
+      handle_changed = M.handle_changed,
+      handle_yanked = M.handle_yanked,
+    })
+    local _, first_floor = map.scan_buf(bufnr)
+    buffer.setup_new_buffer(bufnr, first_floor)
+    actions.setup(bufnr)
+    state.current_bufnr = bufnr
+  end
   message.notify("Start game " .. player.show_inventory())
 end
 
@@ -76,13 +75,8 @@ end
 ---comment
 M.end_game = function()
   vim.schedule(function()
-    map.all_visible()
-    buffer.remove_handlers()
-    buffer.handle_moved = nil
-    buffer.handle_insert = nil
-    buffer.handle_changed = nil
-    buffer.handle_yanked = nil
-    buffer.restore_original_settings()
+    map.all_visible(state.current_bufnr)
+    buffer.end_game()
   end)
 end
 
@@ -98,8 +92,8 @@ M.tick = function()
       M.end_game()
     end
 
-    map.generate_new_map_sections(state.player.attributes.view_distance)
-    map.show_visible_line_of_sight(state.player.attributes.view_distance)
+    map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
+    map.show_visible_line_of_sight(state.current_bufnr, state.player.attributes.view_distance)
   end)
 end
 

@@ -3,17 +3,16 @@
 
 local M = {}
 
-local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies
 ---@return table the first floor tile in top left
-M.scan_buf = function()
+M.scan_buf = function(bufnr)
   local first_floor = nil
   local enemies = {}
-  local cells = buffer.cells
+  local cells = buffer.buffers[bufnr].cells
   for row_index, line in ipairs(cells) do
     for col_index, col in ipairs(line) do
       if col.char == defs.floor.char and not first_floor then
@@ -91,9 +90,9 @@ end
 
 ---comment
 ---@param view_distance integer
-M.show_visible_line_of_sight = function(view_distance)
+M.show_visible_line_of_sight = function(bufnr, view_distance)
   local player_row, player_col = buffer.get_under_cursor()
-  local cells = buffer.cells
+  local cells = buffer.buffers[bufnr].cells
   for row_index, line in ipairs(cells) do
     for col_index, entity in ipairs(line) do
       if
@@ -115,8 +114,8 @@ M.show_visible_line_of_sight = function(view_distance)
 end
 
 ---comment
-M.all_visible = function()
-  local cells = buffer.cells
+M.all_visible = function(bufnr)
+  local cells = buffer.buffers[bufnr].cells
   for _, line in ipairs(cells) do
     for _, char in ipairs(line) do
       char.visible = true
@@ -128,15 +127,15 @@ end
 ---comment
 ---@param view_distance integer
 ---@return boolean
-M.generate_new_map_sections = function(view_distance)
+M.generate_new_map_sections = function(bufnr, view_distance)
   local row, col = buffer.get_under_cursor()
   local new_section_generated = false
 
   -- Define the range within which to generate new map sections
   local range = view_distance
 
-  local rowCount = #buffer.cells
-  local rowOfPlayerColCount = #buffer.cells[row]
+  local rowCount = #buffer.buffers[bufnr].cells
+  local rowOfPlayerColCount = #buffer.buffers[bufnr].cells[row]
 
   if (row + range) > rowCount then
     -- message.notify("generating")
@@ -146,15 +145,15 @@ M.generate_new_map_sections = function(view_distance)
       for j = 1, rowOfPlayerColCount do
         table.insert(newLine, defs.new_random_entity(i, j))
       end
-      table.insert(buffer.cells, newLine)
+      table.insert(buffer.buffers[bufnr].cells, newLine)
     end
   end
 
   if (col + range) > rowOfPlayerColCount then
     new_section_generated = true
-    local line_count = #buffer.cells
+    local line_count = #buffer.buffers[bufnr].cells
     for i = 1, line_count do
-      local currentRowColCount = #buffer.cells[i]
+      local currentRowColCount = #buffer.buffers[bufnr].cells[i]
       if (col + range) > currentRowColCount and math.abs(row - i) < range then
         local generateCount = (col + range) - currentRowColCount
         local newCells = {}
@@ -162,7 +161,7 @@ M.generate_new_map_sections = function(view_distance)
           table.insert(newCells, defs.new_random_entity(i, j))
         end
         for _, newCel in ipairs(newCells) do
-          table.insert(buffer.cells[i], newCel)
+          table.insert(buffer.buffers[bufnr].cells[i], newCel)
         end
       end
     end
