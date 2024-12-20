@@ -10,6 +10,7 @@ local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local moves = require("neohack.moves")
+local entity = require("neohack.entity")
 
 ---comment
 ---@return boolean
@@ -43,7 +44,7 @@ M.make_move = function(mover, move)
     buffer.set_entity_at_cell(new_row, new_col, mover)
     -- TODO: without this it leaves a hit to the enemy location
     if mover.visible then
-      buffer.set_highlight(new_row, new_col, defs.enemy_highlight)
+      buffer.set_highlight(new_row, new_col, entity.enemy_highlight)
     end
   else
     -- message.notify("can't move to " .. vim.inspect(mover) .. " " .. vim.inspect(move))

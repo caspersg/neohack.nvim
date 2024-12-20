@@ -17,6 +17,7 @@ local M = {
 }
 
 local fuse = require("neohack.fuse")
+local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
@@ -49,14 +50,14 @@ M.player_hit_move = function()
   if row == state.corpse.row and col == state.corpse.col then
     -- delete to pickup
     -- M.hit_corpse(row, col)
-  elseif entity.type == defs.DefType.item then
+  elseif entity.type == Def.DefType.item then
     -- delete to pickup
     -- M.hit_item(row, col, defs.item_defs[curr])
-  elseif entity.type == defs.DefType.floor then
+  elseif entity.type == Def.DefType.floor then
     -- do nothing
-  elseif entity.type == defs.DefType.enemy then
+  elseif entity.type == Def.DefType.enemy then
     M.hit_enemy(row, col)
-  elseif entity.type == defs.DefType.terrain then
+  elseif entity.type == Def.DefType.terrain then
     M.hit_terrain(row, col, entity)
   else -- assume other characters are terrain
     M.hit_terrain(row, col, entity)
@@ -90,7 +91,7 @@ M.pickup = function(entity)
     M.pickup_player_corpse()
   elseif entity.char == defs.enemy_corpse then
     M.pickup_enemy_corpse(entity)
-  elseif entity.type == defs.DefType.item then
+  elseif entity.type == Def.DefType.item then
     M.pickup_item(entity)
   else
     -- do nothing
@@ -111,7 +112,7 @@ end
 M.pickup_enemy_corpse = function(entity)
   if chance.action_success(state.player.attributes.search_skill, 0, entity.randomness or 0, M.corpse_threshold) then
     local item = defs.new_random_of_type(defs.item_defs)
-    if item.type ~= defs.DefType.floor then
+    if item.type ~= Def.DefType.floor then
       M.pickup_item(item)
     end
   else
