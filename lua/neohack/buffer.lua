@@ -2,6 +2,15 @@
 ---
 
 ---@class Buffer
+--- @field bufnr integer
+--- @field level integer
+--- @field cells Entity[][]
+--- @field buf_settings table
+--- @field handle_moved function
+--- @field handle_insert function
+--- @field handle_changed function
+--- @field handle_yanked function
+
 local M = {
   --- bufnr to buffer
   ---@type table<integer, Buffer>
@@ -36,7 +45,6 @@ M.create_new_buffer = function(lines, handlers)
   M.buffers[bufnr] = init_buffer(bufnr, handlers)
   table.insert(M.levels, bufnr)
   M.buffers[bufnr].level = #M.levels
-  M.read_buf(bufnr)
   return bufnr, #M.levels
 end
 
@@ -58,20 +66,22 @@ M.new_buffer = function(lines)
   return new_bufnr
 end
 
-M.setup_new_buffer = function(bufnr, first_floor)
+M.setup_buffer = function(bufnr, first_floor)
+  vim.api.nvim_set_current_buf(bufnr)
   M.set_cursor(first_floor.row, first_floor.col)
   M.add_handlers(bufnr)
   M.setup_game_buffer(bufnr)
 end
 
 M.end_game = function()
-  for _, buffer in ipairs(M.buffers) do
-    M.remove_handlers(buffer.bufnr)
+  for bufnr, buf in pairs(M.buffers) do
+    print("end game " .. bufnr)
     M.handle_moved = nil
     M.handle_insert = nil
     M.handle_changed = nil
     M.handle_yanked = nil
-    M.restore_original_settings(buffer.bufnr)
+    M.remove_handlers(bufnr)
+    M.restore_original_settings(bufnr)
   end
 end
 

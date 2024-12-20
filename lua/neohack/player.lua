@@ -186,11 +186,15 @@ M.hit_terrain = function(row, col, terrain)
   -- bounce off terrain
   buffer.move_prev_cursor()
   if terrain.name == "down" then
-    M.handle_down()
-    message.notify("Went down")
+    local level = M.handle_down()
+    message.notify("Went down to " .. level)
   elseif terrain.name == "up" then
-    M.handle_up()
-    message.notify("Went up")
+    local level = M.handle_up()
+    if level then
+      message.notify("Went up to " .. level)
+    else
+      message.notify("Up is blocked. On " .. state.current_level)
+    end
   elseif terrain.damage then
     M.hit_by(terrain, state.prev_cursor.row, state.prev_cursor.col)
   else
@@ -362,7 +366,7 @@ end
 ---@param col integer
 M.hit_by = function(attacker, row, col)
   -- test dodge success
-  if chance.action_success(state.player.attributes.dodge_skill, 0, attacker.hit_rate, M.dodge_threshold) then
+  if chance.action_success(state.player.attributes.dodge_skill, 0, attacker.hit_rate or 0, M.dodge_threshold) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else

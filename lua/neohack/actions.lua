@@ -10,7 +10,7 @@ local state = require("neohack.state")
 
 ---comment
 M.inventory = function()
-  message.notify(player.show_inventory())
+  message.notify("Level " .. state.current_level .. " " .. player.show_inventory())
 end
 
 ---comment
