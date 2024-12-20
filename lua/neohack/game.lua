@@ -22,18 +22,49 @@ M.start_game = function()
   vim.fn.setreg('"', "")
 
   if #buffer.buffers == 0 then
-    local bufnr = buffer.create_new_buffer({
-      handle_moved = M.handle_moved,
-      handle_insert = M.handle_insert,
-      handle_changed = M.handle_changed,
-      handle_yanked = M.handle_yanked,
-    })
-    local _, first_floor = map.scan_buf(bufnr)
-    buffer.setup_new_buffer(bufnr, first_floor)
-    actions.setup(bufnr)
-    state.current_bufnr = bufnr
+    M.setup_buffer(nil)
   end
+  player.handle_down = M.handle_down
+  player.handle_up = M.handle_up
   message.notify("Start game " .. player.show_inventory())
+end
+
+M.setup_buffer = function(lines)
+  local bufnr, level = buffer.create_new_buffer(lines, {
+    handle_moved = M.handle_moved,
+    handle_insert = M.handle_insert,
+    handle_changed = M.handle_changed,
+    handle_yanked = M.handle_yanked,
+  })
+  local _, first_floor = map.scan_buf(bufnr)
+  buffer.setup_new_buffer(bufnr, first_floor)
+  actions.setup(bufnr)
+  state.current_bufnr = bufnr
+  state.current_level = level
+end
+
+M.handle_down = function()
+  local new_level = state.current_level + 1
+  local bufnr = buffer.levels[new_level]
+  if not bufnr then
+    M.setup_buffer({ " " })
+  else
+    state.current_level = new_level
+    state.current_bufnr = bufnr
+    vim.api.nvim_set_current_buf(bufnr)
+  end
+end
+
+M.handle_up = function()
+  local new_level = state.current_level - 1
+  local bufnr = buffer.levels[new_level]
+  if not bufnr then
+    message.notify("Up is blocked")
+  else
+    state.current_level = new_level
+    state.current_bufnr = bufnr
+    vim.api.nvim_set_current_buf(bufnr)
+  end
 end
 
 ---comment

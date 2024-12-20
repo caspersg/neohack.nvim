@@ -3,7 +3,12 @@
 
 ---@class Buffer
 local M = {
+  --- bufnr to buffer
+  ---@type table<integer, Buffer>
   buffers = {},
+  --- level to bufnr
+  ---@type table<integer, integer>
+  levels = {},
   AutoCmdGroup = "NeoHackGameTick",
 }
 
@@ -16,6 +21,7 @@ local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
 local function init_buffer(bufnr, handlers)
   return {
     bufnr = bufnr,
+    level = 0,
     cells = {},
     buf_settings = nil,
     handle_moved = handlers.handle_moved,
@@ -25,11 +31,31 @@ local function init_buffer(bufnr, handlers)
   }
 end
 
-M.create_new_buffer = function(handlers)
-  local bufnr = M.copy_buffer()
+M.create_new_buffer = function(lines, handlers)
+  local bufnr = lines and M.new_buffer(lines) or M.copy_buffer()
   M.buffers[bufnr] = init_buffer(bufnr, handlers)
+  table.insert(M.levels, bufnr)
+  M.buffers[bufnr].level = #M.levels
   M.read_buf(bufnr)
-  return bufnr
+  return bufnr, #M.levels
+end
+
+--- Copy the current buffer and return the new buffer number
+---@return integer bufnr
+M.copy_buffer = function()
+  local current_bufnr = vim.api.nvim_get_current_buf()
+  local lines = vim.api.nvim_buf_get_lines(current_bufnr, 0, -1, false)
+  return M.new_buffer(lines)
+end
+
+---comment
+---@param lines string[]
+---@return integer
+M.new_buffer = function(lines)
+  local new_bufnr = vim.api.nvim_create_buf(true, false)
+  vim.api.nvim_buf_set_lines(new_bufnr, 0, -1, false, lines)
+  vim.api.nvim_set_current_buf(new_bufnr)
+  return new_bufnr
 end
 
 M.setup_new_buffer = function(bufnr, first_floor)
@@ -122,17 +148,6 @@ M.add_yank_handlers = function(bufnr)
       M.add_handlers(bufnr)
     end,
   })
-end
-
---- Copy the current buffer and return the new buffer number
----@return integer bufnr
-M.copy_buffer = function()
-  local current_bufnr = vim.api.nvim_get_current_buf()
-  local lines = vim.api.nvim_buf_get_lines(current_bufnr, 0, -1, false)
-  local new_bufnr = vim.api.nvim_create_buf(true, false)
-  vim.api.nvim_buf_set_lines(new_bufnr, 0, -1, false, lines)
-  vim.api.nvim_set_current_buf(new_bufnr)
-  return new_bufnr
 end
 
 --- Apply the callback to move to the next frame for a specific buffer

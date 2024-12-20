@@ -14,6 +14,11 @@ local M = {
   fuse_low_threshold = 0.3,
   ---@type number player ability to sneak
   fuse_high_threshold = 0.8,
+
+  ---@type function
+  handle_down = nil,
+  ---@type function
+  handle_up = nil,
 }
 
 local fuse = require("neohack.fuse")
@@ -180,7 +185,13 @@ M.hit_terrain = function(row, col, terrain)
   buffer.highlight_hit(row, col, defs.hitting_highlight, 150)
   -- bounce off terrain
   buffer.move_prev_cursor()
-  if terrain.damage then
+  if terrain.name == "down" then
+    M.handle_down()
+    message.notify("Went down")
+  elseif terrain.name == "up" then
+    M.handle_up()
+    message.notify("Went up")
+  elseif terrain.damage then
     M.hit_by(terrain, state.prev_cursor.row, state.prev_cursor.col)
   else
     message.notify("Bumped a " .. terrain.name)
