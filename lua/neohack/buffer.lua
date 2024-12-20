@@ -311,8 +311,6 @@ M.setup_game_buffer = function()
   vim.o.listchars = ""
   -- TODO: disable code complete
 
-  require("smear_cursor").setup({ cursor_color = "#178f11", normal_bg = "#282828" })
-  -- require("smear_cursor").setup({ cursor_color = "#ff8800", stiffness = 0.9, trailing_stiffness = 0.1, trailing_exponent = 1, gamma = 1, volume_reduction_exponent = -0.1, })
   return bufnr
 end
 
@@ -342,7 +340,6 @@ M.restore_original_settings = function()
     ---@diagnostic disable-next-line: undefined-field
     vim.o.listchars = M.buf_settings.listchars
   end
-  require("smear_cursor").toggle() -- off by default
 end
 
 return M
