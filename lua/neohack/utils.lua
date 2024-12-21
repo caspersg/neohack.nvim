@@ -15,4 +15,12 @@ M.table_deep_copy = function(orig)
   return copy
 end
 
+M.keys = function(map)
+  local keys = {}
+  for k, _ in pairs(map) do
+    table.insert(keys, k)
+  end
+  return keys
+end
+
 return M

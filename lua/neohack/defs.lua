@@ -174,6 +174,24 @@ M.terrain_defs = {
     block_vision = false,
     vision = 0.7,
   }),
+  [">"] = Def.new({
+    type = Def.DefType.terrain,
+    char = ">",
+    name = "down",
+    damage = 0,
+    hit_rate = 0.0,
+    block_vision = false,
+    vision = 1.0,
+  }),
+  ["<"] = Def.new({
+    type = Def.DefType.terrain,
+    char = "<",
+    name = "up",
+    damage = 0,
+    hit_rate = 0.0,
+    block_vision = false,
+    vision = 1.0,
+  }),
 }
 
 M.enemy_defs = {

@@ -6,15 +6,16 @@ local player = require("neohack.player")
 local message = require("neohack.message")
 local event = require("neohack.event")
 local buffer = require("neohack.buffer")
+local state = require("neohack.state")
 
 ---comment
 M.inventory = function()
-  message.notify(player.show_inventory())
+  message.notify("Level " .. state.current_level .. " " .. player.show_inventory())
 end
 
 ---comment
 M.wield = function()
-  local char = M.prompt_one("Wield what? You have " .. player.get_inventory_item_chars())
+  local char = M.prompt_one("Wield what? You have " .. player.get_inventory_item_chars() .. ": ")
   if char then
     player.wield(char)
   end
@@ -22,16 +23,16 @@ end
 
 ---comment
 M.kick = function()
-  local direction = M.prompt_one("Kick direction? hjkl")
+  local direction = M.prompt_one("Kick direction? hjkl" .. ": ")
   if direction then
     event.kick(direction)
-    buffer.write_buf()
+    buffer.write_buf(state.current_bufnr)
   end
 end
 
 ---comment
 M.fuse = function()
-  local chars = M.prompt("Fuse what? You have " .. player.get_inventory_item_chars())
+  local chars = M.prompt("Fuse what? You have " .. player.get_inventory_item_chars() .. ": ")
   if chars then
     player.fuse(M.split_string(chars))
   end
@@ -39,7 +40,7 @@ end
 
 ---comment
 M.look = function()
-  local chars = M.prompt("Look at what? You have " .. player.get_inventory_item_chars())
+  local chars = M.prompt("Look at what? You have " .. player.get_inventory_item_chars() .. ": ")
   if chars then
     player.look(M.split_string(chars))
   end
@@ -47,10 +48,27 @@ end
 
 ---comment
 M.eat = function()
-  local chars = M.prompt("Eat what? You have " .. player.get_inventory_item_chars())
+  local chars = M.prompt("Eat what? You have " .. player.get_inventory_item_chars() .. ": ")
   if chars then
     player.eat(M.split_string(chars))
   end
+end
+
+---comment
+M.help = function()
+  message.notify(
+    ":EndGame to quit.\n"
+      .. ":StartGame to restart.\n"
+      .. "Move cursor in normal mode to move and attack. "
+      .. "Visual mode to sneak. "
+      .. "Delete to pickup items. "
+      .. "Insert to drop items. \n"
+      .. "Actions start with '"
+      .. M.leader_key
+      .. "' "
+      .. "Actions: "
+      .. "i to show inventory, w to wield, k to kick, f to fuse, l to look, e to eat, ? for help"
+  )
 end
 
 ---comment
@@ -69,6 +87,7 @@ M.setup = function(bufnr)
   map("f", M.fuse, "fuse")
   map("l", M.look, "look")
   map("e", M.eat, "eat")
+  map("?", M.help, "help")
 end
 
 ---remove all existing keymaps for the leader

@@ -2,7 +2,7 @@
 ---
 
 local M = {
-  game_bufnr = nil,
+  game_levels = {},
 }
 
 local message = require("neohack.message")
@@ -13,28 +13,71 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local actions = require("neohack.actions")
 local event = require("neohack.event")
+local utils = require("neohack.utils")
 
 ---comment
 M.start_game = function()
-  buffer.handle_moved = M.handle_moved
-  buffer.handle_insert = M.handle_insert
-  buffer.handle_changed = M.handle_changed
-  buffer.handle_yanked = M.handle_yanked
-  M.game_bufnr = buffer.copy_buffer()
+  vim.cmd("silent! only")
   message.open()
   state.init_state()
-
-  buffer.read_buf()
-  local _, first_floor = map.scan_buf()
-  buffer.set_cursor(first_floor.row, first_floor.col)
   state.player.alive = true
   vim.fn.setreg('"', "")
 
-  buffer.add_handlers()
+  if #utils.keys(buffer.buffers) == 0 then
+    M.create_new_buffer(nil)
+  else
+    local bufnr = buffer.levels[1]
+    M.setup_buffer(buffer.buffers[bufnr].bufnr, 1)
+  end
 
-  local bufnr = buffer.setup_game_buffer()
+  player.handle_down = M.handle_down
+  player.handle_up = M.handle_up
+  message.notify("New game started.")
+  actions.help()
+end
+
+M.create_new_buffer = function(lines)
+  local bufnr, level = buffer.create_new_buffer(lines, {
+    handle_moved = M.handle_moved,
+    handle_insert = M.handle_insert,
+    handle_changed = M.handle_changed,
+    handle_yanked = M.handle_yanked,
+  })
+  M.setup_buffer(bufnr, level)
+end
+
+M.setup_buffer = function(bufnr, level)
+  state.current_bufnr = bufnr
+  state.current_level = level
+  local _, first_floor = map.scan_buf(bufnr)
+  buffer.setup_buffer(bufnr, first_floor)
   actions.setup(bufnr)
-  message.notify("Start game " .. player.show_inventory())
+end
+
+M.handle_down = function()
+  local new_level = state.current_level + 1
+  local bufnr = buffer.levels[new_level]
+  if not bufnr then
+    M.create_new_buffer({ " " })
+  else
+    state.current_level = new_level
+    state.current_bufnr = bufnr
+    buffer.setup_buffer(bufnr, nil)
+  end
+  return state.current_level
+end
+
+M.handle_up = function()
+  local new_level = state.current_level - 1
+  local bufnr = buffer.levels[new_level]
+  if not bufnr then
+    return nil
+  else
+    state.current_level = new_level
+    state.current_bufnr = bufnr
+    vim.api.nvim_set_current_buf(bufnr)
+    return state.current_level
+  end
 end
 
 ---comment
@@ -76,13 +119,13 @@ end
 ---comment
 M.end_game = function()
   vim.schedule(function()
-    map.all_visible()
-    buffer.remove_handlers()
-    buffer.handle_moved = nil
-    buffer.handle_insert = nil
-    buffer.handle_changed = nil
-    buffer.handle_yanked = nil
-    buffer.restore_original_settings()
+    for bufnr, _ in pairs(buffer.buffers) do
+      local _, first_floor = map.scan_buf(bufnr)
+      vim.api.nvim_set_current_buf(bufnr)
+      buffer.set_cursor(first_floor.row, first_floor.col)
+      map.all_visible(bufnr)
+    end
+    buffer.end_game()
   end)
 end
 
@@ -98,8 +141,8 @@ M.tick = function()
       M.end_game()
     end
 
-    map.generate_new_map_sections(state.player.attributes.view_distance)
-    map.show_visible_line_of_sight(state.player.attributes.view_distance)
+    map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
+    map.show_visible_line_of_sight(state.current_bufnr, state.player.attributes.view_distance)
   end)
 end
 

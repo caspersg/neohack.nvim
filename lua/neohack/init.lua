@@ -28,7 +28,7 @@ M.setup = function(opts)
   math.randomseed(12345)
 
   -- local leader could be an idea
-  actions.leader_key = "g"
+  actions.leader_key = "<space>"
   -- message.notify_func = print
   message.notify_func = message.send_to_message_buf
   -- message.notify_func = function(s)

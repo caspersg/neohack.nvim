@@ -14,6 +14,11 @@ local M = {
   fuse_low_threshold = 0.3,
   ---@type number player ability to sneak
   fuse_high_threshold = 0.8,
+
+  ---@type function
+  handle_down = nil,
+  ---@type function
+  handle_up = nil,
 }
 
 local fuse = require("neohack.fuse")
@@ -180,7 +185,17 @@ M.hit_terrain = function(row, col, terrain)
   buffer.highlight_hit(row, col, defs.hitting_highlight, 150)
   -- bounce off terrain
   buffer.move_prev_cursor()
-  if terrain.damage then
+  if terrain.name == "down" then
+    local level = M.handle_down()
+    message.notify("Went down to " .. level)
+  elseif terrain.name == "up" then
+    local level = M.handle_up()
+    if level then
+      message.notify("Went up to " .. level)
+    else
+      message.notify("Up is blocked. On " .. state.current_level)
+    end
+  elseif terrain.damage then
     M.hit_by(terrain, state.prev_cursor.row, state.prev_cursor.col)
   else
     message.notify("Bumped a " .. terrain.name)
@@ -351,7 +366,7 @@ end
 ---@param col integer
 M.hit_by = function(attacker, row, col)
   -- test dodge success
-  if chance.action_success(state.player.attributes.dodge_skill, 0, attacker.hit_rate, M.dodge_threshold) then
+  if chance.action_success(state.player.attributes.dodge_skill, 0, attacker.hit_rate or 0, M.dodge_threshold) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else
