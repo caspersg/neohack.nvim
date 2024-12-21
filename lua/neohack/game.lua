@@ -17,6 +17,7 @@ local utils = require("neohack.utils")
 
 ---comment
 M.start_game = function()
+  vim.cmd("silent! only")
   message.open()
   state.init_state()
   state.player.alive = true
