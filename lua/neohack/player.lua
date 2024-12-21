@@ -112,11 +112,10 @@ end
 ---comment
 ---@param entity Entity
 M.pickup_enemy_corpse = function(entity)
-  if chance.action_success(state.player.attributes.search_skill, 0, entity.randomness or 0, M.corpse_threshold) then
-    local item = defs.new_random_of_type(defs.item_defs)
-    if item.type ~= Def.DefType.floor then
-      M.pickup_item(item)
-    end
+  local resistance = (entity.randomness and entity.randomness * 0.3) or 0
+  if chance.action_success(state.player.attributes.search_skill, 0.3, resistance, M.corpse_threshold) then
+    local item = defs.new_random_item(nil, nil)
+    M.pickup_item(item)
   else
     message.notify("Empty corpse.")
   end
