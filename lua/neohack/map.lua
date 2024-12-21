@@ -228,13 +228,17 @@ end
 ---@param start_row integer Starting row for the walk
 ---@param start_col integer Starting column for the walk
 ---@param steps integer The number of steps to perform
+---@return integer, integer The ending row and column
 local function drunkards_walk(map, start_row, start_col, steps)
   local rows = #map
   local cols = #map[1]
   local row, col = start_row, start_col
+  local max_dist = 0
+  local end_row = row
+  local end_col = col
 
   for _ = 1, steps do
-    local new = defs.new_random_item_or_enemy(row, col)
+    local new = defs.new_random_entity(row, col)
     map[row][col] = new
     local direction = math.random(4)
     if direction == 1 and row > 1 then
@@ -246,23 +250,34 @@ local function drunkards_walk(map, start_row, start_col, steps)
     elseif direction == 4 and col < cols then
       col = col + 1 -- Move right
     end
+
+    local dist = math.abs(row - start_row) + math.abs(col - start_col)
+    if dist > max_dist then
+      max_dist = dist
+      end_row = row
+      end_col = col
+    end
   end
+  return end_row, end_col
 end
 
 --- Function to generate a new map using drunkard's walk
----@param rows integer Number of rows for the map
----@param cols integer Number of columns for the map
+---@param rows integer total height
+---@param cols integer total width
 ---@param steps integer Number of steps for the drunkard's walk
 M.generate_new_map = function(rows, cols, steps)
-  -- Initialize the map
   local map = initialize_map(rows, cols)
 
-  -- Define the starting position for the drunkard's walk
   local start_row = math.random(1, rows)
   local start_col = math.random(1, cols)
 
-  -- Perform the drunkard's walk
-  drunkards_walk(map, start_row, start_col, steps)
+  local end_row, end_col = drunkards_walk(map, start_row, start_col, steps)
+
+  -- start of the walk
+  map[start_row][start_col] = defs.new_up(start_row, start_col)
+
+  -- furthest from start
+  map[end_row][end_col] = defs.new_down(end_row, end_col)
   return map
 end
 
