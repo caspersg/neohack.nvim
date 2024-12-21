@@ -240,14 +240,14 @@ local function drunkards_walk(map, start_row, start_col, steps)
   for _ = 1, steps do
     local new = defs.new_random_entity(row, col)
     map[row][col] = new
-    local direction = math.random(4)
-    if direction == 1 and row > 1 then
+    local direction = math.random()
+    if direction < 0.20 and row > 1 then
       row = row - 1 -- Move up
-    elseif direction == 2 and row < rows then
+    elseif direction < 0.40 and row < rows then
       row = row + 1 -- Move down
-    elseif direction == 3 and col > 1 then
+    elseif direction < 0.70 and col > 1 then
       col = col - 1 -- Move left
-    elseif direction == 4 and col < cols then
+    elseif direction < 1.0 and col < cols then
       col = col + 1 -- Move right
     end
 
@@ -270,6 +270,8 @@ M.generate_new_map = function(rows, cols, steps)
 
   local start_row = math.random(1, rows)
   local start_col = math.random(1, cols)
+  -- local start_row = 1
+  -- local start_col = 1
 
   local end_row, end_col = drunkards_walk(map, start_row, start_col, steps)
 
