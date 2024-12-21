@@ -80,13 +80,10 @@ M.store_previous_position = function()
 end
 
 ---comment
----@param char string
+---@param entity Entity
 ---@return boolean
-M.can_pickup = function(char)
-  return not defs.item_defs[char]
-    and char ~= defs.floor.char
-    and char ~= defs.player_corpse
-    and char ~= defs.enemy_corpse
+M.can_pickup = function(entity)
+  return entity.type == Def.DefType.item or entity.type == Def.DefType.floor or entity.char == defs.enemy_corpse
 end
 
 ---comment

@@ -15,7 +15,7 @@ function M.fuse(one, two, skill, low_chance, high_chance)
   local n = setmetatable({}, Def)
   n.type = one.type
   n.block_vision = one.block_vision or two.block_vision
-  n.char = one.char or two.char
+  n.char = M.average_chars(one.char, two.char) or one.char
   n.name = M.combine_strings_exclusive_alternating(one.name, two.name)
   n.moves = M.combine_arrays_exclusive_alternating(one.moves, two.moves)
 
@@ -139,6 +139,22 @@ M.max = function(one, two)
     return M.handle_nil(one, two)
   end
   return math.max(one, two)
+end
+
+-- Function to average two characters
+---comment
+---@param one string|nil
+---@param two string|nil
+---@return string|nil
+M.average_chars = function(one, two)
+  if one == nil or two == nil then
+    return M.handle_nil(one, two)
+  end
+  local ascii1 = string.byte(one)
+  local ascii2 = string.byte(two)
+  local average_ascii = math.floor((ascii1 + ascii2) / 2)
+  local average_char = string.char(average_ascii)
+  return average_char
 end
 
 return M

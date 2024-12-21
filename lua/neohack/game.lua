@@ -133,6 +133,9 @@ end
 M.tick = function()
   -- vim.api.nvim_buf_add_highlight(M.bufnr, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
   buffer.tick(function()
+    -- detect deleted on every turn
+    state.deleted = map.find_deleted(state.current_bufnr)
+
     event.player_move()
 
     event.move_enemies()

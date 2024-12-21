@@ -3,8 +3,10 @@
 
 local M = {}
 
+local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
+local message = require("neohack.message")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies
@@ -18,11 +20,8 @@ M.scan_buf = function(bufnr)
       if col.char == defs.floor.char and not first_floor then
         first_floor = { row = row_index, col = col_index }
       end
-      local enemy_def = defs.enemy_defs[col.char]
-      if enemy_def then
-        -- update enemy position
-        col.row = row_index
-        col.col = col_index
+
+      if col.type == Def.DefType.enemy and col.char ~= defs.enemy_corpse then
         table.insert(enemies, col)
       end
     end
@@ -143,7 +142,7 @@ M.generate_new_map_sections = function(bufnr, view_distance)
     for i = 1, generateCount do
       local newLine = {}
       for j = 1, rowOfPlayerColCount do
-        table.insert(newLine, defs.new_random_entity(i, j))
+        table.insert(newLine, defs.new_random_entity(rowCount + i, j))
       end
       table.insert(buffer.buffers[bufnr].cells, newLine)
     end
@@ -158,7 +157,7 @@ M.generate_new_map_sections = function(bufnr, view_distance)
         local generateCount = (col + range) - currentRowColCount
         local newCells = {}
         for j = 1, generateCount do
-          table.insert(newCells, defs.new_random_entity(i, j))
+          table.insert(newCells, defs.new_random_entity(i, currentRowColCount + j))
         end
         for _, newCel in ipairs(newCells) do
           table.insert(buffer.buffers[bufnr].cells[i], newCel)
@@ -175,6 +174,38 @@ M.generate_new_map_sections = function(bufnr, view_distance)
   -- end
 
   return new_section_generated
+end
+
+---comment
+---@param bufnr integer
+---@return Entity[][]
+M.find_deleted = function(bufnr)
+  return M.find_deleted_positions(buffer.buffers[bufnr].cells, buffer.read_a_buf(bufnr))
+end
+
+-- Function to compare two states of the buffer and find deleted positions
+---comment
+---@param old_buffer Entity[][]
+---@param new_buffer Entity[][]
+---@return Entity[]
+M.find_deleted_positions = function(old_buffer, new_buffer)
+  local deleted_positions = {}
+
+  for row = 1, #old_buffer do
+    for col = 1, #old_buffer[row] do
+      if old_buffer[row][col].visible then
+        if not new_buffer[row] or not new_buffer[row][col] then
+          table.insert(deleted_positions, old_buffer[row][col])
+        elseif new_buffer[row][col].char ~= old_buffer[row][col].char then
+          table.insert(deleted_positions, old_buffer[row][col])
+        end
+      else
+        -- message.notify("not visible " .. vim.inspect(old_buffer[row][col]))
+      end
+    end
+  end
+
+  return deleted_positions
 end
 
 return M

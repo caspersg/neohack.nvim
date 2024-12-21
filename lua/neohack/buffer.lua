@@ -171,12 +171,13 @@ end
 ---@param callback function()
 M.tick = function(callback)
   callback()
-  M.write_buf()
+  M.write_buf(nil)
 end
 
 --- Read buffer content and update the cells for a specific buffer
 ---@param bufnr integer
-M.read_buf = function(bufnr)
+---@return Entity[][]
+M.read_a_buf = function(bufnr)
   local new_cells = {} -- prepare a new frame
   local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
   for row, value in ipairs(lines) do
@@ -187,13 +188,19 @@ M.read_buf = function(bufnr)
     end
     new_cells[row] = result
   end
+  return new_cells
+end
+
+--- Read buffer content and update the cells for a specific buffer
+---@param bufnr integer
+M.read_buf = function(bufnr)
   -- replace the old frame
-  M.buffers[bufnr].cells = new_cells
+  M.buffers[bufnr].cells = M.read_a_buf(bufnr)
 end
 
 --- Write the buffer content based on the cells for a specific buffer
 ---comment
----@param bufnr integer
+---@param bufnr integer | nil
 M.write_buf = function(bufnr)
   if not bufnr then
     bufnr = state.current_bufnr
@@ -227,7 +234,17 @@ M.get_entity_at_pos = function(row, col)
   if not line then
     return nil
   end
-  return line[col]
+  local entity = line[col]
+  if entity then
+    if entity.row ~= row or entity.col ~= col then
+      message.notify(
+        "entity mismatch " .. entity.char .. " " .. entity.row .. " " .. entity.col .. " " .. row .. " " .. col
+      )
+    end
+  else
+    -- message.notify("nothing at " .. row .. " " .. col)
+  end
+  return entity
 end
 
 --- Get the character at a specific position in a specific buffer
@@ -257,6 +274,7 @@ M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
   local entity = M.buffers[bufnr].cells[row][col]
+  -- message.notify("under cursor " .. row .. " " .. col .. " " .. entity.char)
   return row, col, entity
 end
 
