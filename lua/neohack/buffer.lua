@@ -213,11 +213,11 @@ M.write_buf = function(bufnr)
   for row_index, row in ipairs(M.buffers[bufnr].cells) do
     local value = {}
     for _, col in ipairs(row) do
-      if col.visible then
-        table.insert(value, col.char)
-      else
-        table.insert(value, defs.not_visible)
-      end
+      -- if col.visible then
+      table.insert(value, col.char)
+      -- else
+      --   table.insert(value, defs.not_visible)
+      -- end
     end
     lines[row_index] = table.concat(value)
   end
