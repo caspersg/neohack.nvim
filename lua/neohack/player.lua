@@ -368,13 +368,13 @@ M.hit_by = function(attacker, row, col)
     M.dodge(attacker)
   else
     state.player.health = state.player.health - attacker.damage
-    if not M.check_dead(row, col) then
-      -- TODO: hit player highlight not working
-      -- highlight is set, but cursor overrides it
-      buffer.highlight_cursor(defs.cursor_hit_highlight)
-      buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
-      message.notify("Hurt by " .. attacker.name .. ". " .. M.show_inventory())
-    end
+    -- TODO: hit player highlight not working
+    -- highlight is set, but cursor overrides it
+    buffer.highlight_cursor(defs.cursor_hit_highlight)
+    buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
+    message.notify("Hurt by " .. attacker.name .. ". " .. M.show_inventory())
+
+    M.check_dead(row, col)
   end
 end
 
