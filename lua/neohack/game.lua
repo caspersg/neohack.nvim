@@ -44,7 +44,7 @@ M.create_new_buffer = function(lines)
     handle_yanked = M.handle_yanked,
   })
 
-  buffer.buffers[bufnr].cells = map.generate_new_map(40, 120, 10000)
+  buffer.buffers[bufnr].cells = map.generate_new_map(30, 160, 10000)
   buffer.write_buf(bufnr)
   M.setup_buffer(bufnr, level)
 end
