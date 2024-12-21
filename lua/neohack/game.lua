@@ -30,7 +30,8 @@ M.start_game = function()
 
   player.handle_down = M.handle_down
   player.handle_up = M.handle_up
-  message.notify("Start game " .. player.show_inventory())
+  message.notify("Start game")
+  actions.help()
 end
 
 M.create_new_buffer = function(lines)

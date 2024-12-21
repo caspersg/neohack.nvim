@@ -55,6 +55,21 @@ M.eat = function()
 end
 
 ---comment
+M.help = function()
+  message.notify(
+    "Move cursor in normal mode to move and attack. "
+      .. "Visual mode to sneak. "
+      .. "Delete to pickup items. "
+      .. "Insert to drop items. \n"
+      .. "Actions start with '"
+      .. M.leader_key
+      .. "' "
+      .. "Actions: "
+      .. "i to show inventory, w to wield, k to kick, f to fuse, l to look, e to eat, ? for help"
+  )
+end
+
+---comment
 ---@param bufnr number
 M.setup = function(bufnr)
   -- TODO: this doesn't work well do something to clean up other keymaps
@@ -70,6 +85,7 @@ M.setup = function(bufnr)
   map("f", M.fuse, "fuse")
   map("l", M.look, "look")
   map("e", M.eat, "eat")
+  map("?", M.help, "help")
 end
 
 ---remove all existing keymaps for the leader
