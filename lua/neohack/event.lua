@@ -46,8 +46,10 @@ M.make_move = function(mover, move)
     if mover.visible then
       buffer.set_highlight(new_row, new_col, entity.enemy_highlight)
     end
+    return true
   else
-    -- message.notify("can't move to " .. vim.inspect(mover) .. " " .. vim.inspect(move))
+    -- message.notify("can't move to " .. char or "" .. " " .. vim.inspect(mover) .. " " .. vim.inspect(move))
+    return false
   end
 end
 
@@ -103,14 +105,20 @@ M.move_enemies = function()
   end
 end
 
+---comment
+---@param direction string hjkl
 M.kick = function(direction)
   local move = moves.directions[direction]
   local player_row, player_col = buffer.get_under_cursor()
   local kick_row, kick_col = player_row + move.row, player_col + move.col
   local target = buffer.get_entity_at_pos(kick_row, kick_col)
   if target then
-    M.make_move(target, move)
-    message.notify("Kicked " .. target.name)
+    -- message.notify("Kicking " .. target.row .. " " .. target.col .. " kick " .. kick_row .. " " .. kick_col)
+    if M.make_move(target, move) then
+      message.notify("Kicked " .. target.name)
+    else
+      message.notify("Kick failed on" .. target.name)
+    end
   else
     message.notify("Kicked the air")
   end
