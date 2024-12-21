@@ -52,9 +52,9 @@ Entity.item_highlight = "Directory"
 Entity.enemy_highlight = "ErrorMsg"
 
 Entity.create_highlight = function(instance)
-  local color = Entity.generate_color(instance)
+  local colour = Entity.generate_colour(instance)
   local highlight_group = instance.name:gsub("[^%w]", "_")
-  vim.api.nvim_command("highlight " .. highlight_group .. " guifg=" .. color)
+  vim.api.nvim_command("highlight " .. highlight_group .. " guifg=" .. colour)
   return highlight_group
 end
 
@@ -71,19 +71,36 @@ end
 --- Generate a color based on the values of a Def
 --- @param def Def
 --- @return string
-Entity.generate_color = function(def)
+Entity.generate_colour = function(def)
+  -- add type offsets
+  local redOffset = 0
+  local greenOffset = 0
+  local blueOffset = 0
+  if def.type == Def.DefType.item then
+    greenOffset = 60
+    blueOffset = 20
+    redOffset = -10
+  elseif def.type == Def.DefType.enemy then
+    redOffset = 60
+    blueOffset = 20
+    greenOffset = -20
+  elseif def.type == Def.DefType.terrain then
+    blueOffset = 60
+    redOffset = 20
+    greenOffset = 10
+  end
+
   -- Normalize attributes to create RGB values
-  local health = normalize(def.health or 0, 10)
-  local durability = normalize(def.durability or 0, 10)
-  local damage = normalize(def.damage or 0, 10)
-  local hit_rate = normalize(def.hit_rate or 1, 1)
-  local randomness = normalize(def.randomness or 0, 1)
-  local vision = normalize(def.vision or 10, 1)
+  local greenAmount =
+    normalize(greenOffset + normalize(def.health or 0, 10) + normalize(def.durability or 0, 10) * 0.4, 255)
+  local redAmount = normalize(redOffset + normalize(def.damage or 0, 10) + normalize(def.hit_rate or 1, 1) * 0.4, 255)
+  local blueAmount =
+    normalize(blueOffset + normalize(def.randomness or 0, 1) * 0.3 + normalize(def.vision or 10, 1) * 0.4, 255)
 
   -- Calculate RGB values
-  local red = math.min(255, hit_rate + damage)
-  local green = math.min(255, health + durability)
-  local blue = math.min(255, randomness + vision)
+  local red = math.min(255, redAmount)
+  local green = math.min(255, greenAmount)
+  local blue = math.min(255, blueAmount)
 
   -- Convert RGB to hex
   local color = string.format("#%02X%02X%02X", red, green, blue)
