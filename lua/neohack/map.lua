@@ -3,6 +3,7 @@
 
 local M = {}
 
+local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 
@@ -18,8 +19,8 @@ M.scan_buf = function(bufnr)
       if col.char == defs.floor.char and not first_floor then
         first_floor = { row = row_index, col = col_index }
       end
-      local enemy_def = defs.enemy_defs[col.char]
-      if enemy_def then
+
+      if col.type == Def.DefType.enemy then
         -- update enemy position
         col.row = row_index
         col.col = col_index

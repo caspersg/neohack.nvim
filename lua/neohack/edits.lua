@@ -48,6 +48,7 @@ M.handle_changed = function()
     local all_items = true
     for i = 1, #deleted_chars do
       local char = deleted_chars:sub(i, i)
+      -- TODO: allow pickup of fused items
       if player.can_pickup(char) then
         all_items = false
       end
