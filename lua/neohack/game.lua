@@ -55,6 +55,8 @@ M.setup_buffer = function(bufnr, level)
   local _, first_floor = map.scan_buf(bufnr)
   buffer.setup_buffer(bufnr, first_floor)
   actions.setup(bufnr)
+  -- write to hide full map
+  buffer.write_buf(bufnr)
 end
 
 M.handle_down = function()
@@ -148,7 +150,7 @@ M.tick = function()
     end
 
     -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
-    -- map.show_visible_line_of_sight(state.current_bufnr, state.player.attributes.view_distance)
+    map.show_visible_line_of_sight(state.current_bufnr, state.player.attributes.view_distance)
   end)
 end
 
