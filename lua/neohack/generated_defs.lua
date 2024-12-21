@@ -52,16 +52,14 @@ end
 
 M.generate_item = function()
   local char = M.random_letter()
-  -- print("gen item " .. char)
   local name = M.random_word_starting_with(M.item_list, char)
-
   local level = state.current_level * math.random()
 
   local health = calculate_stat_integer(1, level, 2)
   local damage = calculate_stat_integer(1, level, 1.5)
   local hit_rate = calculate_stat_float(0.1, level, 0.05)
   local vision = calculate_stat_float(0.2, level, 0.1)
-  local block_vision = math.random() > 0.5
+  local block_vision = math.random() > 0.9
 
   local new_def = Def.new({
     type = Def.DefType.item,
@@ -76,19 +74,18 @@ M.generate_item = function()
     vision = vision,
     -- moves = moves.eight,
   })
-  -- print("generated item " .. new_def.char .. " " .. new_def.name)
   return new_def
 end
 
 M.generate_enemy = function()
   local char = M.random_letter()
   local name = M.random_word_starting_with(M.enemy_list, char)
-
   local level = state.current_level * math.random()
 
   local health = calculate_stat_integer(1, level, 2)
-  local damage = calculate_stat_integer(1, level, 1.5)
+  local damage = calculate_stat_integer(0.1, level, 1.5)
   local hit_rate = calculate_stat_float(0.1, level, 0.05)
+  local randomness = calculate_stat_float(0.2, level, 0.5)
   local vision = calculate_stat_float(0.2, level, 0.1)
   local block_vision = math.random() > 0.5
 
@@ -100,7 +97,7 @@ M.generate_enemy = function()
     damage = damage,
     durability = math.random(100),
     hit_rate = hit_rate,
-    randomness = math.random(),
+    randomness = randomness,
     block_vision = block_vision,
     vision = vision,
     -- TODO: random moveset
