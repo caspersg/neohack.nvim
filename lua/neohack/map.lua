@@ -208,16 +208,15 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
   return deleted_positions
 end
 
---- Initialize the map
----@param rows integer The number of rows for the map
----@param cols integer The number of columns for the map
+--- Initialize a solid map of walls
+---@param rows integer height
+---@param cols integer width
 ---@return Entity[][]
 local function initialize_map(rows, cols)
   local map = {}
   for i = 1, rows do
     map[i] = {}
     for j = 1, cols do
-      -- Initialize with walls
       map[i][j] = defs.new_entity_from_char("#", i, j)
     end
   end
@@ -235,7 +234,8 @@ local function drunkards_walk(map, start_row, start_col, steps)
   local row, col = start_row, start_col
 
   for _ = 1, steps do
-    map[row][col] = defs.new_entity_from_char(" ", row, col) -- Carve out the floor
+    local new = defs.new_random_item_or_enemy(row, col)
+    map[row][col] = new
     local direction = math.random(4)
     if direction == 1 and row > 1 then
       row = row - 1 -- Move up
