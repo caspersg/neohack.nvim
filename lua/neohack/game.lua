@@ -13,6 +13,7 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local actions = require("neohack.actions")
 local event = require("neohack.event")
+local utils = require("neohack.utils")
 
 ---comment
 M.start_game = function()
@@ -21,11 +22,28 @@ M.start_game = function()
   state.player.alive = true
   vim.fn.setreg('"', "")
 
-  if #buffer.buffers == 0 then
+  if #utils.keys(buffer.buffers) == 0 then
     -- TODO: start from existing buffer
+    message.notify(
+      "no buffers current level "
+        .. state.current_level
+        .. " "
+        .. vim.inspect(buffer.levels)
+        .. " "
+        .. vim.inspect(utils.keys(buffer.buffers))
+    )
     M.create_new_buffer(nil)
   else
-    M.setup_buffer(buffer.buffers[1].bufnr, 1)
+    message.notify(
+      "before setup current level "
+        .. state.current_level
+        .. " "
+        .. vim.inspect(buffer.levels)
+        .. " "
+        .. vim.inspect(utils.keys(buffer.buffers))
+    )
+    local bufnr = buffer.levels[1]
+    M.setup_buffer(buffer.buffers[bufnr].bufnr, 1)
   end
 
   player.handle_down = M.handle_down
@@ -47,13 +65,15 @@ end
 M.setup_buffer = function(bufnr, level)
   state.current_bufnr = bufnr
   state.current_level = level
-  buffer.read_buf(bufnr)
   local _, first_floor = map.scan_buf(bufnr)
   buffer.setup_buffer(bufnr, first_floor)
   actions.setup(bufnr)
+
+  message.notify("after setup current level " .. state.current_level .. " " .. vim.inspect(buffer.levels))
 end
 
 M.handle_down = function()
+  message.notify("before current level " .. state.current_level .. " " .. vim.inspect(buffer.levels))
   local new_level = state.current_level + 1
   local bufnr = buffer.levels[new_level]
   if not bufnr then
@@ -61,8 +81,9 @@ M.handle_down = function()
   else
     state.current_level = new_level
     state.current_bufnr = bufnr
-    vim.api.nvim_set_current_buf(bufnr)
+    buffer.setup_buffer(bufnr, nil)
   end
+  message.notify("after current level " .. state.current_level .. " " .. vim.inspect(buffer.levels))
   return state.current_level
 end
 
@@ -118,7 +139,7 @@ end
 ---comment
 M.end_game = function()
   vim.schedule(function()
-    for bufnr, buf in pairs(buffer.buffers) do
+    for bufnr, _ in pairs(buffer.buffers) do
       map.all_visible(bufnr)
     end
     buffer.end_game()

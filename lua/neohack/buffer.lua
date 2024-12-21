@@ -23,6 +23,8 @@ local M = {
 
 local defs = require("neohack.defs")
 local state = require("neohack.state")
+local message = require("neohack.message")
+
 local namespace = vim.api.nvim_create_namespace("NeoHack")
 local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
 
@@ -45,6 +47,7 @@ M.create_new_buffer = function(lines, handlers)
   M.buffers[bufnr] = init_buffer(bufnr, handlers)
   table.insert(M.levels, bufnr)
   M.buffers[bufnr].level = #M.levels
+  M.read_buf(bufnr)
   return bufnr, #M.levels
 end
 
@@ -68,18 +71,20 @@ end
 
 M.setup_buffer = function(bufnr, first_floor)
   vim.api.nvim_set_current_buf(bufnr)
-  M.set_cursor(first_floor.row, first_floor.col)
+  if first_floor then
+    M.set_cursor(first_floor.row, first_floor.col)
+  end
   M.add_handlers(bufnr)
   M.setup_game_buffer(bufnr)
 end
 
 M.end_game = function()
-  for bufnr, buf in pairs(M.buffers) do
+  for bufnr, _ in pairs(M.buffers) do
     print("end game " .. bufnr)
-    M.handle_moved = nil
-    M.handle_insert = nil
-    M.handle_changed = nil
-    M.handle_yanked = nil
+    -- M.handle_moved = nil
+    -- M.handle_insert = nil
+    -- M.handle_changed = nil
+    -- M.handle_yanked = nil
     M.remove_handlers(bufnr)
     M.restore_original_settings(bufnr)
   end
@@ -94,6 +99,8 @@ M.add_handlers = function(bufnr)
     M.add_insert_handlers(bufnr)
     M.add_change_handlers(bufnr)
     M.add_yank_handlers(bufnr)
+  else
+    error("missing handlers")
   end
 end
 
@@ -110,9 +117,9 @@ M.add_moved_handlers = function(bufnr)
     group = group,
     buffer = bufnr,
     callback = function()
-      M.remove_handlers(bufnr)
+      -- M.remove_handlers(bufnr)
       M.buffers[bufnr].handle_moved()
-      M.add_handlers(bufnr)
+      -- M.add_handlers(bufnr)
     end,
   })
 end
@@ -126,7 +133,7 @@ M.add_insert_handlers = function(bufnr)
     callback = function()
       M.buffers[bufnr].handle_insert()
       vim.schedule(function()
-        M.write_buf()
+        M.write_buf(bufnr)
       end)
     end,
   })
@@ -139,9 +146,9 @@ M.add_change_handlers = function(bufnr)
     group = group,
     buffer = bufnr,
     callback = function()
-      M.remove_handlers(bufnr)
+      -- M.remove_handlers(bufnr)
       M.buffers[bufnr].handle_changed()
-      M.add_handlers(bufnr)
+      -- M.add_handlers(bufnr)
     end,
   })
 end
@@ -153,9 +160,9 @@ M.add_yank_handlers = function(bufnr)
     group = group,
     buffer = bufnr,
     callback = function()
-      M.remove_handlers(bufnr)
+      -- M.remove_handlers(bufnr)
       M.buffers[bufnr].handle_yanked()
-      M.add_handlers(bufnr)
+      -- M.add_handlers(bufnr)
     end,
   })
 end
@@ -185,10 +192,14 @@ M.read_buf = function(bufnr)
 end
 
 --- Write the buffer content based on the cells for a specific buffer
-M.write_buf = function()
-  local bufnr = state.current_bufnr
+---comment
+---@param bufnr integer
+M.write_buf = function(bufnr)
   if not bufnr then
-    return
+    bufnr = state.current_bufnr
+    if not bufnr then
+      error("no bufnr")
+    end
   end
 
   local lines = {}

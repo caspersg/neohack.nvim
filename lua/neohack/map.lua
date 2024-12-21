@@ -121,7 +121,7 @@ M.all_visible = function(bufnr)
       char.visible = true
     end
   end
-  buffer.write_buf()
+  buffer.write_buf(bufnr)
 end
 
 ---comment

@@ -44,7 +44,10 @@ local M = {
   ---@type integer
   move_counter = 0,
 
+  ---@type integer
   current_bufnr = nil,
+  ---@type integer
+  current_level = nil,
 
   --- previous player corpse
   corpse = {
@@ -69,6 +72,7 @@ M.init_state = function()
   }
   M.prev_cursor = { row = 1, col = 1 }
   M.move_counter = 0
+  M.current_level = 1
   -- keep corpse as that's from the previous game
 end
 

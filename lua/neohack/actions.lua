@@ -26,7 +26,7 @@ M.kick = function()
   local direction = M.prompt_one("Kick direction? hjkl" .. ": ")
   if direction then
     event.kick(direction)
-    buffer[state.current_bufnr].write_buf()
+    buffer.write_buf(state.current_bufnr)
   end
 end
 
