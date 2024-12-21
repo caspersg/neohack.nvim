@@ -103,6 +103,9 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
         -- buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
       else
         entity.visible = true
+        if entity.type == Def.DefType.terrain then
+          entity.seen = true
+        end
         local hi = entity:get_highlight()
         if hi then
           buffer.set_highlight(row_index, col_index, hi)
@@ -206,6 +209,81 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
   end
 
   return deleted_positions
+end
+
+--- Initialize a solid map of walls
+---@param rows integer height
+---@param cols integer width
+---@return Entity[][]
+local function initialize_map(rows, cols)
+  local map = {}
+  for i = 1, rows do
+    map[i] = {}
+    for j = 1, cols do
+      map[i][j] = defs.new_entity_from_char("#", i, j)
+    end
+  end
+  return map
+end
+
+--- Function to perform the drunkard's walk algorithm
+---@param map Entity[][] The map to modify
+---@param start_row integer Starting row for the walk
+---@param start_col integer Starting column for the walk
+---@param steps integer The number of steps to perform
+---@return integer, integer The ending row and column
+local function drunkards_walk(map, start_row, start_col, steps)
+  local rows = #map
+  local cols = #map[1]
+  local row, col = start_row, start_col
+  local max_dist = 0
+  local end_row = row
+  local end_col = col
+
+  for _ = 1, steps do
+    local new = defs.new_random_entity(row, col)
+    map[row][col] = new
+    local direction = math.random()
+    if direction < 0.20 and row > 1 then
+      row = row - 1 -- Move up
+    elseif direction < 0.40 and row < rows then
+      row = row + 1 -- Move down
+    elseif direction < 0.70 and col > 1 then
+      col = col - 1 -- Move left
+    elseif direction < 1.0 and col < cols then
+      col = col + 1 -- Move right
+    end
+
+    local dist = math.abs(row - start_row) + math.abs(col - start_col)
+    if dist > max_dist then
+      max_dist = dist
+      end_row = row
+      end_col = col
+    end
+  end
+  return end_row, end_col
+end
+
+--- Function to generate a new map using drunkard's walk
+---@param rows integer total height
+---@param cols integer total width
+---@param steps integer Number of steps for the drunkard's walk
+M.generate_new_map = function(rows, cols, steps)
+  local map = initialize_map(rows, cols)
+
+  local start_row = math.random(1, rows)
+  local start_col = math.random(1, cols)
+  -- local start_row = 1
+  -- local start_col = 1
+
+  local end_row, end_col = drunkards_walk(map, start_row, start_col, steps)
+
+  -- start of the walk
+  map[start_row][start_col] = defs.new_up(start_row, start_col)
+
+  -- furthest from start
+  map[end_row][end_col] = defs.new_down(end_row, end_col)
+  return map
 end
 
 return M

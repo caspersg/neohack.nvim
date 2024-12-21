@@ -174,24 +174,6 @@ M.terrain_defs = {
     block_vision = false,
     vision = 0.7,
   }),
-  [">"] = Def.new({
-    type = Def.DefType.terrain,
-    char = ">",
-    name = "down",
-    damage = 0,
-    hit_rate = 0.0,
-    block_vision = false,
-    vision = 1.0,
-  }),
-  ["<"] = Def.new({
-    type = Def.DefType.terrain,
-    char = "<",
-    name = "up",
-    damage = 0,
-    hit_rate = 0.0,
-    block_vision = false,
-    vision = 1.0,
-  }),
 }
 
 M.enemy_defs = {
@@ -336,6 +318,24 @@ M.floor = Def.new({
   block_vision = false,
   vision = -0.5,
 })
+M.down = Def.new({
+  type = Def.DefType.terrain,
+  char = ">",
+  name = "down",
+  damage = 0,
+  hit_rate = 0.0,
+  block_vision = false,
+  vision = 1.0,
+})
+M.up = Def.new({
+  type = Def.DefType.terrain,
+  char = "<",
+  name = "up",
+  damage = 0,
+  hit_rate = 0.0,
+  block_vision = false,
+  vision = 1.0,
+})
 
 M.hidden_highlight = "LineNr"
 M.hit_by_highlight = "CurSearch"
@@ -365,9 +365,23 @@ end
 ---@return Entity
 M.new_random_entity = function(row, col)
   local entity = M.new_floor(row, col)
-  if math.random() < 0.1 then
+  if math.random() < 0.05 then
     entity = M.new_random_of_type(M.terrain_defs, row, col)
   elseif math.random() < 0.03 then
+    entity = M.new_random_of_type(M.item_defs, row, col)
+  elseif math.random() < 0.01 then
+    entity = M.new_random_of_type(M.enemy_defs, row, col)
+    -- elseif math.random() < 0.001 then
+    --   entity = M.new_down(row, col)
+  end
+  return entity
+end
+
+---comment
+---@return Entity
+M.new_random_item_or_enemy = function(row, col)
+  local entity = M.new_floor(row, col)
+  if math.random() < 0.03 then
     entity = M.new_random_of_type(M.item_defs, row, col)
   elseif math.random() < 0.01 then
     entity = M.new_random_of_type(M.enemy_defs, row, col)
@@ -386,7 +400,7 @@ end
 ---@param char any
 ---@param row integer
 ---@param col integer
----@return Def
+---@return Entity
 M.new_entity_from_char = function(char, row, col)
   if char == M.floor.char then
     return M.new_floor(row, col)
@@ -408,6 +422,22 @@ end
 ---@return Entity
 M.new_floor = function(row, col)
   return Entity.new(M.floor, row, col)
+end
+
+---comment
+---@param row integer
+---@param col integer
+---@return Entity
+M.new_up = function(row, col)
+  return Entity.new(M.up, row, col)
+end
+
+---comment
+---@param row integer
+---@param col integer
+---@return Entity
+M.new_down = function(row, col)
+  return Entity.new(M.down, row, col)
 end
 
 ---comment
