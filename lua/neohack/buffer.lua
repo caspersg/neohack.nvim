@@ -215,6 +215,8 @@ M.write_buf = function(bufnr)
     for _, col in ipairs(row) do
       if col.visible then
         table.insert(value, col.char)
+      elseif col.seen then
+        table.insert(value, col.char)
       else
         table.insert(value, defs.not_visible)
       end

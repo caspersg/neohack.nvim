@@ -103,6 +103,9 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
         -- buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
       else
         entity.visible = true
+        if entity.type == Def.DefType.terrain then
+          entity.seen = true
+        end
         local hi = entity:get_highlight()
         if hi then
           buffer.set_highlight(row_index, col_index, hi)
