@@ -22,9 +22,10 @@ M.start_game = function()
   vim.fn.setreg('"', "")
 
   if #buffer.buffers == 0 then
+    -- TODO: start from existing buffer
     M.create_new_buffer(nil)
   else
-    M.setup_buffer(buffer.buffers[1], 1)
+    M.setup_buffer(buffer.buffers[1].bufnr, 1)
   end
 
   player.handle_down = M.handle_down
