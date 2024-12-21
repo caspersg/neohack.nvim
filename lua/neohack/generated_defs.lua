@@ -45,7 +45,7 @@ end
 M.generate_item = function()
   local char = M.random_letter()
   -- print("gen item " .. char)
-  local name = M.random_word_starting_with(M.enemy_list, char)
+  local name = M.random_word_starting_with(M.item_list, char)
 
   local new_def = Def.new({
     type = Def.DefType.item,
