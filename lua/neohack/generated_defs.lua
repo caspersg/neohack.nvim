@@ -5,6 +5,7 @@ local M = {
 
 local Def = require("neohack.def")
 local moves = require("neohack.moves")
+local state = require("neohack.state")
 
 M.init = function()
   M.enemy_list = M.read_dictionary("data/enemies.txt")
@@ -67,16 +68,17 @@ M.generate_enemy = function()
   local char = M.random_letter()
   -- print("gen enemy " .. char)
   local name = M.random_word_starting_with(M.enemy_list, char)
+  -- TODO: tweak enemies based on level better
   local new_def = Def.new({
     type = Def.DefType.enemy,
     char = char,
     name = name,
-    health = math.random(10),
+    health = (math.random(10) * state.current_level) / 3,
     -- TODO: random moveset
     moves = moves.eight,
     randomness = math.random(),
-    damage = math.random(10),
-    hit_rate = math.random(),
+    damage = math.random(1) * state.current_level,
+    hit_rate = (math.random() * state.current_level) / 5,
     block_vision = math.random() > 0.5,
     vision = math.random(),
   })
