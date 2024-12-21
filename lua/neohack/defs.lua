@@ -181,7 +181,7 @@ M.terrain_defs = {
     damage = 0,
     hit_rate = 0.0,
     block_vision = false,
-    vision = 0.0,
+    vision = 1.0,
   }),
   ["<"] = Def.new({
     type = Def.DefType.terrain,
@@ -190,7 +190,7 @@ M.terrain_defs = {
     damage = 0,
     hit_rate = 0.0,
     block_vision = false,
-    vision = 0.0,
+    vision = 1.0,
   }),
 }
 
