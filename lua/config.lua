@@ -2,6 +2,7 @@
 
 vim.opt.splitright = true
 vim.opt.splitbelow = true
+vim.o.cmdheight = 0
 
 -- Bootstrap lazy.nvim
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
