@@ -386,7 +386,7 @@ end
 ---@param char any
 ---@param row integer
 ---@param col integer
----@return Def
+---@return Entity
 M.new_entity_from_char = function(char, row, col)
   if char == M.floor.char then
     return M.new_floor(row, col)

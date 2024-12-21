@@ -43,6 +43,9 @@ M.create_new_buffer = function(lines)
     handle_changed = M.handle_changed,
     handle_yanked = M.handle_yanked,
   })
+
+  buffer.buffers[bufnr].cells = map.generate_new_map(40, 120, 10000)
+  buffer.write_buf(bufnr)
   M.setup_buffer(bufnr, level)
 end
 
@@ -144,7 +147,7 @@ M.tick = function()
       M.end_game()
     end
 
-    map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
+    -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
     -- map.show_visible_line_of_sight(state.current_bufnr, state.player.attributes.view_distance)
   end)
 end

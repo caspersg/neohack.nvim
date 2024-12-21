@@ -208,4 +208,62 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
   return deleted_positions
 end
 
+--- Initialize the map
+---@param rows integer The number of rows for the map
+---@param cols integer The number of columns for the map
+---@return Entity[][]
+local function initialize_map(rows, cols)
+  local map = {}
+  for i = 1, rows do
+    map[i] = {}
+    for j = 1, cols do
+      -- Initialize with walls
+      map[i][j] = defs.new_entity_from_char("#", i, j)
+    end
+  end
+  return map
+end
+
+--- Function to perform the drunkard's walk algorithm
+---@param map Entity[][] The map to modify
+---@param start_row integer Starting row for the walk
+---@param start_col integer Starting column for the walk
+---@param steps integer The number of steps to perform
+local function drunkards_walk(map, start_row, start_col, steps)
+  local rows = #map
+  local cols = #map[1]
+  local row, col = start_row, start_col
+
+  for _ = 1, steps do
+    map[row][col] = defs.new_entity_from_char(" ", row, col) -- Carve out the floor
+    local direction = math.random(4)
+    if direction == 1 and row > 1 then
+      row = row - 1 -- Move up
+    elseif direction == 2 and row < rows then
+      row = row + 1 -- Move down
+    elseif direction == 3 and col > 1 then
+      col = col - 1 -- Move left
+    elseif direction == 4 and col < cols then
+      col = col + 1 -- Move right
+    end
+  end
+end
+
+--- Function to generate a new map using drunkard's walk
+---@param rows integer Number of rows for the map
+---@param cols integer Number of columns for the map
+---@param steps integer Number of steps for the drunkard's walk
+M.generate_new_map = function(rows, cols, steps)
+  -- Initialize the map
+  local map = initialize_map(rows, cols)
+
+  -- Define the starting position for the drunkard's walk
+  local start_row = math.random(1, rows)
+  local start_col = math.random(1, cols)
+
+  -- Perform the drunkard's walk
+  drunkards_walk(map, start_row, start_col, steps)
+  return map
+end
+
 return M
