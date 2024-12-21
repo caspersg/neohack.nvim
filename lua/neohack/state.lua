@@ -49,6 +49,9 @@ local M = {
   ---@type integer
   current_level = nil,
 
+  ---@type Entity[]
+  deleted = nil,
+
   --- previous player corpse
   corpse = {
     ---@type integer

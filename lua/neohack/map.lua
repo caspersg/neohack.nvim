@@ -6,6 +6,7 @@ local M = {}
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
+local message = require("neohack.message")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies
@@ -176,6 +177,38 @@ M.generate_new_map_sections = function(bufnr, view_distance)
   -- end
 
   return new_section_generated
+end
+
+---comment
+---@param bufnr integer
+---@return Entity[][]
+M.find_deleted = function(bufnr)
+  return M.find_deleted_positions(buffer.buffers[bufnr].cells, buffer.read_a_buf(bufnr))
+end
+
+-- Function to compare two states of the buffer and find deleted positions
+---comment
+---@param old_buffer Entity[][]
+---@param new_buffer Entity[][]
+---@return Entity[]
+M.find_deleted_positions = function(old_buffer, new_buffer)
+  local deleted_positions = {}
+
+  for row = 1, #old_buffer do
+    for col = 1, #old_buffer[row] do
+      if old_buffer[row][col].visible then
+        if not new_buffer[row] or not new_buffer[row][col] then
+          table.insert(deleted_positions, old_buffer[row][col])
+        elseif new_buffer[row][col].char ~= old_buffer[row][col].char then
+          table.insert(deleted_positions, old_buffer[row][col])
+        end
+      else
+        -- message.notify("not visible " .. vim.inspect(old_buffer[row][col]))
+      end
+    end
+  end
+
+  return deleted_positions
 end
 
 return M

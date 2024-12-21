@@ -4,6 +4,8 @@ local player = require("neohack.player")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local message = require("neohack.message")
+local map = require("neohack.map")
+local state = require("neohack.state")
 
 ---comment
 ---@param char string
@@ -44,22 +46,44 @@ M.handle_changed = function()
   -- this could be deleted chars, or changed chars after an insert
 
   if #deleted_chars > 0 then
-    -- message.notify("Deleted characters: '" .. deleted_chars .. "'")
+    message.notify("Deleted characters: '" .. deleted_chars .. "'")
+    -- ---@type Entity[]
+    local deleted_entities = state.deleted
+    local deleted_e = ""
+    for _, entity in ipairs(deleted_entities) do
+      -- message.notify("Deleted entity: '" .. vim.inspect(entity) .. "'")
+      deleted_e = deleted_e .. entity.char
+    end
+    message.notify("Deleted entities: '" .. deleted_e .. "'")
+
+    ---@type Entity[]
+    local entities = {}
     local all_items = true
     for i = 1, #deleted_chars do
       local char = deleted_chars:sub(i, i)
-      -- TODO: allow pickup of fused items
-      if player.can_pickup(char) then
-        all_items = false
+      local found = false
+      for _, entity in ipairs(deleted_entities) do
+        if entity.char == char then
+          found = true
+          if not player.can_pickup(entity) then
+            all_items = false
+          else
+            table.insert(entities, entity)
+          end
+        end
+        if not found then
+          -- error("not found " .. char .. " " .. vim.inspect(deleted_entities))
+          all_items = false
+        end
       end
     end
     if not all_items then
       vim.cmd("normal! u")
       message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
-      -- deleted not always under cursor
-      -- handles changes on one line
-      -- TODO: handle changes on multiple lines
+      -- -- deleted not always under cursor
+      -- -- handles changes on one line
+      -- -- TODO: handle changes on multiple lines
       local line = vim.api.nvim_get_current_line()
       local startCol, endCol = line:find(deleted_chars, 1, true)
 
@@ -81,6 +105,7 @@ M.handle_changed = function()
     end
   end
   vim.fn.setreg('"', "")
+  state.deleted = {}
 end
 
 ---comment
