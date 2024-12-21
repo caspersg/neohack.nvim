@@ -22,9 +22,6 @@ M.scan_buf = function(bufnr)
       end
 
       if col.type == Def.DefType.enemy and col.char ~= defs.enemy_corpse then
-        -- update enemy position
-        col.row = row_index
-        col.col = col_index
         table.insert(enemies, col)
       end
     end
@@ -145,7 +142,7 @@ M.generate_new_map_sections = function(bufnr, view_distance)
     for i = 1, generateCount do
       local newLine = {}
       for j = 1, rowOfPlayerColCount do
-        table.insert(newLine, defs.new_random_entity(i, j))
+        table.insert(newLine, defs.new_random_entity(rowCount + i, j))
       end
       table.insert(buffer.buffers[bufnr].cells, newLine)
     end
@@ -160,7 +157,7 @@ M.generate_new_map_sections = function(bufnr, view_distance)
         local generateCount = (col + range) - currentRowColCount
         local newCells = {}
         for j = 1, generateCount do
-          table.insert(newCells, defs.new_random_entity(i, j))
+          table.insert(newCells, defs.new_random_entity(i, currentRowColCount + j))
         end
         for _, newCel in ipairs(newCells) do
           table.insert(buffer.buffers[bufnr].cells[i], newCel)
