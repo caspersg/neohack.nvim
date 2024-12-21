@@ -57,7 +57,9 @@ end
 ---comment
 M.help = function()
   message.notify(
-    "Move cursor in normal mode to move and attack. "
+    ":EndGame to quit.\n"
+      .. ":StartGame to restart.\n"
+      .. "Move cursor in normal mode to move and attack. "
       .. "Visual mode to sneak. "
       .. "Delete to pickup items. "
       .. "Insert to drop items. \n"

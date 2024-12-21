@@ -23,32 +23,15 @@ M.start_game = function()
   vim.fn.setreg('"', "")
 
   if #utils.keys(buffer.buffers) == 0 then
-    -- TODO: start from existing buffer
-    message.notify(
-      "no buffers current level "
-        .. state.current_level
-        .. " "
-        .. vim.inspect(buffer.levels)
-        .. " "
-        .. vim.inspect(utils.keys(buffer.buffers))
-    )
     M.create_new_buffer(nil)
   else
-    message.notify(
-      "before setup current level "
-        .. state.current_level
-        .. " "
-        .. vim.inspect(buffer.levels)
-        .. " "
-        .. vim.inspect(utils.keys(buffer.buffers))
-    )
     local bufnr = buffer.levels[1]
     M.setup_buffer(buffer.buffers[bufnr].bufnr, 1)
   end
 
   player.handle_down = M.handle_down
   player.handle_up = M.handle_up
-  message.notify("Start game")
+  message.notify("New game started.")
   actions.help()
 end
 
@@ -68,12 +51,9 @@ M.setup_buffer = function(bufnr, level)
   local _, first_floor = map.scan_buf(bufnr)
   buffer.setup_buffer(bufnr, first_floor)
   actions.setup(bufnr)
-
-  message.notify("after setup current level " .. state.current_level .. " " .. vim.inspect(buffer.levels))
 end
 
 M.handle_down = function()
-  message.notify("before current level " .. state.current_level .. " " .. vim.inspect(buffer.levels))
   local new_level = state.current_level + 1
   local bufnr = buffer.levels[new_level]
   if not bufnr then
@@ -83,7 +63,6 @@ M.handle_down = function()
     state.current_bufnr = bufnr
     buffer.setup_buffer(bufnr, nil)
   end
-  message.notify("after current level " .. state.current_level .. " " .. vim.inspect(buffer.levels))
   return state.current_level
 end
 
