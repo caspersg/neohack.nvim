@@ -1,9 +1,10 @@
 --- the definitions of the game pieces and movements
 ---
 
-local Moves = require("neohack.moves")
+local moves = require("neohack.moves")
 local Entity = require("neohack.entity")
 local Def = require("neohack.def")
+local generated_defs = require("neohack.generated_defs")
 
 local M = {}
 
@@ -182,7 +183,7 @@ M.enemy_defs = {
     char = "s",
     name = "snake",
     health = 3,
-    moves = Moves.four,
+    moves = moves.four,
     randomness = 0.3,
     damage = 1,
     hit_rate = 0.5,
@@ -194,7 +195,7 @@ M.enemy_defs = {
     char = "r",
     name = "rat",
     health = 1,
-    moves = Moves.eight,
+    moves = moves.eight,
     randomness = 0.8,
     damage = 1,
     hit_rate = 0.5,
@@ -206,7 +207,7 @@ M.enemy_defs = {
     char = "g",
     name = "goblin",
     health = 8,
-    moves = Moves.four,
+    moves = moves.four,
     randomness = 0.2,
     damage = 2,
     hit_rate = 0.5,
@@ -218,7 +219,7 @@ M.enemy_defs = {
     char = "f",
     name = "frog",
     health = 1,
-    moves = Moves.jump,
+    moves = moves.jump,
     randomness = 0.4,
     damage = 1,
     hit_rate = 0.5,
@@ -230,7 +231,7 @@ M.enemy_defs = {
     char = "b",
     name = "bat",
     health = 2,
-    moves = Moves.diag,
+    moves = moves.diag,
     randomness = 0.9,
     damage = 1,
     hit_rate = 0.5,
@@ -242,7 +243,7 @@ M.enemy_defs = {
     char = "=",
     name = "haunted log",
     health = 1,
-    moves = Moves.sideways,
+    moves = moves.sideways,
     randomness = 0.0,
     damage = 1,
     hit_rate = 0.5,
@@ -254,7 +255,7 @@ M.enemy_defs = {
     char = "(",
     name = "boom",
     health = 1,
-    moves = Moves.left,
+    moves = moves.left,
     randomness = 0.0,
     damage = 1,
     hit_rate = 0.5,
@@ -266,7 +267,7 @@ M.enemy_defs = {
     char = ")",
     name = "boom",
     health = 2,
-    moves = Moves.right,
+    moves = moves.right,
     randomness = 0.0,
     damage = 1,
     hit_rate = 0.5,
@@ -278,7 +279,7 @@ M.enemy_defs = {
     char = '"',
     name = "spikes",
     health = 2,
-    moves = Moves.vert,
+    moves = moves.vert,
     randomness = 0.0,
     damage = 1,
     hit_rate = 0.5,
@@ -290,7 +291,7 @@ M.enemy_defs = {
     char = "*",
     name = "ball",
     health = 2,
-    moves = Moves.diag,
+    moves = moves.diag,
     randomness = 0.5,
     damage = 0,
     hit_rate = 0.5,
@@ -302,7 +303,7 @@ M.enemy_defs = {
     char = "A",
     name = "cheese wizzard",
     health = 11,
-    moves = Moves.diag,
+    moves = moves.diag,
     randomness = 0.9,
     damage = 3,
     hit_rate = 0.5,
@@ -373,6 +374,10 @@ M.new_random_entity = function(row, col)
     entity = M.new_random_of_type(M.enemy_defs, row, col)
     -- elseif math.random() < 0.001 then
     --   entity = M.new_down(row, col)
+  elseif math.random() < 0.01 then
+    entity = Entity.new(generated_defs.generate_item(), row, col)
+  elseif math.random() < 0.01 then
+    entity = Entity.new(generated_defs.generate_enemy(), row, col)
   end
   return entity
 end

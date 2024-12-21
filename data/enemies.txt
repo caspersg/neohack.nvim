@@ -179,6 +179,16 @@ ptarmigan
 puffin
 pug
 puggle
+quicksand
+queen
+quasit
+quarashi
+quake beast
+quark demon
+quillbeast
+queen ant
+quagmire beast
+quicksilver
 raccoon
 rat
 raven
@@ -219,6 +229,16 @@ trafficker
 tramp
 trap
 train
+undead
+urchin
+ultron
+uruk-hai
+umbra
+unicorn
+undine
+urumi
+ultrabeast
+ultraman
 vampire
 venom
 vulture
