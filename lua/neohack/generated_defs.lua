@@ -42,8 +42,31 @@ M.random_letter = function()
   return letters:sub(index, index)
 end
 
+-- Helper function to allocate portions of total points to each stat
+local function allocate_portions(total_points)
+  local portions = {}
+
+  local health = math.random()
+  local damage = math.random()
+  local durability = math.random()
+  local hit_rate = math.random()
+  local randomness = math.random()
+  local vision = math.random()
+
+  local total = health + damage + durability + hit_rate + randomness + vision
+
+  portions.health = (health / total) * total_points
+  portions.damage = (damage / total) * total_points
+  portions.durability = (durability / total) * total_points
+  portions.hit_rate = (hit_rate / total) * total_points
+  portions.randomness = (randomness / total) * total_points
+  portions.vision = (vision / total) * total_points
+
+  return portions
+end
+
 local function calculate_stat_integer(base, level, multiplier)
-  return math.max(1, math.min(10, base + (level * multiplier)))
+  return math.floor(0.5 + math.max(1, math.min(10, base + (level * multiplier))))
 end
 
 local function calculate_stat_float(base, level, multiplier)
@@ -53,12 +76,16 @@ end
 M.generate_item = function()
   local char = M.random_letter()
   local name = M.random_word_starting_with(M.item_list, char)
-  local level = state.current_level * math.random()
+  local total_points = state.current_level * math.random() * 10
+  -- local total_points = 10 * math.random() * 10
+  local portions = allocate_portions(total_points)
 
-  local health = calculate_stat_integer(1, level, 2)
-  local damage = calculate_stat_integer(1, level, 1.5)
-  local hit_rate = calculate_stat_float(0.1, level, 0.05)
-  local vision = calculate_stat_float(0.2, level, 0.1)
+  local health = calculate_stat_integer(1, portions.health, 2)
+  local durability = calculate_stat_integer(0, portions.durability, 5)
+  local damage = calculate_stat_integer(1, portions.damage, 1.5)
+  local hit_rate = calculate_stat_float(0.1, portions.hit_rate, 0.05)
+  local randomness = calculate_stat_float(0.2, portions.randomness, 0.5)
+  local vision = calculate_stat_float(0.2, portions.vision, 0.1)
   local block_vision = math.random() > 0.9
 
   local new_def = Def.new({
@@ -67,26 +94,48 @@ M.generate_item = function()
     name = name,
     health = health,
     damage = damage,
-    durability = math.random(100),
+    durability = durability,
     hit_rate = hit_rate,
-    randomness = math.random(),
+    randomness = randomness,
     block_vision = block_vision,
     vision = vision,
     -- moves = moves.eight,
   })
+
+  print(
+    "item ",
+    new_def.char,
+    "total",
+    total_points,
+    "h",
+    new_def.health,
+    "dur",
+    new_def.durability,
+    "dam",
+    new_def.damage,
+    "hit",
+    new_def.hit_rate,
+    "ran",
+    new_def.randomness,
+    "vis",
+    new_def.vision
+  )
   return new_def
 end
 
 M.generate_enemy = function()
   local char = M.random_letter()
   local name = M.random_word_starting_with(M.enemy_list, char)
-  local level = state.current_level * math.random()
+  local total_points = state.current_level * math.random() * 2
+  -- local total_points = 10 * math.random() * 2
+  local portions = allocate_portions(total_points)
 
-  local health = calculate_stat_integer(1, level, 2)
-  local damage = calculate_stat_integer(0.1, level, 1.5)
-  local hit_rate = calculate_stat_float(0.1, level, 0.05)
-  local randomness = calculate_stat_float(0.2, level, 0.5)
-  local vision = calculate_stat_float(0.2, level, 0.1)
+  local health = calculate_stat_integer(1, portions.health, 2)
+  local durability = calculate_stat_integer(1, portions.durability, 2)
+  local damage = calculate_stat_integer(0.1, portions.damage, 1.5)
+  local hit_rate = calculate_stat_float(0.1, portions.hit_rate, 0.05)
+  local randomness = calculate_stat_float(0.2, portions.randomness, 0.5)
+  local vision = calculate_stat_float(0.2, portions.vision, 0.1)
   local block_vision = math.random() > 0.5
 
   local new_def = Def.new({
@@ -95,7 +144,7 @@ M.generate_enemy = function()
     name = name,
     health = health,
     damage = damage,
-    durability = math.random(100),
+    durability = durability,
     hit_rate = hit_rate,
     randomness = randomness,
     block_vision = block_vision,
@@ -104,6 +153,24 @@ M.generate_enemy = function()
     moves = moves.eight,
   })
 
+  print(
+    "enemy ",
+    new_def.char,
+    "total",
+    total_points,
+    "h",
+    new_def.health,
+    "dur",
+    new_def.durability,
+    "dam",
+    new_def.damage,
+    "hit",
+    new_def.hit_rate,
+    "ran",
+    new_def.randomness,
+    "vis",
+    new_def.vision
+  )
   return new_def
 end
 
