@@ -46,7 +46,7 @@ M.handle_changed = function()
   -- this could be deleted chars, or changed chars after an insert
 
   if #deleted_chars > 0 then
-    message.notify("Deleted characters: '" .. deleted_chars .. "'")
+    -- message.notify("Deleted characters: '" .. deleted_chars .. "'")
     -- ---@type Entity[]
     local deleted_entities = state.deleted
     local deleted_e = ""
@@ -54,7 +54,7 @@ M.handle_changed = function()
       -- message.notify("Deleted entity: '" .. vim.inspect(entity) .. "'")
       deleted_e = deleted_e .. entity.char
     end
-    message.notify("Deleted entities: '" .. deleted_e .. "'")
+    -- message.notify("Deleted entities: '" .. deleted_e .. "'")
 
     ---@type Entity[]
     local entities = {}
@@ -71,10 +71,10 @@ M.handle_changed = function()
             table.insert(entities, entity)
           end
         end
-        if not found then
-          -- error("not found " .. char .. " " .. vim.inspect(deleted_entities))
-          all_items = false
-        end
+      end
+      if not found and char ~= defs.floor then
+        -- error("not found " .. char .. " " .. vim.inspect(deleted_entities))
+        all_items = false
       end
     end
     if not all_items then

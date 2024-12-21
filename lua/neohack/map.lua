@@ -21,7 +21,7 @@ M.scan_buf = function(bufnr)
         first_floor = { row = row_index, col = col_index }
       end
 
-      if col.type == Def.DefType.enemy then
+      if col.type == Def.DefType.enemy and col.char ~= defs.enemy_corpse then
         -- update enemy position
         col.row = row_index
         col.col = col_index
