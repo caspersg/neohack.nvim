@@ -1,3 +1,4 @@
+local Def = require("neohack.def")
 local M = {}
 
 ---@class Effect
@@ -10,6 +11,7 @@ local M = {}
 
 ---@type table<string, table>
 M.effects = {
+
   fear = {
     name = "fear",
     cast = function(target, amount)
@@ -37,6 +39,14 @@ M.effects = {
     cast = function(target, amount)
       target.block_vision = false
       -- TODO: test for death
+    end,
+  },
+
+  wizard_eyes = {
+    name = "wizard eyes",
+    cast = function(target, amount)
+      target.type = Def.DefType.friend
+      target.block_vision = false
     end,
   },
 }
