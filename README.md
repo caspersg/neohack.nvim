@@ -74,8 +74,9 @@ Actions
     - [x] eat items from inventory
         - [x] eat affects attributes
         - [ ] different eat affects
-        - [ ] enemy corpses as items
-        - [ ] eat corpses
+        - [x] enemy corpses as items
+        - [x] kick enemy corpses to get drops
+        - [x] eat corpses
     - [ ] configurable action leader
     - [x] use which-key to show actions and inventory
     - [x] kick

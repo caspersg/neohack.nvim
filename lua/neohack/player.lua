@@ -109,13 +109,14 @@ end
 
 ---comment
 ---@param entity Entity
+---@return Entity | nil
 M.enemy_drop_item = function(entity)
   local resistance = (entity.randomness and entity.randomness * 0.3) or 0
   if chance.action_success(M.search_skill(), 0.3, resistance, M.corpse_threshold) then
-    local item = defs.new_random_item(nil, nil)
-    M.pickup_item(item)
+    return defs.new_random_item(nil, nil)
   else
     message.notify("Empty corpse.")
+    return nil
   end
 end
 

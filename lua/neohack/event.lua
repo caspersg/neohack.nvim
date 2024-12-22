@@ -3,6 +3,7 @@
 
 local M = {}
 
+local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local message = require("neohack.message")
 local player = require("neohack.player")
@@ -114,6 +115,17 @@ M.kick = function(direction)
   local target = buffer.get_entity_at_pos(kick_row, kick_col)
   if target then
     -- message.notify("Kicking " .. target.row .. " " .. target.col .. " kick " .. kick_row .. " " .. kick_col)
+    if target.char == defs.enemy_corpse then
+      local item = player.enemy_drop_item(target)
+      if item then
+        local spawn_point = buffer.get_entity_at_pos(target.row + move.row, target.col + move.col)
+        if spawn_point and spawn_point.type == Def.DefType.floor then
+          buffer.set_entity_at_cell(target.row + move.row, target.col + move.col, item)
+          return
+        end
+      end
+    end
+
     if M.make_move(target, move) then
       message.notify("Kicked " .. target.name)
     else
