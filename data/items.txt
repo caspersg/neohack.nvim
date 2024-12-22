@@ -33,6 +33,7 @@ alcohol
 alcove
 alder
 ale
+allen wrench
 alloy
 almanac
 almond
@@ -146,6 +147,7 @@ avocado
 award
 awareness
 awe
+axe
 axis
 azimuth
 babe
@@ -182,6 +184,7 @@ ballot
 ballpark
 bamboo
 banana
+banana phone
 band
 bandana
 bandanna
@@ -238,9 +241,11 @@ bathhouse
 bathrobe
 bathroom
 bathtub
+baton
 battery
 batting
 battle
+battleaxe
 bay
 bayou
 beach
@@ -257,6 +262,7 @@ beating
 beauty
 beaver
 beck
+bed
 bed
 bedrock
 bedroom
@@ -279,8 +285,8 @@ beneficiary
 benefit
 beret
 berry
-bestseller
 best-seller
+bestseller
 bet
 beverage
 beyond
@@ -297,11 +303,21 @@ bike
 bikini
 bill
 billboard
+billhook
 billing
 bin
 binoculars
 biology
 biopsy
+blanket
+bo staff
+bookshelf
+bottle opener
+bouncy ball
+bow tie
+bowl
+broadsword
+bubble wand
 buck
 bucket
 buckle
@@ -321,6 +337,7 @@ bulk
 bullet
 bump
 bumper
+bumper sticker
 bun
 bunch
 bungalow
@@ -383,32 +400,47 @@ call
 calm
 calorie
 camel
+can opener
+chair
+chewing gum
+chisel
+clamp
+claymore
+clown nose
+club
+colander
 compass
-computer
 compress
+computer
+computer
 conditioner
-container
 contact lens
+container
 controller
 cook
 cookbook
 cookie
 couch
-craft
 cracker
+craft
 crayfish
 crayon
 credit
+cudgel
+cup
 cup
 cupboard
 cupcake
 curtain
 cushion
+cutlass
+dagger
 dagger
 dart
 dashboard
 database
 decoder
+desk
 desk
 desktop
 dessert
@@ -429,7 +461,9 @@ dining
 dinner
 diploma
 disco
+disco ball
 dish
+dishwasher
 dishwasher
 disk
 display
@@ -452,9 +486,12 @@ dough
 doughnut
 draw
 drawer
+dress-up wig
+drill
 drill
 drink
 drum
+dryer
 dryer
 duel
 duffel
@@ -480,10 +517,12 @@ envelope
 epee
 epoxy
 equal
+equipment
 eraser
 escalator
+eskrima sticks
 essence
-equipment
+estoc
 ethernet
 evaluation
 evidence
@@ -508,6 +547,11 @@ face
 facelift
 facsimile
 fahrenheit
+fake mustache
+fake spider
+fake teeth
+fake vomit
+falchion
 fang
 fanny-pack
 faucet
@@ -515,19 +559,27 @@ feather
 fedora
 fender
 filter
+finger puppet
 fingernail
 firewall
+flail
 flash
 flatboat
+foam finger
 fob
 folder
 footnote
+fork
 fort
 foundation
 freezer
 fritter
+frying pan
+funny hat
 futon
+fuzzy dice
 gadget
+gag glasses
 gallon
 gauge
 gauntlet
@@ -536,9 +588,17 @@ gear
 gelding
 gem
 geyser
+giant pencil
+giant sunglasses
+gladius
+glaive
 glockenspiel
+glow stick
 goggles
 gold
+googly eyes
+grater
+greatsword
 grenade
 grill
 guarantee
@@ -546,13 +606,16 @@ guava
 guestbook
 guide
 guilder
-gun
 guitar
+gun
 gym
 gymnastics
 gynecologist
 hacksaw
+hacksaw
 haircut
+halberd
+hammer
 hammer
 hammock
 handgun
@@ -569,9 +632,11 @@ headlight
 headphones
 heater
 helmet
+hex key
 hiking
 hoe
 hook
+hook sword
 hose
 hovercraft
 hubcap
@@ -583,6 +648,7 @@ icicle
 igloo
 illustration
 image
+inflatable hammer
 ink
 instrument
 internet
@@ -596,27 +662,43 @@ jeweller
 jewellery
 jewelry
 jug
+juggling balls
 juice
+jump rope
 jumper
 jumpsuit
+kaleidoscope
+kama
+katana
+katars
 kayak
+ketchup
 kettle
+kettledrum
 key
 keyboard
-kettledrum
-ketchup
 knife
+knife
+kris
+kukri
+ladle
 lamp
+lamp
+lance
 laptop
 lathe
 lens
+level
 licorice
 lipstick
 lollipop
+longsword
 luggage
 lunch
 lute
 lyre
+mace
+magic 8-ball
 magnet
 mango
 manicure
@@ -624,27 +706,37 @@ map
 marker
 mask
 match
+measuring cup
+measuring spoon
 medal
 microphone
 microwave
+microwave
+mini megaphone
 mirror
 missile
 modem
 molecule
 monocle
+morningstar
 motorcycle
 mousetrap
 moustache
 mouth
 muzzle
+naginta
 nail
+nail gun
 napkin
 necklace
 necktie
 needle
 net
 newsstand
+noise putty
+novelty socks
 nuke
+nunchaku
 nutmeg
 oar
 oboe
@@ -655,6 +747,7 @@ omelet
 onion
 orange
 organ
+oven
 oven
 overcoat
 oxygen
@@ -676,6 +769,8 @@ parchment
 parka
 parser
 parsnip
+party horn
+party popper
 passage
 passbook
 passport
@@ -697,6 +792,7 @@ pear
 pearl
 pecan
 pedal
+peeler
 pencil
 pendant
 pendulum
@@ -707,11 +803,12 @@ pension
 peony
 pepper
 pepperoni
+pet rock
 pharmacist
+phone
 photo
 photograph
 photographer
-phone
 pianist
 piano
 piccolo
@@ -722,21 +819,27 @@ picture
 pie
 piece
 pier
+pike
 pill
 pillar
+pillow
 pillow
 pilot
 pin
 pineapple
+ping pong paddle
 pistil
 pistol
 pita
 pitcher
 pizza
 place
+plastic tiara
+plate
 plate
 platform
 platter
+pliers
 plow
 plugin
 plum
@@ -745,7 +848,9 @@ pocket
 pod
 podcast
 poem
+pogo stick
 pole
+poleaxe
 polenta
 pomegranate
 pool
@@ -765,6 +870,8 @@ pottery
 pouch
 powder
 practice
+prank gum
+printer
 printer
 proof-reader
 propane
@@ -778,65 +885,78 @@ puppet
 puppy
 purse
 pyramid
-quilt
-quiver
-quilt
-quill
-quilted jacket
-quiver
 quart
-quartet
-quartz
 quarter
 quarterstaff
-quill pen
-quintet
+quarterstaff
+quartet
+quartz
 quiche
 quiche dish
-quicklime
 quick-release
 quick-sand
+quicklime
+quill
+quill pen
+quilt
+quilt
+quilted jacket
 quintain
+quintet
+quiver
+quiver
 radar
 radiator
 radio
+rapier
 razor
 recipe
 recliner
+refrigerator
 refrigerator
 refuge
 rifle
 ring
 robot
 rocket
+rolling pin
 rope
+rubber chicken
 ruler
 saber
+sabre
 saddle
+sai
 sailboat
 salami
 salt
 samovar
+sander
 sandpaper
 sandwich
 sash
 saucer
+saw
 saxophone
 scale
 scallion
-scarf
 scanner
 scarecrow
+scarf
 scent
 schedule
 scimitar
+scimitar
+scissors
 scissors
 scooter
 score
 screen
 screw
 screwdriver
+screwdriver
 sculpture
+scythe
 seafood
 seaplane
 seat
@@ -846,18 +966,23 @@ shield
 shirt
 shoelace
 shoes
+shortsword
 shovel
 shower
 silk
+silly string
 silver
 skate
-skis
 skirt
+skis
 skullcap
+slap bracelet
 sled
 slippers
 soap
 soccer
+socket set
+sofa
 sofa
 software
 solution
@@ -865,15 +990,21 @@ sombrero
 soup
 spade
 spaghetti
+spatula
 spear
+spear
+spetum
+spoon
 spoon
 spork
-spyglass
 spreadsheet
 spring
+spyglass
+squeaky toy
 stadium
-stamp
+staff
 staircase
+stamp
 statue
 statue
 steak
@@ -884,6 +1015,7 @@ stencil
 stereo
 stick
 sticker
+sticky hand
 stiletto
 stir-fry
 stock
@@ -899,6 +1031,7 @@ string
 strip
 stripe
 strudel
+stud finder
 sty
 submarine
 suit
@@ -915,39 +1048,54 @@ switch
 switchboard
 swivel
 sword
+sword
 syrup
 tabernacle
 table
+table
 tablecloth
 tablet
-tackle
 tachometer
+tackle
 taco
 tag
+tanto
 tape
+tape measure
 target
 tart
 tassel
 tattoo
 teapot
+teapot
 telephone
 telescope
 telescope
 telescope
-television
-teapot
 telescope
+television
+television
 toaster
+tomahawk
+tongs
+tool
 toothbrush
 toothpaste
-tool
 toothpick
+torque wrench
+toy drum
+toy handcuffs
+toy microphone
+toy robot
+toy snake
+toy soldier
 trailer
 trash
 tray
 treasure
 tree
 triangle
+trident
 trigger
 trim
 trinket
@@ -969,22 +1117,24 @@ twig
 twilight
 twine
 typewriter
+u-bolt
+ukulele
+ultrasonic cleaner
+ultrasound machine
+ultraviolet light
 umbrella
+undercoat
+underlayment
+underwear
 uniform
+upholstery
 urn
 utensil
 utility knife
-ultrasonic cleaner
-ultraviolet light
-underwear
-undercoat
-underlayment
-upholstery
-u-bolt
-ukulele
-ultrasound machine
+utility knife
 vaccine
 vacuum
+vacuum cleaner
 vase
 vehicle
 veil
@@ -999,12 +1149,18 @@ vogue
 voice
 volume
 volunteer
+voulge
+wacky straw
 wagon
 waist
 waistband
 waiter
+wardrobe
+warhammer
+washing machine
 watch
 water
+water pistol
 waterbed
 waterfall
 wave
@@ -1013,26 +1169,31 @@ wax
 wedding
 wetsuit
 whip
+whisk
 whiskey
 whistle
+whoopee cushion
 widget
 wifi
 wildlife
+wind-up toy
 wine
 winery
+wire cutter
 workbench
 worm
 wrench
+wrench
 wrist
-xylophone
-xerox machine
 x-ray machine
 xacto knife
-xmas tree
-xenon lamp
-xylitol
-xenolith
 xanthan gum
+xenolith
+xenon lamp
+xerox machine
+xmas tree
+xylitol
+xylophone
 yacht
 yak
 yarn
@@ -1043,14 +1204,15 @@ yogurt
 yoke
 yolk
 yoyo
-zipper
-zucchini
-zester
-zinc
-zither
 zafu
-zinfandel
 zeppelin
-ziploc bag
+zester
 zigzag ruler
+zinc
+zinfandel
+ziploc bag
+zipper
+zither
 zodiac chart
+zucchini
+zweihander

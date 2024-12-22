@@ -83,7 +83,7 @@ end
 ---@param entity Entity
 ---@return boolean
 M.can_pickup = function(entity)
-  return entity.type == Def.DefType.item or entity.type == Def.DefType.floor or entity.char == defs.enemy_corpse
+  return entity.type == Def.DefType.item or entity.type == Def.DefType.floor
 end
 
 ---comment
@@ -91,8 +91,6 @@ end
 M.pickup = function(entity)
   if entity.char == defs.player_corpse then
     M.pickup_player_corpse()
-  elseif entity.char == defs.enemy_corpse then
-    M.pickup_enemy_corpse(entity)
   elseif entity.type == Def.DefType.item then
     M.pickup_item(entity)
   else
@@ -111,13 +109,14 @@ end
 
 ---comment
 ---@param entity Entity
-M.pickup_enemy_corpse = function(entity)
+---@return Entity | nil
+M.enemy_drop_item = function(entity)
   local resistance = (entity.randomness and entity.randomness * 0.3) or 0
   if chance.action_success(M.search_skill(), 0.3, resistance, M.corpse_threshold) then
-    local item = defs.new_random_item(nil, nil)
-    M.pickup_item(item)
+    return defs.new_random_item(nil, nil)
   else
     message.notify("Empty corpse.")
+    return nil
   end
 end
 
@@ -159,6 +158,8 @@ M.hit_enemy_success = function(enemy, weapon)
     table.insert(state.player.bodies, enemy)
     message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
     enemy.char = defs.enemy_corpse
+    enemy.name = enemy.name .. " corpse"
+    enemy.type = Def.DefType.item
     enemy.block_vision = false
     -- buffer.set_entity_at_cell(row, col, { char = defs.enemy_corpse })
   else
