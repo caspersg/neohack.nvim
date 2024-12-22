@@ -427,44 +427,52 @@ M.hit_by = function(attacker, row, col)
   end
 end
 
+---comment
+---@param slot string
+---@param attribute string
+---@param effectiveness number
+---@return number
+M.wear_effect = function(slot, attribute, effectiveness)
+  local item = state.player.slots[slot]
+  return (item and item[attribute] or 0) * effectiveness
+end
+
 M.view_distance = function()
-  local item = state.player.slots[state.slots.head]
-  return state.player.attributes.view_distance + (item and item.vision or 0)
+  return state.player.attributes.view_distance
+    + M.wear_effect(state.slots.head, "vision", 4)
+    + M.wear_effect(state.slots.left_hand, "vision", 4)
 end
 
 M.dodge_skill = function()
-  local item = state.player.slots[state.slots.feet]
-  return state.player.attributes.dodge_skill + (item and item.randomness or 0)
+  return state.player.attributes.dodge_skill
+    + M.wear_effect(state.slots.feet, "randomness", 0.3)
+    + M.wear_effect(state.slots.feet, "hit_rate", 0.2)
 end
 
 M.weapon_skill = function()
-  local item = state.player.slots[state.slots.left_hand]
-  return state.player.attributes.weapon_skill + (item and item.hit_rate or 0)
+  return state.player.attributes.weapon_skill + M.wear_effect(state.slots.left_hand, "hit_rate", 0.7)
 end
 
 M.search_skill = function()
-  local item = state.player.slots[state.slots.head]
-  return state.player.attributes.search_skill + (item and item.vision or 0)
+  return state.player.attributes.search_skill + M.wear_effect(state.slots.head, "vision", 0.7)
 end
 
 M.sneak_skill = function()
-  local item = state.player.slots[state.slots.feet]
-  return state.player.attributes.sneak_skill + (item and item.vision or 0)
+  return state.player.attributes.sneak_skill + M.wear_effect(state.slots.feet, "vision", 0.7)
 end
 
 M.fuse_skill = function()
-  local item = state.player.slots[state.slots.left_hand]
-  return state.player.attributes.fuse_skill + (item and item.randomness or 0)
+  return state.player.attributes.fuse_skill + M.wear_effect(state.slots.left_hand, "randomness", 0.7)
 end
 
 M.eat_skill = function()
-  local item = state.player.slots[state.slots.body]
-  return state.player.attributes.eat_skill + (item and item.randomness or 0)
+  return state.player.attributes.eat_skill + M.wear_effect(state.slots.body, "randomness", 0.7)
 end
 
 M.deflect_skill = function()
-  local item = state.player.slots[state.slots.body]
-  return state.player.attributes.deflect_skill + (item and item.durability or 0)
+  return state.player.attributes.deflect_skill
+    + M.wear_effect(state.slots.body, "durability", 0.4)
+    + M.wear_effect(state.slots.left_hand, "durability", 0.3)
 end
 
 M.get_attributes = function()

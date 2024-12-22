@@ -46,6 +46,10 @@ function Def:look()
     .. (self.damage or 0)
     .. " hit_rate:"
     .. (self.hit_rate or 0)
+    .. " randomness:"
+    .. (self.randomness or 0)
+    .. " vision:"
+    .. (self.vision or 0)
 end
 
 -- enum of Def type values
