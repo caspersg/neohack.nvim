@@ -39,7 +39,7 @@ end
 ---comment
 M.player_sneak_move = function()
   local _, _, entity = buffer.get_under_cursor()
-  if chance.action_success(state.player.attributes.sneak_skill, 0, entity.vision, M.sneak_threshold) then
+  if chance.action_success(M.sneak_skill(), 0, entity.vision, M.sneak_threshold) then
     message.notify("Sneaked past a " .. entity.name)
   else
     buffer.move_prev_cursor()
@@ -113,7 +113,7 @@ end
 ---@param entity Entity
 M.pickup_enemy_corpse = function(entity)
   local resistance = (entity.randomness and entity.randomness * 0.3) or 0
-  if chance.action_success(state.player.attributes.search_skill, 0.3, resistance, M.corpse_threshold) then
+  if chance.action_success(M.search_skill(), 0.3, resistance, M.corpse_threshold) then
     local item = defs.new_random_item(nil, nil)
     M.pickup_item(item)
   else
@@ -136,7 +136,7 @@ M.hit_enemy = function(row, col)
   if enemy then
     local weapon = M.get_weapon()
     -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
-    if chance.action_success(state.player.attributes.weapon_skill, weapon.hit_rate, enemy.vision, M.hit_threshold) then
+    if chance.action_success(M.weapon_skill(), weapon.hit_rate, enemy.vision, M.hit_threshold) then
       M.hit_enemy_success(enemy, weapon)
     else
       buffer.move_prev_cursor()
@@ -325,8 +325,7 @@ M.fuse = function(indexes)
   -- got all items, fuse them
   local new_def = items[1]
   for i = 2, #items do
-    local latest =
-      fuse.fuse(new_def, items[i], state.player.attributes.fuse_skill, M.fuse_low_threshold, M.fuse_high_threshold)
+    local latest = fuse.fuse(new_def, items[i], M.fuse_skill(), M.fuse_low_threshold, M.fuse_high_threshold)
     if latest then
       new_def = latest
     end
@@ -340,6 +339,9 @@ end
 ---@param indexes integer[]
 M.look = function(indexes)
   local items = M.retrieve_item_indexes(indexes)
+  if not items then
+    return
+  end
   for _, item in ipairs(items) do
     if item then
       M.pickup_item(item)
@@ -352,16 +354,20 @@ end
 ---@param indexes integer[]
 M.eat = function(indexes)
   local items = M.retrieve_item_indexes(indexes)
+  if not items then
+    return
+  end
+  local eat_skill = M.eat_skill()
   for _, item in ipairs(items) do
     if item then
       local p = state.player
-      p.health = p.health + (item.health or 0) - chance.action_eat(0.8, item.damage)
-      p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(1, item.vision)
-      p.attributes.dodge_skill = p.attributes.dodge_skill + chance.action_eat(0.1, item.randomness)
-      p.attributes.weapon_skill = p.attributes.weapon_skill + chance.action_eat(0.05, item.hit_rate)
-      p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(0.1, item.vision)
-      p.attributes.sneak_skill = p.attributes.sneak_skill + chance.action_eat(0.1, item.vision)
-      p.attributes.fuse_skill = p.attributes.fuse_skill + chance.action_eat(0.1, item.randomness)
+      p.health = p.health + (item.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
+      p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(eat_skill, 1, item.vision)
+      p.attributes.dodge_skill = p.attributes.dodge_skill + chance.action_eat(eat_skill, 0.1, item.randomness)
+      p.attributes.weapon_skill = p.attributes.weapon_skill + chance.action_eat(eat_skill, 0.05, item.hit_rate)
+      p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(eat_skill, 0.1, item.vision)
+      p.attributes.sneak_skill = p.attributes.sneak_skill + chance.action_eat(eat_skill, 0.1, item.vision)
+      p.attributes.fuse_skill = p.attributes.fuse_skill + chance.action_eat(eat_skill, 0.1, item.randomness)
 
       p.attributes.eat_skill = p.attributes.eat_skill + 0.01
 
@@ -403,7 +409,7 @@ end
 ---@param col integer
 M.hit_by = function(attacker, row, col)
   -- test dodge success
-  if chance.action_success(state.player.attributes.dodge_skill, 0, attacker.hit_rate or 0, M.dodge_threshold) then
+  if chance.action_success(M.dodge_skill(), 0, attacker.hit_rate or 0, M.dodge_threshold) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else
@@ -416,6 +422,34 @@ M.hit_by = function(attacker, row, col)
 
     M.check_dead(row, col)
   end
+end
+
+M.view_distance = function()
+  return state.player.attributes.view_distance
+end
+
+M.dodge_skill = function()
+  return state.player.attributes.dodge_skill
+end
+
+M.weapon_skill = function()
+  return state.player.attributes.weapon_skill
+end
+
+M.search_skill = function()
+  return state.player.attributes.search_skill
+end
+
+M.sneak_skill = function()
+  return state.player.attributes.sneak_skill
+end
+
+M.fuse_skill = function()
+  return state.player.attributes.fuse_skill
+end
+
+M.eat_skill = function()
+  return state.player.attributes.eat_skill
 end
 
 return M
