@@ -12,6 +12,7 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local moves = require("neohack.moves")
 local entity = require("neohack.entity")
+local utils = require("neohack.utils")
 
 ---comment
 ---@return boolean
@@ -60,6 +61,11 @@ end
 ---@param col integer
 M.move_closer_to = function(mover, row, col)
   local move_list = mover:moves_by_distance(row, col)
+  local in_fear = false
+  if mover.scared > math.random() then
+    move_list = utils.reverse_array(move_list)
+    in_fear = true
+  end
   -- message.notify("moves " .. vim.inspect(moves))
   if math.random() < mover.randomness then
     -- randomly do a random move
@@ -83,6 +89,9 @@ M.move_closer_to = function(mover, row, col)
           return
         else
           M.make_move(mover, move)
+          if in_fear then
+            message.notify("The " .. mover.name .. " is scared")
+          end
           return
         end
       end
@@ -138,11 +147,16 @@ end
 
 M.say = function(words)
   message.notify("You said: " .. words)
-  -- TODO: say a monster name to scare them
   local row, col = buffer.get_under_cursor()
   local enemies = map.scan_area(state.current_bufnr, row, col, player.view_distance())
   for _, enemy in ipairs(enemies) do
-    message.notify("The " .. enemy.name .. " heard you")
+    if string.find(words, string.upper(enemy.name)) ~= nil then
+      message.notify("The " .. enemy.name .. " HEARD you")
+      enemy.scared = 0.6
+    elseif string.find(words, enemy.name) ~= nil then
+      message.notify("The " .. enemy.name .. " heard you")
+      enemy.scared = 0.2
+    end
     -- enemy:hear()
   end
 end

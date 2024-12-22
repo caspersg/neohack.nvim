@@ -23,4 +23,12 @@ M.keys = function(map)
   return keys
 end
 
+M.reverse_array = function(array)
+  local reversed = {}
+  for i = #array, 1, -1 do
+    table.insert(reversed, array[i])
+  end
+  return reversed
+end
+
 return M
