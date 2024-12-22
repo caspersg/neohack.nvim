@@ -87,9 +87,9 @@ Actions
         - [x] an entity stat for sneakability
     - [x] yank - search, works in combination with sneaking
     - [ ] jumplist - ???
-- [ ] varied entities
-    - [ ] item and enemy generation from dictionary
-    - [ ] item and enemy variations with different colours
+- [x] varied entities
+    - [x] item and enemy generation from dictionary
+    - [x] item and enemy variations with different colours
 - [ ] map generation
     - [x] generate random map progressively
     - [x] have some structure to generated maps
