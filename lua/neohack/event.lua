@@ -147,23 +147,31 @@ end
 
 M.say = function(words)
   message.notify("You said: " .. words)
+
+  local spell_names = ""
+  local spells = {}
+  for spell_name, spell in pairs(state.spells) do
+    if string.find(words, spell_name) ~= nil then
+      table.insert(spells, spell)
+      spell_names = spell_names .. spell_name .. " "
+    end
+  end
+  if #spells > 0 then
+    message.notify("Cast " .. spell_names)
+  end
+
   local row, col = buffer.get_under_cursor()
   local enemies = map.scan_area(state.current_bufnr, row, col, player.view_distance())
   for _, enemy in ipairs(enemies) do
+    local cast = (#spells > 0 and " cast " .. spell_names) or ""
     if string.find(words, string.upper(enemy.name)) ~= nil then
-      message.notify("The " .. enemy.name .. " HEARD you")
+      message.notify("The " .. enemy.name .. " HEARD you" .. cast)
       enemy.scared = 0.6
     elseif string.find(words, enemy.name) ~= nil then
-      message.notify("The " .. enemy.name .. " heard you")
+      message.notify("The " .. enemy.name .. " heard you" .. cast)
       enemy.scared = 0.2
     end
     -- enemy:hear()
-  end
-
-  for spell_name, spell in pairs(state.spells) do
-    if string.find(words, spell_name) ~= nil then
-      message.notify("Cast " .. spell_name)
-    end
   end
 end
 
