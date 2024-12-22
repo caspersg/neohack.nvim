@@ -392,7 +392,7 @@ M.new_random_entity = function(row, col)
     entity = M.new_random_of_type(M.enemy_defs, row, col)
     -- elseif math.random() < 0.001 then
     --   entity = M.new_down(row, col)
-  elseif math.random() < 0.1 then
+  elseif math.random() < 0.01 then
     entity = Entity.new(M.tome, row, col)
     local spell = generated_defs.generate_spell()
     entity.inscription = spell.inscription
