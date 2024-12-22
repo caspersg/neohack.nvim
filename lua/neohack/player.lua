@@ -106,17 +106,16 @@ M.pickup_player_corpse = function()
     table.insert(state.player.items, value)
   end
   state.corpse = { row = nil, col = nil, items = {} }
-  message.notify("Got your corpse. " .. M.show_inventory())
+  message.notify("Got your corpse.")
 end
 
 ---comment
 ---@param entity Entity
 M.pickup_enemy_corpse = function(entity)
-  if chance.action_success(state.player.attributes.search_skill, 0, entity.randomness or 0, M.corpse_threshold) then
-    local item = defs.new_random_of_type(defs.item_defs)
-    if item.type ~= Def.DefType.floor then
-      M.pickup_item(item)
-    end
+  local resistance = (entity.randomness and entity.randomness * 0.3) or 0
+  if chance.action_success(state.player.attributes.search_skill, 0.3, resistance, M.corpse_threshold) then
+    local item = defs.new_random_item(nil, nil)
+    M.pickup_item(item)
   else
     message.notify("Empty corpse.")
   end
@@ -216,17 +215,17 @@ M.show_inventory = function()
     table.insert(parts, body.name)
   end
   local bodies = table.concat(parts, " ")
-  local items_str = M.get_inventory_item_chars()
+  local items_str = M.get_inventory_item_with_index()
   local weapon = M.get_weapon().name
-  return "health: " .. p.health .. ", wield: " .. weapon .. ", items: " .. items_str .. ", bodies: " .. bodies
+  return "health: " .. p.health .. ", wield: " .. weapon .. ", items:\n" .. items_str .. "\nbodies: " .. bodies
 end
 
 ---comment
 ---@return string
-M.get_inventory_item_chars = function()
+M.get_inventory_item_with_index = function()
   local items_str = ""
-  for _, item in pairs(state.player.items) do
-    items_str = items_str .. item.char
+  for index, item in pairs(state.player.items) do
+    items_str = items_str .. index .. ":" .. item.name .. "\n"
   end
   return items_str
 end
@@ -234,7 +233,7 @@ end
 ---drop the oldest item that matches char
 ---@param char string
 ---@return Entity?
-M.retrieve_item = function(char)
+M.retrieve_item_char = function(char)
   for i = #state.player.items, 1, -1 do
     if state.player.items[i].char == char then
       local entity = table.remove(state.player.items, i)
@@ -247,40 +246,61 @@ M.retrieve_item = function(char)
   return nil
 end
 
+---drop the specific item
+---@param indexes integer[]
+---@return Entity[]?
+M.retrieve_item_indexes = function(indexes)
+  local items = {}
+  for _, index in ipairs(indexes) do
+    local item = state.player.items[index]
+    if item then
+      table.insert(items, item)
+    else
+      message.notify("No " .. index .. " to retrieve")
+      return nil
+    end
+  end
+
+  -- highest index first, so they all get removed
+  table.sort(indexes, function(a, b)
+    return a > b
+  end)
+  for _, index in ipairs(indexes) do
+    table.remove(state.player.items, index)
+  end
+  message.notify("Retrieved " .. table.concat(indexes, " "))
+  return items
+end
+
 ---comment
----@param char string
-M.wield = function(char)
+---@param index integer
+M.wield = function(index)
   -- unwield the current weapon
   local p = state.player
   if p.weapon_slot then
-    table.insert(state.player.items, 1, p.weapon_slot)
-    message.notify("Stowed " .. p.weapon_slot.name .. ". " .. M.show_inventory())
+    table.insert(state.player.items, p.weapon_slot)
+    message.notify("Stowed " .. p.weapon_slot.name .. ".")
     p.weapon_slot = nil
   end
 
-  local item = M.retrieve_item(char)
-  if item then
-    p.weapon_slot = item
-    message.notify("Wielded " .. item.name .. ". " .. M.show_inventory())
+  if index == 0 then
+    return
+  end
+  local items = M.retrieve_item_indexes({ index })
+  if items and items[1] then
+    p.weapon_slot = items[1]
+    message.notify("Wielded " .. items[1].name .. ".")
+  else
+    return
   end
 end
 
 ---comment
----@param item_chars string[]
-M.fuse = function(item_chars)
-  local items = {}
-  for _, char in ipairs(item_chars) do
-    table.insert(items, M.retrieve_item(char))
-  end
-  for _, item in ipairs(items) do
-    if not item then
-      -- don't have them all so put them back
-      for _, i in ipairs(items) do
-        M.pickup_item(i)
-      end
-      message.notify("Missing some items " .. table.concat(item_chars, ""))
-      return
-    end
+---@param indexes integer[]
+M.fuse = function(indexes)
+  local items = M.retrieve_item_indexes(indexes)
+  if not items then
+    return
   end
   message.notify("Fusing " .. vim.inspect(items))
 
@@ -294,15 +314,15 @@ M.fuse = function(item_chars)
     end
   end
   local new_item = Entity.new(new_def, 0, 0)
-  message.notify("Fused " .. table.concat(item_chars, "") .. " into " .. new_item.name)
+  message.notify("Fused " .. table.concat(indexes, " ") .. " into " .. new_item.name)
   M.pickup_item(new_item)
 end
 
 ---comment
----@param chars string[]
-M.look = function(chars)
-  for _, char in ipairs(chars) do
-    local item = M.retrieve_item(char)
+---@param indexes integer[]
+M.look = function(indexes)
+  local items = M.retrieve_item_indexes(indexes)
+  for _, item in ipairs(items) do
     if item then
       M.pickup_item(item)
       message.notify("Looked at " .. item:look())
@@ -311,10 +331,10 @@ M.look = function(chars)
 end
 
 ---comment
----@param chars string[]
-M.eat = function(chars)
-  for _, char in ipairs(chars) do
-    local item = M.retrieve_item(char)
+---@param indexes integer[]
+M.eat = function(indexes)
+  local items = M.retrieve_item_indexes(indexes)
+  for _, item in ipairs(items) do
     if item then
       local p = state.player
       p.health = p.health + (item.health or 0) - chance.action_eat(0.8, item.damage)
@@ -338,7 +358,7 @@ end
 ---comment
 ---@param mover Entity
 M.dodge = function(mover)
-  message.notify("Dodged " .. mover.name .. ". " .. M.show_inventory())
+  message.notify("Dodged " .. mover.name .. ".")
 end
 
 ---comment
@@ -368,13 +388,13 @@ M.hit_by = function(attacker, row, col)
     M.dodge(attacker)
   else
     state.player.health = state.player.health - attacker.damage
-    if not M.check_dead(row, col) then
-      -- TODO: hit player highlight not working
-      -- highlight is set, but cursor overrides it
-      buffer.highlight_cursor(defs.cursor_hit_highlight)
-      buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
-      message.notify("Hurt by " .. attacker.name .. ". " .. M.show_inventory())
-    end
+    -- TODO: hit player highlight not working
+    -- highlight is set, but cursor overrides it
+    buffer.highlight_cursor(defs.cursor_hit_highlight)
+    buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
+    message.notify("Hurt by " .. attacker.name .. " for " .. attacker.damage)
+
+    M.check_dead(row, col)
   end
 end
 

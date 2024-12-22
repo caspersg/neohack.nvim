@@ -15,7 +15,7 @@ M.handle_insert = function(char)
 
   local row, col = buffer.get_under_cursor()
   if char ~= defs.floor.char then
-    local entity = player.retrieve_item(char)
+    local entity = player.retrieve_item_char(char)
     if not entity then
       -- undo the insert
       vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<BS>", true, false, true), "n", true)

@@ -17,59 +17,62 @@ Actions
 - <leader>k kick in a direction
 
 ## TODO
-- [x] track cursor movement
-- [x] bounce off walls
-- [x] collect coins
-- [x] hit enemies
-- [x] hurt by enemies
-- [x] 4 way enemy movement
-- [x] randomized movement
-- [x] player death
-- [x] enemy death
-- [x] more diverse movements
-- [x] highlight hits
-- [x] deal with player changes
-- [x] scan for new enemies when inserted
-- [x] highlight enemies
-- [x] use items as weapons
-- [x] insert char from inventory to use it
-- [x] unknown letters are terrain
-- [x] health items
-- [x] collect your corpse
-    - [ ] drop full inventory chars
-- [ ] treesitter parser highlighter
+- [x] basics
+    - [x] track cursor movement
+    - [x] bounce off walls
+    - [x] collect coins
+    - [x] hit enemies
+    - [x] hurt by enemies
+    - [x] 4 way enemy movement
+    - [x] randomized movement
+    - [x] player death
+    - [x] enemy death
+    - [x] more diverse movements
+    - [x] highlight hits
+    - [x] deal with player changes
+    - [x] scan for new enemies when inserted
+    - [x] highlight enemies
+- [x] item basics
+    - [x] use items as weapons
+    - [x] insert char from inventory to use it
+    - [x] unknown letters are terrain
+    - [x] health items
+    - [x] collect your corpse
+        - [ ] drop full inventory chars
 - [x] copy to new buffer on game start
 - [x] highlight hurt
 - [x] miss hits and dodges
 - [x] delete to pickup
-    - [ ] insert floor on delete
+    - [x] insert floor on delete
 - [x] enemies drop loot
 - [x] refactor to have types
 - [ ] use registers for inventory
-- [ ] nerd font chars
-- [ ] animate cursor
-- [ ] figure out how to disable on change event listener
-- [ ] stats in status line
-- [x] messages in split
+- [ ] visuals
+    - [ ] nerd font chars
+    - [ ] animate cursor
+    - [ ] treesitter parser highlighter
+    - [ ] figure out how to disable on change event listener
+    - [ ] stats in status line
+    - [x] messages in split
 - [ ] async enemy movements
 - [ ] refactor all the code
 - [x] show visible map and hide unexplored sections
     - [x] distance
     - [x] line of sight
-- [ ] hand as reusable item
-- [ ] wearable items
-    - [x] wield slots
-    - [x] durability on weapons
-    - [ ] armour
+- [x] hand as reusable item
 - [ ] actions
     - [x] show inventory
+    - [ ] wearable items
+        - [x] wield slots
+        - [x] durability on weapons
+        - [ ] armour
     - [ ] show stats
     - [x] eat items from inventory
         - [x] eat affects attributes
         - [ ] different eat affects
         - [ ] eat corpses
     - [ ] configurable action leader
-    - [ ] use which-key to show actions and inventory
+    - [x] use which-key to show actions and inventory
     - [x] kick
     - [x] fuse items, by merging the item's stats
     - [x] look at items to see stats
@@ -84,17 +87,18 @@ Actions
         - [x] an entity stat for sneakability
     - [x] yank - search, works in combination with sneaking
     - [ ] jumplist - ???
-- [ ] item and enemy generation from dictionary
-- [ ] item and enemy variations with different colours
+- [x] varied entities
+    - [x] item and enemy generation from dictionary
+    - [x] item and enemy variations with different colours
 - [ ] map generation
     - [x] generate random map progressively
-    - [ ] have some structure to generated maps
-    - [ ] new buffer for down
+    - [x] have some structure to generated maps
+    - [x] new buffer for down
 - [ ] performance
     - [x] write buffer once per tick
     - [x] store map as 2D array
 - [ ] easy run
-    - [ ] minimal neovim config with single command to run
+    - [x] minimal neovim config with single command to run
     - [ ] slash screen
     - [ ] bundled exe?
 

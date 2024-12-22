@@ -14,12 +14,14 @@ local state = require("neohack.state")
 local actions = require("neohack.actions")
 local event = require("neohack.event")
 local utils = require("neohack.utils")
+local generated_defs = require("neohack.generated_defs")
 
 ---comment
 M.start_game = function()
   vim.cmd("silent! only")
   message.open()
   state.init_state()
+  generated_defs.init()
   state.player.alive = true
   vim.fn.setreg('"', "")
 
