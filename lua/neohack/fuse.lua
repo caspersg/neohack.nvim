@@ -5,12 +5,12 @@ local message = require("neohack.message")
 local chance = require("neohack.chance")
 
 ---Fuses attributes from two into one with some chance
----@param one Def
----@param two Def
+---@param one Entity
+---@param two Entity
 ---@param skill number
 ---@param low_chance number
 ---@param high_chance number
----@return Def | nil
+---@return Entity | nil
 function M.fuse(one, two, skill, low_chance, high_chance)
   local n = setmetatable({}, Def)
   n.type = one.type

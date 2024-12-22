@@ -15,9 +15,12 @@ end
 
 ---comment
 M.wield = function()
-  local char = M.prompt_one("Wield what? You have " .. player.get_inventory_item_chars() .. ": ")
-  if char then
-    player.wield(char)
+  local index = M.prompt_one("Wield what? You have 0:slap " .. player.get_inventory_item_with_index() .. ": ")
+  if index then
+    local i = M.string_to_int(index)
+    if i then
+      player.wield(i)
+    end
   end
 end
 
@@ -32,25 +35,25 @@ end
 
 ---comment
 M.fuse = function()
-  local chars = M.prompt("Fuse what? You have " .. player.get_inventory_item_chars() .. ": ")
-  if chars then
-    player.fuse(M.split_string(chars))
+  local index = M.prompt("Fuse what? You have " .. player.get_inventory_item_with_index() .. ": ")
+  if index then
+    player.fuse(M.strings_to_ints(index))
   end
 end
 
 ---comment
 M.look = function()
-  local chars = M.prompt("Look at what? You have " .. player.get_inventory_item_chars() .. ": ")
-  if chars then
-    player.look(M.split_string(chars))
+  local index = M.prompt("Look at what? You have " .. player.get_inventory_item_with_index() .. ": ")
+  if index then
+    player.look(M.strings_to_ints(index))
   end
 end
 
 ---comment
 M.eat = function()
-  local chars = M.prompt("Eat what? You have " .. player.get_inventory_item_chars() .. ": ")
-  if chars then
-    player.eat(M.split_string(chars))
+  local index = M.prompt("Eat what? You have " .. player.get_inventory_item_with_index() .. ": ")
+  if index then
+    player.eat(M.strings_to_ints(index))
   end
 end
 
@@ -131,12 +134,28 @@ end
 ---comment
 ---@param str string
 ---@return string[]
-M.split_string = function(str)
-  local chars = {}
-  for char in str:gmatch(".") do
-    table.insert(chars, char)
+M.strings_to_ints = function(str)
+  local result = {}
+  for word in string.gmatch(str, "%S+") do
+    local i = M.string_to_int(word)
+    if i then
+      table.insert(result, i)
+    end
   end
-  return chars
+  return result
+end
+
+---comment
+---@param str any
+---@return integer?
+M.string_to_int = function(str)
+  local num = tonumber(str)
+  if num then
+    return math.floor(num)
+  else
+    message.notify("invalid index")
+    return nil
+  end
 end
 
 return M
