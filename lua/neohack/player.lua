@@ -377,6 +377,10 @@ M.eat = function(indexes)
   end
 end
 
+M.say = function(words)
+  message.notify("You said: " .. words)
+end
+
 ---comment
 ---@param mover Entity
 M.dodge = function(mover)

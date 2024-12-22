@@ -73,6 +73,16 @@ M.eat = function()
 end
 
 ---comment
+M.say = function()
+  vim.defer_fn(function()
+    local words = M.prompt("Say what?")
+    if words then
+      player.say(words)
+    end
+  end, 50)
+end
+
+---comment
 M.help = function()
   message.notify(
     ":EndGame to quit.\n"
@@ -85,7 +95,7 @@ M.help = function()
       .. M.leader_key
       .. "' "
       .. "Actions: "
-      .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, ? for help"
+      .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, ? for help"
   )
 end
 
@@ -105,6 +115,7 @@ M.setup = function(bufnr)
   map("f", M.fuse, "fuse")
   map("l", M.look, "look")
   map("e", M.eat, "eat")
+  map("s", M.say, "say")
   map("?", M.help, "help")
 end
 
