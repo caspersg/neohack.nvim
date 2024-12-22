@@ -84,6 +84,8 @@ M.item_defs = {
     randomness = 0.7,
   }),
 
+  -- TODO: add wizard eye
+
   ["+"] = Def.new({
     type = Def.DefType.item,
     char = "+",

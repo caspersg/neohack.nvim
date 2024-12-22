@@ -83,8 +83,7 @@ Actions
     - [x] fuse items, by merging the item's stats
     - [x] look at items to see stats
     - [ ] say / speak
-        - [x] say enemy name to scare them away
-        - [ ] say spells
+        - [x] say spells and cast on enemy names
         - [ ] say buffs
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
