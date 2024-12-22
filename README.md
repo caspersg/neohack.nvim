@@ -82,6 +82,9 @@ Actions
     - [x] kick
     - [x] fuse items, by merging the item's stats
     - [x] look at items to see stats
+    - [ ] say / speak
+        - [x] say spells and cast on enemy names
+        - [ ] say buffs
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
     - [ ] bring item to life as a pet

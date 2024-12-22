@@ -6,7 +6,6 @@ local M = {}
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
-local message = require("neohack.message")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies
@@ -29,6 +28,30 @@ M.scan_buf = function(bufnr)
 
   -- message.notify("found enemies " .. vim.inspect(enemy_positions))
   return enemies, first_floor or { row = 1, col = 1 }
+end
+
+--- scan an area of the buf, looking for points of interest
+---@param bufnr integer
+---@param row integer
+---@param col integer
+---@param range integer
+---@return Entity[] enemies
+M.scan_area = function(bufnr, row, col, range)
+  local enemies = {}
+  local cells = buffer.buffers[bufnr].cells
+  for row_index = row - range, row + range do
+    for col_index = col - range, col + range do
+      if cells[row_index] and cells[row_index][col_index] then
+        local cell = cells[row_index][col_index]
+        if cell.type == Def.DefType.enemy and cell.char ~= defs.enemy_corpse then
+          table.insert(enemies, cell)
+        end
+      end
+    end
+  end
+
+  -- message.notify("found enemies " .. vim.inspect(enemy_positions))
+  return enemies
 end
 
 --- Returns true if there is a line of sight between the player and the target

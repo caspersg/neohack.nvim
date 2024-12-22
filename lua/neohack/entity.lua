@@ -6,6 +6,7 @@ local Move = require("neohack.move")
 --- @field col integer
 --- @field hit_highlight string
 --- @field visible boolean
+--- @field scared number
 --- @field seen boolean seen before by player
 local Entity = setmetatable({}, { __index = Def })
 Entity.__index = Entity
@@ -25,6 +26,7 @@ function Entity.new(def, row, col)
   instance.row = row
   instance.col = col
   instance.visible = true
+  instance.scared = 0.01
   instance.seen = false
   instance.hit_highlight = nil
   instance.highlight_group = Entity.create_highlight(instance)

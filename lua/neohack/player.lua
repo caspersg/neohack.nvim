@@ -238,6 +238,19 @@ M.get_inventory_item_with_index = function()
   return items_str
 end
 
+---comment
+---comment
+---@return Entity[]
+M.get_spell_items = function()
+  local spells = {}
+  for _, item in pairs(state.player.items) do
+    if item.inscription then
+      table.insert(spells, item)
+    end
+  end
+  return spells
+end
+
 ---drop the oldest item that matches char
 ---@param char string
 ---@return Entity?

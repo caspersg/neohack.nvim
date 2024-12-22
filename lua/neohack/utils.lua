@@ -15,12 +15,23 @@ M.table_deep_copy = function(orig)
   return copy
 end
 
+---comment
+---@param map table
+---@return any[] the keys in an array
 M.keys = function(map)
   local keys = {}
   for k, _ in pairs(map) do
     table.insert(keys, k)
   end
   return keys
+end
+
+M.reverse_array = function(array)
+  local reversed = {}
+  for i = #array, 1, -1 do
+    table.insert(reversed, array[i])
+  end
+  return reversed
 end
 
 return M
