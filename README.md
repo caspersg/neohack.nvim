@@ -17,6 +17,11 @@ Actions
 - <leader>k kick in a direction
 
 ## TODO
+- [ ] refactor all the code
+    - [x] add features first
+    - [x] refactor to have types
+    - [ ] have actually nice code
+    - [ ] unit tests
 - [x] basics
     - [x] track cursor movement
     - [x] bounce off walls
@@ -45,7 +50,6 @@ Actions
 - [x] delete to pickup
     - [x] insert floor on delete
 - [x] enemies drop loot
-- [x] refactor to have types
 - [ ] use registers for inventory
 - [ ] visuals
     - [ ] nerd font chars
@@ -55,19 +59,18 @@ Actions
     - [ ] stats in status line
     - [x] messages in split
 - [ ] async enemy movements
-- [ ] refactor all the code
 - [x] show visible map and hide unexplored sections
     - [x] distance
     - [x] line of sight
 - [x] hand as reusable item
 - [ ] actions
     - [x] show inventory
-    - [ ] wearable items
+    - [x] wearable items
         - [x] wield slots
         - [x] durability on weapons
-        - [ ] armour
-        - [ ] wear on different body slots
-    - [ ] show stats
+        - [x] armour
+        - [x] wear on different body slots
+    - [x] show stats
     - [x] eat items from inventory
         - [x] eat affects attributes
         - [ ] different eat affects

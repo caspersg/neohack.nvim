@@ -23,12 +23,13 @@ function Def.new(args)
   instance.health = args.health
   instance.durability = args.durability
   instance.damage = args.damage
+  -- TODO: hit speed
   instance.hit_rate = args.hit_rate
 
+  -- TODO: speed opposite of weight
   instance.moves = args.moves
   instance.randomness = args.randomness
   instance.vision = args.vision
-  -- TODO: add per entity highlight
   return instance
 end
 
