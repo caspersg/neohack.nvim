@@ -413,43 +413,61 @@ M.hit_by = function(attacker, row, col)
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else
-    state.player.health = state.player.health - attacker.damage
-    -- TODO: hit player highlight not working
-    -- highlight is set, but cursor overrides it
-    buffer.highlight_cursor(defs.cursor_hit_highlight)
-    buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
-    message.notify("Hurt by " .. attacker.name .. " for " .. attacker.damage)
+    local damage = state.player.health + M.deflect_skill() - attacker.damage
+    if damage > 0 then
+      state.player.health = damage
+      -- TODO: hit player highlight not working
+      -- highlight is set, but cursor overrides it
+      buffer.highlight_cursor(defs.cursor_hit_highlight)
+      buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
+      message.notify("Hurt by " .. attacker.name .. " for " .. attacker.damage)
 
-    M.check_dead(row, col)
+      M.check_dead(row, col)
+    else
+      buffer.highlight_cursor(defs.cursor_dodge_highlight)
+      message.notify("Deflected " .. attacker.name)
+    end
   end
 end
 
 M.view_distance = function()
-  return state.player.attributes.view_distance
+  local item = state.player.slots[state.slots.head]
+  return state.player.attributes.view_distance + (item and item.vision or 0)
 end
 
 M.dodge_skill = function()
-  return state.player.attributes.dodge_skill
+  local item = state.player.slots[state.slots.feet]
+  return state.player.attributes.dodge_skill + (item and item.randomness or 0)
 end
 
 M.weapon_skill = function()
-  return state.player.attributes.weapon_skill
+  local item = state.player.slots[state.slots.left_hand]
+  return state.player.attributes.weapon_skill + (item and item.hit_rate or 0)
 end
 
 M.search_skill = function()
-  return state.player.attributes.search_skill
+  local item = state.player.slots[state.slots.head]
+  return state.player.attributes.search_skill + (item and item.vision or 0)
 end
 
 M.sneak_skill = function()
-  return state.player.attributes.sneak_skill
+  local item = state.player.slots[state.slots.feet]
+  return state.player.attributes.sneak_skill + (item and item.vision or 0)
 end
 
 M.fuse_skill = function()
-  return state.player.attributes.fuse_skill
+  local item = state.player.slots[state.slots.left_hand]
+  return state.player.attributes.fuse_skill + (item and item.randomness or 0)
 end
 
 M.eat_skill = function()
-  return state.player.attributes.eat_skill
+  local item = state.player.slots[state.slots.body]
+  return state.player.attributes.eat_skill + (item and item.randomness or 0)
+end
+
+M.deflect_skill = function()
+  local item = state.player.slots[state.slots.body]
+  return state.player.attributes.deflect_skill + (item and item.durability or 0)
 end
 
 return M

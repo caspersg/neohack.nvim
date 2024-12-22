@@ -18,6 +18,8 @@ local default_attributes = {
   fuse_skill = 0.5,
   ---@type number player ability to eat
   eat_skill = 0.1,
+  ---@type number player ability to deflect
+  deflect_skill = 0.01,
 }
 
 local M = {
