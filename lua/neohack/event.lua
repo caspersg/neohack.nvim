@@ -149,12 +149,12 @@ M.say = function(words)
   message.notify("You said: " .. words)
 
   local spell_names = ""
-  ---@type Spell[]
+  ---@type Entity[]
   local casting = {}
-  for inscription, spell in pairs(state.spells) do
-    if string.find(words, inscription) ~= nil then
-      table.insert(casting, spell)
-      spell_names = spell_names .. inscription .. " "
+  for _, spell_item in pairs(player.get_spell_items()) do
+    if string.find(words, spell_item.inscription.inscription) ~= nil then
+      table.insert(casting, spell_item)
+      spell_names = spell_names .. spell_item.inscription.inscription .. " "
     end
   end
   if #casting > 0 then
@@ -168,14 +168,14 @@ M.say = function(words)
     if string.find(words, string.upper(enemy.name)) ~= nil then
       message.notify("The " .. enemy.name .. " HEARD you" .. cast)
       for _, spell in ipairs(casting) do
-        spell.effect.cast(enemy, 1)
-        message.notify(spell.effect.name .. " on " .. enemy.name)
+        spell.inscription.effect.cast(enemy, 1)
+        message.notify(spell.inscription.effect.name .. " on " .. enemy.name)
       end
     elseif string.find(words, enemy.name) ~= nil then
       message.notify("The " .. enemy.name .. " heard you" .. cast)
       for _, spell in ipairs(casting) do
-        spell.effect.cast(enemy, 0.6)
-        message.notify(spell.effect.name .. " on " .. enemy.name)
+        spell.inscription.effect.cast(enemy, 0.6)
+        message.notify(spell.inscription.effect.name .. " on " .. enemy.name)
       end
     end
     -- enemy:hear()

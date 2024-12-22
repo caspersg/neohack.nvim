@@ -5,7 +5,6 @@ local moves = require("neohack.moves")
 local Entity = require("neohack.entity")
 local Def = require("neohack.def")
 local generated_defs = require("neohack.generated_defs")
-local state = require("neohack.state")
 
 local M = {}
 
@@ -392,12 +391,9 @@ M.new_random_entity = function(row, col)
     entity = M.new_random_of_type(M.enemy_defs, row, col)
     -- elseif math.random() < 0.001 then
     --   entity = M.new_down(row, col)
-  elseif math.random() < 0.01 then
+  elseif math.random() < 0.1 then
     entity = Entity.new(M.tome, row, col)
-    local spell = generated_defs.generate_spell()
-    entity.inscription = spell.inscription
-    -- register the spell so it will work
-    state.spells[spell.inscription] = spell
+    entity.inscription = generated_defs.generate_spell()
   elseif math.random() < 0.02 then
     entity = Entity.new(generated_defs.generate_item(), row, col)
   elseif math.random() < 0.005 then

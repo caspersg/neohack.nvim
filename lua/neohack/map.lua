@@ -6,7 +6,6 @@ local M = {}
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
-local message = require("neohack.message")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies

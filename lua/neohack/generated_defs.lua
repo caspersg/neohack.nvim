@@ -185,7 +185,7 @@ M.generate_spell = function()
   local keys = utils.keys(spells.effects)
   local index = math.random(1, #keys)
   local effect = spells.effects[keys[index]]
-  print("generate spell", inscription, vim.inspect(effect))
+  -- print("generate spell", inscription, vim.inspect(effect))
   return {
     inscription = inscription,
     effect = effect,
