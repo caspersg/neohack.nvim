@@ -83,6 +83,7 @@ Actions
     - [x] look at items to see stats
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
+    - [ ] bring item to life as a pet
 - [ ] vim features
     - [x] normal mode - move and attack
     - [x] cut/delete - pickup items
