@@ -77,7 +77,7 @@ M.say = function()
   vim.defer_fn(function()
     local words = M.prompt("Say what?")
     if words then
-      player.say(words)
+      event.say(words)
     end
   end, 50)
 end

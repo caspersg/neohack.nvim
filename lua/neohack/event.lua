@@ -136,4 +136,15 @@ M.kick = function(direction)
   end
 end
 
+M.say = function(words)
+  message.notify("You said: " .. words)
+  -- TODO: say a monster name to scare them
+  local row, col = buffer.get_under_cursor()
+  local enemies = map.scan_area(state.current_bufnr, row, col, player.view_distance())
+  for _, enemy in ipairs(enemies) do
+    message.notify("The " .. enemy.name .. " heard you")
+    -- enemy:hear()
+  end
+end
+
 return M
