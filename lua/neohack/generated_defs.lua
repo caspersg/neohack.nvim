@@ -6,6 +6,8 @@ local M = {
 local Def = require("neohack.def")
 local moves = require("neohack.moves")
 local state = require("neohack.state")
+local spells = require("neohack.spells")
+local utils = require("neohack.utils")
 
 M.init = function()
   M.enemy_list = M.read_dictionary("data/enemies.txt")
@@ -176,9 +178,17 @@ M.generate_enemy = function()
   return new_def
 end
 
+---comment
+---@return Spell
 M.generate_spell = function()
+  local inscription = M.random_word_starting_with(M.item_list, M.random_letter())
+  local keys = utils.keys(spells.effects)
+  local index = math.random(1, #keys)
+  local effect = spells.effects[keys[index]]
+  print("generate spell", inscription, vim.inspect(effect))
   return {
-    inscription = "spell",
+    inscription = inscription,
+    effect = effect,
   }
 end
 

@@ -54,6 +54,8 @@ local M = {
   ---@type Entity[]
   deleted = nil,
 
+  --- inscription to Spell
+  ---@type table<string, Spell>
   spells = {},
 
   --- previous player corpse

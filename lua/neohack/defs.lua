@@ -394,6 +394,7 @@ M.new_random_entity = function(row, col)
     entity = Entity.new(M.tome, row, col)
     local spell = generated_defs.generate_spell()
     entity.inscription = spell.inscription
+    -- register the spell so it will work
     state.spells[spell.inscription] = spell
   elseif math.random() < 0.02 then
     entity = Entity.new(generated_defs.generate_item(), row, col)

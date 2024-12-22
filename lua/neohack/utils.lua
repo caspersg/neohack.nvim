@@ -15,6 +15,9 @@ M.table_deep_copy = function(orig)
   return copy
 end
 
+---comment
+---@param map table
+---@return any[] the keys in an array
 M.keys = function(map)
   local keys = {}
   for k, _ in pairs(map) do
