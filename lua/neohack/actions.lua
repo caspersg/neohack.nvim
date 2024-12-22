@@ -14,19 +14,8 @@ M.inventory = function()
 end
 
 ---comment
-M.wield = function()
-  local index = M.prompt_one("Wield what? You have 0:slap " .. player.get_inventory_item_with_index() .. ": ")
-  if index then
-    local i = M.string_to_int(index)
-    if i then
-      player.wield(i)
-    end
-  end
-end
-
----comment
 M.kick = function()
-  local direction = M.prompt_one("Kick direction? hjkl" .. ": ")
+  local direction = M.prompt_one("Kick direction? hjkl")
   if direction then
     event.kick(direction)
     buffer.write_buf(state.current_bufnr)
@@ -34,27 +23,50 @@ M.kick = function()
 end
 
 ---comment
+M.wield = function()
+  message.notify("You have:\n0:slap\n" .. player.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt_one("Wield what?")
+    if index then
+      local i = M.string_to_int(index)
+      if i then
+        player.wield(i)
+      end
+    end
+  end, 50)
+end
+
+---comment
 M.fuse = function()
-  local index = M.prompt("Fuse what? You have " .. player.get_inventory_item_with_index() .. ": ")
-  if index then
-    player.fuse(M.strings_to_ints(index))
-  end
+  message.notify("You have:\n" .. player.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt("Fuse what?")
+    if index then
+      player.fuse(M.strings_to_ints(index))
+    end
+  end, 50)
 end
 
 ---comment
 M.look = function()
-  local index = M.prompt("Look at what? You have " .. player.get_inventory_item_with_index() .. ": ")
-  if index then
-    player.look(M.strings_to_ints(index))
-  end
+  message.notify("You have:\n" .. player.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt("Look at what?")
+    if index then
+      player.look(M.strings_to_ints(index))
+    end
+  end, 50)
 end
 
 ---comment
 M.eat = function()
-  local index = M.prompt("Eat what? You have " .. player.get_inventory_item_with_index() .. ": ")
-  if index then
-    player.eat(M.strings_to_ints(index))
-  end
+  message.notify("You have:\n" .. player.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt("Eat what?")
+    if index then
+      player.eat(M.strings_to_ints(index))
+    end
+  end, 50)
 end
 
 ---comment
@@ -111,17 +123,6 @@ M.remove_keymaps = function(bufnr)
   end
 end
 
----comment
----@param prompt string
----@return string
-M.prompt = function(prompt)
-  local result
-  vim.ui.input({ prompt = prompt }, function(input)
-    result = input
-  end)
-  return result
-end
-
 M.prompt_one = function(prompt)
   local result = M.prompt(prompt)
   if result and #result ~= 1 then
@@ -156,6 +157,17 @@ M.string_to_int = function(str)
     message.notify("invalid index")
     return nil
   end
+end
+
+---comment
+---@param prompt string
+---@return string
+M.prompt = function(prompt)
+  local result
+  vim.ui.input({ prompt = prompt .. " " }, function(input)
+    result = input
+  end)
+  return result
 end
 
 return M

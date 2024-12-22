@@ -106,7 +106,7 @@ M.pickup_player_corpse = function()
     table.insert(state.player.items, value)
   end
   state.corpse = { row = nil, col = nil, items = {} }
-  message.notify("Got your corpse. " .. M.show_inventory())
+  message.notify("Got your corpse.")
 end
 
 ---comment
@@ -217,7 +217,7 @@ M.show_inventory = function()
   local bodies = table.concat(parts, " ")
   local items_str = M.get_inventory_item_with_index()
   local weapon = M.get_weapon().name
-  return "health: " .. p.health .. ", wield: " .. weapon .. ", items: " .. items_str .. ", bodies: " .. bodies
+  return "health: " .. p.health .. ", wield: " .. weapon .. ", items:\n" .. items_str .. "\nbodies: " .. bodies
 end
 
 ---comment
@@ -225,7 +225,7 @@ end
 M.get_inventory_item_with_index = function()
   local items_str = ""
   for index, item in pairs(state.player.items) do
-    items_str = items_str .. index .. ":" .. item.name .. " "
+    items_str = items_str .. index .. ":" .. item.name .. "\n"
   end
   return items_str
 end
@@ -279,7 +279,7 @@ M.wield = function(index)
   local p = state.player
   if p.weapon_slot then
     table.insert(state.player.items, p.weapon_slot)
-    message.notify("Stowed " .. p.weapon_slot.name .. ". " .. M.show_inventory())
+    message.notify("Stowed " .. p.weapon_slot.name .. ".")
     p.weapon_slot = nil
   end
 
@@ -289,7 +289,7 @@ M.wield = function(index)
   local items = M.retrieve_item_indexes({ index })
   if items and items[1] then
     p.weapon_slot = items[1]
-    message.notify("Wielded " .. items[1].name .. ". " .. M.show_inventory())
+    message.notify("Wielded " .. items[1].name .. ".")
   else
     return
   end
@@ -358,7 +358,7 @@ end
 ---comment
 ---@param mover Entity
 M.dodge = function(mover)
-  message.notify("Dodged " .. mover.name .. ". " .. M.show_inventory())
+  message.notify("Dodged " .. mover.name .. ".")
 end
 
 ---comment
@@ -392,7 +392,7 @@ M.hit_by = function(attacker, row, col)
     -- highlight is set, but cursor overrides it
     buffer.highlight_cursor(defs.cursor_hit_highlight)
     buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
-    message.notify("Hurt by " .. attacker.name .. ". " .. M.show_inventory())
+    message.notify("Hurt by " .. attacker.name .. " for " .. attacker.damage)
 
     M.check_dead(row, col)
   end
