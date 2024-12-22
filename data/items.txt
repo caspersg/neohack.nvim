@@ -1054,3 +1054,165 @@ zeppelin
 ziploc bag
 zigzag ruler
 zodiac chart
+sofa
+table
+chair
+lamp
+television
+refrigerator
+oven
+microwave
+dishwasher
+bed
+pillow
+blanket
+wardrobe
+bookshelf
+desk
+computer
+printer
+vacuum cleaner
+washing machine
+dryer
+spoon
+fork
+knife
+plate
+bowl
+cup
+whisk
+spatula
+peeler
+grater
+tongs
+ladle
+can opener
+bottle opener
+scissors
+measuring cup
+measuring spoon
+rolling pin
+colander
+frying pan
+hammer
+screwdriver
+wrench
+pliers
+drill
+tape measure
+level
+saw
+chisel
+utility knife
+allen wrench
+hex key
+sander
+stud finder
+nail gun
+hacksaw
+wire cutter
+clamp
+socket set
+torque wrench
+sword
+dagger
+axe
+mace
+spear
+halberd
+club
+warhammer
+staff
+flail
+scimitar
+katana
+rapier
+greatsword
+sabre
+trident
+nunchaku
+kama
+battleaxe
+longsword
+shortsword
+morningstar
+claymore
+gladius
+falchion
+cutlass
+estoc
+glaive
+lance
+poleaxe
+quarterstaff
+sai
+tomahawk
+cudgel
+kukri
+tanto
+kris
+baton
+bo staff
+pike
+hook sword
+zweihander
+broadsword
+voulge
+spetum
+katars
+scythe
+billhook
+naginta
+eskrima sticks
+rubber chicken
+whoopee cushion
+giant pencil
+banana phone
+fake mustache
+squeaky toy
+juggling balls
+bumper sticker
+bouncy ball
+fuzzy dice
+gag glasses
+novelty socks
+magic 8-ball
+chewing gum
+silly string
+giant sunglasses
+glow stick
+bubble wand
+party popper
+inflatable hammer
+funny hat
+disco ball
+fake teeth
+slap bracelet
+toy handcuffs
+prank gum
+toy snake
+fake spider
+noise putty
+sticky hand
+wacky straw
+pet rock
+clown nose
+googly eyes
+plastic tiara
+foam finger
+toy robot
+wind-up toy
+mini megaphone
+ping pong paddle
+party horn
+water pistol
+fake vomit
+toy microphone
+dress-up wig
+bow tie
+pogo stick
+jump rope
+finger puppet
+kaleidoscope
+toy soldier
+toy drum
