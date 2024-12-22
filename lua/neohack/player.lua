@@ -201,7 +201,17 @@ end
 ---comment
 ---@return Entity
 M.get_weapon = function()
-  return state.player.weapon_slot or Entity.new(defs.slap, 0, 0)
+  return state.player.slots[state.slots.right_hand] or Entity.new(defs.slap, 0, 0)
+end
+
+M.get_wearing = function()
+  local wearing = ""
+  for name, char in pairs(state.slots) do
+    local item = state.player.slots[char]
+    local item_name = item and item.name or ""
+    wearing = wearing .. name .. ":" .. item_name .. " "
+  end
+  return wearing
 end
 
 ---comment
@@ -216,8 +226,14 @@ M.show_inventory = function()
   end
   local bodies = table.concat(parts, " ")
   local items_str = M.get_inventory_item_with_index()
-  local weapon = M.get_weapon().name
-  return "health: " .. p.health .. ", wield: " .. weapon .. ", items:\n" .. items_str .. "\nbodies: " .. bodies
+  return "health: "
+    .. p.health
+    .. "\nwearing: "
+    .. M.get_wearing()
+    .. "\nitems:\n"
+    .. items_str
+    .. "\nkills: "
+    .. bodies
 end
 
 ---comment
@@ -273,14 +289,16 @@ M.retrieve_item_indexes = function(indexes)
 end
 
 ---comment
+---@param slot string
 ---@param index integer
-M.wield = function(index)
-  -- unwield the current weapon
+M.wear = function(slot, index)
+  -- unwear the current item
   local p = state.player
-  if p.weapon_slot then
-    table.insert(state.player.items, p.weapon_slot)
-    message.notify("Stowed " .. p.weapon_slot.name .. ".")
-    p.weapon_slot = nil
+  local current = p.slots[slot]
+  if current then
+    table.insert(state.player.items, current)
+    message.notify("Stowed " .. current.name .. ".")
+    p.slots[slot] = nil
   end
 
   if index == 0 then
@@ -288,8 +306,8 @@ M.wield = function(index)
   end
   local items = M.retrieve_item_indexes({ index })
   if items and items[1] then
-    p.weapon_slot = items[1]
-    message.notify("Wielded " .. items[1].name .. ".")
+    p.slots[slot] = items[1]
+    message.notify("Wearing " .. items[1].name .. " on " .. state.slot_name(slot))
   else
     return
   end
@@ -369,7 +387,9 @@ M.check_dead = function(row, col)
     state.player.alive = false
     message.notify("YOU DIED " .. M.show_inventory())
     local items = state.player.items
-    table.insert(items, state.player.weapon_slot)
+    for _, item in ipairs(state.player.slots) do
+      table.insert(items, item)
+    end
     state.corpse = { row = row, col = col, items = items }
     buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
     return true

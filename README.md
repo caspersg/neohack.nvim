@@ -66,10 +66,12 @@ Actions
         - [x] wield slots
         - [x] durability on weapons
         - [ ] armour
+        - [ ] wear on different body slots
     - [ ] show stats
     - [x] eat items from inventory
         - [x] eat affects attributes
         - [ ] different eat affects
+        - [ ] enemy corpses as items
         - [ ] eat corpses
     - [ ] configurable action leader
     - [x] use which-key to show actions and inventory

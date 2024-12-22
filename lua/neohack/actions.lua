@@ -23,17 +23,20 @@ M.kick = function()
 end
 
 ---comment
-M.wield = function()
-  message.notify("You have:\n0:slap\n" .. player.get_inventory_item_with_index())
-  vim.defer_fn(function()
-    local index = M.prompt_one("Wield what?")
-    if index then
-      local i = M.string_to_int(index)
-      if i then
-        player.wield(i)
+M.wear = function()
+  local slot = M.prompt_one("wear on? h:head r:right hand l:left hand b:body f:feet")
+  if slot then
+    message.notify("You have:\n0:nothing\n" .. player.get_inventory_item_with_index())
+    vim.defer_fn(function()
+      local index_str = M.prompt_one("wear what?")
+      if index_str then
+        local index = M.string_to_int(index_str)
+        if index then
+          player.wear(slot, index)
+        end
       end
-    end
-  end, 50)
+    end, 50)
+  end
 end
 
 ---comment
@@ -82,7 +85,7 @@ M.help = function()
       .. M.leader_key
       .. "' "
       .. "Actions: "
-      .. "i to show inventory, w to wield, k to kick, f to fuse, l to look, e to eat, ? for help"
+      .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, ? for help"
   )
 end
 
@@ -97,7 +100,7 @@ M.setup = function(bufnr)
   end
 
   map("i", M.inventory, "inventory")
-  map("w", M.wield, "wield")
+  map("w", M.wear, "wear")
   map("k", M.kick, "kick")
   map("f", M.fuse, "fuse")
   map("l", M.look, "look")
