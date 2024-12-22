@@ -87,6 +87,7 @@ M.generate_item = function()
   local randomness = calculate_stat_float(0.2, portions.randomness, 0.5)
   local vision = calculate_stat_float(0.2, portions.vision, 0.1)
   local block_vision = math.random() > 0.9
+  local inscription = nil
 
   local new_def = Def.new({
     type = Def.DefType.item,
@@ -99,6 +100,7 @@ M.generate_item = function()
     randomness = randomness,
     block_vision = block_vision,
     vision = vision,
+    inscription = inscription,
     -- moves = moves.eight,
   })
 
@@ -172,6 +174,12 @@ M.generate_enemy = function()
   --   new_def.vision
   -- )
   return new_def
+end
+
+M.generate_spell = function()
+  return {
+    inscription = "spell",
+  }
 end
 
 return M

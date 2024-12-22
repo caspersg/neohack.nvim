@@ -5,6 +5,7 @@ local moves = require("neohack.moves")
 local Entity = require("neohack.entity")
 local Def = require("neohack.def")
 local generated_defs = require("neohack.generated_defs")
+local state = require("neohack.state")
 
 local M = {}
 
@@ -82,6 +83,7 @@ M.item_defs = {
     vision = 0.1,
     randomness = 0.7,
   }),
+
   ["+"] = Def.new({
     type = Def.DefType.item,
     char = "+",
@@ -94,6 +96,7 @@ M.item_defs = {
     vision = 0,
     randomness = 0.01,
   }),
+
   [M.enemy_corpse] = Def.new({
     type = Def.DefType.item,
     char = M.enemy_corpse,
@@ -338,6 +341,19 @@ M.up = Def.new({
   vision = 1.0,
 })
 
+M.tome = Def.new({
+  type = Def.DefType.item,
+  char = "&",
+  name = "tome",
+  damage = 0,
+  durability = 10,
+  hit_rate = 0.01,
+  health = 0,
+  block_vision = false,
+  vision = 0,
+  randomness = 0.99,
+})
+
 M.hidden_highlight = "LineNr"
 M.hit_by_highlight = "CurSearch"
 M.hitting_highlight = "Search"
@@ -374,6 +390,11 @@ M.new_random_entity = function(row, col)
     entity = M.new_random_of_type(M.enemy_defs, row, col)
     -- elseif math.random() < 0.001 then
     --   entity = M.new_down(row, col)
+  elseif math.random() < 0.1 then
+    entity = Entity.new(M.tome, row, col)
+    local spell = generated_defs.generate_spell()
+    entity.inscription = spell.inscription
+    state.spells[spell.inscription] = spell
   elseif math.random() < 0.02 then
     entity = Entity.new(generated_defs.generate_item(), row, col)
   elseif math.random() < 0.005 then

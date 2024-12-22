@@ -159,6 +159,12 @@ M.say = function(words)
     end
     -- enemy:hear()
   end
+
+  for spell_name, spell in pairs(state.spells) do
+    if string.find(words, spell_name) ~= nil then
+      message.notify("Cast " .. spell_name)
+    end
+  end
 end
 
 return M

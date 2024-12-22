@@ -10,6 +10,7 @@
 --- @field moves nil | Move[] -- the moves this entity can make
 --- @field randomness nil | number -- how chaotic entity is
 --- @field vision nil | number -- how well entity can see movements and attacks
+--- @field inscription nil | string -- what's written on the item
 local Def = {}
 Def.__index = Def
 
@@ -30,6 +31,7 @@ function Def.new(args)
   instance.moves = args.moves
   instance.randomness = args.randomness
   instance.vision = args.vision
+  instance.inscription = args.inscription
   return instance
 end
 
@@ -51,6 +53,8 @@ function Def:look()
     .. (self.randomness or 0)
     .. " vision:"
     .. (self.vision or 0)
+    .. " inscription:"
+    .. (self.inscription or "")
 end
 
 -- enum of Def type values
