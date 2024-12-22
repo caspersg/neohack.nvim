@@ -23,12 +23,13 @@ function Def.new(args)
   instance.health = args.health
   instance.durability = args.durability
   instance.damage = args.damage
+  -- TODO: hit speed
   instance.hit_rate = args.hit_rate
 
+  -- TODO: speed opposite of weight
   instance.moves = args.moves
   instance.randomness = args.randomness
   instance.vision = args.vision
-  -- TODO: add per entity highlight
   return instance
 end
 
@@ -46,6 +47,10 @@ function Def:look()
     .. (self.damage or 0)
     .. " hit_rate:"
     .. (self.hit_rate or 0)
+    .. " randomness:"
+    .. (self.randomness or 0)
+    .. " vision:"
+    .. (self.vision or 0)
 end
 
 -- enum of Def type values

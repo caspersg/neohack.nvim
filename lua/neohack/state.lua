@@ -18,6 +18,8 @@ local default_attributes = {
   fuse_skill = 0.5,
   ---@type number player ability to eat
   eat_skill = 0.1,
+  ---@type number player ability to deflect
+  deflect_skill = 0.01,
 }
 
 local M = {
@@ -32,8 +34,8 @@ local M = {
     --- a stack of items, most recently picked up will be used
     ---@type Entity[]
     items = {},
-    ---@type Entity
-    weapon_slot = nil,
+    ---@type table<string, Entity> slot char to equipped item
+    slots = {},
     --- list of dead bodies
     ---@type Entity[]
     bodies = {},
@@ -63,6 +65,23 @@ local M = {
   },
 }
 
+M.slots = {
+  head = "h",
+  right_hand = "r",
+  left_hand = "l",
+  body = "b",
+  feet = "f",
+}
+
+M.slot_name = function(char)
+  for name, slot_char in pairs(M.slots) do
+    if slot_char == char then
+      return name
+    end
+  end
+  return nil
+end
+
 --- Initialize the game state
 M.init_state = function()
   M.player = {
@@ -70,7 +89,7 @@ M.init_state = function()
     health = 10,
     attributes = utils.table_deep_copy(default_attributes),
     items = {},
-    weapon_slot = nil,
+    slots = {},
     bodies = {},
   }
   M.prev_cursor = { row = 1, col = 1 }

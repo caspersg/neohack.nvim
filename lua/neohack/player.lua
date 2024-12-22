@@ -39,7 +39,7 @@ end
 ---comment
 M.player_sneak_move = function()
   local _, _, entity = buffer.get_under_cursor()
-  if chance.action_success(state.player.attributes.sneak_skill, 0, entity.vision, M.sneak_threshold) then
+  if chance.action_success(M.sneak_skill(), 0, entity.vision, M.sneak_threshold) then
     message.notify("Sneaked past a " .. entity.name)
   else
     buffer.move_prev_cursor()
@@ -113,7 +113,7 @@ end
 ---@param entity Entity
 M.pickup_enemy_corpse = function(entity)
   local resistance = (entity.randomness and entity.randomness * 0.3) or 0
-  if chance.action_success(state.player.attributes.search_skill, 0.3, resistance, M.corpse_threshold) then
+  if chance.action_success(M.search_skill(), 0.3, resistance, M.corpse_threshold) then
     local item = defs.new_random_item(nil, nil)
     M.pickup_item(item)
   else
@@ -136,7 +136,7 @@ M.hit_enemy = function(row, col)
   if enemy then
     local weapon = M.get_weapon()
     -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
-    if chance.action_success(state.player.attributes.weapon_skill, weapon.hit_rate, enemy.vision, M.hit_threshold) then
+    if chance.action_success(M.weapon_skill(), weapon.hit_rate, enemy.vision, M.hit_threshold) then
       M.hit_enemy_success(enemy, weapon)
     else
       buffer.move_prev_cursor()
@@ -201,23 +201,30 @@ end
 ---comment
 ---@return Entity
 M.get_weapon = function()
-  return state.player.weapon_slot or Entity.new(defs.slap, 0, 0)
+  return state.player.slots[state.slots.right_hand] or Entity.new(defs.slap, 0, 0)
+end
+
+M.get_wearing = function()
+  local wearing = ""
+  for name, char in pairs(state.slots) do
+    local item = state.player.slots[char]
+    local item_name = item and item.name or ""
+    wearing = wearing .. name .. ":" .. item_name .. " "
+  end
+  return wearing
 end
 
 ---comment
 ---@return string
 M.show_inventory = function()
   local p = state.player
-
   local parts = {}
-  -- print("bodies " .. vim.inspect(i.bodies))
   for _, body in pairs(p.bodies) do
     table.insert(parts, body.name)
   end
   local bodies = table.concat(parts, " ")
   local items_str = M.get_inventory_item_with_index()
-  local weapon = M.get_weapon().name
-  return "health: " .. p.health .. ", wield: " .. weapon .. ", items:\n" .. items_str .. "\nbodies: " .. bodies
+  return "wearing: " .. M.get_wearing() .. "\nitems:\n" .. items_str .. "\nkills: " .. bodies
 end
 
 ---comment
@@ -268,19 +275,21 @@ M.retrieve_item_indexes = function(indexes)
   for _, index in ipairs(indexes) do
     table.remove(state.player.items, index)
   end
-  message.notify("Retrieved " .. table.concat(indexes, " "))
+  -- message.notify("Retrieved " .. table.concat(indexes, " "))
   return items
 end
 
 ---comment
+---@param slot string
 ---@param index integer
-M.wield = function(index)
-  -- unwield the current weapon
+M.wear = function(slot, index)
+  -- unwear the current item
   local p = state.player
-  if p.weapon_slot then
-    table.insert(state.player.items, p.weapon_slot)
-    message.notify("Stowed " .. p.weapon_slot.name .. ".")
-    p.weapon_slot = nil
+  local current = p.slots[slot]
+  if current then
+    table.insert(state.player.items, current)
+    message.notify("Stowed " .. current.name .. ".")
+    p.slots[slot] = nil
   end
 
   if index == 0 then
@@ -288,8 +297,8 @@ M.wield = function(index)
   end
   local items = M.retrieve_item_indexes({ index })
   if items and items[1] then
-    p.weapon_slot = items[1]
-    message.notify("Wielded " .. items[1].name .. ".")
+    p.slots[slot] = items[1]
+    message.notify("Wearing " .. items[1].name .. " on " .. state.slot_name(slot))
   else
     return
   end
@@ -307,8 +316,7 @@ M.fuse = function(indexes)
   -- got all items, fuse them
   local new_def = items[1]
   for i = 2, #items do
-    local latest =
-      fuse.fuse(new_def, items[i], state.player.attributes.fuse_skill, M.fuse_low_threshold, M.fuse_high_threshold)
+    local latest = fuse.fuse(new_def, items[i], M.fuse_skill(), M.fuse_low_threshold, M.fuse_high_threshold)
     if latest then
       new_def = latest
     end
@@ -321,7 +329,16 @@ end
 ---comment
 ---@param indexes integer[]
 M.look = function(indexes)
+  for i, index in ipairs(indexes) do
+    if index == 0 then
+      message.notify("Looked at self " .. M.get_attributes())
+      table.remove(indexes, i)
+    end
+  end
   local items = M.retrieve_item_indexes(indexes)
+  if not items then
+    return
+  end
   for _, item in ipairs(items) do
     if item then
       M.pickup_item(item)
@@ -334,16 +351,20 @@ end
 ---@param indexes integer[]
 M.eat = function(indexes)
   local items = M.retrieve_item_indexes(indexes)
+  if not items then
+    return
+  end
+  local eat_skill = M.eat_skill()
   for _, item in ipairs(items) do
     if item then
       local p = state.player
-      p.health = p.health + (item.health or 0) - chance.action_eat(0.8, item.damage)
-      p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(1, item.vision)
-      p.attributes.dodge_skill = p.attributes.dodge_skill + chance.action_eat(0.1, item.randomness)
-      p.attributes.weapon_skill = p.attributes.weapon_skill + chance.action_eat(0.05, item.hit_rate)
-      p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(0.1, item.vision)
-      p.attributes.sneak_skill = p.attributes.sneak_skill + chance.action_eat(0.1, item.vision)
-      p.attributes.fuse_skill = p.attributes.fuse_skill + chance.action_eat(0.1, item.randomness)
+      p.health = p.health + (item.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
+      p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(eat_skill, 1, item.vision)
+      p.attributes.dodge_skill = p.attributes.dodge_skill + chance.action_eat(eat_skill, 0.1, item.randomness)
+      p.attributes.weapon_skill = p.attributes.weapon_skill + chance.action_eat(eat_skill, 0.05, item.hit_rate)
+      p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(eat_skill, 0.1, item.vision)
+      p.attributes.sneak_skill = p.attributes.sneak_skill + chance.action_eat(eat_skill, 0.1, item.vision)
+      p.attributes.fuse_skill = p.attributes.fuse_skill + chance.action_eat(eat_skill, 0.1, item.randomness)
 
       p.attributes.eat_skill = p.attributes.eat_skill + 0.01
 
@@ -369,7 +390,9 @@ M.check_dead = function(row, col)
     state.player.alive = false
     message.notify("YOU DIED " .. M.show_inventory())
     local items = state.player.items
-    table.insert(items, state.player.weapon_slot)
+    for _, item in ipairs(state.player.slots) do
+      table.insert(items, item)
+    end
     state.corpse = { row = row, col = col, items = items }
     buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
     return true
@@ -383,19 +406,94 @@ end
 ---@param col integer
 M.hit_by = function(attacker, row, col)
   -- test dodge success
-  if chance.action_success(state.player.attributes.dodge_skill, 0, attacker.hit_rate or 0, M.dodge_threshold) then
+  if chance.action_success(M.dodge_skill(), 0, attacker.hit_rate or 0, M.dodge_threshold) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else
-    state.player.health = state.player.health - attacker.damage
-    -- TODO: hit player highlight not working
-    -- highlight is set, but cursor overrides it
-    buffer.highlight_cursor(defs.cursor_hit_highlight)
-    buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
-    message.notify("Hurt by " .. attacker.name .. " for " .. attacker.damage)
+    local damage = state.player.health + M.deflect_skill() - attacker.damage
+    if damage > 0 then
+      state.player.health = damage
+      -- TODO: hit player highlight not working
+      -- highlight is set, but cursor overrides it
+      buffer.highlight_cursor(defs.cursor_hit_highlight)
+      buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
+      message.notify("Hurt by " .. attacker.name .. " for " .. attacker.damage)
 
-    M.check_dead(row, col)
+      M.check_dead(row, col)
+    else
+      buffer.highlight_cursor(defs.cursor_dodge_highlight)
+      message.notify("Deflected " .. attacker.name)
+    end
   end
+end
+
+---comment
+---@param slot string
+---@param attribute string
+---@param effectiveness number
+---@return number
+M.wear_effect = function(slot, attribute, effectiveness)
+  local item = state.player.slots[slot]
+  return (item and item[attribute] or 0) * effectiveness
+end
+
+M.view_distance = function()
+  return state.player.attributes.view_distance
+    + M.wear_effect(state.slots.head, "vision", 4)
+    + M.wear_effect(state.slots.left_hand, "vision", 4)
+end
+
+M.dodge_skill = function()
+  return state.player.attributes.dodge_skill
+    + M.wear_effect(state.slots.feet, "randomness", 0.3)
+    + M.wear_effect(state.slots.feet, "hit_rate", 0.2)
+end
+
+M.weapon_skill = function()
+  return state.player.attributes.weapon_skill + M.wear_effect(state.slots.left_hand, "hit_rate", 0.7)
+end
+
+M.search_skill = function()
+  return state.player.attributes.search_skill + M.wear_effect(state.slots.head, "vision", 0.7)
+end
+
+M.sneak_skill = function()
+  return state.player.attributes.sneak_skill + M.wear_effect(state.slots.feet, "vision", 0.7)
+end
+
+M.fuse_skill = function()
+  return state.player.attributes.fuse_skill + M.wear_effect(state.slots.left_hand, "randomness", 0.7)
+end
+
+M.eat_skill = function()
+  return state.player.attributes.eat_skill + M.wear_effect(state.slots.body, "randomness", 0.7)
+end
+
+M.deflect_skill = function()
+  return state.player.attributes.deflect_skill
+    + M.wear_effect(state.slots.body, "durability", 0.4)
+    + M.wear_effect(state.slots.left_hand, "durability", 0.3)
+end
+
+M.get_attributes = function()
+  return "health:"
+    .. state.player.health
+    .. " view distance:"
+    .. M.view_distance()
+    .. " dodge:"
+    .. M.dodge_skill()
+    .. " weapon:"
+    .. M.weapon_skill()
+    .. " search:"
+    .. M.search_skill()
+    .. " sneak:"
+    .. M.sneak_skill()
+    .. " fuse:"
+    .. M.fuse_skill()
+    .. " eat:"
+    .. M.eat_skill()
+    .. " deflect:"
+    .. M.deflect_skill()
 end
 
 return M

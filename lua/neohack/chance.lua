@@ -66,9 +66,9 @@ M.action_success_bucket = function(skill, advantage, resistance, thresholds)
   return highest_threshold_met
 end
 
-M.action_eat = function(advantage, item_attribute)
+M.action_eat = function(eat_skill, advantage, item_attribute)
   local random = math.random()
-  return item_attribute and (advantage * (state.player.attributes.eat_skill + random) * item_attribute) or 0
+  return item_attribute and (advantage * (eat_skill + random) * item_attribute) or 0
 end
 
 return M

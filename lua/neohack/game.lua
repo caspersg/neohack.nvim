@@ -152,7 +152,7 @@ M.tick = function()
     end
 
     -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
-    map.show_visible_line_of_sight(state.current_bufnr, state.player.attributes.view_distance)
+    map.show_visible_line_of_sight(state.current_bufnr, player.view_distance())
   end)
 end
 

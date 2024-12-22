@@ -102,24 +102,24 @@ M.generate_item = function()
     -- moves = moves.eight,
   })
 
-  print(
-    "item ",
-    new_def.char,
-    "total",
-    total_points,
-    "h",
-    new_def.health,
-    "dur",
-    new_def.durability,
-    "dam",
-    new_def.damage,
-    "hit",
-    new_def.hit_rate,
-    "ran",
-    new_def.randomness,
-    "vis",
-    new_def.vision
-  )
+  -- print(
+  --   "item ",
+  --   new_def.char,
+  --   "total",
+  --   total_points,
+  --   "h",
+  --   new_def.health,
+  --   "dur",
+  --   new_def.durability,
+  --   "dam",
+  --   new_def.damage,
+  --   "hit",
+  --   new_def.hit_rate,
+  --   "ran",
+  --   new_def.randomness,
+  --   "vis",
+  --   new_def.vision
+  -- )
   return new_def
 end
 
@@ -153,24 +153,24 @@ M.generate_enemy = function()
     moves = moves.eight,
   })
 
-  print(
-    "enemy ",
-    new_def.char,
-    "total",
-    total_points,
-    "h",
-    new_def.health,
-    "dur",
-    new_def.durability,
-    "dam",
-    new_def.damage,
-    "hit",
-    new_def.hit_rate,
-    "ran",
-    new_def.randomness,
-    "vis",
-    new_def.vision
-  )
+  -- print(
+  --   "enemy ",
+  --   new_def.char,
+  --   "total",
+  --   total_points,
+  --   "h",
+  --   new_def.health,
+  --   "dur",
+  --   new_def.durability,
+  --   "dam",
+  --   new_def.damage,
+  --   "hit",
+  --   new_def.hit_rate,
+  --   "ran",
+  --   new_def.randomness,
+  --   "vis",
+  --   new_def.vision
+  -- )
   return new_def
 end
 
