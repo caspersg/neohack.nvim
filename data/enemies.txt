@@ -1,25 +1,34 @@
 aardvark
 abnormality
 abuse
+abyss walker
+abyssal fiend
+abyssal guardian
+abyssal stalker
+abyssal wraith
 activist
-afterlife
-aftershock
-adrenaline
 actor
 actress
+adrenaline
+afterlife
+aftershock
 agent
+albatross
 alien
 alligator
-albatross
+alpaca
+alpaca
 alpaca
 amazon
 anarchist
 angel
 animal
 ant
+ant
 anteater
 antelope
 ape
+aphid
 archer
 armadillo
 armament
@@ -29,262 +38,735 @@ ass
 attack
 attacker
 avalanche
+axolotl
+baba yaga
 baboon
+baby baboon 
 badger
 bandit
+banshee
+basilisk
+bat
+bat
 bat
 beast
 beastie
+bedbug
+bee
+beetle
 beggar
+beluga whale
+beluga whale
+bengal tiger cub
+bengal tiger cub
+bigfoot
 bird-watcher
 blackbird
+blackened knight
 blackfish
+blackwood hunter
+blight lord
+blighted apparition
+bloodbound slayer
+bloodmoon beast
+bloodmoon witch
+bloodmoon wraith
+bloodstalker
+bloodsucker
+bloodsworn avenger
+bloodthirst hound
+bloodthirst mage
+bloodthirsty marauder
+blue jay
 boar
 bobcat
+bone dragon
+bone golem
+boneblade assassin
+bonecaller
+bonecrush brute
+bonewalker
+bonewitch
+boogeyman
 boogeyman
 boogieman
+budgerigar
+budgerigar
 buffalo
+bugbear
 bull
 bull-fighter
 bulldozer
+bunny
+bunny
 burglar
+butterfly
+butterfly
+butterfly
 buzzard
 cannibal
 captor
+capybara
+capybara
+cardinal
 caribou
 cartel
 caterpillar
-cicada
+caterpillar
+centipede
+chameleon
+chameleon
 cheetah
+cheetah cub
+cheetah cub
+chick
+chick
 chimera
 chimpanzee
+chimpanzee baby
+chimpanzee baby
+chinchilla
+chinchilla
 chipmunk
 chupacabra
-coyote
-crab
-crocodile
-crow
-cyclops
-deer
-demon
-dragon
-dwarf
-eagle
-elf
-fairy
-ghoul
-giant
-goblin
-golem
-griffin
-harpy
-hydra
-imp
-kraken
-lam
+chupacabra
+cicada
+cicada
+clownfish
+clownfish
+cockatiel
+cockatiel
+cockroach
 condor
+corgi
+corgi
+corrupted knight
+corrupted sprite
 cougar
 coyote
+coyote
 crab
+crab
+creeper
+creeping dread
+creeping horror
+cricket
 criminal
-crusader
-crow
+crimson specter
+crimson wraith
 crocodile
+crocodile
+crow
+crow
+crusader
+crypt warden
+curse bearer
+curse weaver
+cursebearer
+cursed beastmaster
+cursed knight
+cursed marauder
+cursed sentinel
+cursed shade
+cyclops
+cyclops
+dark elf
+dark enchantress
+dark mage
+dark sovereign
+darkling beast
+darkshadow beast
+darkveil assassin
+darkwing harbinger
+darkwing hunter
+death bringer
+death knight
+deathbound berserker
+deathbound lurker
+deathshroud wight
+deer
+demon
+demon
 demon
 devil
+devil
 dictator
-disaster
-disease
 dinosaur
 dirt
+disaster
+disease
 divorce
+djinn
 dog
+dolphin
+dolphin
 dragon
-dwarf
+dragon
+dragonfly
+dragonfly
+dragonfly
+dreadclaw
+dreadfiend
+dreadhound
+dreadshade
+duck
+duckling
+duckling
+dullahan
+dung beetle
 dungeon
 dusk
 dust
 duty
-devil
-duck
+dwarf
+dwarf
+eagle
 eagle
 earthquake
+earwig
+ebon wight
+ebonshade lurker
+eldritch abomination
+eldritch enchanter
+eldritch fiend
+eldritch horror
+eldritch warden
+eldritch warlock
+elephant calf
+elephant calf
+elf
 enemy
 evil
+eyeless watcher
+fairy
 fairy
 fang
+fawn
+fawn
 felony
+fennec fox
+fennec fox
 ferret
+ferret
+ferret
+fiendish enchanter
+firefly
+firefly
+firefly
+flamingo
+flea
+flesh puppeteer
+flesh-eater
+fly
+forsaken knight
+forsaken revenant
+forsaken sorcerer
 fox
+frankenstein
 frog
+frost wraith
+fruit fly
+gerbil
+gerbil
 ghost
+ghost
+ghoul
+ghoul
 giant
+giant
+gibbon
+gibbon
+giraffe calf
+giraffe calf
+gloomfiend
+gloomhound
+gloomhound
+gnat
+goblin
+goblin
+goldfish
+goldfish
+golem
+gorgon
 gorilla
+gorilla baby
+gorilla baby
 gossip
+grasshopper
+graveborne beast
+gravebound brute
+gravebound warrior
+gravefiend
+gravewalker
+gremlin
+griffin
+grim reaper
+grim sorcerer
+grimshroud guardian
+grimwarrior
+grisly gargoyle
+grisly stalker
+guinea pig
+guinea pig
+hag
+hamster
+hamster
+harpy
+harpy
+haunted golem
+haunted sentinel
+haunting shade
+haunting specter
+haunting warden
+haunting warlock
 hawk
+headless horseman
+hedgehog
+hedgehog
+hedgehog
+hedgehog
 hellcat
+hellhound
+hermit crab
+hermit crab
+hexed harbinger
+hippopotamus calf
+hollow brute
+hollow sorcerer
 horde
 hornet
+hornet
+hummingbird
+hummingbird
 hunter
+hydra
+hydra
+iguana
+iguana
+imp
+incubus
 invader
 jackal
 jaguar
 jellyfish
+jellyfish
+jellyfish
 jerk
+jersey devil
+jewel beetle
+june bug
 kangaroo
+kangaroo joey
+kangaroo joey
+katydid
 killer
+kingfisher
+kitten
+kitten
 knight
+koala
+koala
+koala joey
+koala joey
+kraken
+kraken
+lacewing
+ladybug
+lam
+lamb
+lamb
+lamia
+leafcutter ant
+leafhopper
+lemur
+lemur
 leopard
+leopard gecko
+leopard gecko
+lich
+lightning bug
 lion
+llama
+llama
 louse
+louse
+lovebird
+lovebird
+lovebug
+lurking shade
 lynx
+lynx kitten
+lynx kitten
+macaw
+macaw
 maggot
 mammoth
+manatee
+manatee
 maniac
+mantis
+marbled polecat
+marbled polecat
+medusa
+meerkat
+meerkat
+midge
+millipede
+minotaur
+mire fiend
 mobster
 monster
+moonlit ghoul
+moonlit phantom
 moose
+moose calf
+moose calf
 mosquito
+mosquito
+moth
+mothman
+mournful phantom
+mournful revenant
+mouse
+mouse
+mummy
 murder
 muskrat
 mutt
+narwhal
+narwhal
+necrofiend
+necromancer
+necroshade
+necrotic abomination
+necrotic enchantress
+necrotic guardian
+net-winged beetle
+nether reaver
+netherblade assassin
+netherfiend
+night stalker
+nightmare
+nightmare fiend
+nightmare specter
+nightshade sorcerer
+nightshade wraith
 ninja
 nit
+nosferatu
 nurse
 nymph
 ocelot
+ocelot
+ocelot
 octopus
+ogre
 opossum
 opponent
 opportunist
 orangutan
+orangutan baby
+orangutan baby
 osprey
 ostrich
+otter
+otter
 otter
 outlaw
 owl
 ox
+panda
+panda
 panther
+paper wasp
+parakeet
+parakeet
 parrot
+pea weevil
+peacock
+peacock
+penguin
+penguin
 pest
-pirate
+phantasm
+phantom
+phantom seeker
 pig
+piglet
+piglet
 pimp
+pirate
+plague bearer
+plague warden
+plaguebearer
+plaguebringer
+plaguefiend
 platypus
+platypus
+platypus
+polar bear cub
+polar bear cub
+poltergeist
+pony
+pony
+porcupine
+porcupine
 porcupine
 porpoise
+potato beetle
+prairie dog
+prairie dog
+prairie dog
+prairie dog
+praying mantis
 prisoner
-puma
 ptarmigan
+pufferfish
+pufferfish
 puffin
 pug
 puggle
-quicksand
-queen
-quasit
-quarashi
-quake beast
-quark demon
-quillbeast
-queen ant
+puma
+puppy
+puppy
+pygmy goat
+pygmy goat
 quagmire beast
+quake beast
+quarashi
+quark demon
+quasit
+queen
+queen ant
+quicksand
 quicksilver
+quillbeast
+quokka
+quokka
+raccoon
+raccoon
 raccoon
 rat
+rat
+rat
 raven
+ravenous revenant
+red panda
+red panda
+red squirrel
+reindeer calf
+revenant
 rhinoceros
 ringworm
 riot
+robber fly
 rooster
+sable shade
+sandman
+sawfly
+scarab beetle
+scarecrow
 scorpion
-seal
+scorpionfly
+sea otter
+sea otter
+sea serpent
+sea turtle
+sea turtle
 seagull
+seal
+seal pup
+seal pup
 serval
+shade
+shadow creature
+shadow fiend
+shadow stalker
+shadowblade hunter
+shadowbringer
 shark
 shoat
 shrimp
+silverfish
+sinister brute
+sinister revenant
+sinister shaman
+sirens
+skin crawler
+skinwalker
 skunk
+sloth
+sloth
 snail
 snake
+snow leopard cub
+snow leopard cub
 soldier
+sorcerer
+soul reaper
+soulbound beast
+soulbound sorcerer
+souleater
+soulflayer
+soulflayer knight
 sparrow
+specter
+spectral assassin
+spectral avenger
+spectral beastmaster
+spectral marauder
+spider
 spider
 spiderling
 squid
 squirrel
+squirrel
+squirrel
 stag
 stallion
+starfish
+starfish
 sting
 stinger
+stingray
+stingray
+stonefly
 sturgeon
+succubus
+sugar glider
+sugar glider
+swan
+swan
 swine
 swordfish
+tamandua
+tamandua
 termite
+termite
+terror wight
+terrorclaw
 terrorist
 thief
+thrips
 thug
+tick
 tiger
 toad
+tortoise
+tortoise
+toucan
+toucan
 trafficker
+train
 tramp
 trap
-train
-undead
-urchin
-ultron
-uruk-hai
-umbra
-unicorn
-undine
-urumi
+tree frog
+tree frog
+troll
+tsetse fly
+twilight fiend
+twilight ghoul
+twilight phantom
+twilight reaper
+twisted bonefiend
+twisted specter
+twisted wraith
 ultrabeast
 ultraman
+ultron
+umbra
+umbra horror
+undead
+undine
+unicorn
+urchin
+uruk-hai
+urumi
 vampire
+vampire
+vampire bat
+veil reaper
+veilbound shaman
 venom
-vulture
+vile reaper
+vile stalker
+vile warlock
+vile wraith
 vixen
+void hunter
+void lurker
+void walker
+void witch
+voidbringer
+voidwalker
+voodoo priest
 vulture
+vulture
+walking stick
+wallaby
+wallaby
 walrus
-wasp
+warlock
 warlock
 warlord
 warrior
+wasp
+wasp
+water strider
 weasel
+weevil
+wendigo
+werewolf
 whale
+whitefly
+wicked alchemist
+wicked shade
+wicked warlock
+witch
 witch
 wolf
 wombat
+wombat
+wombat
+woodlouse
+wraith
+wraithcaller
+wraithcaller mage
+wraithlord
 wrestler
-xenomorph
-xanthus
 xanathar
-xolotl
-xorn
-xibalba
-xulo
-xerxes
+xanthus
 xaphan
 xenagos
-yellowjacket
-yeti
+xenomorph
+xerxes
+xibalba
+xolotl
+xorn
+xulo
 yaga
-yurei
-yuan-ti
 yaksha
-yojimbo
+yellowjacket
 yeth hound
-yucca man
+yeti
+yeti
 yfelgópa
 ymir
-yrthak
+yojimbo
 yowler
-zebra
-zombie
-zealot
-zerg
-zarak
-zampire
-zephyr
-zarnak
+yrthak
+yuan-ti
+yucca man
+yurei
 zamiel
+zampire
+zarak
+zarnak
 zarok
+zealot
+zebra
+zephyr
+zerg
+zombie
+zombie
+zombie hound
