@@ -218,22 +218,13 @@ end
 ---@return string
 M.show_inventory = function()
   local p = state.player
-
   local parts = {}
-  -- print("bodies " .. vim.inspect(i.bodies))
   for _, body in pairs(p.bodies) do
     table.insert(parts, body.name)
   end
   local bodies = table.concat(parts, " ")
   local items_str = M.get_inventory_item_with_index()
-  return "health: "
-    .. p.health
-    .. "\nwearing: "
-    .. M.get_wearing()
-    .. "\nitems:\n"
-    .. items_str
-    .. "\nkills: "
-    .. bodies
+  return "wearing: " .. M.get_wearing() .. "\nitems:\n" .. items_str .. "\nkills: " .. bodies
 end
 
 ---comment
@@ -284,7 +275,7 @@ M.retrieve_item_indexes = function(indexes)
   for _, index in ipairs(indexes) do
     table.remove(state.player.items, index)
   end
-  message.notify("Retrieved " .. table.concat(indexes, " "))
+  -- message.notify("Retrieved " .. table.concat(indexes, " "))
   return items
 end
 
@@ -338,6 +329,12 @@ end
 ---comment
 ---@param indexes integer[]
 M.look = function(indexes)
+  for i, index in ipairs(indexes) do
+    if index == 0 then
+      message.notify("Looked at self " .. M.get_attributes())
+      table.remove(indexes, i)
+    end
+  end
   local items = M.retrieve_item_indexes(indexes)
   if not items then
     return
@@ -468,6 +465,27 @@ end
 M.deflect_skill = function()
   local item = state.player.slots[state.slots.body]
   return state.player.attributes.deflect_skill + (item and item.durability or 0)
+end
+
+M.get_attributes = function()
+  return "health:"
+    .. state.player.health
+    .. " view distance:"
+    .. M.view_distance()
+    .. " dodge:"
+    .. M.dodge_skill()
+    .. " weapon:"
+    .. M.weapon_skill()
+    .. " search:"
+    .. M.search_skill()
+    .. " sneak:"
+    .. M.sneak_skill()
+    .. " fuse:"
+    .. M.fuse_skill()
+    .. " eat:"
+    .. M.eat_skill()
+    .. " deflect:"
+    .. M.deflect_skill()
 end
 
 return M

@@ -52,7 +52,7 @@ end
 
 ---comment
 M.look = function()
-  message.notify("You have:\n" .. player.get_inventory_item_with_index())
+  message.notify("You have:\n0:self\n" .. player.get_inventory_item_with_index())
   vim.defer_fn(function()
     local index = M.prompt("Look at what?")
     if index then
