@@ -40,7 +40,6 @@ M.effects = {
     name = "peering",
     cast = function(target, amount)
       target.block_vision = false
-      -- TODO: test for death
     end,
   },
 
@@ -52,7 +51,7 @@ M.effects = {
     name = "hurt",
     cast = function(target, amount)
       target.health = target.health - (1 * amount)
-      -- TODO: test for death
+      -- death with be checked on next tick
     end,
   },
 

@@ -154,14 +154,9 @@ M.hit_enemy_success = function(enemy, weapon)
     damage = weapon.damage * 0.1
   end
   enemy.health = enemy.health - damage
-  if enemy.health <= 0 then
+  if enemy:check_dead() then
     table.insert(state.player.bodies, enemy)
     message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
-    enemy.char = defs.enemy_corpse
-    enemy.name = enemy.name .. " corpse"
-    enemy.type = Def.DefType.item
-    enemy.block_vision = false
-    -- buffer.set_entity_at_cell(row, col, { char = defs.enemy_corpse })
   else
     enemy.hit_highlight = defs.hitting_highlight
     buffer.move_prev_cursor()

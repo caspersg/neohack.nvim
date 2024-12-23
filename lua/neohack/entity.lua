@@ -12,6 +12,8 @@ local moves = require("neohack.moves")
 local Entity = setmetatable({}, { __index = Def })
 Entity.__index = Entity
 
+Entity.enemy_corpse = "x"
+
 ---comment
 ---@param def Def a def
 ---@param row integer
@@ -114,6 +116,19 @@ end
 ---@return string | nil
 function Entity:get_highlight()
   return self.highlight_group
+end
+
+---comment
+---@return boolean if entity is dead
+function Entity:check_dead()
+  if self.health <= 0 then
+    self.char = Entity.enemy_corpse
+    self.name = self.name .. " corpse"
+    self.type = Def.DefType.item
+    self.block_vision = false
+    return true
+  end
+  return false
 end
 
 return Entity

@@ -138,11 +138,15 @@ M.move_enemies = function()
   local enemies = map.scan_buf(state.current_bufnr)
   -- message.notify("enemies " .. vim.inspect(enemies))
   for _, enemy in ipairs(enemies) do
-    M.move_closer_to(enemy, finalRow, finalCol, M.enemy_try_move)
-    if enemy.hit_highlight then
-      buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
+    if enemy:check_dead() then
+      message.notify(string.gsub(enemy.name, " corpse", "") .. " died")
+    else
+      M.move_closer_to(enemy, finalRow, finalCol, M.enemy_try_move)
+      if enemy.hit_highlight then
+        buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
+      end
+      enemy.hit_highlight = nil
     end
-    enemy.hit_highlight = nil
   end
 end
 
@@ -154,11 +158,15 @@ M.move_friends = function()
   local _, friends = map.scan_buf(state.current_bufnr)
   -- message.notify("friends " .. vim.inspect(friends))
   for _, friend in ipairs(friends) do
-    M.move_closer_to(friend, finalRow, finalCol, M.friend_try_move)
-    if friend.hit_highlight then
-      buffer.highlight_hit(friend.row, friend.col, friend.hit_highlight, 400)
+    if friend:check_dead() then
+      message.notify(string.gsub(friend.name, " corpse", "") .. " died")
+    else
+      M.move_closer_to(friend, finalRow, finalCol, M.friend_try_move)
+      if friend.hit_highlight then
+        buffer.highlight_hit(friend.row, friend.col, friend.hit_highlight, 400)
+      end
+      friend.hit_highlight = nil
     end
-    friend.hit_highlight = nil
   end
 end
 
