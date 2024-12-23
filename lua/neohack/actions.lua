@@ -1,11 +1,11 @@
 local M = {
   leader_key = nil,
+  tick = nil,
 }
 
 local player = require("neohack.player")
 local message = require("neohack.message")
 local event = require("neohack.event")
-local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 
 ---comment
@@ -18,7 +18,7 @@ M.kick = function()
   local direction = M.prompt_one("Kick direction? hjkl")
   if direction then
     event.kick(direction)
-    buffer.write_buf(state.current_bufnr)
+    M.tick()
   end
 end
 
@@ -46,6 +46,7 @@ M.fuse = function()
     local index = M.prompt("Fuse what?")
     if index then
       player.fuse(M.strings_to_ints(index))
+      M.tick()
     end
   end, 50)
 end
@@ -68,6 +69,7 @@ M.eat = function()
     local index = M.prompt("Eat what?")
     if index then
       player.eat(M.strings_to_ints(index))
+      M.tick()
     end
   end, 50)
 end
@@ -78,6 +80,7 @@ M.say = function()
     local words = M.prompt("Say what?")
     if words then
       event.say(words)
+      M.tick()
     end
   end, 50)
 end
@@ -101,10 +104,12 @@ end
 
 ---comment
 ---@param bufnr number
-M.setup = function(bufnr)
+---@param tick function
+M.setup = function(bufnr, tick)
   -- TODO: this doesn't work well do something to clean up other keymaps
   -- M.remove_keymaps(bufnr)
 
+  M.tick = tick
   local function map(key, func, desc)
     vim.keymap.set("n", M.leader_key .. key, func, { buffer = bufnr, desc = desc })
   end

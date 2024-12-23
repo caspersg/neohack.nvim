@@ -56,7 +56,7 @@ M.setup_buffer = function(bufnr, level)
   state.current_level = level
   local _, _, first_floor = map.scan_buf(bufnr)
   buffer.setup_buffer(bufnr, first_floor)
-  actions.setup(bufnr)
+  actions.setup(bufnr, M.tick)
   -- write to hide full map
   buffer.write_buf(bufnr)
 end
