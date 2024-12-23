@@ -15,8 +15,10 @@ M.effects = {
   friendship = {
     name = "friendship",
     cast = function(target, amount)
-      target.type = Def.DefType.friend
-      target.block_vision = false
+      if target.type == Def.DefType.enemy then
+        target.type = Def.DefType.friend
+        target.block_vision = false
+      end
     end,
   },
 

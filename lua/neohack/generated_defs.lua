@@ -103,7 +103,8 @@ M.generate_item = function()
     block_vision = block_vision,
     vision = vision,
     inscription = inscription,
-    -- moves = moves.eight,
+    -- TODO: random moveset
+    moves = moves.eight,
   })
 
   -- print(

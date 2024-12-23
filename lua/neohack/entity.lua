@@ -1,5 +1,6 @@
 local Def = require("neohack.def")
 local Move = require("neohack.move")
+local moves = require("neohack.moves")
 
 --- @class Entity : Def
 --- @field row integer
@@ -40,7 +41,7 @@ end
 function Entity:moves_by_distance(row, col)
   ---@type Move[]
   local moves_with_distances = {}
-  for _, move in pairs(self.moves) do
+  for _, move in pairs(self.moves or moves.eight) do
     local distance = move.manhattan_distance(self.row + move.row, self.col + move.col, row, col)
     table.insert(moves_with_distances, Move.new({ dir = move.dir, row = move.row, col = move.col, dist = distance }))
   end
