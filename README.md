@@ -85,6 +85,11 @@ Actions
     - [ ] say / speak
         - [x] say spells and cast on enemy names
         - [ ] say buffs
+    - [ ] spells
+        - [x] affect enemies
+        - [ ] affect items
+        - [x] permanent stat effects
+        - [ ] temporary stat effects
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
 - [ ] friends
