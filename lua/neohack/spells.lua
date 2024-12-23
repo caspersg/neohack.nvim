@@ -114,10 +114,14 @@ M.effects = {
     name = "wizard eyes",
     cast = function(target, amount)
       -- TODO: should be used for identifying magic or hidden
+      -- if item and has spell, then rename to effect
       target.block_vision = false
       target.seen = true
     end,
   },
+
+  -- TODO: buffs to make items better
+  -- have some limit on buffs
 }
 
 return M

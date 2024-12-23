@@ -87,7 +87,7 @@ Actions
         - [ ] say buffs
     - [ ] spells
         - [x] affect enemies
-        - [ ] affect items
+        - [x] affect items
         - [x] permanent stat effects
         - [ ] temporary stat effects
     - [ ] build terrain, same but with terrain

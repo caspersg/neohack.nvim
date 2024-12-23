@@ -42,8 +42,10 @@ end
 ---@param col integer
 ---@param range integer
 ---@return Entity[] enemies
+---@return Entity[] items
 M.scan_area = function(bufnr, row, col, range)
   local enemies = {}
+  local items = {}
   local cells = buffer.buffers[bufnr].cells
   for row_index = row - range, row + range do
     for col_index = col - range, col + range do
@@ -51,13 +53,15 @@ M.scan_area = function(bufnr, row, col, range)
         local cell = cells[row_index][col_index]
         if cell.type == Def.DefType.enemy and cell.char ~= defs.enemy_corpse then
           table.insert(enemies, cell)
+        elseif cell.type == Def.DefType.item then
+          table.insert(items, cell)
         end
       end
     end
   end
 
   -- message.notify("found enemies " .. vim.inspect(enemy_positions))
-  return enemies
+  return enemies, items
 end
 
 --- Returns true if there is a line of sight between the player and the target

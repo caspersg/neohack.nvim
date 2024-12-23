@@ -205,24 +205,39 @@ M.say = function(words)
     end
   end
   if #casting > 0 then
-    message.notify("Cast " .. spell_names)
+    message.notify("Casting " .. spell_names)
   end
 
   local row, col = buffer.get_under_cursor()
-  local enemies = map.scan_area(state.current_bufnr, row, col, player.view_distance())
+  local enemies, items = map.scan_area(state.current_bufnr, row, col, player.view_distance())
+
   for _, enemy in ipairs(enemies) do
     local cast = (#casting > 0 and " cast " .. spell_names) or ""
     if string.find(words, string.upper(enemy.name)) ~= nil then
       message.notify("The " .. enemy.name .. " HEARD you" .. cast)
       for _, spell in ipairs(casting) do
         spell.inscription.effect.cast(enemy, 1)
-        message.notify(spell.inscription.effect.name .. " on " .. enemy.name)
+        message.notify("Cast " .. string.upper(spell.inscription.effect.name) .. " on " .. enemy.name)
       end
     elseif string.find(words, enemy.name) ~= nil then
       message.notify("The " .. enemy.name .. " heard you" .. cast)
       for _, spell in ipairs(casting) do
         spell.inscription.effect.cast(enemy, 0.6)
-        message.notify(spell.inscription.effect.name .. " on " .. enemy.name)
+        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. enemy.name)
+      end
+    end
+  end
+
+  for _, item in ipairs(items) do
+    if string.find(words, string.upper(item.name)) ~= nil then
+      for _, spell in ipairs(casting) do
+        spell.inscription.effect.cast(item, 1)
+        message.notify("Cast " .. string.upper(spell.inscription.effect.name) .. " on " .. item.name)
+      end
+    elseif string.find(words, item.name) ~= nil then
+      for _, spell in ipairs(casting) do
+        spell.inscription.effect.cast(item, 0.6)
+        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. item.name)
       end
     end
     -- enemy:hear()
