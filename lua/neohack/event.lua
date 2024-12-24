@@ -11,8 +11,9 @@ local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local moves = require("neohack.moves")
-local entity = require("neohack.entity")
+local Entity = require("neohack.entity")
 local utils = require("neohack.utils")
+local chance = require("neohack.chance")
 
 ---comment
 ---@return boolean
@@ -46,7 +47,7 @@ M.make_move = function(mover, move)
     buffer.set_entity_at_cell(new_row, new_col, mover)
     -- TODO: without this it leaves a hit to the enemy location
     if mover.visible then
-      buffer.set_highlight(new_row, new_col, entity.enemy_highlight)
+      buffer.set_highlight(new_row, new_col, Entity.enemy_highlight)
     end
     return true
   else
@@ -59,7 +60,7 @@ end
 ---@param mover Entity
 ---@param row integer
 ---@param col integer
-M.move_closer_to = function(mover, row, col)
+M.move_closer_to = function(mover, row, col, try_move)
   local move_list = mover:moves_by_distance(row, col)
   local in_fear = false
   if mover.scared > math.random() then
@@ -74,29 +75,61 @@ M.move_closer_to = function(mover, row, col)
   else
     -- message.notify("move " .. mover.name .. vim.inspect(move_list))
     for _, move in ipairs(move_list) do
-      local char = buffer.get_char_at(mover.row + move.row, mover.col + move.col)
-      -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.row + move.row .. " c:" .. mover.col + move.col)
-      if char then
-        -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
-        -- invincible for a couple of moves
-        if char == defs.player then
-          if state.move_counter < 2 then
-            player.dodge(mover)
-          else
-            -- hit player
-            player.hit_by(mover, row, col)
-          end
-          return
-        else
-          M.make_move(mover, move)
-          if in_fear then
-            message.notify("The " .. mover.name .. " is scared")
-          end
-          return
-        end
+      if try_move(mover, move, in_fear, row, col) then
+        return
       end
     end
   end
+end
+
+M.enemy_try_move = function(mover, move, in_fear, row, col)
+  local char = buffer.get_char_at(mover.row + move.row, mover.col + move.col)
+  local entity = buffer.get_entity_at_pos(mover.row + move.row, mover.col + move.col)
+  -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.row + move.row .. " c:" .. mover.col + move.col)
+  if char then
+    -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
+    -- invincible for a couple of moves
+    if char == defs.player then
+      if state.move_counter < 2 then
+        player.dodge(mover)
+      else
+        -- hit player
+        player.hit_by(mover, row, col)
+      end
+      return true
+    elseif entity and entity.type == Def.DefType.friend then
+      M.entity_attack_entity(mover, entity)
+    else
+      M.make_move(mover, move)
+      if in_fear then
+        message.notify("The " .. mover.name .. " is scared")
+      end
+      return true
+    end
+  end
+  return false
+end
+
+M.friend_try_move = function(mover, move, in_fear, row, col)
+  local char = buffer.get_char_at(mover.row + move.row, mover.col + move.col)
+  local entity = buffer.get_entity_at_pos(mover.row + move.row, mover.col + move.col)
+  -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.row + move.row .. " c:" .. mover.col + move.col)
+  if char then
+    -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
+    -- invincible for a couple of moves
+    if char == defs.player then
+      message.notify(mover.name .. " Hugged you")
+    elseif entity and entity.type == Def.DefType.enemy then
+      M.entity_attack_entity(mover, entity)
+    else
+      M.make_move(mover, move)
+      if in_fear then
+        message.notify("The " .. mover.name .. " is scared")
+      end
+      return true
+    end
+  end
+  return false
 end
 
 ---comment
@@ -107,11 +140,56 @@ M.move_enemies = function()
   local enemies = map.scan_buf(state.current_bufnr)
   -- message.notify("enemies " .. vim.inspect(enemies))
   for _, enemy in ipairs(enemies) do
-    M.move_closer_to(enemy, finalRow, finalCol)
-    if enemy.hit_highlight then
-      buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
+    if enemy:check_dead() then
+      message.notify(string.gsub(enemy.name, " corpse", "") .. " died")
+    else
+      M.move_closer_to(enemy, finalRow, finalCol, M.enemy_try_move)
+      if enemy.hit_highlight then
+        buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
+      end
+      enemy.hit_highlight = nil
     end
-    enemy.hit_highlight = nil
+  end
+end
+
+---comment
+M.move_friends = function()
+  -- get player again after hitting things
+  local finalRow, finalCol = buffer.get_under_cursor()
+  -- move friends
+  local _, friends = map.scan_buf(state.current_bufnr)
+  -- message.notify("friends " .. vim.inspect(friends))
+  for _, friend in ipairs(friends) do
+    if friend:check_dead() then
+      message.notify(string.gsub(friend.name, " corpse", "") .. " died")
+    else
+      M.move_closer_to(friend, finalRow, finalCol, M.friend_try_move)
+      if friend.hit_highlight then
+        buffer.highlight_hit(friend.row, friend.col, friend.hit_highlight, 400)
+      end
+      friend.hit_highlight = nil
+    end
+  end
+end
+
+---comment
+---@param attacker Entity
+---@param target Entity
+------@return boolean if hit was successful
+M.entity_attack_entity = function(attacker, target)
+  if chance.action_success(1, attacker.hit_rate, target.vision, player.hit_threshold) then
+    target.health = target.health - attacker.damage
+    attacker.hit_highlight = defs.hit_by_highlight
+    target.hit_highlight = defs.hitting_highlight
+    if target:check_dead() then
+      message.notify(attacker.name .. " Killed " .. target.name .. " for " .. attacker.damage)
+    else
+      message.notify(attacker.name .. " Hit " .. target.name .. " for " .. attacker.damage)
+    end
+    return true
+  else
+    message.notify(attacker.name .. " Missed " .. target.name)
+    return false
   end
 end
 
@@ -138,7 +216,7 @@ M.kick = function(direction)
     if M.make_move(target, move) then
       message.notify("Kicked " .. target.name)
     else
-      message.notify("Kick failed on" .. target.name)
+      message.notify("Kick failed on " .. target.name)
     end
   else
     message.notify("Kicked the air")
@@ -158,24 +236,39 @@ M.say = function(words)
     end
   end
   if #casting > 0 then
-    message.notify("Cast " .. spell_names)
+    message.notify("Casting " .. spell_names)
   end
 
   local row, col = buffer.get_under_cursor()
-  local enemies = map.scan_area(state.current_bufnr, row, col, player.view_distance())
+  local enemies, items = map.scan_area(state.current_bufnr, row, col, player.view_distance())
+
   for _, enemy in ipairs(enemies) do
     local cast = (#casting > 0 and " cast " .. spell_names) or ""
     if string.find(words, string.upper(enemy.name)) ~= nil then
       message.notify("The " .. enemy.name .. " HEARD you" .. cast)
       for _, spell in ipairs(casting) do
         spell.inscription.effect.cast(enemy, 1)
-        message.notify(spell.inscription.effect.name .. " on " .. enemy.name)
+        message.notify("Cast " .. string.upper(spell.inscription.effect.name) .. " on " .. enemy.name)
       end
     elseif string.find(words, enemy.name) ~= nil then
       message.notify("The " .. enemy.name .. " heard you" .. cast)
       for _, spell in ipairs(casting) do
         spell.inscription.effect.cast(enemy, 0.6)
-        message.notify(spell.inscription.effect.name .. " on " .. enemy.name)
+        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. enemy.name)
+      end
+    end
+  end
+
+  for _, item in ipairs(items) do
+    if string.find(words, string.upper(item.name)) ~= nil then
+      for _, spell in ipairs(casting) do
+        spell.inscription.effect.cast(item, 1)
+        message.notify("Cast " .. string.upper(spell.inscription.effect.name) .. " on " .. item.name)
+      end
+    elseif string.find(words, item.name) ~= nil then
+      for _, spell in ipairs(casting) do
+        spell.inscription.effect.cast(item, 0.6)
+        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. item.name)
       end
     end
     -- enemy:hear()

@@ -9,7 +9,7 @@ local generated_defs = require("neohack.generated_defs")
 local M = {}
 
 M.player = "@"
-M.enemy_corpse = "x"
+M.enemy_corpse = Entity.enemy_corpse
 M.player_corpse = "X"
 M.not_visible = "."
 

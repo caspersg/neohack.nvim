@@ -62,6 +62,7 @@ Def.DefType = {
   terrain = "terrain",
   item = "item",
   enemy = "enemy",
+  friend = "friend",
   floor = "floor",
 }
 

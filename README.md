@@ -85,8 +85,20 @@ Actions
     - [ ] say / speak
         - [x] say spells and cast on enemy names
         - [ ] say buffs
+    - [ ] spells
+        - [x] affect enemies
+        - [x] affect items
+        - [x] permanent stat effects
+        - [ ] temporary stat effects
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
+- [ ] friends
+    - [x] enchant enemies into friends
+    - [x] friend follows player
+    - [ ] friend attacks enemies
+    - [ ] friend follows enemies
+    - [ ] friend instructions attack/follow/pickup
+    - [ ] friend does something to player
     - [ ] bring item to life as a pet
 - [ ] vim features
     - [x] normal mode - move and attack

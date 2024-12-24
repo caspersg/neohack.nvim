@@ -1,5 +1,6 @@
 local Def = require("neohack.def")
 local Move = require("neohack.move")
+local moves = require("neohack.moves")
 
 --- @class Entity : Def
 --- @field row integer
@@ -10,6 +11,8 @@ local Move = require("neohack.move")
 --- @field seen boolean seen before by player
 local Entity = setmetatable({}, { __index = Def })
 Entity.__index = Entity
+
+Entity.enemy_corpse = "x"
 
 ---comment
 ---@param def Def a def
@@ -40,7 +43,7 @@ end
 function Entity:moves_by_distance(row, col)
   ---@type Move[]
   local moves_with_distances = {}
-  for _, move in pairs(self.moves) do
+  for _, move in pairs(self.moves or moves.eight) do
     local distance = move.manhattan_distance(self.row + move.row, self.col + move.col, row, col)
     table.insert(moves_with_distances, Move.new({ dir = move.dir, row = move.row, col = move.col, dist = distance }))
   end
@@ -113,6 +116,19 @@ end
 ---@return string | nil
 function Entity:get_highlight()
   return self.highlight_group
+end
+
+---comment
+---@return boolean if entity is dead
+function Entity:check_dead()
+  if self.health <= 0 then
+    self.char = Entity.enemy_corpse
+    self.name = self.name .. " corpse"
+    self.type = Def.DefType.item
+    self.block_vision = false
+    return true
+  end
+  return false
 end
 
 return Entity

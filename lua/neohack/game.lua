@@ -54,9 +54,9 @@ end
 M.setup_buffer = function(bufnr, level)
   state.current_bufnr = bufnr
   state.current_level = level
-  local _, first_floor = map.scan_buf(bufnr)
+  local _, _, first_floor = map.scan_buf(bufnr)
   buffer.setup_buffer(bufnr, first_floor)
-  actions.setup(bufnr)
+  actions.setup(bufnr, M.tick)
   -- write to hide full map
   buffer.write_buf(bufnr)
 end
@@ -127,7 +127,7 @@ end
 M.end_game = function()
   vim.schedule(function()
     for bufnr, _ in pairs(buffer.buffers) do
-      local _, first_floor = map.scan_buf(bufnr)
+      local _, _, first_floor = map.scan_buf(bufnr)
       vim.api.nvim_set_current_buf(bufnr)
       buffer.set_cursor(first_floor.row, first_floor.col)
       map.all_visible(bufnr)
@@ -146,6 +146,8 @@ M.tick = function()
     event.player_move()
 
     event.move_enemies()
+
+    event.move_friends()
 
     if player.is_dead() then
       M.end_game()

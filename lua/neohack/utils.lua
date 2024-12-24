@@ -1,5 +1,7 @@
 local M = {}
 
+local message = require("neohack.message")
+
 M.table_deep_copy = function(orig)
   local orig_type = type(orig)
   local copy
@@ -26,12 +28,56 @@ M.keys = function(map)
   return keys
 end
 
+---comment
+---@param array any[]
+---@return any[]
 M.reverse_array = function(array)
   local reversed = {}
   for i = #array, 1, -1 do
     table.insert(reversed, array[i])
   end
   return reversed
+end
+
+---comment
+---@param str string|nil
+---@return string[]|nil
+M.split_words = function(str)
+  if not str then
+    return nil
+  end
+  local words = {}
+  for word in string.gmatch(str, "%S+") do
+    table.insert(words, word)
+  end
+  return words
+end
+
+---comment
+---@param str string
+---@return string[]
+M.strings_to_ints = function(str)
+  local result = {}
+  for word in string.gmatch(str, "%S+") do
+    local i = M.string_to_int(word)
+    if i then
+      table.insert(result, i)
+    end
+  end
+  return result
+end
+
+---comment
+---@param str string
+---@return integer?
+M.string_to_int = function(str)
+  local num = tonumber(str)
+  if num then
+    return math.floor(num)
+  else
+    message.notify("invalid number " .. str)
+    return nil
+  end
 end
 
 return M

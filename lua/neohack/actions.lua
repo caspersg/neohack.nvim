@@ -1,12 +1,13 @@
 local M = {
   leader_key = nil,
+  tick = nil,
 }
 
 local player = require("neohack.player")
 local message = require("neohack.message")
 local event = require("neohack.event")
-local buffer = require("neohack.buffer")
 local state = require("neohack.state")
+local utils = require("neohack.utils")
 
 ---comment
 M.inventory = function()
@@ -15,22 +16,22 @@ end
 
 ---comment
 M.kick = function()
-  local direction = M.prompt_one("Kick direction? hjkl")
+  local direction = M.prompt_one_char("Kick direction? hjkl")
   if direction then
     event.kick(direction)
-    buffer.write_buf(state.current_bufnr)
+    M.tick()
   end
 end
 
 ---comment
 M.wear = function()
-  local slot = M.prompt_one("wear on? h:head r:right hand l:left hand b:body f:feet")
+  local slot = M.prompt_one_char("Wear on? h:head r:right hand l:left hand b:body f:feet")
   if slot then
     message.notify("You have:\n0:nothing\n" .. player.get_inventory_item_with_index())
     vim.defer_fn(function()
-      local index_str = M.prompt_one("wear what?")
+      local index_str = M.prompt_one_word("Wear what?")
       if index_str then
-        local index = M.string_to_int(index_str)
+        local index = utils.string_to_int(index_str)
         if index then
           player.wear(slot, index)
         end
@@ -45,7 +46,8 @@ M.fuse = function()
   vim.defer_fn(function()
     local index = M.prompt("Fuse what?")
     if index then
-      player.fuse(M.strings_to_ints(index))
+      player.fuse(utils.strings_to_ints(index))
+      M.tick()
     end
   end, 50)
 end
@@ -56,7 +58,7 @@ M.look = function()
   vim.defer_fn(function()
     local index = M.prompt("Look at what?")
     if index then
-      player.look(M.strings_to_ints(index))
+      player.look(utils.strings_to_ints(index))
     end
   end, 50)
 end
@@ -67,7 +69,8 @@ M.eat = function()
   vim.defer_fn(function()
     local index = M.prompt("Eat what?")
     if index then
-      player.eat(M.strings_to_ints(index))
+      player.eat(utils.strings_to_ints(index))
+      M.tick()
     end
   end, 50)
 end
@@ -78,6 +81,22 @@ M.say = function()
     local words = M.prompt("Say what?")
     if words then
       event.say(words)
+      M.tick()
+    end
+  end, 50)
+end
+
+---comment
+M.wait = function()
+  vim.defer_fn(function()
+    local str = M.prompt_one_word("Wait how long?")
+    if str then
+      local count = utils.string_to_int(str)
+      if count then
+        for _ = 1, count do
+          M.tick()
+        end
+      end
     end
   end, 50)
 end
@@ -95,16 +114,18 @@ M.help = function()
       .. M.leader_key
       .. "' "
       .. "Actions: "
-      .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, ? for help"
+      .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, <space> to wait, ? for help"
   )
 end
 
 ---comment
 ---@param bufnr number
-M.setup = function(bufnr)
+---@param tick function
+M.setup = function(bufnr, tick)
   -- TODO: this doesn't work well do something to clean up other keymaps
   -- M.remove_keymaps(bufnr)
 
+  M.tick = tick
   local function map(key, func, desc)
     vim.keymap.set("n", M.leader_key .. key, func, { buffer = bufnr, desc = desc })
   end
@@ -116,6 +137,7 @@ M.setup = function(bufnr)
   map("l", M.look, "look")
   map("e", M.eat, "eat")
   map("s", M.say, "say")
+  map(" ", M.wait, "wait")
   map("?", M.help, "help")
 end
 
@@ -137,7 +159,7 @@ M.remove_keymaps = function(bufnr)
   end
 end
 
-M.prompt_one = function(prompt)
+M.prompt_one_char = function(prompt)
   local result = M.prompt(prompt)
   if result and #result ~= 1 then
     message.notify("1 only")
@@ -147,30 +169,19 @@ M.prompt_one = function(prompt)
 end
 
 ---comment
----@param str string
----@return string[]
-M.strings_to_ints = function(str)
-  local result = {}
-  for word in string.gmatch(str, "%S+") do
-    local i = M.string_to_int(word)
-    if i then
-      table.insert(result, i)
+---@param prompt string
+---@return string|nil
+M.prompt_one_word = function(prompt)
+  local words = utils.split_words(M.prompt(prompt))
+  if words then
+    if #words ~= 1 then
+      message.notify("1 only")
+      return nil
+    else
+      return words[1]
     end
   end
-  return result
-end
-
----comment
----@param str any
----@return integer?
-M.string_to_int = function(str)
-  local num = tonumber(str)
-  if num then
-    return math.floor(num)
-  else
-    message.notify("invalid index")
-    return nil
-  end
+  return nil
 end
 
 ---comment

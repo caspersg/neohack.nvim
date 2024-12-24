@@ -1,3 +1,4 @@
+local Def = require("neohack.def")
 local M = {}
 
 ---@class Effect
@@ -10,18 +11,89 @@ local M = {}
 
 ---@type table<string, table>
 M.effects = {
-  fear = {
-    name = "fear",
+
+  friendship = {
+    name = "friendship",
     cast = function(target, amount)
-      target.scared = 0.2 * amount
+      if target.type == Def.DefType.enemy then
+        target.type = Def.DefType.friend
+        target.block_vision = false
+      end
     end,
   },
 
-  damage = {
-    name = "damage",
+  sentience = {
+    name = "sentience",
+    cast = function(target, amount)
+      -- TODO: bring items to life
+      -- TODO: randomly enemy or friend
+      if amount > 0.5 then
+        target.type = Def.DefType.friend
+        target.block_vision = false
+      else
+        target.type = Def.DefType.enemy
+      end
+    end,
+  },
+
+  peering = {
+    name = "peering",
+    cast = function(target, amount)
+      target.block_vision = false
+    end,
+  },
+
+  -- TODO: change char spell?
+
+  -- TODO: change name spell?
+
+  hurt = {
+    name = "hurt",
     cast = function(target, amount)
       target.health = target.health - (1 * amount)
-      -- TODO: test for death
+      -- death with be checked on next tick
+    end,
+  },
+
+  erosion = {
+    name = "erosion",
+    cast = function(target, amount)
+      target.durability = target.durability - (1 * amount)
+    end,
+  },
+
+  blunting = {
+    name = "blunting",
+    cast = function(target, amount)
+      target.damage = target.damage - (1 * amount)
+    end,
+  },
+
+  disruption = {
+    name = "disruption ",
+    cast = function(target, amount)
+      target.hit_rate = target.hit_rate - (1 * amount)
+    end,
+  },
+
+  still = {
+    name = "still",
+    cast = function(target, amount)
+      -- TODO: temp remove all moves
+    end,
+  },
+
+  confuse = {
+    name = "confuse",
+    cast = function(target, amount)
+      -- TODO: how to mess with moves?
+    end,
+  },
+
+  chaos = {
+    name = "chaos",
+    cast = function(target, amount)
+      target.randomness = target.randomness + (0.5 * amount)
     end,
   },
 
@@ -32,13 +104,25 @@ M.effects = {
     end,
   },
 
-  invisible = {
-    name = "invisible",
+  fear = {
+    name = "fear",
     cast = function(target, amount)
-      target.block_vision = false
-      -- TODO: test for death
+      target.scared = 0.2 * amount
     end,
   },
+
+  wizard_eyes = {
+    name = "wizard eyes",
+    cast = function(target, amount)
+      -- TODO: should be used for identifying magic or hidden
+      -- if item and has spell, then rename to effect
+      target.block_vision = false
+      target.seen = true
+    end,
+  },
+
+  -- TODO: buffs to make items better
+  -- have some limit on buffs
 }
 
 return M
