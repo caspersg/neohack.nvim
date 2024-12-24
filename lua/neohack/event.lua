@@ -13,6 +13,7 @@ local state = require("neohack.state")
 local moves = require("neohack.moves")
 local Entity = require("neohack.entity")
 local utils = require("neohack.utils")
+local chance = require("neohack.chance")
 
 ---comment
 ---@return boolean
@@ -83,6 +84,7 @@ end
 
 M.enemy_try_move = function(mover, move, in_fear, row, col)
   local char = buffer.get_char_at(mover.row + move.row, mover.col + move.col)
+  local entity = buffer.get_entity_at_pos(mover.row + move.row, mover.col + move.col)
   -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.row + move.row .. " c:" .. mover.col + move.col)
   if char then
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
@@ -95,6 +97,8 @@ M.enemy_try_move = function(mover, move, in_fear, row, col)
         player.hit_by(mover, row, col)
       end
       return true
+    elseif entity and entity.type == Def.DefType.friend then
+      M.entity_attack_entity(mover, entity)
     else
       M.make_move(mover, move)
       if in_fear then
@@ -117,8 +121,7 @@ M.friend_try_move = function(mover, move, in_fear, row, col)
       -- TODO: do something
       message.notify("Friend " .. mover.name .. " says hi")
     elseif entity and entity.type == Def.DefType.enemy then
-      -- TODO: attack nearby enemies
-      message.notify("Friend " .. mover.name .. " sees enemy " .. entity.name)
+      M.entity_attack_entity(mover, entity)
     else
       M.make_move(mover, move)
       if in_fear then
@@ -167,6 +170,27 @@ M.move_friends = function()
       end
       friend.hit_highlight = nil
     end
+  end
+end
+
+---comment
+---@param attacker Entity
+---@param target Entity
+------@return boolean if hit was successful
+M.entity_attack_entity = function(attacker, target)
+  if chance.action_success(1, attacker.hit_rate, target.vision, player.hit_threshold) then
+    target.health = target.health - attacker.damage
+    attacker.hit_highlight = defs.hit_by_highlight
+    target.hit_highlight = defs.hitting_highlight
+    if target:check_dead() then
+      message.notify(attacker.name .. " Killed " .. target.name .. " for " .. attacker.damage)
+    else
+      message.notify(attacker.name .. " Hit " .. target.name .. " for " .. attacker.damage)
+    end
+    return true
+  else
+    message.notify(attacker.name .. " Missed " .. target.name)
+    return false
   end
 end
 
