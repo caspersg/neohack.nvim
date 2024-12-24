@@ -64,6 +64,7 @@ M.player_hit_move = function()
     -- do nothing
   elseif entity.type == Def.DefType.friend then
     buffer.move_prev_cursor()
+    entity.health = entity.health + 0.5
     message.notify("Hugged " .. entity.name)
   elseif entity.type == Def.DefType.enemy then
     M.hit_enemy(row, col)
