@@ -6,6 +6,7 @@ local M = {}
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
+local message = require("neohack.message")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies
@@ -152,8 +153,8 @@ end
 M.all_visible = function(bufnr)
   local cells = buffer.buffers[bufnr].cells
   for _, line in ipairs(cells) do
-    for _, char in ipairs(line) do
-      char.visible = true
+    for _, cell in ipairs(line) do
+      cell.visible = true
     end
   end
   buffer.write_buf(bufnr)
@@ -242,6 +243,82 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
   end
 
   return deleted_positions
+end
+
+---comment
+---@param grid any
+---@param patterns string[]
+---@return Entity[][]
+M.find_all_matches = function(grid, patterns)
+  ---@type Entity[][]
+  local matches = {}
+
+  -- message.notify("looking for " .. vim.inspect(patterns))
+
+  local pattern_height = #patterns
+  local pattern_width = #patterns[1]
+
+  for row = 1, #grid - pattern_height + 1 do
+    for col = 1, #grid[row] - pattern_width + 1 do
+      local is_match = true
+      for i = 0, pattern_height - 1 do
+        for j = 1, #patterns[i + 1] do
+          local sub_pattern = patterns[i + 1]:sub(j, j)
+          local cell = grid[row + i][col + j - 1]
+          -- not visible matches anything
+          if cell.char ~= sub_pattern and sub_pattern ~= defs.not_visible then
+            is_match = false
+            break
+          end
+        end
+        if not is_match then
+          break
+        end
+      end
+      if is_match then
+        -- message.notify("got match " .. "row " .. row .. " col " .. col)
+        local matched_cells = {}
+        for i = 0, pattern_height - 1 do
+          for j = 1, #patterns[i + 1] do
+            ---@type Entity
+            local cell = grid[row + i][col + j - 1]
+            table.insert(matched_cells, cell)
+          end
+        end
+        -- message.notify("got match " .. vim.inspect(matched_cells))
+        table.insert(matches, matched_cells)
+      end
+    end
+  end
+
+  return matches
+end
+
+---comment
+---@param bufnr integer
+---@param patterns string[]
+---@return Entity[] | nil
+M.find_closest_match = function(bufnr, patterns)
+  local player_row, player_col = buffer.get_under_cursor()
+  local cells = buffer.buffers[bufnr].cells
+  local matches = M.find_all_matches(cells, patterns)
+  if #matches == 0 then
+    return nil
+  end
+
+  local closest_match = nil
+  local min_distance = math.huge
+
+  for _, match in ipairs(matches) do
+    local first_cell = match[1]
+    local distance = math.abs(player_row - first_cell.row) + math.abs(player_col - first_cell.col)
+    if distance < min_distance then
+      closest_match = match
+      min_distance = distance
+    end
+  end
+
+  return closest_match
 end
 
 --- Initialize a solid map of walls
