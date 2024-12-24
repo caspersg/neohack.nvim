@@ -8,6 +8,7 @@ local message = require("neohack.message")
 local map = require("neohack.map")
 local state = require("neohack.state")
 local utils = require("neohack.utils")
+local chance = require("neohack.chance")
 
 ---comment
 ---@param char string
@@ -128,7 +129,12 @@ M.handle_yanked = function()
   if entities then
     for _, entity in ipairs(entities) do
       if entity.type ~= Def.DefType.floor then
-        table.insert(names, entity.name)
+        local search_success = chance.action_success(player.search_skill(), 0.3, 0.1, player.corpse_threshold)
+        if entity.visible or search_success then
+          table.insert(names, entity.name)
+        else
+          table.insert(names, "unknown")
+        end
       end
     end
   end

@@ -4,6 +4,8 @@
 local M = {
   ---@type number required to search a corpse
   corpse_threshold = 0.5,
+  ---@type number required to search the map
+  search_threshold = 0.5,
   ---@type number required to sneak
   sneak_threshold = 0.5,
   ---@type number required to dodge
