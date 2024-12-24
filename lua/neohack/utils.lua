@@ -80,4 +80,19 @@ M.string_to_int = function(str)
   end
 end
 
+---comment
+---@param strings string[]
+---@return table<string,integer>
+M.list_to_count_map = function(strings)
+  local count_map = {}
+  for _, str in ipairs(strings) do
+    if count_map[str] then
+      count_map[str] = count_map[str] + 1
+    else
+      count_map[str] = 1
+    end
+  end
+  return count_map
+end
+
 return M

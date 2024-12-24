@@ -249,24 +249,6 @@ M.get_entity_at_pos = function(row, col)
   return entity
 end
 
---- Get the character at a specific position in a specific buffer
----@param row integer 1 indexed
----@param col integer 1 indexed
----@return string? single char
-M.get_char_at = function(row, col)
-  local cursorRow, cursorCol = unpack(vim.api.nvim_win_get_cursor(0))
-  cursorCol = cursorCol + 1
-  if row == cursorRow and col == cursorCol then
-    return defs.player
-  else
-    local thing = M.get_entity_at_pos(row, col)
-    if not thing then
-      return nil
-    end
-    return thing.char
-  end
-end
-
 --- Get cursor position and the entity under the cursor in a specific buffer
 ---@return integer -- row 1 indexed
 ---@return integer -- col 1 indexed

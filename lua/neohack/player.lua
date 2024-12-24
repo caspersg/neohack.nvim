@@ -4,6 +4,8 @@
 local M = {
   ---@type number required to search a corpse
   corpse_threshold = 0.5,
+  ---@type number required to search the map
+  search_threshold = 0.5,
   ---@type number required to sneak
   sneak_threshold = 0.5,
   ---@type number required to dodge
@@ -62,6 +64,7 @@ M.player_hit_move = function()
     -- do nothing
   elseif entity.type == Def.DefType.friend then
     buffer.move_prev_cursor()
+    entity.health = entity.health + 0.5
     message.notify("Hugged " .. entity.name)
   elseif entity.type == Def.DefType.enemy then
     M.hit_enemy(row, col)

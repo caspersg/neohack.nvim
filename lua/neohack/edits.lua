@@ -1,11 +1,14 @@
 local M = {}
 
 local player = require("neohack.player")
+local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local message = require("neohack.message")
 local map = require("neohack.map")
 local state = require("neohack.state")
+local utils = require("neohack.utils")
+local chance = require("neohack.chance")
 
 ---comment
 ---@param char string
@@ -111,27 +114,42 @@ end
 ---comment
 M.handle_yanked = function()
   local yanked_chars = vim.fn.getreg('"')
-  -- message.notify("handle_yanked '" .. yanked_chars .. "'")
+  -- message.notify("looking for '" .. yanked_chars .. "'")
 
-  local seen = {}
-  for i = 1, #yanked_chars do
-    local char = yanked_chars:sub(i, i)
-    local item_def = defs.item_defs[char]
-    local enemy_def = defs.enemy_defs[char]
-    local terrain_def = defs.terrain_defs[char]
-    if item_def then
-      table.insert(seen, { type = "item", name = item_def.name, char = char })
-    elseif enemy_def then
-      table.insert(seen, { type = "enemy", name = enemy_def.name, char = char })
-    elseif terrain_def then
-      table.insert(seen, { type = "terrain", name = terrain_def.name, char = char })
+  ---@type string[]
+  local patterns = {}
+  for line in yanked_chars:gmatch("([^\n]*)\n?") do
+    if #line > 0 then
+      table.insert(patterns, line)
     end
   end
-  local msg = {}
-  for _, item in ipairs(seen) do
-    table.insert(msg, "a " .. item.name)
+  local entities = map.find_closest_match(state.current_bufnr, patterns)
+
+  local names = {}
+  if entities then
+    for _, entity in ipairs(entities) do
+      if entity.type ~= Def.DefType.floor then
+        local search_success = chance.action_success(player.search_skill(), 0.3, 0.1, player.corpse_threshold)
+        if entity.visible or search_success then
+          table.insert(names, entity.name)
+        else
+          table.insert(names, "unknown")
+        end
+      end
+    end
   end
-  message.notify("Seen " .. table.concat(msg, ","))
+
+  local counts = utils.list_to_count_map(names)
+  -- message.notify("found entities " .. vim.inspect(entities))
+  local found = {}
+  if entities then
+    for name, count in pairs(counts) do
+      table.insert(found, count .. " " .. name)
+    end
+    message.notify("Found " .. table.concat(found, ", "))
+  else
+    message.notify("Found nothing")
+  end
 
   -- this blocks the change from seeing
   -- vim.fn.setreg('"', "")

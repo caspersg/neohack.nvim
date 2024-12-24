@@ -38,8 +38,8 @@ end
 ---@param move Move
 M.make_move = function(mover, move)
   local new_row, new_col = mover.row + move.row, mover.col + move.col
-  local char = buffer.get_char_at(new_row, new_col)
-  if char == defs.floor.char and new_row > 0 and new_col > 0 then
+  local entity = buffer.get_entity_at_pos(new_row, new_col)
+  if entity and entity.char == defs.floor.char and new_row > 0 and new_col > 0 then
     -- message.notify("making move " .. vim.inspect(mover) .. " " .. vim.inspect(move))
     buffer.set_entity_at_cell(mover.row, mover.col, defs.new_floor(mover.row, mover.col))
     buffer.set_highlight(mover.row, mover.col, nil)
@@ -58,10 +58,11 @@ end
 
 ---comment
 ---@param mover Entity
----@param row integer
----@param col integer
-M.move_closer_to = function(mover, row, col, try_move)
-  local move_list = mover:moves_by_distance(row, col)
+---@param target_row integer
+---@param target_col integer
+---@param try_move function
+M.move_closer_to = function(mover, target_row, target_col, try_move)
+  local move_list = mover:moves_by_distance(target_row, target_col)
   local in_fear = false
   if mover.scared > math.random() then
     move_list = utils.reverse_array(move_list)
@@ -75,26 +76,35 @@ M.move_closer_to = function(mover, row, col, try_move)
   else
     -- message.notify("move " .. mover.name .. vim.inspect(move_list))
     for _, move in ipairs(move_list) do
-      if try_move(mover, move, in_fear, row, col) then
+      if try_move(mover, move, in_fear, target_row, target_col) then
         return
       end
     end
   end
 end
 
-M.enemy_try_move = function(mover, move, in_fear, row, col)
-  local char = buffer.get_char_at(mover.row + move.row, mover.col + move.col)
-  local entity = buffer.get_entity_at_pos(mover.row + move.row, mover.col + move.col)
+---comment
+---@param mover Entity
+---@param move Move
+---@param in_fear boolean
+---@param target_row integer
+---@param target_col integer
+---@return boolean move successful
+M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
+  local new_row = mover.row + move.row
+  local new_col = mover.col + move.col
+  local entity = buffer.get_entity_at_pos(new_row, new_col)
+  local player_row, player_col = buffer.get_under_cursor()
   -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.row + move.row .. " c:" .. mover.col + move.col)
-  if char then
+  if entity then
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
     -- invincible for a couple of moves
-    if char == defs.player then
+    if new_row == player_row and new_col == player_col then
       if state.move_counter < 2 then
         player.dodge(mover)
       else
         -- hit player
-        player.hit_by(mover, row, col)
+        player.hit_by(mover, target_row, target_col)
       end
       return true
     elseif entity and entity.type == Def.DefType.friend then
@@ -110,14 +120,24 @@ M.enemy_try_move = function(mover, move, in_fear, row, col)
   return false
 end
 
-M.friend_try_move = function(mover, move, in_fear, row, col)
-  local char = buffer.get_char_at(mover.row + move.row, mover.col + move.col)
-  local entity = buffer.get_entity_at_pos(mover.row + move.row, mover.col + move.col)
+---comment
+---@param mover Entity
+---@param move Move
+---@param in_fear boolean
+---@param target_row integer
+---@param target_col integer
+---@return boolean move successful
+M.friend_try_move = function(mover, move, in_fear, target_row, target_col)
+  local new_row = mover.row + move.row
+  local new_col = mover.col + move.col
+  local entity = buffer.get_entity_at_pos(new_row, new_col)
+  local player_row, player_col = buffer.get_under_cursor()
   -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.row + move.row .. " c:" .. mover.col + move.col)
-  if char then
+  if entity then
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
     -- invincible for a couple of moves
-    if char == defs.player then
+    if new_row == player_row and new_col == player_col then
+      state.player.health = state.player.health + 0.5
       message.notify(mover.name .. " Hugged you")
     elseif entity and entity.type == Def.DefType.enemy then
       M.entity_attack_entity(mover, entity)
