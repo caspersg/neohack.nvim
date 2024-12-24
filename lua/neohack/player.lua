@@ -60,6 +60,9 @@ M.player_hit_move = function()
     -- M.hit_item(row, col, defs.item_defs[curr])
   elseif entity.type == Def.DefType.floor then
     -- do nothing
+  elseif entity.type == Def.DefType.friend then
+    buffer.move_prev_cursor()
+    message.notify("Hugged " .. entity.name)
   elseif entity.type == Def.DefType.enemy then
     M.hit_enemy(row, col)
   elseif entity.type == Def.DefType.terrain then

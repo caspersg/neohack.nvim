@@ -118,8 +118,7 @@ M.friend_try_move = function(mover, move, in_fear, row, col)
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
     -- invincible for a couple of moves
     if char == defs.player then
-      -- TODO: do something
-      message.notify("Friend " .. mover.name .. " says hi")
+      message.notify(mover.name .. " Hugged you")
     elseif entity and entity.type == Def.DefType.enemy then
       M.entity_attack_entity(mover, entity)
     else
