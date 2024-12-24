@@ -1,4 +1,7 @@
 local Def = require("neohack.def")
+local tick_timer = require("neohack.tick_timer")
+local message = require("neohack.message")
+
 local M = {}
 
 ---@class Effect
@@ -18,6 +21,14 @@ M.effects = {
       if target.type == Def.DefType.enemy then
         target.type = Def.DefType.friend
         target.block_vision = false
+        tick_timer.add_event(4, function(tick)
+          if tick <= 0 then
+            target.type = Def.DefType.enemy
+            target.block_vision = false
+            message.notify("friendship wore off on " .. target.name)
+            return true
+          end
+        end)
       end
     end,
   },
@@ -27,11 +38,20 @@ M.effects = {
     cast = function(target, amount)
       -- TODO: bring items to life
       -- TODO: randomly enemy or friend
-      if amount > 0.5 then
-        target.type = Def.DefType.friend
-        target.block_vision = false
-      else
-        target.type = Def.DefType.enemy
+      if target.type == Def.DefType.item then
+        if amount > 0.5 then
+          target.type = Def.DefType.friend
+          target.block_vision = false
+        else
+          target.type = Def.DefType.enemy
+        end
+        tick_timer.add_event(10, function(tick)
+          if tick <= 0 then
+            target.type = Def.DefType.item
+            message.notify("sentience wore off on " .. target.name)
+            return true
+          end
+        end)
       end
     end,
   },

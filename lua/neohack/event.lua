@@ -100,7 +100,7 @@ M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
     -- invincible for a couple of moves
     if new_row == player_row and new_col == player_col then
-      if state.move_counter < 2 then
+      if state.turn_counter < 2 then
         player.dodge(mover)
       else
         -- hit player
