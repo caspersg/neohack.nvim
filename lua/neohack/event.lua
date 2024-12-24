@@ -217,7 +217,7 @@ M.kick = function(direction)
     if M.make_move(target, move) then
       message.notify("Kicked " .. target.name)
     else
-      message.notify("Kick failed on" .. target.name)
+      message.notify("Kick failed on " .. target.name)
     end
   else
     message.notify("Kicked the air")
