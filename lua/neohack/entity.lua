@@ -59,6 +59,7 @@ Entity.enemy_highlight = "ErrorMsg"
 Entity.create_highlight = function(instance)
   local colour = Entity.generate_colour(instance)
   local highlight_group = instance.name:gsub("[^%w]", "_")
+  -- print("highlight_group", "'" .. highlight_group .. "'")
   vim.api.nvim_command("highlight " .. highlight_group .. " guifg=" .. colour)
   return highlight_group
 end

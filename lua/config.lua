@@ -57,6 +57,7 @@ require("lazy").setup({
         },
       },
     },
+    { "nvim-lua/plenary.nvim" },
     {
       -- "caspersg/neohack.nvim",
       dir = "~/projects/neohack.nvim",
