@@ -494,6 +494,8 @@ end
 M.get_attributes = function()
   return "health:"
     .. state.player.health
+    .. " turns:"
+    .. state.turn_counter
     .. " view distance:"
     .. M.view_distance()
     .. " dodge:"
