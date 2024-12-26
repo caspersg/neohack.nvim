@@ -5,40 +5,47 @@ local Entity = require("neohack.entity")
 local message = require("neohack.message")
 
 local match = require("luassert.match")
-local eq = assert.are.same
+---@diagnostic disable-next-line: undefined-field
+local eq = assert.is.equal
 local not_nil = match.is_not_nil
 
 local function newE(name)
+  ---@diagnostic disable-next-line: missing-fields
   return Entity.new({ char = name, name = "entity " .. name }, 1, 1)
 end
 
-describe("get_entity_at_pos", function()
+local function set_buffer(cells)
   state.current_bufnr = 1
+  ---@diagnostic disable-next-line: missing-fields
+  buffer.buffers[1] = {
+    cells = cells,
+  }
+end
+
+describe("get_entity_at_pos", function()
   message.notify_func = print
 
   it("handles nil", function()
-    buffer.buffers[1] = {
+    set_buffer({
       cells = {
         { nil },
       },
-    }
+    })
 
     local result = buffer.get_entity_at_pos(1, 1)
     eq(nil, result)
   end)
 
   it("returns the cell", function()
-    state.current_bufnr = 1
-    buffer.buffers[1] = {
-      cells = {
-        { newE("a"), newE("b"), newE("c") },
-        { newE("d"), newE("e"), newE("f") },
-        { newE("g"), newE("h"), newE("i") },
-      },
-    }
+    set_buffer({
+      { newE("a"), newE("b"), newE("c") },
+      { newE("d"), newE("e"), newE("f") },
+      { newE("g"), newE("h"), newE("i") },
+    })
 
     local result = buffer.get_entity_at_pos(2, 2)
     not_nil(result)
+    ---@diagnostic disable-next-line: need-check-nil
     eq("entity e", result.name)
   end)
 end)
