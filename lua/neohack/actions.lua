@@ -76,6 +76,18 @@ M.eat = function()
 end
 
 ---comment
+M.drop = function()
+  message.notify("You have:\n" .. player.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt("Drop what?")
+    if index then
+      player.drop(utils.strings_to_ints(index))
+      M.tick()
+    end
+  end, 50)
+end
+
+---comment
 M.say = function()
   vim.defer_fn(function()
     local words = M.prompt("Say what?")
@@ -114,7 +126,7 @@ M.help = function()
       .. M.leader_key
       .. "' "
       .. "Actions: "
-      .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, <space> to wait, ? for help"
+      .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, d to drop, <space> to wait, ? for help"
   )
 end
 
@@ -136,6 +148,7 @@ M.setup = function(bufnr, tick)
   map("f", M.fuse, "fuse")
   map("l", M.look, "look")
   map("e", M.eat, "eat")
+  map("d", M.drop, "drop")
   map("s", M.say, "say")
   map(" ", M.wait, "wait")
   map("?", M.help, "help")

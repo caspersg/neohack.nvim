@@ -392,6 +392,18 @@ M.eat = function(indexes)
   end
 end
 
+M.drop = function(indexes)
+  local items = M.retrieve_item_indexes(indexes)
+  if not items then
+    return
+  end
+  local row, col = buffer.get_under_cursor()
+  for _, item in ipairs(items) do
+    -- TODO: allow drop without overwrite
+    buffer.set_entity_at_cell(row, col, item)
+  end
+end
+
 ---comment
 ---@param mover Entity
 M.dodge = function(mover)
