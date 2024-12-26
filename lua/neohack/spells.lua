@@ -1,6 +1,8 @@
 local Def = require("neohack.def")
 local tick_timer = require("neohack.tick_timer")
 local message = require("neohack.message")
+local moves = require("neohack.moves")
+local utils = require("neohack.utils")
 
 local M = {}
 
@@ -99,14 +101,31 @@ M.effects = {
   still = {
     name = "still",
     cast = function(target, amount)
-      -- TODO: temp remove all moves
+      local old_moves = target.moves
+      target.moves = moves.still
+      tick_timer.add_event(10, function(tick)
+        if tick <= 0 then
+          target.moves = old_moves
+          message.notify("still wore off on " .. target.name)
+          return true
+        end
+      end)
     end,
   },
 
   confuse = {
     name = "confuse",
     cast = function(target, amount)
-      -- TODO: how to mess with moves?
+      local old_moves = target.moves
+      local random_move_key = utils.random_key(moves)
+      target.moves = moves[random_move_key]
+      tick_timer.add_event(10, function(tick)
+        if tick <= 0 then
+          target.moves = old_moves
+          message.notify("confuse wore off on " .. target.name)
+          return true
+        end
+      end)
     end,
   },
 

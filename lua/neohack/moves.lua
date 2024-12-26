@@ -2,7 +2,9 @@ local Move = require("neohack.move")
 local M = {}
 
 ---No moves
-M.still = {}
+M.still = {
+  Move.new({ dir = "stay", row = 0, col = 0 }),
+}
 
 ---comment
 ---@return Move[]
