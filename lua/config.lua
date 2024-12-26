@@ -57,12 +57,13 @@ require("lazy").setup({
         },
       },
     },
-    { "nvim-lua/plenary.nvim" },
     {
       -- "caspersg/neohack.nvim",
       dir = "~/projects/neohack.nvim",
       dependencies = {
         -- "sphamba/smear-cursor.nvim",
+
+        "nvim-lua/plenary.nvim",
       },
       config = function()
         require("neohack").setup({})
