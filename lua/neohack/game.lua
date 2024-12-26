@@ -43,6 +43,7 @@ M.create_new_buffer = function(lines)
   local bufnr, level = buffer.create_new_buffer(lines, {
     handle_moved = M.handle_moved,
     handle_insert = M.handle_insert,
+    handle_insert_leave = M.handle_insert_leave,
     handle_changed = M.handle_changed,
     handle_yanked = M.handle_yanked,
   })
@@ -104,6 +105,11 @@ M.handle_insert = function()
   end
   local char = vim.api.nvim_get_vvar("char")
   edits.handle_insert(char)
+end
+
+---comment
+M.handle_insert_leave = function()
+  edits.handle_insert_leave()
 end
 
 ---comment

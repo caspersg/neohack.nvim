@@ -8,6 +8,7 @@
 --- @field buf_settings table
 --- @field handle_moved function
 --- @field handle_insert function
+--- @field handle_insert_leave function
 --- @field handle_changed function
 --- @field handle_yanked function
 
@@ -37,6 +38,7 @@ local function init_buffer(bufnr, handlers)
     buf_settings = nil,
     handle_moved = handlers.handle_moved,
     handle_insert = handlers.handle_insert,
+    handle_insert_leave = handlers.handle_insert_leave,
     handle_changed = handlers.handle_changed,
     handle_yanked = handlers.handle_yanked,
   }
@@ -83,6 +85,7 @@ M.end_game = function()
     print("end game " .. bufnr)
     -- M.handle_moved = nil
     -- M.handle_insert = nil
+    -- M.handle_insert_leave = nil
     -- M.handle_changed = nil
     -- M.handle_yanked = nil
     M.remove_handlers(bufnr)
@@ -94,9 +97,16 @@ end
 ---@param bufnr integer
 M.add_handlers = function(bufnr)
   local buf_data = M.buffers[bufnr]
-  if buf_data.handle_moved and buf_data.handle_insert and buf_data.handle_changed and buf_data.handle_yanked then
+  if
+    buf_data.handle_moved
+    and buf_data.handle_insert
+    and buf_data.handle_insert_leave
+    and buf_data.handle_changed
+    and buf_data.handle_yanked
+  then
     M.add_moved_handlers(bufnr)
     M.add_insert_handlers(bufnr)
+    M.add_insert_leave_handlers(bufnr)
     M.add_change_handlers(bufnr)
     M.add_yank_handlers(bufnr)
   else
@@ -135,6 +145,22 @@ M.add_insert_handlers = function(bufnr)
       vim.schedule(function()
         M.write_buf(bufnr)
       end)
+    end,
+  })
+end
+
+--- Add insert leave handlers for a specific buffer
+---@param bufnr integer
+M.add_insert_leave_handlers = function(bufnr)
+  vim.api.nvim_create_autocmd("InsertLeave", {
+    group = group,
+    buffer = bufnr,
+    callback = function()
+      message.notify("InsertLeave")
+      M.buffers[bufnr].handle_insert_leave()
+      -- vim.schedule(function()
+      --   M.write_buf(bufnr)
+      -- end)
     end,
   })
 end
