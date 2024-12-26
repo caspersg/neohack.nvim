@@ -81,6 +81,7 @@ M.player_hit_move = function()
 end
 
 M.store_previous_position = function()
+  -- message.notify("store prev position")
   local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
   state.prev_cursor = { row = prevRow, col = prevCol + 1 }
 end

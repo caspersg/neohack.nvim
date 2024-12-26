@@ -9,33 +9,51 @@ local map = require("neohack.map")
 local state = require("neohack.state")
 local utils = require("neohack.utils")
 local chance = require("neohack.chance")
+local event = require("neohack.event")
 
 ---comment
 ---@param char string
 M.handle_insert = function(char)
-  -- using inventory happens outside the tick
   -- message.notify("handle_insert '" .. char .. "'")
+  -- just store the text as it's inserted
+  state.inserted = state.inserted .. char
 
-  local row, col = buffer.get_under_cursor()
-  if char ~= defs.floor.char then
-    local entity = player.retrieve_item_char(char)
-    if not entity then
-      -- undo the insert
-      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<BS>", true, false, true), "n", true)
-      -- not in inventory so overwrite it
-      -- so force undo the entire change
-      -- vim.api.nvim_input("<Esc>u") ends up eating the item
-      -- vim.cmd("undo") -- activates cmp
-      -- vim.cmd("normal! u")
-      -- -- local backspace_key = vim.api.nvim_replace_termcodes("<BS>", true, false, true)
-      -- -- vim.api.nvim_feedkeys(backspace_key, "i", true)
-      -- vim.cmd("normal! a") -- stay in insert
-    else
-      buffer.insert_entity_at_cell(row, col, entity)
+  -- local row, col = buffer.get_under_cursor()
+  -- if char ~= defs.floor.char then
+  --   local entity = player.retrieve_item_char(char)
+  --   if not entity then
+  --     -- undo the insert
+  --     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<BS>", true, false, true), "n", true)
+  --     -- not in inventory so overwrite it
+  --     -- so force undo the entire change
+  --     -- vim.api.nvim_input("<Esc>u") ends up eating the item
+  --     -- vim.cmd("undo") -- activates cmp
+  --     -- vim.cmd("normal! u")
+  --     -- -- local backspace_key = vim.api.nvim_replace_termcodes("<BS>", true, false, true)
+  --     -- -- vim.api.nvim_feedkeys(backspace_key, "i", true)
+  --     -- vim.cmd("normal! a") -- stay in insert
+  --   else
+  --     buffer.insert_entity_at_cell(row, col, entity)
+  --   end
+  -- else
+  --   -- you can always drop some floor??
+  --   buffer.insert_entity_at_cell(row, col, defs.new_floor(row, col))
+  -- end
+end
+
+M.handle_inserted = function()
+  local inserted_chars = state.inserted
+  state.inserted = ""
+  if #inserted_chars > 0 then
+    -- reset cursor position before performing any action
+    buffer.move_prev_cursor()
+
+    vim.fn.setreg('"', "")
+    if inserted_chars:sub(1, 1) == "k" then
+      local dir = inserted_chars:sub(2, 2)
+      -- message.notify("kicked " .. dir)
+      event.kick(dir)
     end
-  else
-    -- you can always drop some floor??
-    buffer.insert_entity_at_cell(row, col, defs.new_floor(row, col))
   end
 end
 

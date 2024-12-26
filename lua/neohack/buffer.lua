@@ -132,9 +132,9 @@ M.add_insert_handlers = function(bufnr)
     buffer = bufnr,
     callback = function()
       M.buffers[bufnr].handle_insert()
-      vim.schedule(function()
-        M.write_buf(bufnr)
-      end)
+      -- vim.schedule(function()
+      --   M.write_buf(bufnr)
+      -- end)
     end,
   })
 end

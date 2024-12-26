@@ -55,6 +55,9 @@ local M = {
   ---@type Entity[]
   deleted = nil,
 
+  ---@type string
+  inserted = "",
+
   --- previous player corpse
   corpse = {
     ---@type integer

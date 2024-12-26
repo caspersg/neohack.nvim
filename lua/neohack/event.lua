@@ -218,6 +218,9 @@ end
 ---@param direction string hjkl
 M.kick = function(direction)
   local move = Move.directions[direction]
+  if move == nil then
+    return
+  end
   local player_row, player_col = buffer.get_under_cursor()
   local kick_row, kick_col = player_row + move.row, player_col + move.col
   local target = buffer.get_entity_at_pos(kick_row, kick_col)
