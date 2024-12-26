@@ -374,6 +374,7 @@ M.eat = function(indexes)
     if item then
       local p = state.player
       p.health = p.health + (item.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
+      -- TODO: make these changes revert after a timer
       p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(eat_skill, 1, item.vision)
       p.attributes.dodge_skill = p.attributes.dodge_skill + chance.action_eat(eat_skill, 0.1, item.randomness)
       p.attributes.weapon_skill = p.attributes.weapon_skill + chance.action_eat(eat_skill, 0.05, item.hit_rate)

@@ -183,9 +183,8 @@ end
 ---@return Spell
 M.generate_spell = function()
   local inscription = M.random_word_starting_with(M.item_list, M.random_letter())
-  local keys = utils.keys(spells.effects)
-  local index = math.random(1, #keys)
-  local effect = spells.effects[keys[index]]
+  local random_key = utils.random_key(spells.effects)
+  local effect = spells.effects[random_key]
   -- print("generate spell", inscription, vim.inspect(effect))
   return {
     inscription = inscription,

@@ -5,6 +5,7 @@ local moves = require("neohack.moves")
 local Entity = require("neohack.entity")
 local Def = require("neohack.def")
 local generated_defs = require("neohack.generated_defs")
+local utils = require("neohack.utils")
 
 local M = {}
 
@@ -366,11 +367,7 @@ M.cursor_dodge_highlight = { bg = "#8f5d11" }
 ---@param defs Def
 ---@return Entity
 M.new_random_of_type = function(defs, row, col)
-  local keys = {}
-  for key in pairs(defs) do
-    table.insert(keys, key)
-  end
-  local random_key = keys[math.random(1, #keys)]
+  local random_key = utils.random_key(defs)
   if random_key == M.player_corpse then
     -- don't randomly pick a player corpse
     return M.new_floor(row, col)

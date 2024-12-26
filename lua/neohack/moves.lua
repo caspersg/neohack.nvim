@@ -1,31 +1,26 @@
 local Move = require("neohack.move")
 local M = {}
 
----@type table<string, Move>
-M.directions = {
-  k = Move.new({ dir = "up", row = -1, col = 0 }),
-  j = Move.new({ dir = "down", row = 1, col = 0 }),
-  h = Move.new({ dir = "left", row = 0, col = -1 }),
-  l = Move.new({ dir = "right", row = 0, col = 1 }),
-}
+---No moves
+M.still = {}
 
 ---comment
 ---@return Move[]
 M.four = {
-  M.directions.k,
-  M.directions.j,
-  M.directions.h,
-  M.directions.l,
+  Move.directions.k,
+  Move.directions.j,
+  Move.directions.h,
+  Move.directions.l,
   Move.new({ dir = "stay", row = 0, col = 0 }),
 }
 
 ---comment
 ---@return Move[]
 M.eight = {
-  M.directions.k,
-  M.directions.j,
-  M.directions.h,
-  M.directions.l,
+  Move.directions.k,
+  Move.directions.j,
+  Move.directions.h,
+  Move.directions.l,
   Move.new({ dir = "upleft", row = -1, col = -1 }),
   Move.new({ dir = "upright", row = -1, col = 1 }),
   Move.new({ dir = "downleft", row = 1, col = -1 }),
@@ -55,27 +50,27 @@ M.diag = {
 ---comment
 ---@return Move[]
 M.sideways = {
-  M.directions.h,
-  M.directions.l,
+  Move.directions.h,
+  Move.directions.l,
 }
 
 ---comment
 ---@return Move[]
 M.vert = {
-  M.directions.k,
-  M.directions.j,
+  Move.directions.k,
+  Move.directions.j,
 }
 
 ---comment
 ---@return Move[]
 M.left = {
-  M.directions.h,
+  Move.directions.h,
 }
 
 ---comment
 ---@return Move[]
 M.right = {
-  M.directions.l,
+  Move.directions.l,
 }
 
 return M

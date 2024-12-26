@@ -27,4 +27,12 @@ function Move.manhattan_distance(mover_row, mover_col, target_row, target_col)
   return math.abs(mover_row - target_row) + math.abs(mover_col - target_col)
 end
 
+---The player directions
+---@type table<string, Move>
+Move.directions = {
+  k = Move.new({ dir = "up", row = -1, col = 0 }),
+  j = Move.new({ dir = "down", row = 1, col = 0 }),
+  h = Move.new({ dir = "left", row = 0, col = -1 }),
+  l = Move.new({ dir = "right", row = 0, col = 1 }),
+}
 return Move
