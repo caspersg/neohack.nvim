@@ -14,6 +14,7 @@ local moves = require("neohack.moves")
 local Entity = require("neohack.entity")
 local utils = require("neohack.utils")
 local chance = require("neohack.chance")
+local Move = require("neohack.move")
 
 ---comment
 ---@return boolean
@@ -100,7 +101,7 @@ M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
     -- invincible for a couple of moves
     if new_row == player_row and new_col == player_col then
-      if state.move_counter < 2 then
+      if state.turn_counter < 2 then
         player.dodge(mover)
       else
         -- hit player
@@ -216,7 +217,7 @@ end
 ---comment
 ---@param direction string hjkl
 M.kick = function(direction)
-  local move = moves.directions[direction]
+  local move = Move.directions[direction]
   local player_row, player_col = buffer.get_under_cursor()
   local kick_row, kick_col = player_row + move.row, player_col + move.col
   local target = buffer.get_entity_at_pos(kick_row, kick_col)

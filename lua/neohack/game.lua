@@ -1,3 +1,4 @@
+local tick_timer = require("neohack.tick_timer")
 --- the overall game
 ---
 
@@ -93,7 +94,6 @@ M.handle_moved = function()
   if player.is_dead() then
     M.end_game()
   end
-  state.move_counter = state.move_counter + 1
   M.tick()
 end
 
@@ -140,6 +140,10 @@ end
 M.tick = function()
   -- vim.api.nvim_buf_add_highlight(M.bufnr, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
   buffer.tick(function()
+    state.turn_counter = state.turn_counter + 1
+
+    tick_timer.on_tick()
+
     -- detect deleted on every turn
     state.deleted = map.find_deleted(state.current_bufnr)
 

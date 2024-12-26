@@ -95,4 +95,13 @@ M.list_to_count_map = function(strings)
   return count_map
 end
 
+---comment
+---@param table table<any,any>
+---@return any
+M.random_key = function(table)
+  local keys = M.keys(table)
+  local random_key = keys[math.random(1, #keys)]
+  return random_key
+end
+
 return M

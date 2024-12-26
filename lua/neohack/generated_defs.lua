@@ -4,10 +4,13 @@ local M = {
 }
 
 local Def = require("neohack.def")
+local Entity = require("neohack.entity")
 local moves = require("neohack.moves")
 local state = require("neohack.state")
 local spells = require("neohack.spells")
 local utils = require("neohack.utils")
+local message = require("neohack.message")
+local tick_timer = require("neohack.tick_timer")
 
 M.init = function()
   M.enemy_list = M.read_dictionary("data/enemies.txt")
@@ -179,13 +182,87 @@ M.generate_enemy = function()
   return new_def
 end
 
+local function generate_spell()
+  return function(entity)
+    -- Get all the fields of the entity
+    local fields = {}
+    for k in pairs(entity) do
+      table.insert(fields, k)
+    end
+
+    -- Randomly select one field
+    local random_field = fields[math.random(#fields)]
+
+    -- Make a change to the selected field
+    local change_value = math.random(1, 10) -- Example change value
+    entity[random_field] = (entity[random_field] or 0) + change_value
+
+    print("Field '" .. random_field .. "' changed by " .. change_value .. ". New value: " .. entity[random_field])
+  end
+end
+
+---comment
+---@return table
+M.numeric_attributes = function()
+  local entity = Entity.new(M.generate_enemy(), 0, 0)
+  local numeric_attributes = {}
+  for key, value in pairs(entity) do
+    -- includes both float and integer
+    if type(value) == "number" then
+      numeric_attributes[key] = value
+    end
+  end
+  return numeric_attributes
+end
+
+---comment
+---@return Spell
+M.generate_effect = function()
+  -- use an example enemy definition
+  local attribute = utils.random_key(M.numeric_attributes())
+  local plus = math.random(0, 1)
+  local name = ""
+  if plus == 0 then
+    name = attribute .. "_plus"
+  else
+    name = attribute .. "_minus"
+  end
+  local time = math.random(5, 20)
+
+  local spell = {
+    name = name,
+    cast = function(target, amount)
+      local old = target[attribute]
+      local change_value = 1 * amount
+      if plus == 0 then
+        target[attribute] = target[attribute] + change_value
+      else
+        target[attribute] = target[attribute] - change_value
+      end
+      tick_timer.add_event(time, function(tick)
+        if tick <= 0 then
+          target[attribute] = old
+          message.notify(name .. " wore off on " .. target.name)
+          return true
+        end
+      end)
+    end,
+  }
+
+  return spell
+end
+
 ---comment
 ---@return Spell
 M.generate_spell = function()
   local inscription = M.random_word_starting_with(M.item_list, M.random_letter())
-  local keys = utils.keys(spells.effects)
-  local index = math.random(1, #keys)
-  local effect = spells.effects[keys[index]]
+  local random_key = utils.random_key(spells.effects)
+  local effect = nil
+  if math.random(0, 1) == 0 then
+    effect = spells.effects[random_key]
+  else
+    effect = M.generate_effect()
+  end
   -- print("generate spell", inscription, vim.inspect(effect))
   return {
     inscription = inscription,

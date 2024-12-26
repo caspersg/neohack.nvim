@@ -42,9 +42,10 @@ local M = {
   },
   --- the previous cursor position
   prev_cursor = { row = 1, col = 1 },
-  --- moves counter
+
+  --- number of total turns / player moves
   ---@type integer
-  move_counter = 0,
+  turn_counter = 0,
 
   ---@type integer
   current_bufnr = nil,
@@ -93,7 +94,7 @@ M.init_state = function()
     bodies = {},
   }
   M.prev_cursor = { row = 1, col = 1 }
-  M.move_counter = 0
+  M.turn_counter = 0
   M.current_level = 1
   -- keep corpse as that's from the previous game
 end
