@@ -87,7 +87,29 @@ M.effects = {
   blunting = {
     name = "blunting",
     cast = function(target, amount)
+      local old = target.damage
       target.damage = target.damage - (1 * amount)
+      tick_timer.add_event(10, function(tick)
+        if tick <= 0 then
+          target.damage = old
+          message.notify("sharpen wore off on " .. target.name)
+          return true
+        end
+      end)
+    end,
+  },
+  sharpen = {
+    name = "sharpen",
+    cast = function(target, amount)
+      local old = target.damage
+      target.damage = target.damage + (1 * amount)
+      tick_timer.add_event(10, function(tick)
+        if tick <= 0 then
+          target.damage = old
+          message.notify("sharpen wore off on " .. target.name)
+          return true
+        end
+      end)
     end,
   },
 
@@ -159,9 +181,6 @@ M.effects = {
       target.seen = true
     end,
   },
-
-  -- TODO: buffs to make items better
-  -- have some limit on buffs
 }
 
 return M
