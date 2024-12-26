@@ -248,13 +248,14 @@ M.kick = function(direction)
 end
 
 M.say = function(words)
-  message.notify("You said: " .. words)
+  local word_str = table.concat(words, " ")
+  message.notify("You said: " .. word_str)
 
   local spell_names = ""
   ---@type Entity[]
   local casting = {}
   for _, spell_item in pairs(player.get_spell_items()) do
-    if string.find(words, spell_item.inscription.inscription) ~= nil then
+    if string.find(word_str, spell_item.inscription.inscription) ~= nil then
       table.insert(casting, spell_item)
       spell_names = spell_names .. spell_item.inscription.inscription .. " "
     end
@@ -268,13 +269,13 @@ M.say = function(words)
 
   for _, enemy in ipairs(enemies) do
     local cast = (#casting > 0 and " cast " .. spell_names) or ""
-    if string.find(words, string.upper(enemy.name)) ~= nil then
+    if string.find(word_str, string.upper(enemy.name)) ~= nil then
       message.notify("The " .. enemy.name .. " HEARD you" .. cast)
       for _, spell in ipairs(casting) do
         spell.inscription.effect.cast(enemy, 1)
         message.notify("Cast " .. string.upper(spell.inscription.effect.name) .. " on " .. enemy.name)
       end
-    elseif string.find(words, enemy.name) ~= nil then
+    elseif string.find(word_str, enemy.name) ~= nil then
       message.notify("The " .. enemy.name .. " heard you" .. cast)
       for _, spell in ipairs(casting) do
         spell.inscription.effect.cast(enemy, 0.6)
@@ -284,12 +285,12 @@ M.say = function(words)
   end
 
   for _, item in ipairs(items) do
-    if string.find(words, string.upper(item.name)) ~= nil then
+    if string.find(word_str, string.upper(item.name)) ~= nil then
       for _, spell in ipairs(casting) do
         spell.inscription.effect.cast(item, 1)
         message.notify("Cast " .. string.upper(spell.inscription.effect.name) .. " on " .. item.name)
       end
-    elseif string.find(words, item.name) ~= nil then
+    elseif string.find(word_str, item.name) ~= nil then
       for _, spell in ipairs(casting) do
         spell.inscription.effect.cast(item, 0.6)
         message.notify("Cast " .. spell.inscription.effect.name .. " on " .. item.name)

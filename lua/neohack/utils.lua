@@ -54,11 +54,11 @@ M.split_words = function(str)
 end
 
 ---comment
----@param str string
+---@param strings string[]
 ---@return string[]
-M.strings_to_ints = function(str)
+M.strings_to_ints = function(strings)
   local result = {}
-  for word in string.gmatch(str, "%S+") do
+  for _, word in ipairs(strings) do
     local i = M.string_to_int(word)
     if i then
       table.insert(result, i)

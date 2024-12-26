@@ -10,6 +10,7 @@ local state = require("neohack.state")
 local utils = require("neohack.utils")
 local chance = require("neohack.chance")
 local event = require("neohack.event")
+local actions = require("neohack.actions")
 
 ---comment
 ---@param char string
@@ -48,12 +49,7 @@ M.handle_inserted = function()
     -- reset cursor position before performing any action
     buffer.move_prev_cursor()
 
-    vim.fn.setreg('"', "")
-    if inserted_chars:sub(1, 1) == "k" then
-      local dir = inserted_chars:sub(2, 2)
-      -- message.notify("kicked " .. dir)
-      event.kick(dir)
-    end
+    actions.parse_action(inserted_chars)
   end
 end
 
