@@ -50,7 +50,6 @@ Actions
 - [x] delete to pickup
     - [x] insert floor on delete
 - [x] enemies drop loot
-- [ ] use registers for inventory
 - [ ] visuals
     - [ ] nerd font chars
     - [ ] animate cursor
@@ -111,6 +110,9 @@ Actions
         - [x] an entity stat for sneakability
     - [x] yank - search, works in combination with sneaking
     - [ ] jumplist - ???
+    - [ ] use registers for inventory
+    - [ ] insert to run actions
+    - [ ] macros
 - [x] varied entities
     - [x] item and enemy generation from dictionary
     - [x] item and enemy variations with different colours
