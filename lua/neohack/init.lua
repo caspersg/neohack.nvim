@@ -42,6 +42,12 @@ M.setup = function(opts)
   )
 
   vim.api.nvim_create_user_command("EndGame", M.end_game, { nargs = 0, desc = "End the current NeoHack game" })
+
+  vim.o.statusline = "%!v:lua.require'neohack'.status_line()"
+end
+
+M.status_line = function()
+  return game.status_line()
 end
 
 return M

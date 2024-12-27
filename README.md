@@ -111,7 +111,7 @@ Actions
     - [x] yank - search, works in combination with sneaking
     - [ ] jumplist - ???
     - [ ] use registers for inventory
-    - [ ] insert to run actions
+    - [x] insert to run actions
     - [ ] macros
 - [x] varied entities
     - [x] item and enemy generation from dictionary

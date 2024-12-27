@@ -193,7 +193,7 @@ M.hit_terrain = function(row, col, terrain)
     if level then
       message.notify("Went up to " .. level)
     else
-      message.notify("Up is blocked. On " .. state.current_level)
+      message.notify("Up is blocked. On " .. state.current_floor)
     end
   elseif terrain.damage then
     M.hit_by(terrain, state.prev_cursor.row, state.prev_cursor.col)
@@ -362,8 +362,8 @@ end
 ---comment
 ---@param keys string[]
 M.look = function(keys)
-  for i, index in ipairs(keys) do
-    if index == 0 or index == "self" then
+  for i, key in ipairs(keys) do
+    if key == 0 or key == "self" then
       message.notify("Looked at self " .. M.get_attributes())
       table.remove(keys, i)
     end

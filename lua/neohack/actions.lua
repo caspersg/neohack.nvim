@@ -12,7 +12,7 @@ local utils = require("neohack.utils")
 M.actions = {
   ---comment
   inventory = function()
-    message.notify("Level " .. state.current_level .. " " .. player.show_inventory())
+    message.notify("Level " .. state.current_floor .. " " .. player.show_inventory())
   end,
 
   ---comment

@@ -54,7 +54,7 @@ end
 
 M.setup_buffer = function(bufnr, level)
   state.current_bufnr = bufnr
-  state.current_level = level
+  state.current_floor = level
   local _, _, first_floor = map.scan_buf(bufnr)
   buffer.setup_buffer(bufnr, first_floor)
   actions.setup(bufnr, M.tick)
@@ -63,28 +63,28 @@ M.setup_buffer = function(bufnr, level)
 end
 
 M.handle_down = function()
-  local new_level = state.current_level + 1
+  local new_level = state.current_floor + 1
   local bufnr = buffer.levels[new_level]
   if not bufnr then
     M.create_new_buffer({ " " })
   else
-    state.current_level = new_level
+    state.current_floor = new_level
     state.current_bufnr = bufnr
     buffer.setup_buffer(bufnr, nil)
   end
-  return state.current_level
+  return state.current_floor
 end
 
 M.handle_up = function()
-  local new_level = state.current_level - 1
+  local new_level = state.current_floor - 1
   local bufnr = buffer.levels[new_level]
   if not bufnr then
     return nil
   else
-    state.current_level = new_level
+    state.current_floor = new_level
     state.current_bufnr = bufnr
     vim.api.nvim_set_current_buf(bufnr)
-    return state.current_level
+    return state.current_floor
   end
 end
 
@@ -163,6 +163,28 @@ M.tick = function()
     -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
     map.show_visible_line_of_sight(state.current_bufnr, player.view_distance())
   end)
+end
+
+M.status_line = function()
+  local line, col = unpack(vim.api.nvim_win_get_cursor(0))
+
+  local mode = vim.fn.mode()
+  local game_mode = {
+    n = "walking",
+    i = "action",
+    v = "sneaking",
+    V = "sneaking",
+    ["\22"] = "sneaking", -- CTRL-V
+  }
+  return string.format(
+    " %s | floor %s | turn %s | health %s | Line: %d, Col: %d ",
+    game_mode[mode] or mode,
+    state.current_floor,
+    state.turn_counter,
+    state.player.health,
+    line,
+    col
+  )
 end
 
 return M

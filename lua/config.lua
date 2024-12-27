@@ -4,6 +4,8 @@ vim.opt.splitright = true
 vim.opt.splitbelow = true
 vim.o.cmdheight = 0
 
+vim.o.statusline = "%m %y %r %=%{mode()} %f"
+
 -- Highlight when yanking (copying) text
 vim.api.nvim_create_autocmd("TextYankPost", {
   desc = "Highlight when yanking (copying) text",
