@@ -1,11 +1,11 @@
 aardvark
 abnormality
 abuse
-abyss walker
-abyssal fiend
-abyssal guardian
-abyssal stalker
-abyssal wraith
+abyss_walker
+abyssal_fiend
+abyssal_guardian
+abyssal_stalker
+abyssal_wraith
 activist
 actor
 actress
@@ -39,9 +39,9 @@ attack
 attacker
 avalanche
 axolotl
-baba yaga
+baba_yaga
 baboon
-baby baboon 
+baby_baboon_
 badger
 bandit
 banshee
@@ -55,36 +55,36 @@ bedbug
 bee
 beetle
 beggar
-beluga whale
-beluga whale
-bengal tiger cub
-bengal tiger cub
+beluga_whale
+beluga_whale
+bengal_tiger_cub
+bengal_tiger_cub
 bigfoot
-bird-watcher
+bird_watcher
 blackbird
-blackened knight
+blackened_knight
 blackfish
-blackwood hunter
-blight lord
-blighted apparition
-bloodbound slayer
-bloodmoon beast
-bloodmoon witch
-bloodmoon wraith
+blackwood_hunter
+blight_lord
+blighted_apparition
+bloodbound_slayer
+bloodmoon_beast
+bloodmoon_witch
+bloodmoon_wraith
 bloodstalker
 bloodsucker
-bloodsworn avenger
-bloodthirst hound
-bloodthirst mage
-bloodthirsty marauder
-blue jay
+bloodsworn_avenger
+bloodthirst_hound
+bloodthirst_mage
+bloodthirsty_marauder
+blue_jay
 boar
 bobcat
-bone dragon
-bone golem
-boneblade assassin
+bone_dragon
+bone_golem
+boneblade_assassin
 bonecaller
-bonecrush brute
+bonecrush_brute
 bonewalker
 bonewitch
 boogeyman
@@ -95,7 +95,7 @@ budgerigar
 buffalo
 bugbear
 bull
-bull-fighter
+bull_fighter
 bulldozer
 bunny
 bunny
@@ -117,14 +117,14 @@ centipede
 chameleon
 chameleon
 cheetah
-cheetah cub
-cheetah cub
+cheetah_cub
+cheetah_cub
 chick
 chick
 chimera
 chimpanzee
-chimpanzee baby
-chimpanzee baby
+chimpanzee_baby
+chimpanzee_baby
 chinchilla
 chinchilla
 chipmunk
@@ -140,50 +140,50 @@ cockroach
 condor
 corgi
 corgi
-corrupted knight
-corrupted sprite
+corrupted_knight
+corrupted_sprite
 cougar
 coyote
 coyote
 crab
 crab
 creeper
-creeping dread
-creeping horror
+creeping_dread
+creeping_horror
 cricket
 criminal
-crimson specter
-crimson wraith
+crimson_specter
+crimson_wraith
 crocodile
 crocodile
 crow
 crow
 crusader
-crypt warden
-curse bearer
-curse weaver
+crypt_warden
+curse_bearer
+curse_weaver
 cursebearer
-cursed beastmaster
-cursed knight
-cursed marauder
-cursed sentinel
-cursed shade
+cursed_beastmaster
+cursed_knight
+cursed_marauder
+cursed_sentinel
+cursed_shade
 cyclops
 cyclops
-dark elf
-dark enchantress
-dark mage
-dark sovereign
-darkling beast
-darkshadow beast
-darkveil assassin
-darkwing harbinger
-darkwing hunter
-death bringer
-death knight
-deathbound berserker
-deathbound lurker
-deathshroud wight
+dark_elf
+dark_enchantress
+dark_mage
+dark_sovereign
+darkling_beast
+darkshadow_beast
+darkveil_assassin
+darkwing_harbinger
+darkwing_hunter
+death_bringer
+death_knight
+deathbound_berserker
+deathbound_lurker
+deathshroud_wight
 deer
 demon
 demon
@@ -213,7 +213,7 @@ duck
 duckling
 duckling
 dullahan
-dung beetle
+dung_beetle
 dungeon
 dusk
 dust
@@ -224,48 +224,48 @@ eagle
 eagle
 earthquake
 earwig
-ebon wight
-ebonshade lurker
-eldritch abomination
-eldritch enchanter
-eldritch fiend
-eldritch horror
-eldritch warden
-eldritch warlock
-elephant calf
-elephant calf
+ebon_wight
+ebonshade_lurker
+eldritch_abomination
+eldritch_enchanter
+eldritch_fiend
+eldritch_horror
+eldritch_warden
+eldritch_warlock
+elephant_calf
+elephant_calf
 elf
 enemy
 evil
-eyeless watcher
+eyeless_watcher
 fairy
 fairy
 fang
 fawn
 fawn
 felony
-fennec fox
-fennec fox
+fennec_fox
+fennec_fox
 ferret
 ferret
 ferret
-fiendish enchanter
+fiendish_enchanter
 firefly
 firefly
 firefly
 flamingo
 flea
-flesh puppeteer
-flesh-eater
+flesh_puppeteer
+flesh_eater
 fly
-forsaken knight
-forsaken revenant
-forsaken sorcerer
+forsaken_knight
+forsaken_revenant
+forsaken_sorcerer
 fox
 frankenstein
 frog
-frost wraith
-fruit fly
+frost_wraith
+fruit_fly
 gerbil
 gerbil
 ghost
@@ -276,8 +276,8 @@ giant
 giant
 gibbon
 gibbon
-giraffe calf
-giraffe calf
+giraffe_calf
+giraffe_calf
 gloomfiend
 gloomhound
 gloomhound
@@ -289,50 +289,50 @@ goldfish
 golem
 gorgon
 gorilla
-gorilla baby
-gorilla baby
+gorilla_baby
+gorilla_baby
 gossip
 grasshopper
-graveborne beast
-gravebound brute
-gravebound warrior
+graveborne_beast
+gravebound_brute
+gravebound_warrior
 gravefiend
 gravewalker
 gremlin
 griffin
-grim reaper
-grim sorcerer
-grimshroud guardian
+grim_reaper
+grim_sorcerer
+grimshroud_guardian
 grimwarrior
-grisly gargoyle
-grisly stalker
-guinea pig
-guinea pig
+grisly_gargoyle
+grisly_stalker
+guinea_pig
+guinea_pig
 hag
 hamster
 hamster
 harpy
 harpy
-haunted golem
-haunted sentinel
-haunting shade
-haunting specter
-haunting warden
-haunting warlock
+haunted_golem
+haunted_sentinel
+haunting_shade
+haunting_specter
+haunting_warden
+haunting_warlock
 hawk
-headless horseman
+headless_horseman
 hedgehog
 hedgehog
 hedgehog
 hedgehog
 hellcat
 hellhound
-hermit crab
-hermit crab
-hexed harbinger
-hippopotamus calf
-hollow brute
-hollow sorcerer
+hermit_crab
+hermit_crab
+hexed_harbinger
+hippopotamus_calf
+hollow_brute
+hollow_sorcerer
 horde
 hornet
 hornet
@@ -352,12 +352,12 @@ jellyfish
 jellyfish
 jellyfish
 jerk
-jersey devil
-jewel beetle
-june bug
+jersey_devil
+jewel_beetle
+june_bug
 kangaroo
-kangaroo joey
-kangaroo joey
+kangaroo_joey
+kangaroo_joey
 katydid
 killer
 kingfisher
@@ -366,8 +366,8 @@ kitten
 knight
 koala
 koala
-koala joey
-koala joey
+koala_joey
+koala_joey
 kraken
 kraken
 lacewing
@@ -376,15 +376,15 @@ lam
 lamb
 lamb
 lamia
-leafcutter ant
+leafcutter_ant
 leafhopper
 lemur
 lemur
 leopard
-leopard gecko
-leopard gecko
+leopard_gecko
+leopard_gecko
 lich
-lightning bug
+lightning_bug
 lion
 llama
 llama
@@ -393,10 +393,10 @@ louse
 lovebird
 lovebird
 lovebug
-lurking shade
+lurking_shade
 lynx
-lynx kitten
-lynx kitten
+lynx_kitten
+lynx_kitten
 macaw
 macaw
 maggot
@@ -405,28 +405,28 @@ manatee
 manatee
 maniac
 mantis
-marbled polecat
-marbled polecat
+marbled_polecat
+marbled_polecat
 medusa
 meerkat
 meerkat
 midge
 millipede
 minotaur
-mire fiend
+mire_fiend
 mobster
 monster
-moonlit ghoul
-moonlit phantom
+moonlit_ghoul
+moonlit_phantom
 moose
-moose calf
-moose calf
+moose_calf
+moose_calf
 mosquito
 mosquito
 moth
 mothman
-mournful phantom
-mournful revenant
+mournful_phantom
+mournful_revenant
 mouse
 mouse
 mummy
@@ -438,19 +438,19 @@ narwhal
 necrofiend
 necromancer
 necroshade
-necrotic abomination
-necrotic enchantress
-necrotic guardian
-net-winged beetle
-nether reaver
-netherblade assassin
+necrotic_abomination
+necrotic_enchantress
+necrotic_guardian
+net_winged_beetle
+nether_reaver
+netherblade_assassin
 netherfiend
-night stalker
+night_stalker
 nightmare
-nightmare fiend
-nightmare specter
-nightshade sorcerer
-nightshade wraith
+nightmare_fiend
+nightmare_specter
+nightshade_sorcerer
+nightshade_wraith
 ninja
 nit
 nosferatu
@@ -465,8 +465,8 @@ opossum
 opponent
 opportunist
 orangutan
-orangutan baby
-orangutan baby
+orangutan_baby
+orangutan_baby
 osprey
 ostrich
 otter
@@ -478,11 +478,11 @@ ox
 panda
 panda
 panther
-paper wasp
+paper_wasp
 parakeet
 parakeet
 parrot
-pea weevil
+pea_weevil
 peacock
 peacock
 penguin
@@ -490,22 +490,22 @@ penguin
 pest
 phantasm
 phantom
-phantom seeker
+phantom_seeker
 pig
 piglet
 piglet
 pimp
 pirate
-plague bearer
-plague warden
+plague_bearer
+plague_warden
 plaguebearer
 plaguebringer
 plaguefiend
 platypus
 platypus
 platypus
-polar bear cub
-polar bear cub
+polar_bear_cub
+polar_bear_cub
 poltergeist
 pony
 pony
@@ -513,12 +513,12 @@ porcupine
 porcupine
 porcupine
 porpoise
-potato beetle
-prairie dog
-prairie dog
-prairie dog
-prairie dog
-praying mantis
+potato_beetle
+prairie_dog
+prairie_dog
+prairie_dog
+prairie_dog
+praying_mantis
 prisoner
 ptarmigan
 pufferfish
@@ -529,15 +529,15 @@ puggle
 puma
 puppy
 puppy
-pygmy goat
-pygmy goat
-quagmire beast
-quake beast
+pygmy_goat
+pygmy_goat
+quagmire_beast
+quake_beast
 quarashi
-quark demon
+quark_demon
 quasit
 queen
-queen ant
+queen_ant
 quicksand
 quicksilver
 quillbeast
@@ -550,71 +550,71 @@ rat
 rat
 rat
 raven
-ravenous revenant
-red panda
-red panda
-red squirrel
-reindeer calf
+ravenous_revenant
+red_panda
+red_panda
+red_squirrel
+reindeer_calf
 revenant
 rhinoceros
 ringworm
 riot
-robber fly
+robber_fly
 rooster
-sable shade
+sable_shade
 sandman
 sawfly
-scarab beetle
+scarab_beetle
 scarecrow
 scorpion
 scorpionfly
-sea otter
-sea otter
-sea serpent
-sea turtle
-sea turtle
+sea_otter
+sea_otter
+sea_serpent
+sea_turtle
+sea_turtle
 seagull
 seal
-seal pup
-seal pup
+seal_pup
+seal_pup
 serval
 shade
-shadow creature
-shadow fiend
-shadow stalker
-shadowblade hunter
+shadow_creature
+shadow_fiend
+shadow_stalker
+shadowblade_hunter
 shadowbringer
 shark
 shoat
 shrimp
 silverfish
-sinister brute
-sinister revenant
-sinister shaman
+sinister_brute
+sinister_revenant
+sinister_shaman
 sirens
-skin crawler
+skin_crawler
 skinwalker
 skunk
 sloth
 sloth
 snail
 snake
-snow leopard cub
-snow leopard cub
+snow_leopard_cub
+snow_leopard_cub
 soldier
 sorcerer
-soul reaper
-soulbound beast
-soulbound sorcerer
+soul_reaper
+soulbound_beast
+soulbound_sorcerer
 souleater
 soulflayer
-soulflayer knight
+soulflayer_knight
 sparrow
 specter
-spectral assassin
-spectral avenger
-spectral beastmaster
-spectral marauder
+spectral_assassin
+spectral_avenger
+spectral_beastmaster
+spectral_marauder
 spider
 spider
 spiderling
@@ -633,8 +633,8 @@ stingray
 stonefly
 sturgeon
 succubus
-sugar glider
-sugar glider
+sugar_glider
+sugar_glider
 swan
 swan
 swine
@@ -643,7 +643,7 @@ tamandua
 tamandua
 termite
 termite
-terror wight
+terror_wight
 terrorclaw
 terrorist
 thief
@@ -660,49 +660,49 @@ trafficker
 train
 tramp
 trap
-tree frog
-tree frog
+tree_frog
+tree_frog
 troll
-tsetse fly
-twilight fiend
-twilight ghoul
-twilight phantom
-twilight reaper
-twisted bonefiend
-twisted specter
-twisted wraith
+tsetse_fly
+twilight_fiend
+twilight_ghoul
+twilight_phantom
+twilight_reaper
+twisted_bonefiend
+twisted_specter
+twisted_wraith
 ultrabeast
 ultraman
 ultron
 umbra
-umbra horror
+umbra_horror
 undead
 undine
 unicorn
 urchin
-uruk-hai
+uruk_hai
 urumi
 vampire
 vampire
-vampire bat
-veil reaper
-veilbound shaman
+vampire_bat
+veil_reaper
+veilbound_shaman
 venom
-vile reaper
-vile stalker
-vile warlock
-vile wraith
+vile_reaper
+vile_stalker
+vile_warlock
+vile_wraith
 vixen
-void hunter
-void lurker
-void walker
-void witch
+void_hunter
+void_lurker
+void_walker
+void_witch
 voidbringer
 voidwalker
-voodoo priest
+voodoo_priest
 vulture
 vulture
-walking stick
+walking_stick
 wallaby
 wallaby
 walrus
@@ -712,16 +712,16 @@ warlord
 warrior
 wasp
 wasp
-water strider
+water_strider
 weasel
 weevil
 wendigo
 werewolf
 whale
 whitefly
-wicked alchemist
-wicked shade
-wicked warlock
+wicked_alchemist
+wicked_shade
+wicked_warlock
 witch
 witch
 wolf
@@ -731,7 +731,7 @@ wombat
 woodlouse
 wraith
 wraithcaller
-wraithcaller mage
+wraithcaller_mage
 wraithlord
 wrestler
 xanathar
@@ -747,7 +747,7 @@ xulo
 yaga
 yaksha
 yellowjacket
-yeth hound
+yeth_hound
 yeti
 yeti
 yfelgópa
@@ -755,8 +755,8 @@ ymir
 yojimbo
 yowler
 yrthak
-yuan-ti
-yucca man
+yuan_ti
+yucca_man
 yurei
 zamiel
 zampire
@@ -769,77 +769,77 @@ zephyr
 zerg
 zombie
 zombie
-zombie hound
-the lich
-ice king
-magic man
-hunson abadeer
-earl of lemongrab
+zombie_hound
+the_lich
+ice_king
+magic_man
+hunson_abadeer
+earl_of_lemongrab
 lemongrab
-duke of nuts
-ice elemental
+duke_of_nuts
+ice_elemental
 ricardio
-me-mow
-martin mertens
-kee-oth
-maja the sky witch
+me_mow
+martin_mertens
+kee_oth
+maja_the_sky_witch
 scorcher
-the lich king's minions
-susan strong
+the_lich_king_minions
+susan_strong
 goliad
 stormo
 orgalorg
 fern
-hunson abadeer
-the empress
-the vampire king
+hunson_abadeer
+the_empress
+the_vampire_king
 lich
 jake
-uncle gumbald
-aunt lolly
+uncle_gumbald
+aunt_lolly
 chicle
 crunchy
-the dark cloud
-patience st. pim
+the_dark_cloud
+patience_st_pim
 donny
-the gut grinder
-frog wizard
-dr. gross
-the bell witch
+the_gut_grinder
+frog_wizard
+dr_gross
+the_bell_witch
 moe
-sleepy sam
-lumpy space princess
-tree witch
-evil hermit
-snow golem
-fear feaster
-giant spider
-demon cat
+sleepy_sam
+lumpy_space_princess
+tree_witch
+evil_hermit
+snow_golem
+fear_feaster
+giant_spider
+demon_cat
 marceline
-ghost lady
-james baxter
-crystal guardian
+ghost_lady
+james_baxter
+crystal_guardian
 bufo
-void caster
-sky witch
+void_caster
+sky_witch
 marauder
-mean guardian
-cosmic owl
-flame lord
-mountain of matthew
-ice king
-evil snail
-demon blood sword's curse
-door lord
-grass wizard
-dream warrior
+mean_guardian
+cosmic_owl
+flame_lord
+mountain_of_matthew
+ice_king
+evil_snail
+demon_blood_sword_curse
+door_lord
+grass_wizard
+dream_warrior
 moon
 train
-goo monster
-river dragon
-blood under the skin knight
-sphere monsters
-gnome king
+goo_monster
+river_dragon
+blood_under_the_skin_knight
+sphere_monsters
+gnome_king
 witch
 skeleton
 martian
