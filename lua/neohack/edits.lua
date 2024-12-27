@@ -13,11 +13,15 @@ local event = require("neohack.event")
 local actions = require("neohack.actions")
 
 ---comment
----@param char string
-M.handle_insert = function(char)
+M.handle_insert = function()
   -- message.notify("handle_insert '" .. char .. "'")
   -- just store the text as it's inserted
-  state.inserted = state.inserted .. char
+  -- local char = vim.api.nvim_get_vvar("char")
+  -- state.inserted = state.inserted .. char
+  local line = vim.api.nvim_get_current_line()
+  local cursor_col = vim.api.nvim_win_get_cursor(0)[2]
+  state.inserted = line:sub(1, cursor_col)
+  -- message.notify("handle_insert " .. cursor_col .. " inserted '" .. state.inserted .. "'")
 
   -- local row, col = buffer.get_under_cursor()
   -- if char ~= defs.floor.char then

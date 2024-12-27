@@ -102,8 +102,7 @@ M.handle_insert = function()
   if player.is_dead() then
     M.end_game()
   end
-  local char = vim.api.nvim_get_vvar("char")
-  edits.handle_insert(char)
+  edits.handle_insert()
 end
 
 ---comment

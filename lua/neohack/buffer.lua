@@ -127,7 +127,8 @@ end
 --- Add insert handlers for a specific buffer
 ---@param bufnr integer
 M.add_insert_handlers = function(bufnr)
-  vim.api.nvim_create_autocmd("InsertCharPre", {
+  -- vim.api.nvim_create_autocmd("InsertCharPre", {
+  vim.api.nvim_create_autocmd("TextChangedI", {
     group = group,
     buffer = bufnr,
     callback = function()
