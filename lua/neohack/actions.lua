@@ -1,3 +1,4 @@
+local chat = require("neohack.chat")
 local M = {
   leader_key = nil,
   tick = nil,
@@ -194,7 +195,7 @@ M.parse_action = function(inserted_chars)
   local action_name = table.remove(words, 1)
   local action = M.actions[action_name]
   if action == nil then
-    message.notify("Don't know how to " .. action_name .. " " .. table.concat(words, " "))
+    chat.no_action(action_name, words)
   else
     action(words)
   end
