@@ -167,6 +167,7 @@ end
 
 M.status_line = function()
   local line, col = unpack(vim.api.nvim_win_get_cursor(0))
+  col = col + 1
 
   local mode = vim.fn.mode()
   local game_mode = {
@@ -177,7 +178,7 @@ M.status_line = function()
     ["\22"] = "sneaking", -- CTRL-V
   }
   return string.format(
-    " %s | floor %s | turn %s | health %s | Line: %d, Col: %d ",
+    " %s | floor %s | turn %s | health %s | position %d,%d ",
     game_mode[mode] or mode,
     state.current_floor,
     state.turn_counter,

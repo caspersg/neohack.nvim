@@ -4,8 +4,6 @@ vim.opt.splitright = true
 vim.opt.splitbelow = true
 vim.o.cmdheight = 0
 
-vim.o.statusline = "%m %y %r %=%{mode()} %f"
-
 -- Highlight when yanking (copying) text
 vim.api.nvim_create_autocmd("TextYankPost", {
   desc = "Highlight when yanking (copying) text",
@@ -81,3 +79,7 @@ require("lazy").setup({
   -- automatically check for plugin updates
   checker = { enabled = true },
 })
+
+-- set the statusline to show in game info
+vim.o.statusline = "%!v:lua.require'neohack'.status_line()"
+vim.o.laststatus = 3

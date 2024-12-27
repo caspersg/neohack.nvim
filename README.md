@@ -55,7 +55,7 @@ Actions
     - [ ] animate cursor
     - [ ] treesitter parser highlighter
     - [ ] figure out how to disable on change event listener
-    - [ ] stats in status line
+    - [x] stats in status line
     - [x] messages in split
 - [ ] async enemy movements
 - [x] show visible map and hide unexplored sections
