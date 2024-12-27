@@ -75,7 +75,6 @@ M.string_to_int = function(str)
   if num then
     return math.floor(num)
   else
-    message.notify("invalid number " .. str)
     return nil
   end
 end

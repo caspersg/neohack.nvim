@@ -23,34 +23,29 @@ M.actions = {
 
   ---comment
   wear = function(words)
-    local slot = table.remove(words, 1)
-    local index = utils.string_to_int(words[1])
-    if index then
-      --- TODO: actions take indexes, which is weird to insert
-      player.wear(slot, index)
-    end
+    player.wear(words[1], words[2])
   end,
 
   ---comment
   fuse = function(words)
-    player.fuse(utils.strings_to_ints(words))
+    player.fuse(words)
     M.tick()
   end,
 
   ---comment
   look = function(words)
-    player.look(utils.strings_to_ints(words))
+    player.look(words)
   end,
 
   ---comment
   eat = function(words)
-    player.eat(utils.strings_to_ints(words))
+    player.eat(words)
     M.tick()
   end,
 
   ---comment
   drop = function(words)
-    player.drop(utils.strings_to_ints(words))
+    player.drop(words)
     M.tick()
   end,
 
