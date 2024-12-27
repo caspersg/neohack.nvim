@@ -325,7 +325,7 @@ M.wear = function(slot, key)
     p.slots[slot] = nil
   end
 
-  if key == 0 or key == "nothing" then
+  if key == "0" or key == "nothing" then
     return
   end
   local items = M.retrieve_items({ key })
@@ -363,7 +363,7 @@ end
 ---@param keys string[]
 M.look = function(keys)
   for i, key in ipairs(keys) do
-    if key == 0 or key == "self" then
+    if key == "0" or key == "self" then
       message.notify("Looked at self " .. M.get_attributes())
       table.remove(keys, i)
     end
