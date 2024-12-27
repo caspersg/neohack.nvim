@@ -89,11 +89,18 @@ M.actions = {
   end,
 }
 
+---Insert the action command
+---@param action_string string
+M.insert_action = function(action_string)
+  vim.cmd("normal! i" .. action_string)
+end
+
 ---comment
 M.prompt_kick = function()
   local direction = M.prompt_one_char("Kick direction? hjkl")
   if direction then
-    M.actions.kick({ direction })
+    M.insert_action("kick " .. direction)
+    -- M.actions.kick({ direction })
   end
 end
 
@@ -105,7 +112,8 @@ M.prompt_wear = function()
     vim.defer_fn(function()
       local index_str = M.prompt_one_word("Wear what?")
       if index_str then
-        M.actions.wear({ slot, index_str })
+        M.insert_action("wear " .. slot .. " " .. index_str)
+        -- M.actions.wear({ slot, index_str })
       end
     end, 50)
   end
@@ -117,7 +125,8 @@ M.prompt_fuse = function()
   vim.defer_fn(function()
     local index = M.prompt("Fuse what?")
     if index then
-      M.actions.fuse(utils.split_words(index))
+      M.insert_action("fuse " .. index)
+      -- M.actions.fuse(utils.split_words(index))
     end
   end, 50)
 end
@@ -128,7 +137,8 @@ M.prompt_look = function()
   vim.defer_fn(function()
     local index = M.prompt("Look at what?")
     if index then
-      M.actions.look(utils.split_words(index))
+      M.insert_action("look " .. index)
+      -- M.actions.look(utils.split_words(index))
     end
   end, 50)
 end
@@ -139,7 +149,8 @@ M.prompt_eat = function()
   vim.defer_fn(function()
     local index = M.prompt("Eat what?")
     if index then
-      M.actions.eat(utils.split_words(index))
+      M.insert_action("eat " .. index)
+      -- M.actions.eat(utils.split_words(index))
     end
   end, 50)
 end
@@ -150,7 +161,8 @@ M.prompt_drop = function()
   vim.defer_fn(function()
     local index = M.prompt("Drop what?")
     if index then
-      M.actions.drop(utils.split_words(index))
+      M.insert_action("drop " .. index)
+      -- M.actions.drop(utils.split_words(index))
     end
   end, 50)
 end
@@ -160,7 +172,8 @@ M.prompt_say = function()
   vim.defer_fn(function()
     local words = M.prompt("Say what?")
     if words then
-      M.actions.say(utils.split_words(words))
+      M.insert_action("say " .. words)
+      -- M.actions.say(utils.split_words(words))
     end
   end, 50)
 end
@@ -170,7 +183,8 @@ M.prompt_wait = function()
   vim.defer_fn(function()
     local str = M.prompt_one_word("Wait how long?")
     if str then
-      M.actions.wait({ str })
+      M.insert_action("wait " .. str)
+      -- M.actions.wait({ str })
     end
   end, 50)
 end
@@ -203,8 +217,12 @@ M.setup = function(bufnr, tick)
     vim.keymap.set("n", M.leader_key .. key, func, { buffer = bufnr, desc = desc })
   end
 
-  map("?", M.actions.help, "help")
-  map("i", M.actions.inventory, "inventory")
+  map("?", function()
+    M.insert_action("help")
+  end, "help")
+  map("i", function()
+    M.insert_action("inventory")
+  end, "inventory")
   map("w", M.prompt_wear, "wear")
   map("k", M.prompt_kick, "kick")
   map("f", M.prompt_fuse, "fuse")
