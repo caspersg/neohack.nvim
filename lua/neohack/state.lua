@@ -58,6 +58,9 @@ local M = {
   ---@type string
   inserted = "",
 
+  ---@type integer
+  insert_enter_col = 1,
+
   --- previous player corpse
   corpse = {
     ---@type integer

@@ -12,16 +12,22 @@ local chance = require("neohack.chance")
 local event = require("neohack.event")
 local actions = require("neohack.actions")
 
+M.handle_insert_enter = function()
+  state.insert_enter_col = vim.api.nvim_win_get_cursor(0)[2]
+end
+
 ---comment
 M.handle_insert = function()
   -- TODO: this doesn't allow for backspace
+  -- with InsertCharPre
   -- local char = vim.api.nvim_get_vvar("char")
   -- state.inserted = state.inserted .. char
   --
-  --TODO: this gets the whole line up to the cursor
+  --TODO: this gets confused if arrow keys are used
+  -- with TextChangedI
   local line = vim.api.nvim_get_current_line()
   local cursor_col = vim.api.nvim_win_get_cursor(0)[2]
-  state.inserted = line:sub(1, cursor_col)
+  state.inserted = line:sub(state.insert_enter_col + 1, cursor_col)
 
   message.notify("handle_insert '" .. state.inserted .. "'")
 
@@ -51,6 +57,7 @@ end
 M.handle_inserted = function()
   local inserted_chars = state.inserted
   state.inserted = ""
+  state.insert_enter_col = 1
   if #inserted_chars > 0 then
     -- reset cursor position before performing any action
     buffer.move_prev_cursor()

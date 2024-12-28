@@ -43,6 +43,7 @@ M.create_new_buffer = function(lines)
   local bufnr, level = buffer.create_new_buffer(lines, {
     handle_moved = M.handle_moved,
     handle_insert = M.handle_insert,
+    handle_insert_enter = M.handle_insert_enter,
     handle_changed = M.handle_changed,
     handle_yanked = M.handle_yanked,
   })
@@ -103,6 +104,11 @@ M.handle_insert = function()
     M.end_game()
   end
   edits.handle_insert()
+end
+
+---comment
+M.handle_insert_enter = function()
+  edits.handle_insert_enter()
 end
 
 ---comment

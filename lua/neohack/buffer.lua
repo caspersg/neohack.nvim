@@ -8,6 +8,7 @@
 --- @field buf_settings table
 --- @field handle_moved function
 --- @field handle_insert function
+--- @field handle_insert_enter function
 --- @field handle_changed function
 --- @field handle_yanked function
 
@@ -37,6 +38,7 @@ local function init_buffer(bufnr, handlers)
     buf_settings = nil,
     handle_moved = handlers.handle_moved,
     handle_insert = handlers.handle_insert,
+    handle_insert_enter = handlers.handle_insert_enter,
     handle_changed = handlers.handle_changed,
     handle_yanked = handlers.handle_yanked,
   }
@@ -94,7 +96,13 @@ end
 ---@param bufnr integer
 M.add_handlers = function(bufnr)
   local buf_data = M.buffers[bufnr]
-  if buf_data.handle_moved and buf_data.handle_insert and buf_data.handle_changed and buf_data.handle_yanked then
+  if
+    buf_data.handle_moved
+    and buf_data.handle_insert
+    and buf_data.handle_insert_enter
+    and buf_data.handle_changed
+    and buf_data.handle_yanked
+  then
     M.add_moved_handlers(bufnr)
     M.add_insert_handlers(bufnr)
     M.add_change_handlers(bufnr)
@@ -133,6 +141,17 @@ M.add_insert_handlers = function(bufnr)
     buffer = bufnr,
     callback = function()
       M.buffers[bufnr].handle_insert()
+      -- vim.schedule(function()
+      --   M.write_buf(bufnr)
+      -- end)
+    end,
+  })
+
+  vim.api.nvim_create_autocmd("InsertEnter", {
+    group = group,
+    buffer = bufnr,
+    callback = function()
+      M.buffers[bufnr].handle_insert_enter()
       -- vim.schedule(function()
       --   M.write_buf(bufnr)
       -- end)
