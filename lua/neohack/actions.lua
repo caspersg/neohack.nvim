@@ -17,48 +17,49 @@ M.actions = {
   end,
 
   ---comment
-  kick = function(words)
-    event.kick(words[1])
+  kick = function(request)
+    event.kick(request.object)
     M.tick()
   end,
 
   ---comment
-  wear = function(words)
-    player.wear(words[1], words[2])
+  wear = function(request)
+    player.wear(request.object, request.target)
   end,
 
   ---comment
-  fuse = function(words)
-    player.fuse(words)
+  fuse = function(request)
+    --TODO: allow for multiple objects? or just keep to object and target
+    player.fuse({ request.object, request.target })
     M.tick()
   end,
 
   ---comment
-  look = function(words)
-    player.look(words)
+  look = function(request)
+    player.look({ request.object })
   end,
 
   ---comment
-  eat = function(words)
-    player.eat(words)
+  eat = function(request)
+    player.eat({ request.object })
     M.tick()
   end,
 
   ---comment
-  drop = function(words)
-    player.drop(words)
+  drop = function(request)
+    player.drop({ request.object })
     M.tick()
   end,
 
   ---comment
-  say = function(words)
-    event.say(words)
+  say = function(request)
+    event.say({ request.object, request.target })
     M.tick()
   end,
 
   ---comment
-  wait = function(words)
-    local count = utils.string_to_int(words[1])
+  wait = function(request)
+    local count = utils.string_to_int(request.object)
     if count then
       message.notify("Waiting " .. count .. " turns")
       for _ = 1, count do
@@ -188,16 +189,15 @@ end
 ---parse a string into performing an action
 ---@param inserted_chars string
 M.parse_action = function(inserted_chars)
-  local words = utils.split_words(inserted_chars)
-  if words == nil or #words == 0 then
+  local request = chat.parse_request(inserted_chars)
+  if request == nil then
     return
   end
-  local action_name = table.remove(words, 1)
-  local action = M.actions[action_name]
+  local action = M.actions[request.action]
   if action == nil then
-    chat.no_action(action_name, words)
+    chat.no_action(request)
   else
-    action(words)
+    action(request)
   end
 end
 

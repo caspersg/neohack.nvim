@@ -14,14 +14,16 @@ local actions = require("neohack.actions")
 
 ---comment
 M.handle_insert = function()
-  -- message.notify("handle_insert '" .. char .. "'")
-  -- just store the text as it's inserted
+  -- TODO: this doesn't allow for backspace
   -- local char = vim.api.nvim_get_vvar("char")
   -- state.inserted = state.inserted .. char
+  --
+  --TODO: this gets the whole line up to the cursor
   local line = vim.api.nvim_get_current_line()
   local cursor_col = vim.api.nvim_win_get_cursor(0)[2]
   state.inserted = line:sub(1, cursor_col)
-  -- message.notify("handle_insert " .. cursor_col .. " inserted '" .. state.inserted .. "'")
+
+  message.notify("handle_insert '" .. state.inserted .. "'")
 
   -- local row, col = buffer.get_under_cursor()
   -- if char ~= defs.floor.char then

@@ -1310,3 +1310,4 @@ the_g_sword
 hero_crystal
 nothung_blade
 goliad_mind_gem
+xyzzy

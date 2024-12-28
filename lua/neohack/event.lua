@@ -162,7 +162,7 @@ M.move_enemies = function()
   -- message.notify("enemies " .. vim.inspect(enemies))
   for _, enemy in ipairs(enemies) do
     if enemy:check_dead() then
-      message.notify(string.gsub(enemy.name, " corpse", "") .. " died")
+      message.notify(string.gsub(enemy.name, "_corpse", "") .. " died")
     else
       M.move_closer_to(enemy, finalRow, finalCol, M.enemy_try_move)
       if enemy.hit_highlight then
@@ -182,7 +182,7 @@ M.move_friends = function()
   -- message.notify("friends " .. vim.inspect(friends))
   for _, friend in ipairs(friends) do
     if friend:check_dead() then
-      message.notify(string.gsub(friend.name, " corpse", "") .. " died")
+      message.notify(string.gsub(friend.name, "_corpse", "") .. " died")
     else
       M.move_closer_to(friend, finalRow, finalCol, M.friend_try_move)
       if friend.hit_highlight then
