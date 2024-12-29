@@ -91,7 +91,7 @@ M.handle_changed = function()
   -- this could be deleted chars, or changed chars after an insert
 
   if #deleted_chars > 0 then
-    -- message.notify("Deleted characters: '" .. deleted_chars .. "'")
+    message.notify("Deleted characters: '" .. deleted_chars .. "'")
     -- ---@type Entity[]
     local deleted_entities = state.deleted
     local deleted_e = ""
@@ -99,7 +99,8 @@ M.handle_changed = function()
       -- message.notify("Deleted entity: '" .. vim.inspect(entity) .. "'")
       deleted_e = deleted_e .. entity.char
     end
-    -- message.notify("Deleted entities: '" .. deleted_e .. "'")
+    -- TODO: deleted_entities includes other chars for some reason
+    message.notify("Deleted entities: '" .. deleted_e .. "'")
 
     ---@type Entity[]
     local entities = {}
@@ -126,27 +127,39 @@ M.handle_changed = function()
       vim.cmd("normal! u")
       -- message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
+      for _, entity in ipairs(entities) do
+        player.pickup(entity)
+        buffer.set_entity_at_cell(entity.row, entity.col, defs.new_floor(entity.row, entity.col))
+
+        -- TODO: do this once for all entities
+        -- in the real buffer too, otherwise it only updates on the next tick
+        local line = vim.api.nvim_get_current_line()
+        local new_line = line:sub(1, entity.col)
+          .. string.rep(defs.floor.char, #deleted_chars)
+          .. line:sub(entity.col or #line)
+        vim.api.nvim_set_current_line(new_line)
+      end
       -- -- deleted not always under cursor
       -- -- handles changes on one line
       -- -- TODO: handle changes on multiple lines
-      local line = vim.api.nvim_get_current_line()
-      local startCol, endCol = line:find(deleted_chars, 1, true)
-
-      local row = buffer.get_under_cursor()
-      if startCol and endCol then
-        for col = startCol, endCol do
-          local entity = buffer.get_entity_at_pos(row, col)
-          if entity then
-            player.pickup(entity)
-            -- fill in the deleted column in the next frame
-            -- message.notify("replace pickup " .. i)
-          end
-          buffer.set_entity_at_cell(row, col, defs.new_floor(row, col))
-        end
-      end
-      -- in the real buffer too, otherwise it only updates on the next tick
-      local new_line = line:sub(1, startCol) .. string.rep(defs.floor.char, #deleted_chars) .. line:sub(endCol or #line)
-      vim.api.nvim_set_current_line(new_line)
+      -- local line = vim.api.nvim_get_current_line()
+      -- local startCol, endCol = line:find(deleted_chars, 1, true)
+      --
+      -- local row = buffer.get_under_cursor()
+      -- if startCol and endCol then
+      --   for col = startCol, endCol do
+      --     local entity = buffer.get_entity_at_pos(row, col)
+      --     if entity then
+      --       player.pickup(entity)
+      --       -- fill in the deleted column in the next frame
+      --       -- message.notify("replace pickup " .. i)
+      --     end
+      --     buffer.set_entity_at_cell(row, col, defs.new_floor(row, col))
+      --   end
+      -- end
+      -- -- in the real buffer too, otherwise it only updates on the next tick
+      -- local new_line = line:sub(1, startCol) .. string.rep(defs.floor.char, #deleted_chars) .. line:sub(endCol or #line)
+      -- vim.api.nvim_set_current_line(new_line)
     end
   end
   vim.fn.setreg('"', "")

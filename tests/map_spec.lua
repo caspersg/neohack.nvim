@@ -23,6 +23,7 @@ describe("find_deleted_positions", function()
       { newE("g"), newE("h"), newE("i") },
       { newE("j"), newE("k"), newE("l") },
       { newE("m"), newE("n"), newE("o") },
+      { newE("p"), newE("q"), newE("p") },
     }
 
     local new = {
@@ -31,6 +32,7 @@ describe("find_deleted_positions", function()
       { newE("g"), newE("h"), newE(" ") },
       { newE("l") },
       { newE("m") },
+      { newE("p"), newE("q") },
     }
 
     local result, _ = map.find_deleted_positions(old, new)
@@ -41,8 +43,8 @@ describe("find_deleted_positions", function()
     end
     -- eq("aeijkno", deleted)
     -- TODO: this is not correct, it should be "aeijkno"
-    eq("aeijklno", deleted)
-    eq(8, #result)
+    eq("aeijklnop", deleted)
+    eq(9, #result)
     eq("entity a", result[1].name)
     eq("entity e", result[2].name)
     eq("entity i", result[3].name)
@@ -52,5 +54,6 @@ describe("find_deleted_positions", function()
     eq("entity l", result[6].name)
     eq("entity n", result[7].name)
     eq("entity o", result[8].name)
+    eq("entity p", result[9].name)
   end)
 end)
