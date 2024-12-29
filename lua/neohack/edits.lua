@@ -85,6 +85,7 @@ M.handle_changed = function()
   -- happens outside the tick
   -- don't use cached buffer, manipulate the buf directly
   -- otherwise changed event gets triggered
+  -- TODO: this will still be set after a yank, find a way to avoid that
   local deleted_chars = vim.fn.getreg('"')
   -- message.notify("handle_changed '" .. deleted_chars .. "'")
   -- this could be deleted chars, or changed chars after an insert
@@ -123,7 +124,7 @@ M.handle_changed = function()
     end
     if not all_items then
       vim.cmd("normal! u")
-      message.notify("Can't pickup non items '" .. deleted_chars .. "'")
+      -- message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
       -- -- deleted not always under cursor
       -- -- handles changes on one line

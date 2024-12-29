@@ -74,6 +74,7 @@ M.actions = {
       ":EndGame to quit.\n"
         .. ":StartGame to restart.\n"
         .. "Move cursor in normal mode to move and attack.\n"
+        .. "Yank to search for items.\n"
         .. "Visual mode to sneak.\n"
         .. "Delete to pickup items.\n"
         .. "Insert to type an action. eg 'wear helmet head'\n"
