@@ -55,11 +55,11 @@ local M = {
   ---@type Entity[]
   deleted = nil,
 
-  ---@type string
-  inserted = "",
+  ---@type string[]
+  inserted = {},
 
-  ---@type integer
-  insert_enter_col = 1,
+  ---@type integer[]
+  insert_enter_start = {},
 
   --- previous player corpse
   corpse = {

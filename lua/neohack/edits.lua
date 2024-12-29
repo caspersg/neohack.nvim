@@ -13,7 +13,8 @@ local event = require("neohack.event")
 local actions = require("neohack.actions")
 
 M.handle_insert_enter = function()
-  state.insert_enter_col = vim.api.nvim_win_get_cursor(0)[2]
+  state.insert_enter_start = vim.api.nvim_win_get_cursor(0)
+  -- message.notify("handle_insert_enter " .. vim.inspect(state.insert_enter_start))
 end
 
 ---comment
@@ -25,11 +26,19 @@ M.handle_insert = function()
   --
   --TODO: this gets confused if arrow keys are used
   -- with TextChangedI
-  local line = vim.api.nvim_get_current_line()
-  local cursor_col = vim.api.nvim_win_get_cursor(0)[2]
-  state.inserted = line:sub(state.insert_enter_col + 1, cursor_col)
+  local cursor_row, cursor_col = unpack(vim.api.nvim_win_get_cursor(0))
 
-  message.notify("handle_insert '" .. state.inserted .. "'")
+  local lines = vim.api.nvim_buf_get_text(
+    state.current_bufnr,
+    state.insert_enter_start[1] - 1,
+    state.insert_enter_start[2],
+    cursor_row - 1,
+    cursor_col,
+    {}
+  )
+  state.inserted = lines
+
+  -- message.notify("handle_insert '" .. table.concat(state.inserted, "\n") .. "'")
 
   -- local row, col = buffer.get_under_cursor()
   -- if char ~= defs.floor.char then
@@ -54,15 +63,17 @@ M.handle_insert = function()
   -- end
 end
 
-M.handle_inserted = function()
-  local inserted_chars = state.inserted
-  state.inserted = ""
-  state.insert_enter_col = 1
-  if #inserted_chars > 0 then
+M.handle_insert_exit = function()
+  local inserted = state.inserted
+  state.inserted = {}
+  state.insert_enter_start = {}
+  if #inserted > 0 then
     -- reset cursor position before performing any action
     buffer.move_prev_cursor()
 
-    actions.parse_action(inserted_chars)
+    for _, line in ipairs(inserted) do
+      actions.parse_action(line)
+    end
   end
 end
 
