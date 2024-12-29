@@ -92,7 +92,8 @@ M.handle_changed = function()
 
   local patterns = utils.split_lines(deleted_chars)
   -- this seems to have no issues, while state.deleted just doesn't work right
-  local deleted_entities = map.find_closest_match(state.current_bufnr, patterns)
+
+  local deleted_entities = map.find_closest_to_player(patterns)
   if #deleted_chars > 0 and deleted_entities then
     -- message.notify("Deleted characters: '" .. deleted_chars .. "'")
     -- state.deleted just doesn't work
@@ -177,7 +178,7 @@ M.handle_yanked = function()
 
   ---@type string[]
   local patterns = utils.split_lines(yanked_chars)
-  local entities = map.find_closest_match(state.current_bufnr, patterns)
+  local entities = map.find_closest_to_player(patterns)
 
   local names = {}
   if entities then

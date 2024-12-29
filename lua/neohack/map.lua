@@ -7,6 +7,7 @@ local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local message = require("neohack.message")
+local state = require("neohack.state")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies
@@ -312,12 +313,13 @@ end
 ---comment
 ---@param bufnr integer
 ---@param patterns string[]
+---@param player_row integer
+---@param player_col integer
 ---@return Entity[] | nil
-M.find_closest_match = function(bufnr, patterns)
+M.find_closest_match = function(bufnr, patterns, player_row, player_col)
   if #patterns == 0 then
     return nil
   end
-  local player_row, player_col = buffer.get_under_cursor()
   local cells = buffer.buffers[bufnr].cells
   local matches = M.find_all_matches(cells, patterns)
   if #matches == 0 then
@@ -337,6 +339,14 @@ M.find_closest_match = function(bufnr, patterns)
   end
 
   return closest_match
+end
+
+---comment
+---@param patterns string[]
+---@return Entity[]|nil
+M.find_closest_to_player = function(patterns)
+  local player_row, player_col = buffer.get_under_cursor()
+  return M.find_closest_match(state.current_bufnr, patterns, player_row, player_col)
 end
 
 --- Initialize a solid map of walls
