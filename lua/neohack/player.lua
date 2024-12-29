@@ -313,11 +313,15 @@ M.retrieve_items = function(keys)
 end
 
 ---comment
----@param slot string
 ---@param key string
-M.wear = function(slot, key)
+---@param slot string either short or long, eg h or head
+M.wear = function(key, slot)
   -- unwear the current item
   local p = state.player
+  if #slot > 1 then
+    -- handle slot name
+    slot = state.slots[slot]
+  end
   local current = p.slots[slot]
   if current then
     table.insert(state.player.items, current)

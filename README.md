@@ -112,6 +112,8 @@ Actions
     - [ ] jumplist - ???
     - [ ] use registers for inventory
     - [x] insert to run actions
+    - [ ] dot repeat
+        - doesn't seem possible, as game loop sets the last change
     - [ ] macros
 - [x] varied entities
     - [x] item and enemy generation from dictionary

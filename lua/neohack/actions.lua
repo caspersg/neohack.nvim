@@ -73,13 +73,13 @@ M.actions = {
     message.notify(
       ":EndGame to quit.\n"
         .. ":StartGame to restart.\n"
-        .. "Move cursor in normal mode to move and attack. "
-        .. "Visual mode to sneak. "
-        .. "Delete to pickup items. "
-        .. "Insert to drop items. \n"
-        .. "Actions start with '"
+        .. "Move cursor in normal mode to move and attack.\n"
+        .. "Visual mode to sneak.\n"
+        .. "Delete to pickup items.\n"
+        .. "Insert to type an action. eg 'wear helmet head'\n"
+        .. "Or use the action keymaps, which start with '"
         .. M.leader_key
-        .. "' "
+        .. "'\n"
         .. "Actions: "
         .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, d to drop, <space> to wait, ? for help"
     )
@@ -96,24 +96,24 @@ end
 M.prompt_kick = function()
   local direction = M.prompt_one_char("Kick direction? hjkl")
   if direction then
-    M.insert_action("kick " .. direction)
-    -- M.actions.kick({ direction })
+    -- M.insert_action("kick " .. direction)
+    M.actions.kick({ object = direction })
   end
 end
 
 ---comment
 M.prompt_wear = function()
-  local slot = M.prompt_one_char("Wear on? h:head r:right hand l:left hand b:body f:feet")
-  if slot then
-    message.notify("You have:\n0:nothing\n" .. player.get_inventory_item_with_index())
-    vim.defer_fn(function()
-      local index_str = M.prompt_one_word("Wear what?")
-      if index_str then
-        M.insert_action("wear " .. slot .. " " .. index_str)
-        -- M.actions.wear({ slot, index_str })
+  message.notify("You have:\n0:nothing\n" .. player.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local object = M.prompt_one_word("Wear what?")
+    if object then
+      local slot = M.prompt_one_word("Wear on? h:head r:right_hand l:left_hand b:body f:feet")
+      if slot then
+        -- M.insert_action("wear " .. object .. " " .. slot)
+        M.actions.wear({ object = object, target = slot })
       end
-    end, 50)
-  end
+    end
+  end, 50)
 end
 
 ---comment
@@ -122,8 +122,11 @@ M.prompt_fuse = function()
   vim.defer_fn(function()
     local index = M.prompt("Fuse what?")
     if index then
-      M.insert_action("fuse " .. index)
-      -- M.actions.fuse(utils.split_words(index))
+      -- M.insert_action("fuse " .. index)
+      local words = utils.split_words(index)
+      if words then
+        M.actions.fuse({ object = words[1], target = words[2] })
+      end
     end
   end, 50)
 end
@@ -132,10 +135,10 @@ end
 M.prompt_look = function()
   message.notify("You have:\n0:self\n" .. player.get_inventory_item_with_index())
   vim.defer_fn(function()
-    local index = M.prompt("Look at what?")
+    local index = M.prompt_one_word("Look at what?")
     if index then
-      M.insert_action("look " .. index)
-      -- M.actions.look(utils.split_words(index))
+      -- M.insert_action("look " .. index)
+      M.actions.look({ object = index })
     end
   end, 50)
 end
@@ -144,10 +147,10 @@ end
 M.prompt_eat = function()
   message.notify("You have:\n" .. player.get_inventory_item_with_index())
   vim.defer_fn(function()
-    local index = M.prompt("Eat what?")
+    local index = M.prompt_one_word("Eat what?")
     if index then
-      M.insert_action("eat " .. index)
-      -- M.actions.eat(utils.split_words(index))
+      -- M.insert_action("eat " .. index)
+      M.actions.eat({ object = index })
     end
   end, 50)
 end
@@ -156,10 +159,10 @@ end
 M.prompt_drop = function()
   message.notify("You have:\n" .. player.get_inventory_item_with_index())
   vim.defer_fn(function()
-    local index = M.prompt("Drop what?")
+    local index = M.prompt_one_word("Drop what?")
     if index then
-      M.insert_action("drop " .. index)
-      -- M.actions.drop(utils.split_words(index))
+      -- M.insert_action("drop " .. index)
+      M.actions.drop({ object = index })
     end
   end, 50)
 end
@@ -169,8 +172,11 @@ M.prompt_say = function()
   vim.defer_fn(function()
     local words = M.prompt("Say what?")
     if words then
-      M.insert_action("say " .. words)
-      -- M.actions.say(utils.split_words(words))
+      -- M.insert_action("say " .. words)
+      local w = utils.split_words(words)
+      if w then
+        M.actions.say({ object = w[1], target = w[2] })
+      end
     end
   end, 50)
 end
@@ -180,8 +186,8 @@ M.prompt_wait = function()
   vim.defer_fn(function()
     local str = M.prompt_one_word("Wait how long?")
     if str then
-      M.insert_action("wait " .. str)
-      -- M.actions.wait({ str })
+      -- M.insert_action("wait " .. str)
+      M.actions.wait({ object = str })
     end
   end, 50)
 end
@@ -214,7 +220,9 @@ M.setup = function(bufnr, tick)
   end
 
   map("?", M.actions.help, "help")
+  -- map("?", function() M.insert_action("help") end, "help")
   map("i", M.actions.inventory, "inventory")
+  -- map("i", function() M.insert_action("inventory") end, "inventory")
   map("w", M.prompt_wear, "wear")
   map("k", M.prompt_kick, "kick")
   map("f", M.prompt_fuse, "fuse")

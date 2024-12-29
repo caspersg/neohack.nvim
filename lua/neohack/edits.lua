@@ -24,6 +24,9 @@ M.handle_insert = function()
   -- local char = vim.api.nvim_get_vvar("char")
   -- state.inserted = state.inserted .. char
   --
+  -- This includes special chars for backspace
+  -- local dot = vim.fn.getreg(".")
+  --
   --TODO: this gets confused if arrow keys are used
   -- with TextChangedI
   local cursor_row, cursor_col = unpack(vim.api.nvim_win_get_cursor(0))
