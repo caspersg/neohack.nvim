@@ -217,7 +217,19 @@ end
 ---@param bufnr integer
 ---@return Entity[][]
 M.find_deleted = function(bufnr)
-  return M.find_deleted_positions(buffer.buffers[bufnr].cells, buffer.read_a_buf(bufnr))
+  local new_buffer = buffer.read_a_buf(bufnr)
+  local old_buffer = buffer.buffers[bufnr].cells
+  -- TODO: this doesn't work properly on the last line
+  while #new_buffer < #old_buffer do
+    -- there are deleted lines
+    local cursor_row = vim.api.nvim_win_get_cursor(0)[1]
+    if cursor_row == #new_buffer then
+      cursor_row = cursor_row + 1
+    end
+    -- message.notify("inserted empty row at " .. cursor_row)
+    table.insert(new_buffer, cursor_row, {})
+  end
+  return M.find_deleted_positions(old_buffer, new_buffer)
 end
 
 -- Function to compare two states of the buffer and find deleted positions
@@ -233,7 +245,10 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
       if old_buffer[row][col].visible then
         if not new_buffer[row] or not new_buffer[row][col] then
           table.insert(deleted_positions, old_buffer[row][col])
-        elseif new_buffer[row][col].char ~= old_buffer[row][col].char then
+        elseif
+          new_buffer[row][col].char ~= defs.not_visible and new_buffer[row][col].char ~= old_buffer[row][col].char
+        then
+          message.notify(old_buffer[row][col].char .. " vs " .. new_buffer[row][col].char)
           table.insert(deleted_positions, old_buffer[row][col])
         end
       else

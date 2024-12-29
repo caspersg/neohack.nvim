@@ -91,6 +91,8 @@ M.handle_changed = function()
   -- this could be deleted chars, or changed chars after an insert
 
   if #deleted_chars > 0 then
+    deleted_chars = deleted_chars:gsub(" ", "")
+    -- deleted_chars = deleted_chars:gsub(".", "")
     message.notify("Deleted characters: '" .. deleted_chars .. "'")
     -- ---@type Entity[]
     local deleted_entities = state.deleted
@@ -108,14 +110,16 @@ M.handle_changed = function()
     for i = 1, #deleted_chars do
       local char = deleted_chars:sub(i, i)
       local found = false
-      for _, entity in ipairs(deleted_entities) do
+      for e_i, entity in ipairs(deleted_entities) do
         if entity.char == char then
           found = true
           if not player.can_pickup(entity) then
             all_items = false
           else
             table.insert(entities, entity)
+            table.remove(deleted_entities, e_i)
           end
+          break
         end
       end
       if not found and char ~= defs.floor then
@@ -125,7 +129,7 @@ M.handle_changed = function()
     end
     if not all_items then
       vim.cmd("normal! u")
-      -- message.notify("Can't pickup non items '" .. deleted_chars .. "'")
+      message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
       for _, entity in ipairs(entities) do
         player.pickup(entity)
