@@ -113,7 +113,7 @@ M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
     else
       M.make_move(mover, move)
       if in_fear then
-        message.notify("The " .. mover.name .. " is scared")
+        message.notify(mover.name .. " is scared")
       end
       return true
     end
@@ -145,7 +145,7 @@ M.friend_try_move = function(mover, move, in_fear, target_row, target_col)
     else
       M.make_move(mover, move)
       if in_fear then
-        message.notify("The " .. mover.name .. " is scared")
+        message.notify(mover.name .. " is scared")
       end
       return true
     end
@@ -279,7 +279,7 @@ M.say = function(words)
     local cast = (#casting > 0 and " cast " .. spell_names) or ""
     if string.find(word_str, entity.name) ~= nil then
       if entity.type == Def.DefType.enemy then
-        message.notify("The " .. entity.name .. " heard you" .. cast)
+        message.notify(entity.name .. " heard you" .. cast)
       end
       for _, spell in ipairs(casting) do
         spell.inscription.effect.cast(entity, 1)
