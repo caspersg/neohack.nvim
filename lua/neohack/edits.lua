@@ -129,7 +129,7 @@ M.handle_changed = function()
     end
     if not all_items then
       vim.cmd("normal! u")
-      message.notify("Can't pickup non items '" .. deleted_chars .. "'")
+      -- message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
       for _, entity in ipairs(entities) do
         player.pickup(entity)
