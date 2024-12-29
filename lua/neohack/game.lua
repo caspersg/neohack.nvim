@@ -151,7 +151,7 @@ M.tick = function()
     tick_timer.on_tick()
 
     -- detect deleted on every turn
-    state.deleted = map.find_deleted(state.current_bufnr)
+    -- state.deleted = map.find_deleted(state.current_bufnr)
 
     edits.handle_insert_exit()
 

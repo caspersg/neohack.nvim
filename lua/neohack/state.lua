@@ -52,8 +52,8 @@ local M = {
   ---@type integer
   current_floor = nil,
 
-  ---@type Entity[]
-  deleted = nil,
+  -- ---@type Entity[]
+  -- deleted = nil,
 
   ---@type string[]
   inserted = {},

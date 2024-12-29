@@ -103,4 +103,14 @@ M.random_key = function(table)
   return random_key
 end
 
+M.split_lines = function(chars)
+  local patterns = {}
+  for line in chars:gmatch("([^\n]*)\n?") do
+    if #line > 0 then
+      table.insert(patterns, line)
+    end
+  end
+  return patterns
+end
+
 return M

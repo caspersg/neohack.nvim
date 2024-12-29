@@ -213,6 +213,7 @@ M.generate_new_map_sections = function(bufnr, view_distance)
   return new_section_generated
 end
 
+--TODO: deprecated
 ---comment
 ---@param bufnr integer
 ---@return Entity[][]
@@ -231,7 +232,6 @@ M.find_deleted = function(bufnr)
   end
   return M.find_deleted_positions(old_buffer, new_buffer)
 end
-
 -- Function to compare two states of the buffer and find deleted positions
 ---comment
 ---@param old_buffer Entity[][]
@@ -314,6 +314,9 @@ end
 ---@param patterns string[]
 ---@return Entity[] | nil
 M.find_closest_match = function(bufnr, patterns)
+  if #patterns == 0 then
+    return nil
+  end
   local player_row, player_col = buffer.get_under_cursor()
   local cells = buffer.buffers[bufnr].cells
   local matches = M.find_all_matches(cells, patterns)

@@ -90,19 +90,19 @@ M.handle_changed = function()
   -- message.notify("handle_changed '" .. deleted_chars .. "'")
   -- this could be deleted chars, or changed chars after an insert
 
-  if #deleted_chars > 0 then
-    deleted_chars = deleted_chars:gsub(" ", "")
-    -- deleted_chars = deleted_chars:gsub(".", "")
-    message.notify("Deleted characters: '" .. deleted_chars .. "'")
-    -- ---@type Entity[]
-    local deleted_entities = state.deleted
+  local patterns = utils.split_lines(deleted_chars)
+  -- this seems to have no issues, while state.deleted just doesn't work right
+  local deleted_entities = map.find_closest_match(state.current_bufnr, patterns)
+  if #deleted_chars > 0 and deleted_entities then
+    -- message.notify("Deleted characters: '" .. deleted_chars .. "'")
+    -- state.deleted just doesn't work
+    -- local deleted_entities = state.deleted
     local deleted_e = ""
     for _, entity in ipairs(deleted_entities) do
       -- message.notify("Deleted entity: '" .. vim.inspect(entity) .. "'")
       deleted_e = deleted_e .. entity.char
     end
-    -- TODO: deleted_entities includes other chars for some reason
-    message.notify("Deleted entities: '" .. deleted_e .. "'")
+    -- message.notify("Deleted entities: '" .. deleted_e .. "'")
 
     ---@type Entity[]
     local entities = {}
@@ -176,12 +176,7 @@ M.handle_yanked = function()
   -- message.notify("looking for '" .. yanked_chars .. "'")
 
   ---@type string[]
-  local patterns = {}
-  for line in yanked_chars:gmatch("([^\n]*)\n?") do
-    if #line > 0 then
-      table.insert(patterns, line)
-    end
-  end
+  local patterns = utils.split_lines(yanked_chars)
   local entities = map.find_closest_match(state.current_bufnr, patterns)
 
   local names = {}
