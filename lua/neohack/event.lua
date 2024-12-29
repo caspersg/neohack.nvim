@@ -267,36 +267,25 @@ M.say = function(words)
   local row, col = buffer.get_under_cursor()
   local enemies, items = map.scan_area(state.current_bufnr, row, col, player.view_distance())
 
+  local seen = {}
   for _, enemy in ipairs(enemies) do
-    local cast = (#casting > 0 and " cast " .. spell_names) or ""
-    if string.find(word_str, string.upper(enemy.name)) ~= nil then
-      message.notify("The " .. enemy.name .. " HEARD you" .. cast)
-      for _, spell in ipairs(casting) do
-        spell.inscription.effect.cast(enemy, 1)
-        message.notify("Cast " .. string.upper(spell.inscription.effect.name) .. " on " .. enemy.name)
-      end
-    elseif string.find(word_str, enemy.name) ~= nil then
-      message.notify("The " .. enemy.name .. " heard you" .. cast)
-      for _, spell in ipairs(casting) do
-        spell.inscription.effect.cast(enemy, 0.6)
-        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. enemy.name)
-      end
-    end
+    table.insert(seen, enemy)
+  end
+  for _, item in ipairs(items) do
+    table.insert(seen, item)
   end
 
-  for _, item in ipairs(items) do
-    if string.find(word_str, string.upper(item.name)) ~= nil then
-      for _, spell in ipairs(casting) do
-        spell.inscription.effect.cast(item, 1)
-        message.notify("Cast " .. string.upper(spell.inscription.effect.name) .. " on " .. item.name)
+  for _, entity in ipairs(seen) do
+    local cast = (#casting > 0 and " cast " .. spell_names) or ""
+    if string.find(word_str, entity.name) ~= nil then
+      if entity.type == Def.DefType.enemy then
+        message.notify("The " .. entity.name .. " heard you" .. cast)
       end
-    elseif string.find(word_str, item.name) ~= nil then
       for _, spell in ipairs(casting) do
-        spell.inscription.effect.cast(item, 0.6)
-        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. item.name)
+        spell.inscription.effect.cast(entity, 1)
+        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. entity.name)
       end
     end
-    -- enemy:hear()
   end
 end
 
