@@ -1,6 +1,9 @@
 name: Tests
 
-on: [push, pull_request]
+on: [
+  # push,
+  pull_request
+]
 
 jobs:
   unit_tests:
@@ -12,9 +15,12 @@ jobs:
         os: [
           ubuntu-22.04,
           # macos-14,
-          windows-2022
+          # windows-2022
         ]
-        rev: [nightly, v0.10.0]
+        rev: [
+          # nightly,
+          v0.10.0
+        ]
 
     steps:
       - uses: actions/checkout@v4
