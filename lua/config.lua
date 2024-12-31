@@ -87,7 +87,3 @@ require("lazy").setup({
   -- automatically check for plugin updates
   checker = { enabled = true },
 })
-
--- set the statusline to show in game info
-vim.o.statusline = "%!v:lua.require'neohack'.status_line()"
-vim.o.laststatus = 3

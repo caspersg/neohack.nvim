@@ -403,6 +403,8 @@ M.setup_game_buffer = function(bufnr)
     listchars = vim.o.listchars,
     cursorline_hl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false }),
     cursorcolumn_hl = vim.api.nvim_get_hl(0, { name = "CursorColumn", link = false }),
+    statusline = vim.o.statusline,
+    laststatus = vim.o.laststatus,
   }
 
   vim.api.nvim_buf_clear_namespace(bufnr, -1, 0, -1)
@@ -414,9 +416,13 @@ M.setup_game_buffer = function(bufnr)
   vim.cmd.nohlsearch()
   vim.cmd("set nowrap")
   vim.o.listchars = ""
+
+  -- set the statusline to show in game info
+  vim.o.statusline = "%!v:lua.require'neohack'.status_line()"
+  vim.o.laststatus = 3
+
   -- TODO: disable code complete
 
-  --TODO: save/restore statusline
   return bufnr
 end
 
@@ -445,6 +451,8 @@ M.restore_original_settings = function(bufnr)
     end
     ---@diagnostic disable-next-line: undefined-field
     vim.o.listchars = buf.buf_settings.listchars
+    vim.o.statusline = buf.buf_settings.status_line
+    vim.o.laststatus = buf.buf_settings.laststatus
   end
 end
 
