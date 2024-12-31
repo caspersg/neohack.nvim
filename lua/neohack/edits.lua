@@ -11,6 +11,7 @@ local utils = require("neohack.utils")
 local chance = require("neohack.chance")
 local event = require("neohack.event")
 local actions = require("neohack.actions")
+local view_buffer = require("neohack.view_buffer")
 
 M.handle_insert_enter = function()
   state.insert_enter_start = vim.api.nvim_win_get_cursor(0)
@@ -72,7 +73,7 @@ M.handle_insert_exit = function()
   state.insert_enter_start = {}
   if #inserted > 0 then
     -- reset cursor position before performing any action
-    buffer.move_prev_cursor()
+    view_buffer.move_prev_cursor()
 
     for _, line in ipairs(inserted) do
       actions.parse_action(line)

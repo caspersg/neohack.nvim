@@ -10,6 +10,7 @@ local state = require("neohack.state")
 local message = require("neohack.message")
 local Entity = require("neohack.entity")
 local chance = require("neohack.chance")
+local view_buffer = require("neohack.view_buffer")
 
 local M = {
   ---@type number required to search a corpse
@@ -45,7 +46,7 @@ M.player_sneak_move = function()
   if chance.action_success(M.sneak_skill(), 0, entity.vision, M.sneak_threshold) then
     message.notify("Sneaked past a " .. entity.name)
   else
-    buffer.move_prev_cursor()
+    view_buffer.move_prev_cursor()
     message.notify("Sneaked failed")
   end
   M.store_previous_position()
@@ -64,7 +65,7 @@ M.player_hit_move = function()
   elseif entity.type == Def.DefType.floor then
     -- do nothing
   elseif entity.type == Def.DefType.friend then
-    buffer.move_prev_cursor()
+    view_buffer.move_prev_cursor()
     entity.health = entity.health + 0.5
     message.notify("Hugged " .. entity.name)
   elseif entity.type == Def.DefType.enemy then
@@ -146,7 +147,7 @@ M.hit_enemy = function(row, col)
     if chance.action_success(M.weapon_skill(), weapon.hit_rate, enemy.vision, M.hit_threshold) then
       M.hit_enemy_success(enemy, weapon)
     else
-      buffer.move_prev_cursor()
+      view_buffer.move_prev_cursor()
       enemy.hit_highlight = defs.missing_highlight
       message.notify("Missed " .. enemy.name)
     end
@@ -167,7 +168,7 @@ M.hit_enemy_success = function(enemy, weapon)
     message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
   else
     enemy.hit_highlight = defs.hitting_highlight
-    buffer.move_prev_cursor()
+    view_buffer.move_prev_cursor()
     message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
   end
 
@@ -182,9 +183,9 @@ end
 ---@param col integer
 ---@param terrain Entity
 M.hit_terrain = function(row, col, terrain)
-  buffer.highlight_hit(row, col, defs.hitting_highlight, 150)
+  view_buffer.highlight_hit(row, col, defs.hitting_highlight, 150)
   -- bounce off terrain
-  buffer.move_prev_cursor()
+  view_buffer.move_prev_cursor()
   if terrain.name == "down" then
     local level = M.handle_down()
     message.notify("Went down to " .. level)
@@ -468,7 +469,7 @@ M.hit_by = function(attacker, row, col)
       -- TODO: hit player highlight not working
       -- highlight is set, but cursor overrides it
       buffer.highlight_cursor(defs.cursor_hit_highlight)
-      buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
+      view_buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
       message.notify("Hurt by " .. attacker.name .. " for " .. attacker.damage)
 
       M.check_dead(row, col)

@@ -1,4 +1,5 @@
 local tick_timer = require("neohack.tick_timer")
+local view_buffer = require("neohack.view_buffer")
 --- the overall game
 ---
 
@@ -134,7 +135,7 @@ M.end_game = function()
     for bufnr, _ in pairs(buffer.buffers) do
       local _, _, first_floor = map.scan_buf(bufnr)
       vim.api.nvim_set_current_buf(bufnr)
-      buffer.set_cursor(first_floor.row, first_floor.col)
+      view_buffer.set_cursor(first_floor.row, first_floor.col)
       map.all_visible(bufnr)
     end
     buffer.end_game()
