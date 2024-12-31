@@ -12,8 +12,8 @@ local utils = require("neohack.utils")
 
 M.actions = {
   ---comment
-  inventory = function()
-    message.notify("Level " .. state.current_floor .. " " .. player.show_inventory())
+  inventory = function(request)
+    message.notify(utils.capitalize_first_letter(request.action) .. " " .. player.show_inventory())
   end,
 
   ---comment
@@ -61,7 +61,7 @@ M.actions = {
   wait = function(request)
     local count = utils.string_to_int(request.object)
     if count then
-      message.notify("Waiting " .. count .. " turns")
+      message.notify(utils.capitalize_first_letter(request.action) .. "ing " .. count .. " turns")
       for _ = 1, count do
         M.tick()
       end
@@ -85,6 +85,42 @@ M.actions = {
         .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, d to drop, <space> to wait, ? for help"
     )
   end,
+}
+
+M.synonyms = {
+  h = "help",
+  ["?"] = "help",
+  ["-h"] = "help",
+  ["-help"] = "help",
+  ["--help"] = "help",
+
+  i = "inventory",
+  items = "inventory",
+
+  k = "kick",
+
+  w = "wear",
+  equip = "wear",
+  wield = "wear",
+
+  f = "fuse",
+
+  l = "look",
+  read = "look",
+  examine = "look",
+
+  e = "eat",
+
+  d = "drop",
+
+  s = "say",
+  speak = "say",
+  yell = "say",
+  intone = "say",
+
+  sleep = "wait",
+  sit = "wait",
+  rest = "wait",
 }
 
 ---Insert the action command
@@ -193,17 +229,29 @@ M.prompt_wait = function()
   end, 50)
 end
 
----parse a string into performing an action
+---parse a string into an action and the request
 ---@param inserted_chars string
+---@return function?
+---@return Request?
 M.parse_action = function(inserted_chars)
   local request = chat.parse_request(inserted_chars)
   if request == nil then
-    return
+    return nil, nil
   end
-  local action = M.actions[request.action]
+  local action_word = M.synonyms[request.action] or request.action
+  local action = M.actions[action_word]
   if action == nil then
-    chat.no_action(request)
+    return chat.no_action, request
   else
+    return action, request
+  end
+end
+
+---perform an action from free text
+---@param inserted_chars string
+M.execute_action = function(inserted_chars)
+  local action, request = M.parse_action(inserted_chars)
+  if action then
     action(request)
   end
 end

@@ -76,7 +76,7 @@ M.handle_insert_exit = function()
     view_buffer.move_prev_cursor()
 
     for _, line in ipairs(inserted) do
-      actions.parse_action(line)
+      actions.execute_action(line)
     end
   end
 end
