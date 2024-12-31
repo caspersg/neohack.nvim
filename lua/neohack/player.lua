@@ -438,7 +438,7 @@ end
 ---comment
 ---@return boolean true if player is now dead
 M.check_dead = function(row, col)
-  if state.player.health <= 0 then
+  if not state.player.alive or state.player.health <= 0 then
     -- TODO: fix not ending game when we die
     state.player.alive = false
     message.notify("YOU DIED " .. M.show_inventory())
@@ -463,14 +463,15 @@ M.hit_by = function(attacker, row, col)
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     M.dodge(attacker)
   else
-    local damage = state.player.health + M.deflect_skill() - attacker.damage
+    local damage = attacker.damage - M.deflect_skill()
+    -- message.notify("damage calc " .. state.player.health .. " " .. M.deflect_skill() .. " " .. attacker.damage)
     if damage > 0 then
-      state.player.health = damage
+      state.player.health = state.player.health - damage
       -- TODO: hit player highlight not working
       -- highlight is set, but cursor overrides it
       buffer.highlight_cursor(defs.cursor_hit_highlight)
       view_buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
-      message.notify("Hurt by " .. attacker.name .. " for " .. attacker.damage)
+      message.notify("Hurt by " .. attacker.name .. " for " .. damage)
 
       M.check_dead(row, col)
     else
