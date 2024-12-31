@@ -351,6 +351,23 @@ M.find_closest_to_player = function(patterns)
   return M.find_closest_match(state.current_bufnr, patterns, player_row, player_col)
 end
 
+---comment
+---@param entities Entity[]
+---@return boolean if entities are all the same in the real view buffer
+M.present_in_buffer = function(entities)
+  local cells = buffer.read_buf_chars(state.current_bufnr)
+  for _, entity in ipairs(entities) do
+    local char = cells[entity.row][entity.col]
+    if char ~= entity.char then
+      -- message.notify("difference '" .. entity.char .. "'!='" .. char .. "' at " .. entity.row .. " " .. entity.col)
+      return false
+    else
+      -- message.notify("no difference '" .. entity.char .. "'=='" .. char .. "' at " .. entity.row .. " " .. entity.col)
+    end
+  end
+  return true
+end
+
 --- Initialize a solid map of walls
 ---@param rows integer height
 ---@param cols integer width

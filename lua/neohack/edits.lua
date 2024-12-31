@@ -98,6 +98,12 @@ M.handle_changed = function()
     -- message.notify("Deleted characters: '" .. deleted_chars .. "'")
     -- state.deleted just doesn't work
     -- local deleted_entities = state.deleted
+    local present = map.present_in_buffer(deleted_entities)
+    if present then
+      -- message.notify("entities were not deleted '" .. deleted_chars .. "'")
+      return
+    end
+    -- message.notify("entities were deleted '" .. deleted_chars .. "'")
     local deleted_e = ""
     for _, entity in ipairs(deleted_entities) do
       -- message.notify("Deleted entity: '" .. vim.inspect(entity) .. "'")

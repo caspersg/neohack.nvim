@@ -159,6 +159,7 @@ M.add_insert_handlers = function(bufnr)
   })
 end
 
+---TODO: deprecated cursor moved also handles changed
 --- Add change handlers for a specific buffer
 ---@param bufnr integer
 M.add_change_handlers = function(bufnr)
@@ -167,7 +168,8 @@ M.add_change_handlers = function(bufnr)
     buffer = bufnr,
     callback = function()
       -- M.remove_handlers(bufnr)
-      M.buffers[bufnr].handle_changed()
+      ---TODO: deprecated cursor moved also handles changed
+      -- M.buffers[bufnr].handle_changed()
       -- M.add_handlers(bufnr)
     end,
   })
@@ -194,6 +196,7 @@ M.tick = function(callback)
   M.write_buf(nil)
 end
 
+--TODO: is this actually used now that maps are generated? it creates entities from the existing chars
 --- Read buffer content and update the cells for a specific buffer
 ---@param bufnr integer
 ---@return Entity[][]
@@ -205,6 +208,23 @@ M.read_a_buf = function(bufnr)
     for col = 1, #value do
       local char = value:sub(col, col)
       result[col] = defs.new_entity_from_char(char, row, col)
+    end
+    new_cells[row] = result
+  end
+  return new_cells
+end
+
+--- Read buffer content as a grid of chars
+---@param bufnr integer
+---@return string[][]
+M.read_buf_chars = function(bufnr)
+  local new_cells = {} -- prepare a new frame
+  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+  for row, value in ipairs(lines) do
+    local result = {}
+    for col = 1, #value do
+      local char = value:sub(col, col)
+      result[col] = char
     end
     new_cells[row] = result
   end
@@ -396,6 +416,7 @@ M.setup_game_buffer = function(bufnr)
   vim.o.listchars = ""
   -- TODO: disable code complete
 
+  --TODO: save/restore statusline
   return bufnr
 end
 

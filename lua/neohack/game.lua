@@ -91,7 +91,6 @@ end
 
 ---comment
 M.handle_moved = function()
-  -- message.notify("tick")
   if player.is_dead() then
     M.end_game()
   end
@@ -111,15 +110,16 @@ M.handle_insert_enter = function()
   edits.handle_insert_enter()
 end
 
+---TODO: deprecated cursor moved also handles changed
 ---comment
 M.handle_changed = function()
   if player.is_dead() then
     M.end_game()
   end
   -- message.notify("changed")
-  if not event.in_sneak_move() then
-    edits.handle_changed()
-  end
+  -- if not event.in_sneak_move() then
+  --   edits.handle_changed()
+  -- end
 end
 
 ---comment
@@ -148,10 +148,15 @@ M.tick = function()
     state.turn_counter = state.turn_counter + 1
     -- message.notify("tick")
 
-    tick_timer.on_tick()
-
     -- detect deleted on every turn
     -- state.deleted = map.find_deleted(state.current_bufnr)
+
+    -- cursor moved also triggered on change
+    if not event.in_sneak_move() then
+      edits.handle_changed()
+    end
+
+    tick_timer.on_tick()
 
     edits.handle_insert_exit()
 
