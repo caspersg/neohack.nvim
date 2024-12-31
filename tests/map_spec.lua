@@ -33,6 +33,17 @@ local function toEntities(chars)
   return entities
 end
 
+local function assertFound(expected, found)
+  not_nil(found)
+  if found then
+    eq(#expected, #found)
+    for i, e in ipairs(expected) do
+      eq(e[1], found[i].row)
+      eq(e[2], found[i].col)
+    end
+  end
+end
+
 describe("find_deleted_positions", function()
   message.notify_func = print
 
@@ -111,6 +122,7 @@ describe("find_all_matches", function()
     eq("c\n", as_chars(map.find_all_matches(toEntities(cells), { "c" })))
 
     eq("p\np\n", as_chars(map.find_all_matches(toEntities(cells), { "p" })))
+    eq("", as_chars(map.find_all_matches(toEntities(cells), { "z" })))
   end)
 
   it("finds multi char", function()
@@ -122,7 +134,11 @@ describe("find_all_matches", function()
       { "m", "a", "a" },
       { "a", "q", "a" },
     }
+    eq("a\na\na\na\na\na\na\na\na\na\na\n", as_chars(map.find_all_matches(toEntities(cells), { "a" })))
     eq("aa\naa\naa\naa\naa\n", as_chars(map.find_all_matches(toEntities(cells), { "aa" })))
+    eq("aaa\n", as_chars(map.find_all_matches(toEntities(cells), { "aaa" })))
+    eq("", as_chars(map.find_all_matches(toEntities(cells), { "aaaa" })))
+    eq("", as_chars(map.find_all_matches(toEntities(cells), { "cd" })))
   end)
 
   it("finds multi line", function()
@@ -136,22 +152,94 @@ describe("find_all_matches", function()
     }
     eq("aa\naa\naa\naa\n", as_chars(map.find_all_matches(toEntities(cells), { "a", "a" })))
 
-    local found_entities = map.find_all_matches(toEntities(cells), { "aa", "a" })
-    eq("aaa\n", as_chars(found_entities))
-    eq(1, #found_entities)
-    local found = found_entities[1]
-    not_nil(found)
-    if found then
-      eq(3, #found)
-      eq(2, found[1].row)
-      eq(2, found[1].col)
+    local found_1 = map.find_all_matches(toEntities(cells), { "aa", "a" })
+    eq("aaa\naaa\n", as_chars(found_1))
+    eq(2, #found_1)
+    assertFound({
+      { 2, 2 },
+      { 2, 3 },
+      { 3, 1 },
+    }, found_1[1])
+    assertFound({
+      { 5, 2 },
+      { 5, 3 },
+      { 6, 1 },
+    }, found_1[2])
 
-      eq(2, found[2].row)
-      eq(3, found[2].col)
+    local found_2 = map.find_all_matches(toEntities(cells), { "l", "m" })
+    eq("lm\n", as_chars(found_2))
+    eq(1, #found_2)
+    assertFound({ { 4, 3 }, { 5, 1 } }, found_2[1])
 
-      eq(3, found[3].row)
-      eq(2, found[3].col) -- TODO this should be 1
-    end
+    -- no line split, so doesn't match
+    local found_3 = map.find_all_matches(toEntities(cells), { "lm" })
+    eq("", as_chars(found_3))
+    eq(0, #found_3)
+    assertFound({}, found_3[1])
+  end)
+
+  it("finds over line single", function()
+    local cells = {
+      { "a" },
+      { "b" },
+    }
+    local found_1 = map.find_all_matches(toEntities(cells), { "a", "b" })
+    eq("ab\n", as_chars(found_1))
+    eq(1, #found_1)
+    assertFound({
+      { 1, 1 },
+      { 2, 1 },
+    }, found_1[1])
+  end)
+
+  it("finds over line dual", function()
+    local cells = {
+      { "a", "b" },
+      { "c", "d" },
+    }
+    local found_1 = map.find_all_matches(toEntities(cells), { "ab", "cd" })
+    eq("abcd\n", as_chars(found_1))
+    eq(1, #found_1)
+    assertFound({
+      { 1, 1 },
+      { 1, 2 },
+      { 2, 1 },
+      { 2, 2 },
+    }, found_1[1])
+  end)
+
+  it("finds over line full", function()
+    local cells = {
+      { "a", "b", "c" },
+      { "d", "e", "f" },
+    }
+    local found_1 = map.find_all_matches(toEntities(cells), { "abc", "def" })
+    eq("abcdef\n", as_chars(found_1))
+    eq(1, #found_1)
+    assertFound({
+      { 1, 1 },
+      { 1, 2 },
+      { 1, 3 },
+      { 2, 1 },
+      { 2, 2 },
+      { 2, 3 },
+    }, found_1[1])
+  end)
+
+  it("finds over line partial", function()
+    local cells = {
+      { "a", "b", "c" },
+      { "d", "e", "f" },
+    }
+    local found_1 = map.find_all_matches(toEntities(cells), { "bc", "de" })
+    eq("bcde\n", as_chars(found_1))
+    eq(1, #found_1)
+    assertFound({
+      { 1, 2 },
+      { 1, 3 },
+      { 2, 1 },
+      { 2, 2 },
+    }, found_1[1])
   end)
 end)
 
@@ -183,20 +271,11 @@ describe("find_closest_match", function()
     local col = 1
 
     local found = map.find_closest_match(bufnr, { "a" }, row, col)
-    not_nil(found)
-    if found then
-      eq(1, #found)
-      eq(1, found[1].row)
-      eq(1, found[1].col)
-    end
+
+    assertFound({ { 1, 1 } }, found)
 
     local found_last = map.find_closest_match(bufnr, { "p" }, row, col)
-    not_nil(found_last)
-    if found_last then
-      eq(1, #found_last)
-      eq(6, found_last[1].row)
-      eq(1, found_last[1].col)
-    end
+    assertFound({ { 6, 1 } }, found_last)
   end)
 
   it("finds multi char", function()
@@ -212,24 +291,10 @@ describe("find_closest_match", function()
     set_buffer(cells)
 
     local found = map.find_closest_match(bufnr, { "aa" }, 1, 1)
-    not_nil(found)
-    if found then
-      eq(2, #found)
-      eq(1, found[1].row)
-      eq(1, found[1].col)
-      eq(1, found[2].row)
-      eq(2, found[2].col)
-    end
+    assertFound({ { 1, 1 }, { 1, 2 } }, found)
 
     local found_last = map.find_closest_match(bufnr, { "aa" }, 6, 3)
-    not_nil(found_last)
-    if found_last then
-      eq(2, #found_last)
-      eq(5, found_last[1].row)
-      eq(2, found_last[1].col)
-      eq(5, found_last[2].row)
-      eq(3, found_last[2].col)
-    end
+    assertFound({ { 5, 2 }, { 5, 3 } }, found_last)
   end)
 
   it("finds multi line", function()
@@ -245,27 +310,17 @@ describe("find_closest_match", function()
     set_buffer(cells)
 
     local found = map.find_closest_match(bufnr, { "aa", "a" }, 1, 1)
-    not_nil(found)
-    if found then
-      eq(3, #found)
-      eq(2, found[1].row)
-      eq(2, found[1].col)
-      eq(2, found[2].row)
-      eq(3, found[2].col)
-      eq(3, found[3].row)
-      eq(2, found[3].col) -- TODO this should be 1
-    end
+    assertFound({
+      { 2, 2 },
+      { 2, 3 },
+      { 3, 1 },
+    }, found)
 
     local found_last = map.find_closest_match(bufnr, { "aa", "a" }, 6, 3)
-    not_nil(found_last)
-    if found_last then
-      eq(3, #found_last)
-      eq(2, found_last[1].row)
-      eq(2, found_last[1].col)
-      eq(2, found_last[2].row)
-      eq(3, found_last[2].col)
-      eq(3, found_last[3].row)
-      eq(2, found_last[3].col) -- TODO this should be 1
-    end
+    assertFound({
+      { 5, 2 },
+      { 5, 3 },
+      { 6, 1 },
+    }, found_last)
   end)
 end)

@@ -262,46 +262,48 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
 end
 
 ---comment
----@param grid any
----@param patterns string[]
+---@param grid Entity[][]
+---@param row_start integer
+---@param col_start integer
+---@param pattern_lines string[]
+---@return Entity[] | nil the cells if found nil if not found from the current starting pos
+M.find_patterns = function(grid, row_start, col_start, pattern_lines)
+  local matched_cells = {}
+  for row_inner = 1, #pattern_lines do
+    for col_inner = 1, #pattern_lines[row_inner] do
+      local sub_pattern = pattern_lines[row_inner]:sub(col_inner, col_inner)
+      local row = row_start + row_inner - 1
+      local col = col_start + col_inner - 1
+      local cell = grid[row][col]
+      -- message.notify("looking at " .. cell.char .. " " .. row .. " " .. col)
+      -- not visible matches anything
+      if cell.char ~= sub_pattern and sub_pattern ~= defs.not_visible then
+        -- message.notify("no match " .. cell.char .. " " .. sub_pattern)
+        return nil
+      end
+
+      table.insert(matched_cells, cell)
+    end
+    -- after each row, start back at first col
+    col_start = 1
+  end
+  return matched_cells
+end
+
+---comment
+---@param grid Entity[][]
+---@param pattern_lines string[]
 ---@return Entity[][]
-M.find_all_matches = function(grid, patterns)
+M.find_all_matches = function(grid, pattern_lines)
   ---@type Entity[][]
   local matches = {}
-
   -- message.notify("looking for " .. vim.inspect(patterns))
-
-  local pattern_height = #patterns
-  local pattern_width = #patterns[1]
-
-  for row = 1, #grid - pattern_height + 1 do
-    for col = 1, #grid[row] - pattern_width + 1 do
-      local is_match = true
-      for i = 0, pattern_height - 1 do
-        for j = 1, #patterns[i + 1] do
-          local sub_pattern = patterns[i + 1]:sub(j, j)
-          local cell = grid[row + i][col + j - 1]
-          -- not visible matches anything
-          if cell.char ~= sub_pattern and sub_pattern ~= defs.not_visible then
-            is_match = false
-            break
-          end
-        end
-        if not is_match then
-          break
-        end
-      end
-      if is_match then
-        -- message.notify("got match " .. "row " .. row .. " col " .. col)
-        local matched_cells = {}
-        for i = 0, pattern_height - 1 do
-          for j = 1, #patterns[i + 1] do
-            ---@type Entity
-            local cell = grid[row + i][col + j - 1]
-            table.insert(matched_cells, cell)
-          end
-        end
-        -- message.notify("got match " .. vim.inspect(matched_cells))
+  local pattern_width = #pattern_lines[1]
+  for row_start = 1, #grid - #pattern_lines + 1 do
+    for col_start = 1, #grid[row_start] - pattern_width + 1 do
+      local matched_cells = M.find_patterns(grid, row_start, col_start, pattern_lines)
+      if matched_cells then
+        -- message.notify("got match " .. row_start .. " " .. col_start)
         table.insert(matches, matched_cells)
       end
     end
@@ -312,16 +314,16 @@ end
 
 ---comment
 ---@param bufnr integer
----@param patterns string[]
+---@param pattern_lines string[] a multiline pattern to match
 ---@param player_row integer
 ---@param player_col integer
 ---@return Entity[] | nil
-M.find_closest_match = function(bufnr, patterns, player_row, player_col)
-  if #patterns == 0 then
+M.find_closest_match = function(bufnr, pattern_lines, player_row, player_col)
+  if #pattern_lines == 0 then
     return nil
   end
   local cells = buffer.buffers[bufnr].cells
-  local matches = M.find_all_matches(cells, patterns)
+  local matches = M.find_all_matches(cells, pattern_lines)
   if #matches == 0 then
     return nil
   end
