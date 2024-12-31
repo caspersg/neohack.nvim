@@ -56,6 +56,14 @@ require("lazy").setup({
           desc = "Buffer Local Keymaps (which-key)",
         },
       },
+      config = function()
+        require("which-key").setup({
+          triggers = {
+            { "<auto>", mode = "n" },
+            { "a", mode = { "n" } },
+          },
+        })
+      end,
     },
     {
       -- "caspersg/neohack.nvim",

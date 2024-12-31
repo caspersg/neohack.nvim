@@ -1,3 +1,4 @@
+local chat = require("neohack.chat")
 local M = {
   leader_key = nil,
   tick = nil,
@@ -9,113 +10,202 @@ local event = require("neohack.event")
 local state = require("neohack.state")
 local utils = require("neohack.utils")
 
----comment
-M.inventory = function()
-  message.notify("Level " .. state.current_level .. " " .. player.show_inventory())
+M.actions = {
+  ---comment
+  inventory = function()
+    message.notify("Level " .. state.current_floor .. " " .. player.show_inventory())
+  end,
+
+  ---comment
+  kick = function(request)
+    event.kick(request.object)
+    M.tick()
+  end,
+
+  ---comment
+  wear = function(request)
+    player.wear(request.object, request.target)
+  end,
+
+  ---comment
+  fuse = function(request)
+    --TODO: allow for multiple objects? or just keep to object and target
+    player.fuse({ request.object, request.target })
+    M.tick()
+  end,
+
+  ---comment
+  look = function(request)
+    player.look({ request.object })
+  end,
+
+  ---comment
+  eat = function(request)
+    player.eat({ request.object })
+    M.tick()
+  end,
+
+  ---comment
+  drop = function(request)
+    player.drop({ request.object })
+    M.tick()
+  end,
+
+  ---comment
+  say = function(request)
+    event.say({ request.object, request.target })
+    M.tick()
+  end,
+
+  ---comment
+  wait = function(request)
+    local count = utils.string_to_int(request.object)
+    if count then
+      message.notify("Waiting " .. count .. " turns")
+      for _ = 1, count do
+        M.tick()
+      end
+    end
+  end,
+
+  ---comment
+  help = function()
+    message.notify(
+      ":EndGame to quit.\n"
+        .. ":StartGame to restart.\n"
+        .. "Move cursor in normal mode to move and attack.\n"
+        .. "Yank to search for items.\n"
+        .. "Visual mode to sneak.\n"
+        .. "Delete to pickup items.\n"
+        .. "Insert to type an action. eg 'wear helmet head'\n"
+        .. "Or use the action keymaps, which start with '"
+        .. M.leader_key
+        .. "'\n"
+        .. "Actions: "
+        .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, d to drop, <space> to wait, ? for help"
+    )
+  end,
+}
+
+---Insert the action command
+---@param action_string string
+M.insert_action = function(action_string)
+  vim.cmd("normal! i" .. action_string)
 end
 
 ---comment
-M.kick = function()
+M.prompt_kick = function()
   local direction = M.prompt_one_char("Kick direction? hjkl")
   if direction then
-    event.kick(direction)
-    M.tick()
+    -- M.insert_action("kick " .. direction)
+    M.actions.kick({ object = direction })
   end
 end
 
 ---comment
-M.wear = function()
-  local slot = M.prompt_one_char("Wear on? h:head r:right hand l:left hand b:body f:feet")
-  if slot then
-    message.notify("You have:\n0:nothing\n" .. player.get_inventory_item_with_index())
-    vim.defer_fn(function()
-      local index_str = M.prompt_one_word("Wear what?")
-      if index_str then
-        local index = utils.string_to_int(index_str)
-        if index then
-          player.wear(slot, index)
-        end
+M.prompt_wear = function()
+  message.notify("You have:\n0:nothing\n" .. player.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local object = M.prompt_one_word("Wear what?")
+    if object then
+      local slot = M.prompt_one_word("Wear on? h:head r:right_hand l:left_hand b:body f:feet")
+      if slot then
+        -- M.insert_action("wear " .. object .. " " .. slot)
+        M.actions.wear({ object = object, target = slot })
       end
-    end, 50)
-  end
+    end
+  end, 50)
 end
 
 ---comment
-M.fuse = function()
+M.prompt_fuse = function()
   message.notify("You have:\n" .. player.get_inventory_item_with_index())
   vim.defer_fn(function()
     local index = M.prompt("Fuse what?")
     if index then
-      player.fuse(utils.strings_to_ints(index))
-      M.tick()
-    end
-  end, 50)
-end
-
----comment
-M.look = function()
-  message.notify("You have:\n0:self\n" .. player.get_inventory_item_with_index())
-  vim.defer_fn(function()
-    local index = M.prompt("Look at what?")
-    if index then
-      player.look(utils.strings_to_ints(index))
-    end
-  end, 50)
-end
-
----comment
-M.eat = function()
-  message.notify("You have:\n" .. player.get_inventory_item_with_index())
-  vim.defer_fn(function()
-    local index = M.prompt("Eat what?")
-    if index then
-      player.eat(utils.strings_to_ints(index))
-      M.tick()
-    end
-  end, 50)
-end
-
----comment
-M.say = function()
-  vim.defer_fn(function()
-    local words = M.prompt("Say what?")
-    if words then
-      event.say(words)
-      M.tick()
-    end
-  end, 50)
-end
-
----comment
-M.wait = function()
-  vim.defer_fn(function()
-    local str = M.prompt_one_word("Wait how long?")
-    if str then
-      local count = utils.string_to_int(str)
-      if count then
-        for _ = 1, count do
-          M.tick()
-        end
+      -- M.insert_action("fuse " .. index)
+      local words = utils.split_words(index)
+      if words then
+        M.actions.fuse({ object = words[1], target = words[2] })
       end
     end
   end, 50)
 end
 
 ---comment
-M.help = function()
-  message.notify(
-    ":EndGame to quit.\n"
-      .. ":StartGame to restart.\n"
-      .. "Move cursor in normal mode to move and attack. "
-      .. "Visual mode to sneak. "
-      .. "Delete to pickup items. "
-      .. "Insert to drop items. \n"
-      .. "Actions start with '"
-      .. M.leader_key
-      .. "' "
-      .. "Actions: "
-      .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, <space> to wait, ? for help"
-  )
+M.prompt_look = function()
+  message.notify("You have:\n0:self\n" .. player.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt_one_word("Look at what?")
+    if index then
+      -- M.insert_action("look " .. index)
+      M.actions.look({ object = index })
+    end
+  end, 50)
+end
+
+---comment
+M.prompt_eat = function()
+  message.notify("You have:\n" .. player.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt_one_word("Eat what?")
+    if index then
+      -- M.insert_action("eat " .. index)
+      M.actions.eat({ object = index })
+    end
+  end, 50)
+end
+
+---comment
+M.prompt_drop = function()
+  message.notify("You have:\n" .. player.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt_one_word("Drop what?")
+    if index then
+      -- M.insert_action("drop " .. index)
+      M.actions.drop({ object = index })
+    end
+  end, 50)
+end
+
+---comment
+M.prompt_say = function()
+  vim.defer_fn(function()
+    local words = M.prompt("Say what?")
+    if words then
+      -- M.insert_action("say " .. words)
+      local w = utils.split_words(words)
+      if w then
+        M.actions.say({ object = w[1], target = w[2] })
+      end
+    end
+  end, 50)
+end
+
+---comment
+M.prompt_wait = function()
+  vim.defer_fn(function()
+    local str = M.prompt_one_word("Wait how long?")
+    if str then
+      -- M.insert_action("wait " .. str)
+      M.actions.wait({ object = str })
+    end
+  end, 50)
+end
+
+---parse a string into performing an action
+---@param inserted_chars string
+M.parse_action = function(inserted_chars)
+  local request = chat.parse_request(inserted_chars)
+  if request == nil then
+    return
+  end
+  local action = M.actions[request.action]
+  if action == nil then
+    chat.no_action(request)
+  else
+    action(request)
+  end
 end
 
 ---comment
@@ -130,15 +220,18 @@ M.setup = function(bufnr, tick)
     vim.keymap.set("n", M.leader_key .. key, func, { buffer = bufnr, desc = desc })
   end
 
-  map("i", M.inventory, "inventory")
-  map("w", M.wear, "wear")
-  map("k", M.kick, "kick")
-  map("f", M.fuse, "fuse")
-  map("l", M.look, "look")
-  map("e", M.eat, "eat")
-  map("s", M.say, "say")
-  map(" ", M.wait, "wait")
-  map("?", M.help, "help")
+  map("?", M.actions.help, "help")
+  -- map("?", function() M.insert_action("help") end, "help")
+  map("i", M.actions.inventory, "inventory")
+  -- map("i", function() M.insert_action("inventory") end, "inventory")
+  map("w", M.prompt_wear, "wear")
+  map("k", M.prompt_kick, "kick")
+  map("f", M.prompt_fuse, "fuse")
+  map("l", M.prompt_look, "look")
+  map("e", M.prompt_eat, "eat")
+  map("d", M.prompt_drop, "drop")
+  map("s", M.prompt_say, "say")
+  map(" ", M.prompt_wait, "wait")
 end
 
 ---remove all existing keymaps for the leader

@@ -36,13 +36,14 @@ M.start_game = function()
   player.handle_down = M.handle_down
   player.handle_up = M.handle_up
   message.notify("New game started.")
-  actions.help()
+  actions.actions.help()
 end
 
 M.create_new_buffer = function(lines)
   local bufnr, level = buffer.create_new_buffer(lines, {
     handle_moved = M.handle_moved,
     handle_insert = M.handle_insert,
+    handle_insert_enter = M.handle_insert_enter,
     handle_changed = M.handle_changed,
     handle_yanked = M.handle_yanked,
   })
@@ -54,7 +55,7 @@ end
 
 M.setup_buffer = function(bufnr, level)
   state.current_bufnr = bufnr
-  state.current_level = level
+  state.current_floor = level
   local _, _, first_floor = map.scan_buf(bufnr)
   buffer.setup_buffer(bufnr, first_floor)
   actions.setup(bufnr, M.tick)
@@ -63,34 +64,33 @@ M.setup_buffer = function(bufnr, level)
 end
 
 M.handle_down = function()
-  local new_level = state.current_level + 1
+  local new_level = state.current_floor + 1
   local bufnr = buffer.levels[new_level]
   if not bufnr then
     M.create_new_buffer({ " " })
   else
-    state.current_level = new_level
+    state.current_floor = new_level
     state.current_bufnr = bufnr
     buffer.setup_buffer(bufnr, nil)
   end
-  return state.current_level
+  return state.current_floor
 end
 
 M.handle_up = function()
-  local new_level = state.current_level - 1
+  local new_level = state.current_floor - 1
   local bufnr = buffer.levels[new_level]
   if not bufnr then
     return nil
   else
-    state.current_level = new_level
+    state.current_floor = new_level
     state.current_bufnr = bufnr
     vim.api.nvim_set_current_buf(bufnr)
-    return state.current_level
+    return state.current_floor
   end
 end
 
 ---comment
 M.handle_moved = function()
-  -- message.notify("tick")
   if player.is_dead() then
     M.end_game()
   end
@@ -102,19 +102,24 @@ M.handle_insert = function()
   if player.is_dead() then
     M.end_game()
   end
-  local char = vim.api.nvim_get_vvar("char")
-  edits.handle_insert(char)
+  edits.handle_insert()
 end
 
+---comment
+M.handle_insert_enter = function()
+  edits.handle_insert_enter()
+end
+
+---TODO: deprecated cursor moved also handles changed
 ---comment
 M.handle_changed = function()
   if player.is_dead() then
     M.end_game()
   end
   -- message.notify("changed")
-  if not event.in_sneak_move() then
-    edits.handle_changed()
-  end
+  -- if not event.in_sneak_move() then
+  --   edits.handle_changed()
+  -- end
 end
 
 ---comment
@@ -141,11 +146,19 @@ M.tick = function()
   -- vim.api.nvim_buf_add_highlight(M.bufnr, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
   buffer.tick(function()
     state.turn_counter = state.turn_counter + 1
+    -- message.notify("tick")
+
+    -- detect deleted on every turn
+    -- state.deleted = map.find_deleted(state.current_bufnr)
+
+    -- cursor moved also triggered on change
+    if not event.in_sneak_move() then
+      edits.handle_changed()
+    end
 
     tick_timer.on_tick()
 
-    -- detect deleted on every turn
-    state.deleted = map.find_deleted(state.current_bufnr)
+    edits.handle_insert_exit()
 
     event.player_move()
 
@@ -160,6 +173,29 @@ M.tick = function()
     -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
     map.show_visible_line_of_sight(state.current_bufnr, player.view_distance())
   end)
+end
+
+M.status_line = function()
+  local line, col = unpack(vim.api.nvim_win_get_cursor(0))
+  col = col + 1
+
+  local mode = vim.fn.mode()
+  local game_mode = {
+    n = "walking",
+    i = "action",
+    v = "sneaking",
+    V = "sneaking",
+    ["\22"] = "sneaking", -- CTRL-V
+  }
+  return string.format(
+    " %s | floor %s | turn %s | health %s | position %d,%d ",
+    game_mode[mode] or mode,
+    state.current_floor,
+    state.turn_counter,
+    state.player.health,
+    line,
+    col
+  )
 end
 
 return M

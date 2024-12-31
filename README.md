@@ -50,13 +50,12 @@ Actions
 - [x] delete to pickup
     - [x] insert floor on delete
 - [x] enemies drop loot
-- [ ] use registers for inventory
 - [ ] visuals
     - [ ] nerd font chars
     - [ ] animate cursor
     - [ ] treesitter parser highlighter
     - [ ] figure out how to disable on change event listener
-    - [ ] stats in status line
+    - [x] stats in status line
     - [x] messages in split
 - [ ] async enemy movements
 - [x] show visible map and hide unexplored sections
@@ -111,6 +110,11 @@ Actions
         - [x] an entity stat for sneakability
     - [x] yank - search, works in combination with sneaking
     - [ ] jumplist - ???
+    - [ ] use registers for inventory
+    - [x] insert to run actions
+    - [ ] dot repeat
+        - doesn't seem possible, as game loop sets the last change
+    - [ ] macros
 - [x] varied entities
     - [x] item and enemy generation from dictionary
     - [x] item and enemy variations with different colours

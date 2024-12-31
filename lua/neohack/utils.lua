@@ -54,11 +54,11 @@ M.split_words = function(str)
 end
 
 ---comment
----@param str string
+---@param strings string[]
 ---@return string[]
-M.strings_to_ints = function(str)
+M.strings_to_ints = function(strings)
   local result = {}
-  for word in string.gmatch(str, "%S+") do
+  for _, word in ipairs(strings) do
     local i = M.string_to_int(word)
     if i then
       table.insert(result, i)
@@ -75,7 +75,6 @@ M.string_to_int = function(str)
   if num then
     return math.floor(num)
   else
-    message.notify("invalid number " .. str)
     return nil
   end
 end
@@ -102,6 +101,16 @@ M.random_key = function(table)
   local keys = M.keys(table)
   local random_key = keys[math.random(1, #keys)]
   return random_key
+end
+
+M.split_lines = function(chars)
+  local patterns = {}
+  for line in chars:gmatch("([^\n]*)\n?") do
+    if #line > 0 then
+      table.insert(patterns, line)
+    end
+  end
+  return patterns
 end
 
 return M

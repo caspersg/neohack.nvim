@@ -12,22 +12,22 @@ local state = require("neohack.state")
 M.action_success = function(skill, advantage, resistance, threshold)
   -- random is either helpful or harmful
   local random = math.random() - 0.5
-  local level_resistance = resistance + (state.current_level * 0.1)
+  local level_resistance = resistance + (state.current_floor * 0.1)
   local success_chance = skill + advantage - level_resistance + random
-  message.notify(
-    "action_success chance: "
-      .. success_chance
-      .. ", skill:"
-      .. skill
-      .. ", advantage: "
-      .. advantage
-      .. ", level_resistance: "
-      .. level_resistance
-      .. ", random: "
-      .. random
-      .. ", threshold: "
-      .. threshold
-  )
+  -- message.notify(
+  --   "action_success chance: "
+  --     .. success_chance
+  --     .. ", skill:"
+  --     .. skill
+  --     .. ", advantage: "
+  --     .. advantage
+  --     .. ", level_resistance: "
+  --     .. level_resistance
+  --     .. ", random: "
+  --     .. random
+  --     .. ", threshold: "
+  --     .. threshold
+  -- )
   return success_chance > threshold
 end
 

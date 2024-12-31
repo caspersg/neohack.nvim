@@ -7,6 +7,7 @@ local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local message = require("neohack.message")
+local state = require("neohack.state")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies
@@ -213,13 +214,25 @@ M.generate_new_map_sections = function(bufnr, view_distance)
   return new_section_generated
 end
 
+--TODO: deprecated
 ---comment
 ---@param bufnr integer
 ---@return Entity[][]
 M.find_deleted = function(bufnr)
-  return M.find_deleted_positions(buffer.buffers[bufnr].cells, buffer.read_a_buf(bufnr))
+  local new_buffer = buffer.read_a_buf(bufnr)
+  local old_buffer = buffer.buffers[bufnr].cells
+  -- TODO: this doesn't work properly on the last line
+  while #new_buffer < #old_buffer do
+    -- there are deleted lines
+    local cursor_row = vim.api.nvim_win_get_cursor(0)[1]
+    if cursor_row == #new_buffer then
+      cursor_row = cursor_row + 1
+    end
+    -- message.notify("inserted empty row at " .. cursor_row)
+    table.insert(new_buffer, cursor_row, {})
+  end
+  return M.find_deleted_positions(old_buffer, new_buffer)
 end
-
 -- Function to compare two states of the buffer and find deleted positions
 ---comment
 ---@param old_buffer Entity[][]
@@ -233,7 +246,10 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
       if old_buffer[row][col].visible then
         if not new_buffer[row] or not new_buffer[row][col] then
           table.insert(deleted_positions, old_buffer[row][col])
-        elseif new_buffer[row][col].char ~= old_buffer[row][col].char then
+        elseif
+          new_buffer[row][col].char ~= defs.not_visible and new_buffer[row][col].char ~= old_buffer[row][col].char
+        then
+          message.notify(old_buffer[row][col].char .. " vs " .. new_buffer[row][col].char)
           table.insert(deleted_positions, old_buffer[row][col])
         end
       else
@@ -246,46 +262,48 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
 end
 
 ---comment
----@param grid any
----@param patterns string[]
+---@param grid Entity[][]
+---@param row_start integer
+---@param col_start integer
+---@param pattern_lines string[]
+---@return Entity[] | nil the cells if found nil if not found from the current starting pos
+M.find_patterns = function(grid, row_start, col_start, pattern_lines)
+  local matched_cells = {}
+  for row_inner = 1, #pattern_lines do
+    for col_inner = 1, #pattern_lines[row_inner] do
+      local sub_pattern = pattern_lines[row_inner]:sub(col_inner, col_inner)
+      local row = row_start + row_inner - 1
+      local col = col_start + col_inner - 1
+      local cell = grid[row][col]
+      -- message.notify("looking at " .. cell.char .. " " .. row .. " " .. col)
+      -- not visible matches anything
+      if cell.char ~= sub_pattern and sub_pattern ~= defs.not_visible then
+        -- message.notify("no match " .. cell.char .. " " .. sub_pattern)
+        return nil
+      end
+
+      table.insert(matched_cells, cell)
+    end
+    -- after each row, start back at first col
+    col_start = 1
+  end
+  return matched_cells
+end
+
+---comment
+---@param grid Entity[][]
+---@param pattern_lines string[]
 ---@return Entity[][]
-M.find_all_matches = function(grid, patterns)
+M.find_all_matches = function(grid, pattern_lines)
   ---@type Entity[][]
   local matches = {}
-
   -- message.notify("looking for " .. vim.inspect(patterns))
-
-  local pattern_height = #patterns
-  local pattern_width = #patterns[1]
-
-  for row = 1, #grid - pattern_height + 1 do
-    for col = 1, #grid[row] - pattern_width + 1 do
-      local is_match = true
-      for i = 0, pattern_height - 1 do
-        for j = 1, #patterns[i + 1] do
-          local sub_pattern = patterns[i + 1]:sub(j, j)
-          local cell = grid[row + i][col + j - 1]
-          -- not visible matches anything
-          if cell.char ~= sub_pattern and sub_pattern ~= defs.not_visible then
-            is_match = false
-            break
-          end
-        end
-        if not is_match then
-          break
-        end
-      end
-      if is_match then
-        -- message.notify("got match " .. "row " .. row .. " col " .. col)
-        local matched_cells = {}
-        for i = 0, pattern_height - 1 do
-          for j = 1, #patterns[i + 1] do
-            ---@type Entity
-            local cell = grid[row + i][col + j - 1]
-            table.insert(matched_cells, cell)
-          end
-        end
-        -- message.notify("got match " .. vim.inspect(matched_cells))
+  local pattern_width = #pattern_lines[1]
+  for row_start = 1, #grid - #pattern_lines + 1 do
+    for col_start = 1, #grid[row_start] - pattern_width + 1 do
+      local matched_cells = M.find_patterns(grid, row_start, col_start, pattern_lines)
+      if matched_cells then
+        -- message.notify("got match " .. row_start .. " " .. col_start)
         table.insert(matches, matched_cells)
       end
     end
@@ -296,12 +314,16 @@ end
 
 ---comment
 ---@param bufnr integer
----@param patterns string[]
+---@param pattern_lines string[] a multiline pattern to match
+---@param player_row integer
+---@param player_col integer
 ---@return Entity[] | nil
-M.find_closest_match = function(bufnr, patterns)
-  local player_row, player_col = buffer.get_under_cursor()
+M.find_closest_match = function(bufnr, pattern_lines, player_row, player_col)
+  if #pattern_lines == 0 then
+    return nil
+  end
   local cells = buffer.buffers[bufnr].cells
-  local matches = M.find_all_matches(cells, patterns)
+  local matches = M.find_all_matches(cells, pattern_lines)
   if #matches == 0 then
     return nil
   end
@@ -319,6 +341,31 @@ M.find_closest_match = function(bufnr, patterns)
   end
 
   return closest_match
+end
+
+---comment
+---@param patterns string[]
+---@return Entity[]|nil
+M.find_closest_to_player = function(patterns)
+  local player_row, player_col = buffer.get_under_cursor()
+  return M.find_closest_match(state.current_bufnr, patterns, player_row, player_col)
+end
+
+---comment
+---@param entities Entity[]
+---@return boolean if entities are all the same in the real view buffer
+M.present_in_buffer = function(entities)
+  local cells = buffer.read_buf_chars(state.current_bufnr)
+  for _, entity in ipairs(entities) do
+    local char = cells[entity.row][entity.col]
+    if char ~= entity.char then
+      -- message.notify("difference '" .. entity.char .. "'!='" .. char .. "' at " .. entity.row .. " " .. entity.col)
+      return false
+    else
+      -- message.notify("no difference '" .. entity.char .. "'=='" .. char .. "' at " .. entity.row .. " " .. entity.col)
+    end
+  end
+  return true
 end
 
 --- Initialize a solid map of walls

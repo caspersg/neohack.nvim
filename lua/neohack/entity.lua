@@ -124,7 +124,7 @@ end
 function Entity:check_dead()
   if self.health <= 0 then
     self.char = Entity.enemy_corpse
-    self.name = self.name .. " corpse"
+    self.name = self.name .. "_corpse"
     self.type = Def.DefType.item
     self.block_vision = false
     return true

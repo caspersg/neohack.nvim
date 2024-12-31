@@ -50,10 +50,16 @@ local M = {
   ---@type integer
   current_bufnr = nil,
   ---@type integer
-  current_level = nil,
+  current_floor = nil,
 
-  ---@type Entity[]
-  deleted = nil,
+  -- ---@type Entity[]
+  -- deleted = nil,
+
+  ---@type string[]
+  inserted = {},
+
+  ---@type integer[]
+  insert_enter_start = {},
 
   --- previous player corpse
   corpse = {
@@ -95,7 +101,7 @@ M.init_state = function()
   }
   M.prev_cursor = { row = 1, col = 1 }
   M.turn_counter = 0
-  M.current_level = 1
+  M.current_floor = 1
   -- keep corpse as that's from the previous game
 end
 

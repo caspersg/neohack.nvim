@@ -9,33 +9,74 @@ local map = require("neohack.map")
 local state = require("neohack.state")
 local utils = require("neohack.utils")
 local chance = require("neohack.chance")
+local event = require("neohack.event")
+local actions = require("neohack.actions")
+
+M.handle_insert_enter = function()
+  state.insert_enter_start = vim.api.nvim_win_get_cursor(0)
+  -- message.notify("handle_insert_enter " .. vim.inspect(state.insert_enter_start))
+end
 
 ---comment
----@param char string
-M.handle_insert = function(char)
-  -- using inventory happens outside the tick
-  -- message.notify("handle_insert '" .. char .. "'")
+M.handle_insert = function()
+  -- TODO: this doesn't allow for backspace
+  -- with InsertCharPre
+  -- local char = vim.api.nvim_get_vvar("char")
+  -- state.inserted = state.inserted .. char
+  --
+  -- This includes special chars for backspace
+  -- local dot = vim.fn.getreg(".")
+  --
+  --TODO: this gets confused if arrow keys are used
+  -- with TextChangedI
+  local cursor_row, cursor_col = unpack(vim.api.nvim_win_get_cursor(0))
 
-  local row, col = buffer.get_under_cursor()
-  if char ~= defs.floor.char then
-    local entity = player.retrieve_item_char(char)
-    if not entity then
-      -- undo the insert
-      vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<BS>", true, false, true), "n", true)
-      -- not in inventory so overwrite it
-      -- so force undo the entire change
-      -- vim.api.nvim_input("<Esc>u") ends up eating the item
-      -- vim.cmd("undo") -- activates cmp
-      -- vim.cmd("normal! u")
-      -- -- local backspace_key = vim.api.nvim_replace_termcodes("<BS>", true, false, true)
-      -- -- vim.api.nvim_feedkeys(backspace_key, "i", true)
-      -- vim.cmd("normal! a") -- stay in insert
-    else
-      buffer.insert_entity_at_cell(row, col, entity)
+  local lines = vim.api.nvim_buf_get_text(
+    state.current_bufnr,
+    state.insert_enter_start[1] - 1,
+    state.insert_enter_start[2],
+    cursor_row - 1,
+    cursor_col,
+    {}
+  )
+  state.inserted = lines
+
+  -- message.notify("handle_insert '" .. table.concat(state.inserted, "\n") .. "'")
+
+  -- local row, col = buffer.get_under_cursor()
+  -- if char ~= defs.floor.char then
+  --   local entity = player.retrieve_item_char(char)
+  --   if not entity then
+  --     -- undo the insert
+  --     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<BS>", true, false, true), "n", true)
+  --     -- not in inventory so overwrite it
+  --     -- so force undo the entire change
+  --     -- vim.api.nvim_input("<Esc>u") ends up eating the item
+  --     -- vim.cmd("undo") -- activates cmp
+  --     -- vim.cmd("normal! u")
+  --     -- -- local backspace_key = vim.api.nvim_replace_termcodes("<BS>", true, false, true)
+  --     -- -- vim.api.nvim_feedkeys(backspace_key, "i", true)
+  --     -- vim.cmd("normal! a") -- stay in insert
+  --   else
+  --     buffer.insert_entity_at_cell(row, col, entity)
+  --   end
+  -- else
+  --   -- you can always drop some floor??
+  --   buffer.insert_entity_at_cell(row, col, defs.new_floor(row, col))
+  -- end
+end
+
+M.handle_insert_exit = function()
+  local inserted = state.inserted
+  state.inserted = {}
+  state.insert_enter_start = {}
+  if #inserted > 0 then
+    -- reset cursor position before performing any action
+    buffer.move_prev_cursor()
+
+    for _, line in ipairs(inserted) do
+      actions.parse_action(line)
     end
-  else
-    -- you can always drop some floor??
-    buffer.insert_entity_at_cell(row, col, defs.new_floor(row, col))
   end
 end
 
@@ -44,14 +85,25 @@ M.handle_changed = function()
   -- happens outside the tick
   -- don't use cached buffer, manipulate the buf directly
   -- otherwise changed event gets triggered
+  -- TODO: this will still be set after a yank, find a way to avoid that
   local deleted_chars = vim.fn.getreg('"')
   -- message.notify("handle_changed '" .. deleted_chars .. "'")
   -- this could be deleted chars, or changed chars after an insert
 
-  if #deleted_chars > 0 then
+  local patterns = utils.split_lines(deleted_chars)
+  -- this seems to have no issues, while state.deleted just doesn't work right
+
+  local deleted_entities = map.find_closest_to_player(patterns)
+  if #deleted_chars > 0 and deleted_entities then
     -- message.notify("Deleted characters: '" .. deleted_chars .. "'")
-    -- ---@type Entity[]
-    local deleted_entities = state.deleted
+    -- state.deleted just doesn't work
+    -- local deleted_entities = state.deleted
+    local present = map.present_in_buffer(deleted_entities)
+    if present then
+      -- message.notify("entities were not deleted '" .. deleted_chars .. "'")
+      return
+    end
+    -- message.notify("entities were deleted '" .. deleted_chars .. "'")
     local deleted_e = ""
     for _, entity in ipairs(deleted_entities) do
       -- message.notify("Deleted entity: '" .. vim.inspect(entity) .. "'")
@@ -65,14 +117,16 @@ M.handle_changed = function()
     for i = 1, #deleted_chars do
       local char = deleted_chars:sub(i, i)
       local found = false
-      for _, entity in ipairs(deleted_entities) do
+      for e_i, entity in ipairs(deleted_entities) do
         if entity.char == char then
           found = true
           if not player.can_pickup(entity) then
             all_items = false
           else
             table.insert(entities, entity)
+            table.remove(deleted_entities, e_i)
           end
+          break
         end
       end
       if not found and char ~= defs.floor then
@@ -82,29 +136,41 @@ M.handle_changed = function()
     end
     if not all_items then
       vim.cmd("normal! u")
-      message.notify("Can't pickup non items '" .. deleted_chars .. "'")
+      -- message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
+      for _, entity in ipairs(entities) do
+        player.pickup(entity)
+        buffer.set_entity_at_cell(entity.row, entity.col, defs.new_floor(entity.row, entity.col))
+
+        -- TODO: do this once for all entities
+        -- in the real buffer too, otherwise it only updates on the next tick
+        local line = vim.api.nvim_get_current_line()
+        local new_line = line:sub(1, entity.col)
+          .. string.rep(defs.floor.char, #deleted_chars)
+          .. line:sub(entity.col or #line)
+        vim.api.nvim_set_current_line(new_line)
+      end
       -- -- deleted not always under cursor
       -- -- handles changes on one line
       -- -- TODO: handle changes on multiple lines
-      local line = vim.api.nvim_get_current_line()
-      local startCol, endCol = line:find(deleted_chars, 1, true)
-
-      local row = buffer.get_under_cursor()
-      if startCol and endCol then
-        for col = startCol, endCol do
-          local entity = buffer.get_entity_at_pos(row, col)
-          if entity then
-            player.pickup(entity)
-            -- fill in the deleted column in the next frame
-            -- message.notify("replace pickup " .. i)
-          end
-          buffer.set_entity_at_cell(row, col, defs.new_floor(row, col))
-        end
-      end
-      -- in the real buffer too, otherwise it only updates on the next tick
-      local new_line = line:sub(1, startCol) .. string.rep(defs.floor.char, #deleted_chars) .. line:sub(endCol or #line)
-      vim.api.nvim_set_current_line(new_line)
+      -- local line = vim.api.nvim_get_current_line()
+      -- local startCol, endCol = line:find(deleted_chars, 1, true)
+      --
+      -- local row = buffer.get_under_cursor()
+      -- if startCol and endCol then
+      --   for col = startCol, endCol do
+      --     local entity = buffer.get_entity_at_pos(row, col)
+      --     if entity then
+      --       player.pickup(entity)
+      --       -- fill in the deleted column in the next frame
+      --       -- message.notify("replace pickup " .. i)
+      --     end
+      --     buffer.set_entity_at_cell(row, col, defs.new_floor(row, col))
+      --   end
+      -- end
+      -- -- in the real buffer too, otherwise it only updates on the next tick
+      -- local new_line = line:sub(1, startCol) .. string.rep(defs.floor.char, #deleted_chars) .. line:sub(endCol or #line)
+      -- vim.api.nvim_set_current_line(new_line)
     end
   end
   vim.fn.setreg('"', "")
@@ -117,13 +183,8 @@ M.handle_yanked = function()
   -- message.notify("looking for '" .. yanked_chars .. "'")
 
   ---@type string[]
-  local patterns = {}
-  for line in yanked_chars:gmatch("([^\n]*)\n?") do
-    if #line > 0 then
-      table.insert(patterns, line)
-    end
-  end
-  local entities = map.find_closest_match(state.current_bufnr, patterns)
+  local patterns = utils.split_lines(yanked_chars)
+  local entities = map.find_closest_to_player(patterns)
 
   local names = {}
   if entities then

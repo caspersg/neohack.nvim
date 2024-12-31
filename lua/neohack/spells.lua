@@ -114,7 +114,7 @@ M.effects = {
   },
 
   disruption = {
-    name = "disruption ",
+    name = "disruption",
     cast = function(target, amount)
       target.hit_rate = target.hit_rate - (1 * amount)
     end,

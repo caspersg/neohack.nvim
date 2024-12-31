@@ -8,6 +8,7 @@
 --- @field buf_settings table
 --- @field handle_moved function
 --- @field handle_insert function
+--- @field handle_insert_enter function
 --- @field handle_changed function
 --- @field handle_yanked function
 
@@ -37,6 +38,7 @@ local function init_buffer(bufnr, handlers)
     buf_settings = nil,
     handle_moved = handlers.handle_moved,
     handle_insert = handlers.handle_insert,
+    handle_insert_enter = handlers.handle_insert_enter,
     handle_changed = handlers.handle_changed,
     handle_yanked = handlers.handle_yanked,
   }
@@ -94,7 +96,13 @@ end
 ---@param bufnr integer
 M.add_handlers = function(bufnr)
   local buf_data = M.buffers[bufnr]
-  if buf_data.handle_moved and buf_data.handle_insert and buf_data.handle_changed and buf_data.handle_yanked then
+  if
+    buf_data.handle_moved
+    and buf_data.handle_insert
+    and buf_data.handle_insert_enter
+    and buf_data.handle_changed
+    and buf_data.handle_yanked
+  then
     M.add_moved_handlers(bufnr)
     M.add_insert_handlers(bufnr)
     M.add_change_handlers(bufnr)
@@ -127,18 +135,31 @@ end
 --- Add insert handlers for a specific buffer
 ---@param bufnr integer
 M.add_insert_handlers = function(bufnr)
-  vim.api.nvim_create_autocmd("InsertCharPre", {
+  -- vim.api.nvim_create_autocmd("InsertCharPre", {
+  vim.api.nvim_create_autocmd("TextChangedI", {
     group = group,
     buffer = bufnr,
     callback = function()
       M.buffers[bufnr].handle_insert()
-      vim.schedule(function()
-        M.write_buf(bufnr)
-      end)
+      -- vim.schedule(function()
+      --   M.write_buf(bufnr)
+      -- end)
+    end,
+  })
+
+  vim.api.nvim_create_autocmd("InsertEnter", {
+    group = group,
+    buffer = bufnr,
+    callback = function()
+      M.buffers[bufnr].handle_insert_enter()
+      -- vim.schedule(function()
+      --   M.write_buf(bufnr)
+      -- end)
     end,
   })
 end
 
+---TODO: deprecated cursor moved also handles changed
 --- Add change handlers for a specific buffer
 ---@param bufnr integer
 M.add_change_handlers = function(bufnr)
@@ -147,7 +168,8 @@ M.add_change_handlers = function(bufnr)
     buffer = bufnr,
     callback = function()
       -- M.remove_handlers(bufnr)
-      M.buffers[bufnr].handle_changed()
+      ---TODO: deprecated cursor moved also handles changed
+      -- M.buffers[bufnr].handle_changed()
       -- M.add_handlers(bufnr)
     end,
   })
@@ -174,6 +196,7 @@ M.tick = function(callback)
   M.write_buf(nil)
 end
 
+--TODO: is this actually used now that maps are generated? it creates entities from the existing chars
 --- Read buffer content and update the cells for a specific buffer
 ---@param bufnr integer
 ---@return Entity[][]
@@ -185,6 +208,23 @@ M.read_a_buf = function(bufnr)
     for col = 1, #value do
       local char = value:sub(col, col)
       result[col] = defs.new_entity_from_char(char, row, col)
+    end
+    new_cells[row] = result
+  end
+  return new_cells
+end
+
+--- Read buffer content as a grid of chars
+---@param bufnr integer
+---@return string[][]
+M.read_buf_chars = function(bufnr)
+  local new_cells = {} -- prepare a new frame
+  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+  for row, value in ipairs(lines) do
+    local result = {}
+    for col = 1, #value do
+      local char = value:sub(col, col)
+      result[col] = char
     end
     new_cells[row] = result
   end
@@ -363,6 +403,8 @@ M.setup_game_buffer = function(bufnr)
     listchars = vim.o.listchars,
     cursorline_hl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false }),
     cursorcolumn_hl = vim.api.nvim_get_hl(0, { name = "CursorColumn", link = false }),
+    statusline = vim.o.statusline,
+    laststatus = vim.o.laststatus,
   }
 
   vim.api.nvim_buf_clear_namespace(bufnr, -1, 0, -1)
@@ -374,6 +416,11 @@ M.setup_game_buffer = function(bufnr)
   vim.cmd.nohlsearch()
   vim.cmd("set nowrap")
   vim.o.listchars = ""
+
+  -- set the statusline to show in game info
+  vim.o.statusline = "%!v:lua.require'neohack'.status_line()"
+  vim.o.laststatus = 3
+
   -- TODO: disable code complete
 
   return bufnr
@@ -404,6 +451,8 @@ M.restore_original_settings = function(bufnr)
     end
     ---@diagnostic disable-next-line: undefined-field
     vim.o.listchars = buf.buf_settings.listchars
+    vim.o.statusline = buf.buf_settings.status_line
+    vim.o.laststatus = buf.buf_settings.laststatus
   end
 end
 

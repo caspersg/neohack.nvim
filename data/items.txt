@@ -33,7 +33,7 @@ alcohol
 alcove
 alder
 ale
-allen wrench
+allen_wrench
 alloy
 almanac
 almond
@@ -184,7 +184,7 @@ ballot
 ballpark
 bamboo
 banana
-banana phone
+banana_phone
 band
 bandana
 bandanna
@@ -285,7 +285,7 @@ beneficiary
 benefit
 beret
 berry
-best-seller
+best_seller
 bestseller
 bet
 beverage
@@ -310,14 +310,14 @@ binoculars
 biology
 biopsy
 blanket
-bo staff
+bo_staff
 bookshelf
-bottle opener
-bouncy ball
-bow tie
+bottle_opener
+bouncy_ball
+bow_tie
 bowl
 broadsword
-bubble wand
+bubble_wand
 buck
 bucket
 buckle
@@ -337,7 +337,7 @@ bulk
 bullet
 bump
 bumper
-bumper sticker
+bumper_sticker
 bun
 bunch
 bungalow
@@ -348,7 +348,7 @@ bureau
 burial
 burlesque
 burn
-burn-out
+burn_out
 burning
 burrito
 burro
@@ -371,7 +371,7 @@ buyer
 buying
 buzz
 buzzard
-c-clamp
+c_clamp
 cabana
 cabbage
 cabin
@@ -400,13 +400,13 @@ call
 calm
 calorie
 camel
-can opener
+can_opener
 chair
-chewing gum
+chewing_gum
 chisel
 clamp
 claymore
-clown nose
+clown_nose
 club
 colander
 compass
@@ -414,7 +414,7 @@ compress
 computer
 computer
 conditioner
-contact lens
+contact_lens
 container
 controller
 cook
@@ -461,7 +461,7 @@ dining
 dinner
 diploma
 disco
-disco ball
+disco_ball
 dish
 dishwasher
 dishwasher
@@ -486,7 +486,7 @@ dough
 doughnut
 draw
 drawer
-dress-up wig
+dress_up_wig
 drill
 drill
 drink
@@ -495,7 +495,7 @@ dryer
 dryer
 duel
 duffel
-dump truck
+dump_truck
 dungarees
 duplexer
 earmuffs
@@ -520,7 +520,7 @@ equal
 equipment
 eraser
 escalator
-eskrima sticks
+eskrima_sticks
 essence
 estoc
 ethernet
@@ -547,25 +547,25 @@ face
 facelift
 facsimile
 fahrenheit
-fake mustache
-fake spider
-fake teeth
-fake vomit
+fake_mustache
+fake_spider
+fake_teeth
+fake_vomit
 falchion
 fang
-fanny-pack
+fanny_pack
 faucet
 feather
 fedora
 fender
 filter
-finger puppet
+finger_puppet
 fingernail
 firewall
 flail
 flash
 flatboat
-foam finger
+foam_finger
 fob
 folder
 footnote
@@ -574,12 +574,12 @@ fort
 foundation
 freezer
 fritter
-frying pan
-funny hat
+frying_pan
+funny_hat
 futon
-fuzzy dice
+fuzzy_dice
 gadget
-gag glasses
+gag_glasses
 gallon
 gauge
 gauntlet
@@ -588,15 +588,15 @@ gear
 gelding
 gem
 geyser
-giant pencil
-giant sunglasses
+giant_pencil
+giant_sunglasses
 gladius
 glaive
 glockenspiel
-glow stick
+glow_stick
 goggles
 gold
-googly eyes
+googly_eyes
 grater
 greatsword
 grenade
@@ -632,23 +632,23 @@ headlight
 headphones
 heater
 helmet
-hex key
+hex_key
 hiking
 hoe
 hook
-hook sword
+hook_sword
 hose
 hovercraft
 hubcap
 hydrant
-ice-cream
+ice_cream
 iceberg
 icebreaker
 icicle
 igloo
 illustration
 image
-inflatable hammer
+inflatable_hammer
 ink
 instrument
 internet
@@ -662,9 +662,9 @@ jeweller
 jewellery
 jewelry
 jug
-juggling balls
+juggling_balls
 juice
-jump rope
+jump_rope
 jumper
 jumpsuit
 kaleidoscope
@@ -698,7 +698,7 @@ lunch
 lute
 lyre
 mace
-magic 8-ball
+magic_8_ball
 magnet
 mango
 manicure
@@ -706,13 +706,13 @@ map
 marker
 mask
 match
-measuring cup
-measuring spoon
+measuring_cup
+measuring_spoon
 medal
 microphone
 microwave
 microwave
-mini megaphone
+mini_megaphone
 mirror
 missile
 modem
@@ -726,15 +726,15 @@ mouth
 muzzle
 naginta
 nail
-nail gun
+nail_gun
 napkin
 necklace
 necktie
 needle
 net
 newsstand
-noise putty
-novelty socks
+noise_putty
+novelty_socks
 nuke
 nunchaku
 nutmeg
@@ -769,8 +769,8 @@ parchment
 parka
 parser
 parsnip
-party horn
-party popper
+party_horn
+party_popper
 passage
 passbook
 passport
@@ -803,7 +803,7 @@ pension
 peony
 pepper
 pepperoni
-pet rock
+pet_rock
 pharmacist
 phone
 photo
@@ -827,14 +827,14 @@ pillow
 pilot
 pin
 pineapple
-ping pong paddle
+ping_pong_paddle
 pistil
 pistol
 pita
 pitcher
 pizza
 place
-plastic tiara
+plastic_tiara
 plate
 plate
 platform
@@ -848,7 +848,7 @@ pocket
 pod
 podcast
 poem
-pogo stick
+pogo_stick
 pole
 poleaxe
 polenta
@@ -870,10 +870,10 @@ pottery
 pouch
 powder
 practice
-prank gum
+prank_gum
 printer
 printer
-proof-reader
+proof_reader
 propane
 pulley
 pump
@@ -892,15 +892,15 @@ quarterstaff
 quartet
 quartz
 quiche
-quiche dish
-quick-release
-quick-sand
+quiche_dish
+quick_release
+quick_sand
 quicklime
 quill
-quill pen
+quill_pen
 quilt
 quilt
-quilted jacket
+quilted_jacket
 quintain
 quintet
 quiver
@@ -919,9 +919,9 @@ rifle
 ring
 robot
 rocket
-rolling pin
+rolling_pin
 rope
-rubber chicken
+rubber_chicken
 ruler
 saber
 sabre
@@ -970,18 +970,18 @@ shortsword
 shovel
 shower
 silk
-silly string
+silly_string
 silver
 skate
 skirt
 skis
 skullcap
-slap bracelet
+slap_bracelet
 sled
 slippers
 soap
 soccer
-socket set
+socket_set
 sofa
 sofa
 software
@@ -1000,7 +1000,7 @@ spork
 spreadsheet
 spring
 spyglass
-squeaky toy
+squeaky_toy
 stadium
 staff
 staircase
@@ -1015,9 +1015,9 @@ stencil
 stereo
 stick
 sticker
-sticky hand
+sticky_hand
 stiletto
-stir-fry
+stir_fry
 stock
 stool
 stopwatch
@@ -1031,7 +1031,7 @@ string
 strip
 stripe
 strudel
-stud finder
+stud_finder
 sty
 submarine
 suit
@@ -1061,7 +1061,7 @@ taco
 tag
 tanto
 tape
-tape measure
+tape_measure
 target
 tart
 tassel
@@ -1082,13 +1082,13 @@ tool
 toothbrush
 toothpaste
 toothpick
-torque wrench
-toy drum
-toy handcuffs
-toy microphone
-toy robot
-toy snake
-toy soldier
+torque_wrench
+toy_drum
+toy_handcuffs
+toy_microphone
+toy_robot
+toy_snake
+toy_soldier
 trailer
 trash
 tray
@@ -1117,11 +1117,11 @@ twig
 twilight
 twine
 typewriter
-u-bolt
+u_bolt
 ukulele
-ultrasonic cleaner
-ultrasound machine
-ultraviolet light
+ultrasonic_cleaner
+ultrasound_machine
+ultraviolet_light
 umbrella
 undercoat
 underlayment
@@ -1130,11 +1130,11 @@ uniform
 upholstery
 urn
 utensil
-utility knife
-utility knife
+utility_knife
+utility_knife
 vaccine
 vacuum
-vacuum cleaner
+vacuum_cleaner
 vase
 vehicle
 veil
@@ -1150,17 +1150,17 @@ voice
 volume
 volunteer
 voulge
-wacky straw
+wacky_straw
 wagon
 waist
 waistband
 waiter
 wardrobe
 warhammer
-washing machine
+washing_machine
 watch
 water
-water pistol
+water_pistol
 waterbed
 waterfall
 wave
@@ -1172,26 +1172,26 @@ whip
 whisk
 whiskey
 whistle
-whoopee cushion
+whoopee_cushion
 widget
 wifi
 wildlife
-wind-up toy
+wind_up_toy
 wine
 winery
-wire cutter
+wire_cutter
 workbench
 worm
 wrench
 wrench
 wrist
-x-ray machine
-xacto knife
-xanthan gum
+x_ray_machine
+xacto_knife
+xanthan_gum
 xenolith
-xenon lamp
-xerox machine
-xmas tree
+xenon_lamp
+xerox_machine
+xmas_tree
 xylitol
 xylophone
 yacht
@@ -1207,106 +1207,107 @@ yoyo
 zafu
 zeppelin
 zester
-zigzag ruler
+zigzag_ruler
 zinc
 zinfandel
-ziploc bag
+ziploc_bag
 zipper
 zither
-zodiac chart
+zodiac_chart
 zucchini
 zweihander
-finn's sword
-demon blood sword
-grass sword
-scarlet sword
-jake's sword
-root sword
-finn sword
-night sword
-crystal sword
-flame sword
-lightning sword
-golden sword
-candy sword
-starchild sword
-gauntlet of the hero
-gauntlet of billy
+finn_sword
+demon_blood_sword
+grass_sword
+scarlet_sword
+jake_sword
+root_sword
+finn_sword
+night_sword
+crystal_sword
+flame_sword
+lightning_sword
+golden_sword
+candy_sword
+starchild_sword
+gauntlet_of_the_hero
+gauntlet_of_billy
 enchiridion
-book of spells
-magic gem apple
+book_of_spells
+magic_gem_apple
 nothung
-necro sword
-ice king's crown
-lute of resolution
-gem of the princesses
-magic man's hat
-flame princess' pendant
-loyalty to the king
-gauntlet of fire
-magic star cane
-lumpy space princess' space lumps
-marceline's axe-bass
-princess bubblegum's science wand
-flame shield
-sunlight magic wand
-tree trunks' crystal gem apple
-nothung the magic sword
-lich's crown
-hunson abadeer's night sword
-battle moon
-candy armory
-grass sword's thorn
-grass sword's thorn armor
-royal tart
+necro_sword
+ice_king_crown
+lute_of_resolution
+gem_of_the_princesses
+magic_man_hat
+flame_princess_pendant
+loyalty_to_the_king
+gauntlet_of_fire
+magic_star_cane
+lumpy_space_princess_space_lumps
+marceline_axe_bass
+princess_bubblegum_science_wand
+flame_shield
+sunlight_magic_wand
+tree_trunks_crystal_gem_apple
+nothung_the_magic_sword
+lich_crown
+hunson_abadeer_night_sword
+battle_moon
+candy_armory
+grass_sword_thorn
+grass_sword_thorn_armor
+royal_tart
 hambo
-magical polaroid camera
-crystal eye
-psychic tandem war elephant
-ancient psychic tandem war elephant
-orgalorg's super buster
-billy's gauntlet
-billy's sword
-finn's arm
-jake suit
-bee protection suit
-hero's gauntlet
-cursed sword
-firewolf sword
-ghost scepter
-banana guard's spear
-gumball guardian's laser cannon
-hush's rock
-whisper dan's blade
-dungeon train
-jake's shield
-bubblegum's amulet
-marceline's dragon axe
-ancient book of wizards
-flame resistance potion
-potion of invisibility
-tree trunks' crystal
-finn's battle armor
-the enchiridion key
-jermaine's paintbrush
-royal axe
-fire kingdom torch
-crystal orb
-echo cave's mirror
-lich's horcrux
-magic oar
-rainicorn horn
-lumpy space princess' diamond
-magic ball of yarn
+magical_polaroid_camera
+crystal_eye
+psychic_tandem_war_elephant
+ancient_psychic_tandem_war_elephant
+orgalorg_super_buster
+billy_gauntlet
+billy_sword
+finn_arm
+jake_suit
+bee_protection_suit
+hero_gauntlet
+cursed_sword
+firewolf_sword
+ghost_scepter
+banana_guard_spear
+gumball_guardian_laser_cannon
+hush_rock
+whisper_dan_blade
+dungeon_train
+jake_shield
+bubblegum_amulet
+marceline_dragon_axe
+ancient_book_of_wizards
+flame_resistance_potion
+potion_of_invisibility
+tree_trunkscrystal
+finn_battle_armor
+the_enchiridion_key
+jermaine_paintbrush
+royal_axe
+fire_kingdom_torch
+crystal_orb
+echo_cave_mirror
+lich_horcrux
+magic_oar
+rainicorn_horn
+lumpy_space_princess_diamond
+magic_ball_of_yarn
 necronomicon
 flamethrower
-glob goblin's ring
-hero heart
-sun sword
-grass blade
-arm of billy
-ancient psychic tandem war elephant medallion
-the 'g' sword
-hero crystal
-nothung's blade
-goliad's mind gems
+glob_goblin_ring
+hero_heart
+sun_sword
+grass_blade
+arm_of_billy
+ancient_psychic_tandem_war_elephant_medallion
+the_g_sword
+hero_crystal
+nothung_blade
+goliad_mind_gem
+xyzzy

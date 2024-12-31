@@ -113,7 +113,7 @@ M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
     else
       M.make_move(mover, move)
       if in_fear then
-        message.notify("The " .. mover.name .. " is scared")
+        message.notify(mover.name .. " is scared")
       end
       return true
     end
@@ -145,7 +145,7 @@ M.friend_try_move = function(mover, move, in_fear, target_row, target_col)
     else
       M.make_move(mover, move)
       if in_fear then
-        message.notify("The " .. mover.name .. " is scared")
+        message.notify(mover.name .. " is scared")
       end
       return true
     end
@@ -162,7 +162,7 @@ M.move_enemies = function()
   -- message.notify("enemies " .. vim.inspect(enemies))
   for _, enemy in ipairs(enemies) do
     if enemy:check_dead() then
-      message.notify(string.gsub(enemy.name, " corpse", "") .. " died")
+      message.notify(string.gsub(enemy.name, "_corpse", "") .. " died")
     else
       M.move_closer_to(enemy, finalRow, finalCol, M.enemy_try_move)
       if enemy.hit_highlight then
@@ -182,7 +182,7 @@ M.move_friends = function()
   -- message.notify("friends " .. vim.inspect(friends))
   for _, friend in ipairs(friends) do
     if friend:check_dead() then
-      message.notify(string.gsub(friend.name, " corpse", "") .. " died")
+      message.notify(string.gsub(friend.name, "_corpse", "") .. " died")
     else
       M.move_closer_to(friend, finalRow, finalCol, M.friend_try_move)
       if friend.hit_highlight then
@@ -218,6 +218,9 @@ end
 ---@param direction string hjkl
 M.kick = function(direction)
   local move = Move.directions[direction]
+  if move == nil then
+    return
+  end
   local player_row, player_col = buffer.get_under_cursor()
   local kick_row, kick_col = player_row + move.row, player_col + move.col
   local target = buffer.get_entity_at_pos(kick_row, kick_col)
@@ -245,13 +248,14 @@ M.kick = function(direction)
 end
 
 M.say = function(words)
-  message.notify("You said: " .. words)
+  local word_str = table.concat(words, " ")
+  message.notify("You said: " .. word_str)
 
   local spell_names = ""
   ---@type Entity[]
   local casting = {}
   for _, spell_item in pairs(player.get_spell_items()) do
-    if string.find(words, spell_item.inscription.inscription) ~= nil then
+    if string.find(word_str, spell_item.inscription.inscription) ~= nil then
       table.insert(casting, spell_item)
       spell_names = spell_names .. spell_item.inscription.inscription .. " "
     end
@@ -263,36 +267,25 @@ M.say = function(words)
   local row, col = buffer.get_under_cursor()
   local enemies, items = map.scan_area(state.current_bufnr, row, col, player.view_distance())
 
+  local seen = {}
   for _, enemy in ipairs(enemies) do
-    local cast = (#casting > 0 and " cast " .. spell_names) or ""
-    if string.find(words, string.upper(enemy.name)) ~= nil then
-      message.notify("The " .. enemy.name .. " HEARD you" .. cast)
-      for _, spell in ipairs(casting) do
-        spell.inscription.effect.cast(enemy, 1)
-        message.notify("Cast " .. string.upper(spell.inscription.effect.name) .. " on " .. enemy.name)
-      end
-    elseif string.find(words, enemy.name) ~= nil then
-      message.notify("The " .. enemy.name .. " heard you" .. cast)
-      for _, spell in ipairs(casting) do
-        spell.inscription.effect.cast(enemy, 0.6)
-        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. enemy.name)
-      end
-    end
+    table.insert(seen, enemy)
+  end
+  for _, item in ipairs(items) do
+    table.insert(seen, item)
   end
 
-  for _, item in ipairs(items) do
-    if string.find(words, string.upper(item.name)) ~= nil then
-      for _, spell in ipairs(casting) do
-        spell.inscription.effect.cast(item, 1)
-        message.notify("Cast " .. string.upper(spell.inscription.effect.name) .. " on " .. item.name)
+  for _, entity in ipairs(seen) do
+    local cast = (#casting > 0 and " cast " .. spell_names) or ""
+    if string.find(word_str, entity.name) ~= nil then
+      if entity.type == Def.DefType.enemy then
+        message.notify(entity.name .. " heard you" .. cast)
       end
-    elseif string.find(words, item.name) ~= nil then
       for _, spell in ipairs(casting) do
-        spell.inscription.effect.cast(item, 0.6)
-        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. item.name)
+        spell.inscription.effect.cast(entity, 1)
+        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. entity.name)
       end
     end
-    -- enemy:hear()
   end
 end
 

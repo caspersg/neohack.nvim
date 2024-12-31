@@ -1,6 +1,16 @@
 --- player stuff
 ---
 
+local utils = require("neohack.utils")
+local fuse = require("neohack.fuse")
+local Def = require("neohack.def")
+local defs = require("neohack.defs")
+local buffer = require("neohack.buffer")
+local state = require("neohack.state")
+local message = require("neohack.message")
+local Entity = require("neohack.entity")
+local chance = require("neohack.chance")
+
 local M = {
   ---@type number required to search a corpse
   corpse_threshold = 0.5,
@@ -22,15 +32,6 @@ local M = {
   ---@type function
   handle_up = nil,
 }
-
-local fuse = require("neohack.fuse")
-local Def = require("neohack.def")
-local defs = require("neohack.defs")
-local buffer = require("neohack.buffer")
-local state = require("neohack.state")
-local message = require("neohack.message")
-local Entity = require("neohack.entity")
-local chance = require("neohack.chance")
 
 ---comment
 ---@return boolean
@@ -81,6 +82,7 @@ M.player_hit_move = function()
 end
 
 M.store_previous_position = function()
+  -- message.notify("store prev position")
   local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
   state.prev_cursor = { row = prevRow, col = prevCol + 1 }
 end
@@ -191,7 +193,7 @@ M.hit_terrain = function(row, col, terrain)
     if level then
       message.notify("Went up to " .. level)
     else
-      message.notify("Up is blocked. On " .. state.current_level)
+      message.notify("Up is blocked. On " .. state.current_floor)
     end
   elseif terrain.damage then
     M.hit_by(terrain, state.prev_cursor.row, state.prev_cursor.col)
@@ -268,17 +270,33 @@ M.retrieve_item_char = function(char)
   return nil
 end
 
----drop the specific item
----@param indexes integer[]
+---get the named item out of inventory
+---@param keys string[] names or indexes
 ---@return Entity[]?
-M.retrieve_item_indexes = function(indexes)
+M.retrieve_items = function(keys)
   local items = {}
-  for _, index in ipairs(indexes) do
-    local item = state.player.items[index]
-    if item then
-      table.insert(items, item)
+  local indexes = {}
+  for _, name in ipairs(keys) do
+    local found = false
+    local index = utils.string_to_int(name)
+    if index then
+      table.insert(items, state.player.items[index])
+      table.insert(indexes, index)
+      found = true
     else
-      message.notify("No " .. index .. " to retrieve")
+      for i, v in ipairs(state.player.items) do
+        if v.name == name then
+          -- matches first found
+          table.insert(items, v)
+          table.insert(indexes, i)
+          found = true
+          break
+        end
+      end
+    end
+    if not found then
+      message.notify("No " .. name .. " to retrieve")
+      -- get all or nothing
       return nil
     end
   end
@@ -295,11 +313,15 @@ M.retrieve_item_indexes = function(indexes)
 end
 
 ---comment
----@param slot string
----@param index integer
-M.wear = function(slot, index)
+---@param key string
+---@param slot string either short or long, eg h or head
+M.wear = function(key, slot)
   -- unwear the current item
   local p = state.player
+  if #slot > 1 then
+    -- handle slot name
+    slot = state.slots[slot]
+  end
   local current = p.slots[slot]
   if current then
     table.insert(state.player.items, current)
@@ -307,10 +329,10 @@ M.wear = function(slot, index)
     p.slots[slot] = nil
   end
 
-  if index == 0 then
+  if key == "0" or key == "nothing" then
     return
   end
-  local items = M.retrieve_item_indexes({ index })
+  local items = M.retrieve_items({ key })
   if items and items[1] then
     p.slots[slot] = items[1]
     message.notify("Wearing " .. items[1].name .. " on " .. state.slot_name(slot))
@@ -320,9 +342,9 @@ M.wear = function(slot, index)
 end
 
 ---comment
----@param indexes integer[]
-M.fuse = function(indexes)
-  local items = M.retrieve_item_indexes(indexes)
+---@param keys string[]
+M.fuse = function(keys)
+  local items = M.retrieve_items(keys)
   if not items then
     return
   end
@@ -337,20 +359,20 @@ M.fuse = function(indexes)
     end
   end
   local new_item = Entity.new(new_def, 0, 0)
-  message.notify("Fused " .. table.concat(indexes, " ") .. " into " .. new_item.name)
+  message.notify("Fused " .. table.concat(keys, " ") .. " into " .. new_item.name)
   M.pickup_item(new_item)
 end
 
 ---comment
----@param indexes integer[]
-M.look = function(indexes)
-  for i, index in ipairs(indexes) do
-    if index == 0 then
+---@param keys string[]
+M.look = function(keys)
+  for i, key in ipairs(keys) do
+    if key == "0" or key == "self" then
       message.notify("Looked at self " .. M.get_attributes())
-      table.remove(indexes, i)
+      table.remove(keys, i)
     end
   end
-  local items = M.retrieve_item_indexes(indexes)
+  local items = M.retrieve_items(keys)
   if not items then
     return
   end
@@ -363,9 +385,9 @@ M.look = function(indexes)
 end
 
 ---comment
----@param indexes integer[]
-M.eat = function(indexes)
-  local items = M.retrieve_item_indexes(indexes)
+---@param keys string[]
+M.eat = function(keys)
+  local items = M.retrieve_items(keys)
   if not items then
     return
   end
@@ -389,6 +411,20 @@ M.eat = function(indexes)
       local row, col = buffer.get_under_cursor()
       M.check_dead(row, col)
     end
+  end
+end
+
+---comment
+---@param keys string[]
+M.drop = function(keys)
+  local items = M.retrieve_items(keys)
+  if not items then
+    return
+  end
+  local row, col = buffer.get_under_cursor()
+  for _, item in ipairs(items) do
+    -- TODO: allow drop without overwrite
+    buffer.set_entity_at_cell(row, col, item)
   end
 end
 
