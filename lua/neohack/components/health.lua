@@ -1,18 +1,20 @@
 --- inventory entity component
 ---
 
-local utils = require("neohack.utils")
-local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local state = require("neohack.state")
 local message = require("neohack.message")
 local buffer = require("neohack.buffer")
 
+---@class Health
+---@field alive boolean
+---@field health number
+---@field inventory Inventory needed to handle death
 local Health = {}
 Health.__index = Health
 Health.__name = "Health"
 --TODO: pass in health
-function Health.new()
+function Health.new(inventory, health)
   local instance = {
 
     ---@type boolean is alive?
@@ -20,7 +22,10 @@ function Health.new()
 
     --- health
     ---@type number
-    health = 10,
+    health = health,
+
+    ---@type Inventory
+    inventory = inventory,
   }
   setmetatable(instance, Health)
   return instance
@@ -35,10 +40,10 @@ end
 function Health:check_dead(row, col)
   if self:is_dead() then
     self.alive = false
-    -- TODO: get parent inventory
-    message.notify("YOU DIED " .. state.player:get_inventory())
-    local items = state.player.inventory:get_items()
-    for _, item in ipairs(state.player.inventory.slots) do
+    message.notify("YOU DIED")
+    --TODO: make this work for enemies
+    local items = self.inventory:get_items()
+    for _, item in ipairs(self.inventory.slots) do
       table.insert(items, item)
     end
     state.corpse = { row = row, col = col, items = items }

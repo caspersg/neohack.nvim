@@ -2,6 +2,7 @@ local message = require("neohack.message")
 local state = require("neohack.state")
 local buffer = require("neohack.buffer")
 local Health = require("neohack.components.health")
+local Inventory = require("neohack.components.inventory")
 
 local match = require("luassert.match")
 ---@diagnostic disable-next-line: undefined-field
@@ -16,7 +17,8 @@ buffer.buffers[1] = {
 }
 
 describe("health", function()
-  local health = Health.new()
+  local inventory = Inventory.new()
+  local health = Health.new(inventory, 10)
   it("is_dead", function()
     eq(false, health:is_dead())
 

@@ -41,6 +41,9 @@ local Player = {}
 Player.__index = Player
 Player.__name = "Player"
 function Player.new()
+  local inventory = Inventory.new()
+  local health = Health.new(inventory, 10)
+
   local instance = {
     ---@type number required to search a corpse
     corpse_threshold = 0.5,
@@ -74,10 +77,10 @@ function Player.new()
     bodies = {},
 
     ---@type Health
-    health = Health.new(),
+    health = health,
 
     ---@type Inventory
-    inventory = Inventory.new(),
+    inventory = inventory,
   }
 
   setmetatable(instance, Player)

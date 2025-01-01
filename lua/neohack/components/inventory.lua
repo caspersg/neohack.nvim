@@ -7,6 +7,9 @@ local defs = require("neohack.defs")
 local state = require("neohack.state")
 local message = require("neohack.message")
 
+---@class Inventory
+---@field items Entity[]
+---@field slots table<string, Entity>
 local Inventory = {}
 Inventory.__index = Inventory
 Inventory.__name = "Inventory"
