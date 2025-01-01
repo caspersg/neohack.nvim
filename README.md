@@ -94,7 +94,12 @@ Actions
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
     - [x] rename item
-- [ ] npcs
+- [ ] entity component system
+  - [ ] refactor
+  - [ ] enemies have inventory
+  - [ ] enemies pickup items
+  - [ ] enemies use weapons
+  - [ ] npcs
 - [ ] friends
     - [x] enchant enemies into friends
     - [x] friend follows player
