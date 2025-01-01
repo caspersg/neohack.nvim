@@ -1,6 +1,6 @@
 local M = {}
 
-local Def = require("neohack.def")
+local Entity = require("neohack.entity")
 local message = require("neohack.message")
 local chance = require("neohack.chance")
 
@@ -12,7 +12,7 @@ local chance = require("neohack.chance")
 ---@param high_chance number
 ---@return Entity | nil
 function M.fuse(one, two, skill, low_chance, high_chance)
-  local n = setmetatable({}, Def)
+  local n = setmetatable({}, Entity)
   n.type = one.type
   n.block_vision = one.block_vision or two.block_vision
   n.char = M.average_chars(one.char, two.char) or one.char
