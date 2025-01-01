@@ -93,6 +93,8 @@ Actions
         - [ ] add more specific effects
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
+    - [x] rename item
+- [ ] npcs
 - [ ] friends
     - [x] enchant enemies into friends
     - [x] friend follows player
@@ -108,7 +110,9 @@ Actions
     - [x] change/replace - both pickup and drop
     - [x] visual - move without attacking ie sneaking
         - [x] an entity stat for sneakability
+        - [ ] steal items
     - [x] yank - search, works in combination with sneaking
+    - [ ] paste - ???
     - [ ] jumplist - ???
     - [ ] use registers for inventory
     - [x] insert to run actions

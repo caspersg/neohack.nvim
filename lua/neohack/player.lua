@@ -249,6 +249,20 @@ M.fuse = function(keys)
 end
 
 ---comment
+---@param key string
+---@param new_name string
+M.rename = function(key, new_name)
+  local items = inventory.retrieve_items({ key })
+  if not items then
+    return
+  end
+  local item = items[1]
+  message.notify("Renaming " .. item.name .. " to " .. new_name)
+  item.name = new_name
+  inventory.pickup_item(item)
+end
+
+---comment
 ---@param keys string[]
 M.look = function(keys)
   for i, key in ipairs(keys) do

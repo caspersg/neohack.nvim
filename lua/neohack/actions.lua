@@ -36,6 +36,12 @@ M.actions = {
   end,
 
   ---comment
+  rename = function(request)
+    player.rename(request.object, request.target)
+    M.tick()
+  end,
+
+  ---comment
   look = function(request)
     player.look({ request.object })
   end,
@@ -83,7 +89,7 @@ M.actions = {
         .. M.leader_key
         .. "'\n"
         .. "Actions: "
-        .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, d to drop, <space> to wait, ? for help"
+        .. "i to show inventory, w to wear, k to kick, f to fuse, r to rename, l to look, e to eat, s to say, d to drop, <space> to wait, ? for help"
     )
   end,
 }
@@ -105,6 +111,7 @@ M.synonyms = {
   wield = "wear",
 
   f = "fuse",
+  r = "rename",
 
   l = "look",
   read = "look",
@@ -164,6 +171,20 @@ M.prompt_fuse = function()
       local words = utils.split_words(index)
       if words then
         M.actions.fuse({ object = words[1], target = words[2] })
+      end
+    end
+  end, 50)
+end
+
+---comment
+M.prompt_rename = function()
+  message.notify("You have:\n" .. inventory.get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt_one_word("Rename what?")
+    if index then
+      local name = M.prompt_one_word("New name?")
+      if name then
+        M.actions.rename({ object = index, target = name })
       end
     end
   end, 50)
@@ -276,6 +297,7 @@ M.setup = function(bufnr, tick)
   map("w", M.prompt_wear, "wear")
   map("k", M.prompt_kick, "kick")
   map("f", M.prompt_fuse, "fuse")
+  map("r", M.prompt_rename, "rename")
   map("l", M.prompt_look, "look")
   map("e", M.prompt_eat, "eat")
   map("d", M.prompt_drop, "drop")
