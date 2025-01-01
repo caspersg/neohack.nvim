@@ -1,4 +1,5 @@
 local chat = require("neohack.chat")
+local inventory = require("neohack.inventory")
 local M = {
   leader_key = nil,
   tick = nil,
@@ -12,8 +13,8 @@ local utils = require("neohack.utils")
 
 M.actions = {
   ---comment
-  inventory = function(request)
-    message.notify(utils.capitalize_first_letter(request.action) .. " " .. player.show_inventory())
+  inventory = function()
+    message.notify("You have " .. player.get_inventory())
   end,
 
   ---comment
@@ -140,7 +141,7 @@ end
 
 ---comment
 M.prompt_wear = function()
-  message.notify("You have:\n0:nothing\n" .. player.get_inventory_item_with_index())
+  message.notify("You have:\n0:nothing\n" .. inventory.get_inventory_item_with_index())
   vim.defer_fn(function()
     local object = M.prompt_one_word("Wear what?")
     if object then
@@ -155,7 +156,7 @@ end
 
 ---comment
 M.prompt_fuse = function()
-  message.notify("You have:\n" .. player.get_inventory_item_with_index())
+  message.notify("You have:\n" .. inventory.get_inventory_item_with_index())
   vim.defer_fn(function()
     local index = M.prompt("Fuse what?")
     if index then
@@ -170,7 +171,7 @@ end
 
 ---comment
 M.prompt_look = function()
-  message.notify("You have:\n0:self\n" .. player.get_inventory_item_with_index())
+  message.notify("You have:\n0:self\n" .. inventory.get_inventory_item_with_index())
   vim.defer_fn(function()
     local index = M.prompt_one_word("Look at what?")
     if index then
@@ -182,7 +183,7 @@ end
 
 ---comment
 M.prompt_eat = function()
-  message.notify("You have:\n" .. player.get_inventory_item_with_index())
+  message.notify("You have:\n" .. inventory.get_inventory_item_with_index())
   vim.defer_fn(function()
     local index = M.prompt_one_word("Eat what?")
     if index then
@@ -194,7 +195,7 @@ end
 
 ---comment
 M.prompt_drop = function()
-  message.notify("You have:\n" .. player.get_inventory_item_with_index())
+  message.notify("You have:\n" .. inventory.get_inventory_item_with_index())
   vim.defer_fn(function()
     local index = M.prompt_one_word("Drop what?")
     if index then

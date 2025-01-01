@@ -12,6 +12,7 @@ local chance = require("neohack.chance")
 local event = require("neohack.event")
 local actions = require("neohack.actions")
 local view_buffer = require("neohack.view_buffer")
+local inventory = require("neohack.inventory")
 
 M.handle_insert_enter = function()
   state.insert_enter_start = vim.api.nvim_win_get_cursor(0)
@@ -46,7 +47,7 @@ M.handle_insert = function()
 
   -- local row, col = buffer.get_under_cursor()
   -- if char ~= defs.floor.char then
-  --   local entity = player.retrieve_item_char(char)
+  --   local entity = inventory.retrieve_item_char(char)
   --   if not entity then
   --     -- undo the insert
   --     vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<BS>", true, false, true), "n", true)
@@ -121,7 +122,7 @@ M.handle_changed = function()
       for e_i, entity in ipairs(deleted_entities) do
         if entity.char == char then
           found = true
-          if not player.can_pickup(entity) then
+          if not inventory.can_pickup(entity) then
             all_items = false
           else
             table.insert(entities, entity)
@@ -140,7 +141,7 @@ M.handle_changed = function()
       -- message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
       for _, entity in ipairs(entities) do
-        player.pickup(entity)
+        inventory.pickup(entity)
         buffer.set_entity_at_cell(entity.row, entity.col, defs.new_floor(entity.row, entity.col))
 
         -- TODO: do this once for all entities
@@ -162,7 +163,7 @@ M.handle_changed = function()
       --   for col = startCol, endCol do
       --     local entity = buffer.get_entity_at_pos(row, col)
       --     if entity then
-      --       player.pickup(entity)
+      --       inventory.pickup(entity)
       --       -- fill in the deleted column in the next frame
       --       -- message.notify("replace pickup " .. i)
       --     end
