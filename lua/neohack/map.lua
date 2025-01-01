@@ -250,7 +250,7 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
         elseif
           new_buffer[row][col].char ~= defs.not_visible and new_buffer[row][col].char ~= old_buffer[row][col].char
         then
-          message.notify(old_buffer[row][col].char .. " vs " .. new_buffer[row][col].char)
+          -- message.notify(old_buffer[row][col].char .. " vs " .. new_buffer[row][col].char)
           table.insert(deleted_positions, old_buffer[row][col])
         end
       else
