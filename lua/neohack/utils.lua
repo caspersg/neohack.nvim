@@ -132,4 +132,25 @@ M.sorted_pairs = function(t)
   end
 end
 
+--TODO: mixin components
+M.mixin = function(target, ...)
+  local args = { ... }
+  for _, source in ipairs(args) do
+    for key, value in pairs(source) do
+      if type(value) == "function" then
+        target[key] = value
+      end
+    end
+  end
+  return setmetatable(target, {
+    __index = function(t, k)
+      for _, source in ipairs(args) do
+        if source[k] then
+          return source[k]
+        end
+      end
+    end,
+  })
+end
+
 return M
