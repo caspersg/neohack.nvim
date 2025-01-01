@@ -12,9 +12,10 @@ M.open = function()
 end
 
 ---comment
----@param message string
-M.notify = function(message)
-  M.notify_func(message)
+---comment
+---@param ... any
+M.notify = function(...)
+  M.notify_func(...)
 end
 
 ---comment
@@ -31,8 +32,10 @@ local function split_string_into_lines(s)
 end
 
 ---comment
----@param message string
-M.send_to_message_buf = function(message)
+---comment
+---@param ... any
+M.send_to_message_buf = function(...)
+  local message = table.concat({ ... }, " ")
   vim.schedule(function()
     vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, split_string_into_lines(message))
     local win_ids = vim.fn.win_findbuf(M.message_buf)
