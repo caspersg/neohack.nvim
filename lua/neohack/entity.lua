@@ -11,8 +11,7 @@ local moves = require("neohack.moves")
 --- @field seen boolean seen before by player
 local Entity = setmetatable({}, { __index = Def })
 Entity.__index = Entity
-
-Entity.enemy_corpse = "x"
+Entity.__name = "Entity"
 
 ---comment
 ---@param def Def a def
@@ -35,6 +34,8 @@ function Entity.new(def, row, col)
   instance.highlight_group = Entity.create_highlight(instance)
   return instance
 end
+
+Entity.enemy_corpse = "x"
 
 ---comment
 ---@param row integer

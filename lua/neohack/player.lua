@@ -10,7 +10,7 @@ local message = require("neohack.message")
 local Entity = require("neohack.entity")
 local chance = require("neohack.chance")
 local view_buffer = require("neohack.view_buffer")
-local inventory = require("neohack.inventory")
+local Inventory = require("neohack.inventory")
 
 local M = {
   ---@type number required to search a corpse
@@ -32,7 +32,21 @@ local M = {
   handle_down = nil,
   ---@type function
   handle_up = nil,
+
+  inventory = Inventory.new(),
 }
+
+-- local Player = setmetatable({}, { __index = Entity })
+-- Player.__index = Player
+-- Player.__name = "Player"
+--
+-- function Player:new()
+--   local instance = {
+--     --
+--   }
+--   setmetatable(instance, Player)
+--   return instance
+-- end
 
 ---comment
 ---@return boolean
@@ -177,7 +191,7 @@ M.get_inventory = function()
     table.insert(parts, body.name)
   end
   local bodies = table.concat(parts, " ")
-  local items_str = inventory.get_inventory_item_with_index()
+  local items_str = M.inventory:get_inventory_item_with_index()
   return "wearing: " .. M.get_wearing() .. "\nitems:\n" .. items_str .. "\nkills: " .. bodies
 end
 
@@ -209,15 +223,14 @@ M.wear = function(key, slot)
   end
   local current = p.slots[slot]
   if current then
-    table.insert(state.player.items, current)
-    message.notify("Stowed " .. current.name .. ".")
+    M.inventory:pickup_item(current)
     p.slots[slot] = nil
   end
 
   if key == "0" or key == "nothing" then
     return
   end
-  local items = inventory.retrieve_items({ key })
+  local items = M.inventory:retrieve_items({ key })
   if items and items[1] then
     p.slots[slot] = items[1]
     message.notify("Wearing " .. items[1].name .. " on " .. state.slot_name(slot))
@@ -229,7 +242,7 @@ end
 ---comment
 ---@param keys string[]
 M.fuse = function(keys)
-  local items = inventory.retrieve_items(keys)
+  local items = M.inventory:retrieve_items(keys)
   if not items then
     return
   end
@@ -245,21 +258,21 @@ M.fuse = function(keys)
   end
   local new_item = Entity.new(new_def, 0, 0)
   message.notify("Fused " .. table.concat(keys, " ") .. " into " .. new_item.name)
-  inventory.pickup_item(new_item)
+  M.inventory:pickup_item(new_item)
 end
 
 ---comment
 ---@param key string
 ---@param new_name string
 M.rename = function(key, new_name)
-  local items = inventory.retrieve_items({ key })
+  local items = M.inventory:retrieve_items({ key })
   if not items then
     return
   end
   local item = items[1]
   message.notify("Renaming " .. item.name .. " to " .. new_name)
   item.name = new_name
-  inventory.pickup_item(item)
+  M.inventory:pickup_item(item)
 end
 
 ---comment
@@ -271,13 +284,13 @@ M.look = function(keys)
       table.remove(keys, i)
     end
   end
-  local items = inventory.retrieve_items(keys)
+  local items = M.inventory:retrieve_items(keys)
   if not items then
     return
   end
   for _, item in ipairs(items) do
     if item then
-      inventory.pickup_item(item)
+      M.inventory:pickup_item(item)
       message.notify("Looked at " .. item:look())
     end
   end
@@ -286,7 +299,7 @@ end
 ---comment
 ---@param keys string[]
 M.eat = function(keys)
-  local items = inventory.retrieve_items(keys)
+  local items = M.inventory:retrieve_items(keys)
   if not items then
     return
   end
@@ -316,7 +329,7 @@ end
 ---comment
 ---@param keys string[]
 M.drop = function(keys)
-  local items = inventory.retrieve_items(keys)
+  local items = M.inventory:retrieve_items(keys)
   if not items then
     return
   end
@@ -340,7 +353,7 @@ M.check_dead = function(row, col)
     -- TODO: fix not ending game when we die
     state.player.alive = false
     message.notify("YOU DIED " .. M.get_inventory())
-    local items = state.player.items
+    local items = M.inventory:items()
     for _, item in ipairs(state.player.slots) do
       table.insert(items, item)
     end

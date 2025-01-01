@@ -16,7 +16,6 @@ local utils = require("neohack.utils")
 local chance = require("neohack.chance")
 local Move = require("neohack.move")
 local view_buffer = require("neohack.view_buffer")
-local inventory = require("neohack.inventory")
 
 ---comment
 ---@return boolean
@@ -256,7 +255,7 @@ M.say = function(words)
   local spell_names = ""
   ---@type Entity[]
   local casting = {}
-  for _, spell_item in pairs(inventory.get_spell_items()) do
+  for _, spell_item in pairs(player.inventory:get_spell_items()) do
     if string.find(word_str, spell_item.inscription.inscription) ~= nil then
       table.insert(casting, spell_item)
       spell_names = spell_names .. spell_item.inscription.inscription .. " "
