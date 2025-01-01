@@ -1,4 +1,4 @@
-local Inventory = require("neohack.inventory")
+local Inventory = require("neohack.components.inventory")
 local message = require("neohack.message")
 local defs = require("neohack.defs")
 local state = require("neohack.state")

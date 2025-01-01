@@ -1,9 +1,6 @@
 local Player = require("neohack.player")
 local message = require("neohack.message")
-local defs = require("neohack.defs")
 local state = require("neohack.state")
-local Entity = require("neohack.entity")
-local generated_defs = require("neohack.generated_defs")
 local buffer = require("neohack.buffer")
 
 local match = require("luassert.match")
@@ -21,14 +18,14 @@ buffer.buffers[1] = {
 describe("health", function()
   local player = Player.new()
   it("is_dead", function()
-    eq(false, player:is_dead())
+    eq(false, player.health:is_dead())
 
-    player.health = 0
-    eq(true, player:is_dead())
+    player.health.health = 0
+    eq(true, player.health:is_dead())
 
-    player.health = 10
-    player.alive = false
-    eq(true, player:is_dead())
+    player.health.health = 10
+    player.health.alive = false
+    eq(true, player.health:is_dead())
   end)
 end)
 

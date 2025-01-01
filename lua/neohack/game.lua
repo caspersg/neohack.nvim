@@ -24,7 +24,6 @@ M.start_game = function()
   message.open()
   state.init_state(Player.new())
   generated_defs.init()
-  state.player.alive = true
   vim.fn.setreg('"', "")
 
   if #utils.keys(buffer.buffers) == 0 then
@@ -92,7 +91,7 @@ end
 
 ---comment
 M.handle_moved = function()
-  if state.player:is_dead() then
+  if state.player.health:is_dead() then
     M.end_game()
   end
   M.tick()
@@ -100,7 +99,7 @@ end
 
 ---comment
 M.handle_insert = function()
-  if state.player:is_dead() then
+  if state.player.health:is_dead() then
     M.end_game()
   end
   edits.handle_insert()
@@ -114,7 +113,7 @@ end
 ---TODO: deprecated cursor moved also handles changed
 ---comment
 M.handle_changed = function()
-  if state.player:is_dead() then
+  if state.player.health:is_dead() then
     M.end_game()
   end
   -- message.notify("changed")
@@ -167,7 +166,7 @@ M.tick = function()
 
     event.move_friends()
 
-    if state.player:is_dead() then
+    if state.player.health:is_dead() then
       M.end_game()
     end
 
@@ -193,7 +192,7 @@ M.status_line = function()
     game_mode[mode] or mode,
     state.current_floor,
     state.turn_counter,
-    state.player.health,
+    state.player.health.health,
     line,
     col
   )

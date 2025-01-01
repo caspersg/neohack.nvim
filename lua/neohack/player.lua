@@ -10,8 +10,9 @@ local message = require("neohack.message")
 local Entity = require("neohack.entity")
 local chance = require("neohack.chance")
 local view_buffer = require("neohack.view_buffer")
-local Inventory = require("neohack.inventory")
+local Inventory = require("neohack.components.inventory")
 local utils = require("neohack.utils")
+local Health = require("neohack.components.health")
 
 local default_attributes = {
   ---@type integer how far player can see
@@ -32,9 +33,9 @@ local default_attributes = {
   deflect_skill = 0.01,
 }
 
----@class Player : Entity
+---@class Player
 ---@field inventory Inventory
----@field health number
+---@field health Health
 -- local Player = setmetatable({}, { __index = Entity })
 local Player = {}
 Player.__index = Player
@@ -61,12 +62,6 @@ function Player.new()
     ---@type function
     handle_up = nil,
 
-    ---@type boolean is player alive?
-    alive = true,
-    --- player health
-    ---@type number
-    health = 10,
-
     attributes = utils.table_deep_copy(default_attributes),
 
     --- a stack of items, most recently picked up will be used
@@ -77,6 +72,11 @@ function Player.new()
     --- list of dead bodies
     ---@type Entity[]
     bodies = {},
+
+    ---@type Health
+    health = Health.new(),
+
+    ---@type Inventory
     inventory = Inventory.new(),
   }
 
@@ -335,7 +335,7 @@ function Player:eat(keys)
   for _, item in ipairs(items) do
     if item then
       local p = self
-      p.health = p.health + (item.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
+      p.health.health = p.health.health + (item.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
       -- TODO: make these changes revert after a timer
       p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(eat_skill, 1, item.vision)
       p.attributes.dodge_skill = p.attributes.dodge_skill + chance.action_eat(eat_skill, 0.1, item.randomness)
@@ -347,9 +347,9 @@ function Player:eat(keys)
       p.attributes.eat_skill = p.attributes.eat_skill + 0.01
 
       -- TODO what other affects could eating have?
-      message.notify("Ate a " .. item.name .. ". health:" .. p.health .. " " .. vim.inspect(p.attributes))
+      message.notify("Ate a " .. item.name .. ". health:" .. p.health.health .. " " .. vim.inspect(p.attributes))
       local row, col = buffer.get_under_cursor()
-      self:check_dead(row, col)
+      self.health:check_dead(row, col)
     end
   end
 end
@@ -374,28 +374,6 @@ function Player:dodge(mover)
   message.notify("Dodged " .. mover.name .. ".")
 end
 
-function Player:is_dead()
-  return not self.alive or self.health <= 0
-end
-
----comment
----@return boolean true if player is now dead
-function Player:check_dead(row, col)
-  if self:is_dead() then
-    -- TODO: fix not ending game when we die
-    self.alive = false
-    message.notify("YOU DIED " .. self:get_inventory())
-    local items = self.inventory:get_items()
-    for _, item in ipairs(self.slots) do
-      table.insert(items, item)
-    end
-    state.corpse = { row = row, col = col, items = items }
-    buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
-    return true
-  end
-  return false
-end
-
 --- player was hit by something
 ---@param attacker Entity
 ---@param row integer
@@ -407,16 +385,16 @@ function Player:hit_by(attacker, row, col)
     self:dodge(attacker)
   else
     local damage = attacker.damage - self:deflect_skill()
-    -- message.notify("damage calc " .. self.health .. " " .. self:deflect_skill() .. " " .. attacker.damage)
+    -- message.notify("damage calc " .. self.health.health .. " " .. self:deflect_skill() .. " " .. attacker.damage)
     if damage > 0 then
-      self.health = self.health - damage
+      self.health.health = self.health.health - damage
       -- TODO: hit player highlight not working
       -- highlight is set, but cursor overrides it
       buffer.highlight_cursor(defs.cursor_hit_highlight)
       view_buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
       message.notify("Hurt by " .. attacker.name .. " for " .. damage)
 
-      self:check_dead(row, col)
+      self.health:check_dead(row, col)
     else
       buffer.highlight_cursor(defs.cursor_dodge_highlight)
       message.notify("Deflected " .. attacker.name)
@@ -474,7 +452,7 @@ end
 
 function Player:get_attributes()
   return "health:"
-    .. self.health
+    .. self.health.health
     .. " turns:"
     .. state.turn_counter
     .. " view distance:"
