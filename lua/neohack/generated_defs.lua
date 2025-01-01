@@ -182,6 +182,7 @@ M.generate_enemy = function()
   return new_def
 end
 
+-- TODO: finish or delete
 local function generate_spell()
   return function(entity)
     -- Get all the fields of the entity

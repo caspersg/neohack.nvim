@@ -15,6 +15,8 @@ local Entity = require("neohack.entity")
 local utils = require("neohack.utils")
 local chance = require("neohack.chance")
 local Move = require("neohack.move")
+local view_buffer = require("neohack.view_buffer")
+local inventory = require("neohack.inventory")
 
 ---comment
 ---@return boolean
@@ -43,12 +45,12 @@ M.make_move = function(mover, move)
   if entity and entity.char == defs.floor.char and new_row > 0 and new_col > 0 then
     -- message.notify("making move " .. vim.inspect(mover) .. " " .. vim.inspect(move))
     buffer.set_entity_at_cell(mover.row, mover.col, defs.new_floor(mover.row, mover.col))
-    buffer.set_highlight(mover.row, mover.col, nil)
+    view_buffer.set_highlight(mover.row, mover.col, nil)
 
     buffer.set_entity_at_cell(new_row, new_col, mover)
     -- TODO: without this it leaves a hit to the enemy location
     if mover.visible then
-      buffer.set_highlight(new_row, new_col, Entity.enemy_highlight)
+      view_buffer.set_highlight(new_row, new_col, Entity.enemy_highlight)
     end
     return true
   else
@@ -166,7 +168,7 @@ M.move_enemies = function()
     else
       M.move_closer_to(enemy, finalRow, finalCol, M.enemy_try_move)
       if enemy.hit_highlight then
-        buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
+        view_buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
       end
       enemy.hit_highlight = nil
     end
@@ -186,7 +188,7 @@ M.move_friends = function()
     else
       M.move_closer_to(friend, finalRow, finalCol, M.friend_try_move)
       if friend.hit_highlight then
-        buffer.highlight_hit(friend.row, friend.col, friend.hit_highlight, 400)
+        view_buffer.highlight_hit(friend.row, friend.col, friend.hit_highlight, 400)
       end
       friend.hit_highlight = nil
     end
@@ -254,7 +256,7 @@ M.say = function(words)
   local spell_names = ""
   ---@type Entity[]
   local casting = {}
-  for _, spell_item in pairs(player.get_spell_items()) do
+  for _, spell_item in pairs(inventory.get_spell_items()) do
     if string.find(word_str, spell_item.inscription.inscription) ~= nil then
       table.insert(casting, spell_item)
       spell_names = spell_names .. spell_item.inscription.inscription .. " "

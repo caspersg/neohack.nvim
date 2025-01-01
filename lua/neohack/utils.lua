@@ -113,4 +113,8 @@ M.split_lines = function(chars)
   return patterns
 end
 
+M.capitalize_first_letter = function(str)
+  return str:gsub("^%l", string.upper)
+end
+
 return M

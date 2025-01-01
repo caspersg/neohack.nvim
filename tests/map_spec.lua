@@ -4,18 +4,36 @@ local Entity = require("neohack.entity")
 local message = require("neohack.message")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
+local Def = require("neohack.def")
 
 local match = require("luassert.match")
 ---@diagnostic disable-next-line: undefined-field
 local eq = assert.is.equal
 local not_nil = match.is_not_nil
 
+message.notify_func = print
+
+local enemy = "E"
+local friend = "F"
+
 ---comment
 ---@param name string
 ---@return Entity
 local function newE(name, row, col)
+  local type = Def.DefType.item
+  if name == enemy or name == "x" then
+    type = Def.DefType.enemy
+  elseif name == friend then
+    type = Def.DefType.friend
+  elseif name == " " then
+    type = Def.DefType.floor
+  end
   ---@diagnostic disable-next-line: missing-fields
-  return Entity.new({ char = name, name = "entity " .. name }, row, col)
+  return Entity.new({
+    char = name,
+    name = "entity " .. name,
+    type = type,
+  }, row, col)
 end
 
 ---comment
@@ -33,20 +51,32 @@ local function toEntities(chars)
   return entities
 end
 
+---comment
+---@param expected table[]
+---@param found table[]?
 local function assertFound(expected, found)
   not_nil(found)
   if found then
     eq(#expected, #found)
     for i, e in ipairs(expected) do
-      eq(e[1], found[i].row)
-      eq(e[2], found[i].col)
+      eq(e[1], found[i].row, e[1] .. " " .. e[2])
+      eq(e[2], found[i].col, e[1] .. " " .. e[2])
     end
   end
 end
 
-describe("find_deleted_positions", function()
-  message.notify_func = print
+local bufnr = 1
+---comment
+---@param chars string[][]
+local function set_buffer(chars)
+  state.current_bufnr = bufnr
+  ---@diagnostic disable-next-line: missing-fields
+  buffer.buffers[bufnr] = {
+    cells = toEntities(chars),
+  }
+end
 
+describe("find_deleted_positions", function()
   it("finds deleted", function()
     local old = {
       { "a", "b", "c" },
@@ -104,8 +134,6 @@ local function as_chars(result)
 end
 
 describe("find_all_matches", function()
-  message.notify_func = print
-
   it("finds single char", function()
     local cells = {
       { "a", "b", "c" },
@@ -243,20 +271,7 @@ describe("find_all_matches", function()
   end)
 end)
 
-local bufnr = 1
----comment
----@param chars string[][]
-local function set_buffer(chars)
-  state.current_bufnr = bufnr
-  ---@diagnostic disable-next-line: missing-fields
-  buffer.buffers[bufnr] = {
-    cells = toEntities(chars),
-  }
-end
-
 describe("find_closest_match", function()
-  message.notify_func = print
-
   it("finds single char", function()
     local cells = {
       { "a", "b", "c" },
@@ -322,5 +337,43 @@ describe("find_closest_match", function()
       { 5, 3 },
       { 6, 1 },
     }, found_last)
+  end)
+end)
+
+describe("scan_buf", function()
+  it("finds things", function()
+    local cells = {
+      { "F", "x", " ", " ", "E" },
+      { " ", "E", " ", "F", " " },
+      { " ", " ", "F", " ", " " },
+      { " ", "E", " ", "F", " " },
+      { "F", " ", " ", "x", "F" },
+    }
+    set_buffer(cells)
+
+    local enemies, friends, first_floor = map.scan_buf(bufnr)
+    match.equal({ row = 1, col = 3 }, first_floor)
+    assertFound({ { 1, 5 }, { 2, 2 }, { 4, 2 } }, enemies)
+    assertFound({ { 1, 1 }, { 2, 4 }, { 3, 3 }, { 4, 4 }, { 5, 1 }, { 5, 5 } }, friends)
+  end)
+end)
+
+describe("scan_area", function()
+  it("finds things", function()
+    local cells = {
+      { "I", " ", " ", "x", "E" },
+      { " ", "E", " ", "I", " " },
+      { "x", " ", "I", " ", " " },
+      { " ", "E", " ", "I", " " },
+      { "I", " ", " ", " ", "I" },
+    }
+    set_buffer(cells)
+    local row = 3
+    local col = 3
+
+    local enemies, items = map.scan_area(bufnr, row, col, 1)
+
+    assertFound({ { 2, 2 }, { 4, 2 } }, enemies)
+    assertFound({ { 2, 4 }, { 3, 3 }, { 4, 4 } }, items)
   end)
 end)

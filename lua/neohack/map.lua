@@ -8,6 +8,7 @@ local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local message = require("neohack.message")
 local state = require("neohack.state")
+local view_buffer = require("neohack.view_buffer")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies
@@ -135,7 +136,7 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
       then
         entity.visible = false
         -- setting highlights individually for non visible chars hurts performance a lot
-        -- buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
+        -- view_buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
       else
         entity.visible = true
         if entity.type == Def.DefType.terrain then
@@ -143,7 +144,7 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
         end
         local hi = entity:get_highlight()
         if hi then
-          buffer.set_highlight(row_index, col_index, hi)
+          view_buffer.set_highlight(row_index, col_index, hi)
         end
       end
     end
@@ -219,7 +220,7 @@ end
 ---@param bufnr integer
 ---@return Entity[][]
 M.find_deleted = function(bufnr)
-  local new_buffer = buffer.read_a_buf(bufnr)
+  local new_buffer = view_buffer.read_a_buf(bufnr)
   local old_buffer = buffer.buffers[bufnr].cells
   -- TODO: this doesn't work properly on the last line
   while #new_buffer < #old_buffer do
@@ -249,7 +250,7 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
         elseif
           new_buffer[row][col].char ~= defs.not_visible and new_buffer[row][col].char ~= old_buffer[row][col].char
         then
-          message.notify(old_buffer[row][col].char .. " vs " .. new_buffer[row][col].char)
+          -- message.notify(old_buffer[row][col].char .. " vs " .. new_buffer[row][col].char)
           table.insert(deleted_positions, old_buffer[row][col])
         end
       else
@@ -355,7 +356,7 @@ end
 ---@param entities Entity[]
 ---@return boolean if entities are all the same in the real view buffer
 M.present_in_buffer = function(entities)
-  local cells = buffer.read_buf_chars(state.current_bufnr)
+  local cells = view_buffer.read_buf_chars(state.current_bufnr)
   for _, entity in ipairs(entities) do
     local char = cells[entity.row][entity.col]
     if char ~= entity.char then
