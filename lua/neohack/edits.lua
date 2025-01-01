@@ -1,6 +1,5 @@
 local M = {}
 
-local player = require("neohack.player")
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
@@ -120,7 +119,7 @@ M.handle_changed = function()
       for e_i, entity in ipairs(deleted_entities) do
         if entity.char == char then
           found = true
-          if not player.inventory:can_pickup(entity) then
+          if not state.player.inventory:can_pickup(entity) then
             all_items = false
           else
             table.insert(entities, entity)
@@ -139,7 +138,7 @@ M.handle_changed = function()
       -- message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
       for _, entity in ipairs(entities) do
-        player.inventory:pickup(entity)
+        state.player.inventory:pickup(entity)
         buffer.set_entity_at_cell(entity.row, entity.col, defs.new_floor(entity.row, entity.col))
 
         -- TODO: do this once for all entities
@@ -190,7 +189,8 @@ M.handle_yanked = function()
   if entities then
     for _, entity in ipairs(entities) do
       if entity.type ~= Def.DefType.floor then
-        local search_success = chance.action_success(player.search_skill(), 0.3, 0.1, player.corpse_threshold)
+        local search_success =
+          chance.action_success(state.player:search_skill(), 0.3, 0.1, state.player.corpse_threshold)
         if entity.visible or search_success then
           table.insert(names, entity.name)
         else

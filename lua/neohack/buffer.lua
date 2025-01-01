@@ -171,7 +171,14 @@ M.set_entity_at_cell = function(row, col, entity)
   local bufnr = state.current_bufnr
   entity.row = row
   entity.col = col
-  M.buffers[bufnr].cells[row][col] = entity
+  -- TODO: deal with nil
+  local buf = M.buffers[bufnr]
+  if not buf then
+    error("no buffer")
+  end
+  -- message.notify("set entity at", row, col)
+  -- message.notify(vim.inspect(buf.cells[row][col]))
+  buf.cells[row][col] = entity
 end
 
 --- Insert an entity at a specific position in a specific buffer

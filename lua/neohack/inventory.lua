@@ -10,7 +10,6 @@ local message = require("neohack.message")
 local Inventory = {}
 Inventory.__index = Inventory
 Inventory.__name = "Inventory"
-
 function Inventory.new()
   local instance = {
 
@@ -23,19 +22,6 @@ function Inventory.new()
   }
   setmetatable(instance, Inventory)
   return instance
-end
-
-function Inventory:addItem(item)
-  table.insert(self.items, item)
-end
-
-function Inventory:removeItem(item)
-  for i, v in ipairs(self.items) do
-    if v == item then
-      table.remove(self.items, i)
-      return
-    end
-  end
 end
 
 ---comment

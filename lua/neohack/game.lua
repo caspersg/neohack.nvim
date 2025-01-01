@@ -9,7 +9,7 @@ local M = {
 
 local message = require("neohack.message")
 local edits = require("neohack.edits")
-local player = require("neohack.player")
+local Player = require("neohack.player")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
@@ -22,7 +22,7 @@ local generated_defs = require("neohack.generated_defs")
 M.start_game = function()
   vim.cmd("silent! only")
   message.open()
-  state.init_state()
+  state.init_state(Player.new())
   generated_defs.init()
   state.player.alive = true
   vim.fn.setreg('"', "")
@@ -34,8 +34,8 @@ M.start_game = function()
     M.setup_buffer(buffer.buffers[bufnr].bufnr, 1)
   end
 
-  player.handle_down = M.handle_down
-  player.handle_up = M.handle_up
+  state.player.handle_down = M.handle_down
+  state.player.handle_up = M.handle_up
   message.notify("New game started.")
   actions.actions.help()
 end
@@ -92,7 +92,7 @@ end
 
 ---comment
 M.handle_moved = function()
-  if player.is_dead() then
+  if state.player:is_dead() then
     M.end_game()
   end
   M.tick()
@@ -100,7 +100,7 @@ end
 
 ---comment
 M.handle_insert = function()
-  if player.is_dead() then
+  if state.player:is_dead() then
     M.end_game()
   end
   edits.handle_insert()
@@ -114,7 +114,7 @@ end
 ---TODO: deprecated cursor moved also handles changed
 ---comment
 M.handle_changed = function()
-  if player.is_dead() then
+  if state.player:is_dead() then
     M.end_game()
   end
   -- message.notify("changed")
@@ -167,12 +167,12 @@ M.tick = function()
 
     event.move_friends()
 
-    if player.is_dead() then
+    if state.player:is_dead() then
       M.end_game()
     end
 
     -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
-    map.show_visible_line_of_sight(state.current_bufnr, player.view_distance())
+    map.show_visible_line_of_sight(state.current_bufnr, state.player:view_distance())
   end)
 end
 

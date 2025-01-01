@@ -6,11 +6,9 @@ local M = {}
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local message = require("neohack.message")
-local player = require("neohack.player")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local moves = require("neohack.moves")
 local Entity = require("neohack.entity")
 local utils = require("neohack.utils")
 local chance = require("neohack.chance")
@@ -29,9 +27,9 @@ end
 ---comment
 M.player_move = function()
   if M.in_sneak_move() then
-    player.player_sneak_move()
+    state.player:player_sneak_move()
   else
-    player.player_hit_move()
+    state.player:player_hit_move()
   end
 end
 
@@ -103,10 +101,10 @@ M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
     -- invincible for a couple of moves
     if new_row == player_row and new_col == player_col then
       if state.turn_counter < 2 then
-        player.dodge(mover)
+        state.player:dodge(mover)
       else
         -- hit player
-        player.hit_by(mover, target_row, target_col)
+        state.player:hit_by(mover, target_row, target_col)
       end
       return true
     elseif entity and entity.type == Def.DefType.friend then
@@ -199,7 +197,7 @@ end
 ---@param target Entity
 ------@return boolean if hit was successful
 M.entity_attack_entity = function(attacker, target)
-  if chance.action_success(1, attacker.hit_rate, target.vision, player.hit_threshold) then
+  if chance.action_success(1, attacker.hit_rate, target.vision, state.player.hit_threshold) then
     target.health = target.health - attacker.damage
     attacker.hit_highlight = defs.hit_by_highlight
     target.hit_highlight = defs.hitting_highlight
@@ -228,7 +226,7 @@ M.kick = function(direction)
   if target then
     -- message.notify("Kicking " .. target.row .. " " .. target.col .. " kick " .. kick_row .. " " .. kick_col)
     if target.char == defs.enemy_corpse then
-      local item = player.enemy_drop_item(target)
+      local item = state.player:enemy_drop_item(target)
       if item then
         local spawn_point = buffer.get_entity_at_pos(target.row + move.row, target.col + move.col)
         if spawn_point and spawn_point.type == Def.DefType.floor then
@@ -255,7 +253,7 @@ M.say = function(words)
   local spell_names = ""
   ---@type Entity[]
   local casting = {}
-  for _, spell_item in pairs(player.inventory:get_spell_items()) do
+  for _, spell_item in pairs(state.player.inventory:get_spell_items()) do
     if string.find(word_str, spell_item.inscription.inscription) ~= nil then
       table.insert(casting, spell_item)
       spell_names = spell_names .. spell_item.inscription.inscription .. " "
@@ -266,7 +264,7 @@ M.say = function(words)
   end
 
   local row, col = buffer.get_under_cursor()
-  local enemies, items = map.scan_area(state.current_bufnr, row, col, player.view_distance())
+  local enemies, items = map.scan_area(state.current_bufnr, row, col, state.player:view_distance())
 
   local seen = {}
   for _, enemy in ipairs(enemies) do
