@@ -43,9 +43,10 @@ function Health:check_dead(row, col)
     message.notify("YOU DIED")
     --TODO: make this work for enemies
     local items = self.inventory:get_items()
-    for _, item in ipairs(self.inventory.slots) do
+    for _, item in pairs(self.inventory.slots) do
       table.insert(items, item)
     end
+    -- error("Dropping" .. vim.inspect(self.inventory.slots))
     state.corpse = { row = row, col = col, items = items }
     buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
     return true

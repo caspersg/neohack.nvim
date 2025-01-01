@@ -36,7 +36,7 @@ local M = {
   },
 }
 
-M.slots = {
+M.slot_types = {
   head = "h",
   right_hand = "r",
   left_hand = "l",
@@ -45,7 +45,7 @@ M.slots = {
 }
 
 M.slot_name = function(char)
-  for name, slot_char in pairs(M.slots) do
+  for name, slot_char in pairs(M.slot_types) do
     if slot_char == char then
       return name
     end

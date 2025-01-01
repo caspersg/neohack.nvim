@@ -23,7 +23,7 @@ M.actions = {
 
   ---comment
   wear = function(request)
-    state.player:wear(request.object, request.target)
+    state.player.inventory:wear(request.object, request.target)
   end,
 
   ---comment

@@ -67,11 +67,6 @@ function Player.new()
 
     attributes = utils.table_deep_copy(default_attributes),
 
-    --- a stack of items, most recently picked up will be used
-    ---@type Entity[]
-    items = {},
-    ---@type table<string, Entity> slot char to equipped item
-    slots = {},
     --- list of dead bodies
     ---@type Entity[]
     bodies = {},
@@ -154,7 +149,7 @@ end
 function Player:hit_enemy(row, col)
   local enemy = buffer.get_entity_at_pos(row, col)
   if enemy then
-    local weapon = self:get_weapon()
+    local weapon = self.inventory:get_weapon()
     -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
     if chance.action_success(self:weapon_skill(), weapon.hit_rate, enemy.vision, self.hit_threshold) then
       self:hit_enemy_success(enemy, weapon)
@@ -224,50 +219,7 @@ function Player:get_inventory()
   end
   local bodies = table.concat(parts, " ")
   local items_str = self.inventory:get_inventory_item_with_index()
-  return "wearing: " .. self:get_wearing() .. "\nitems:\n" .. items_str .. "\nkills: " .. bodies
-end
-
----comment
----@return Entity
-function Player:get_weapon()
-  return self.slots[state.slots.right_hand] or Entity.new(defs.slap, 0, 0)
-end
-
-function Player:get_wearing()
-  local wearing = ""
-  for name, char in utils.sorted_pairs(state.slots) do
-    local item = self.slots[char]
-    local item_name = item and item.name or ""
-    wearing = wearing .. name .. ":" .. item_name .. " "
-  end
-  return wearing
-end
-
----comment
----@param key string
----@param slot string either short or long, eg h or head
-function Player:wear(key, slot)
-  -- unwear the current item
-  if #slot > 1 then
-    -- handle slot name
-    slot = state.slots[slot]
-  end
-  local current = self.slots[slot]
-  if current then
-    self.inventory:pickup_item(current)
-    self.slots[slot] = nil
-  end
-
-  if key == "0" or key == "nothing" then
-    return
-  end
-  local items = self.inventory:retrieve_items({ key })
-  if items and items[1] then
-    p.slots[slot] = items[1]
-    message.notify("Wearing " .. items[1].name .. " on " .. state.slot_name(slot))
-  else
-    return
-  end
+  return "wearing: " .. self.inventory:get_wearing() .. "\nitems:\n" .. items_str .. "\nkills: " .. bodies
 end
 
 ---comment
@@ -405,52 +357,42 @@ function Player:hit_by(attacker, row, col)
   end
 end
 
----comment
----@param slot string
----@param attribute string
----@param effectiveness number
----@return number
-function Player:wear_effect(slot, attribute, effectiveness)
-  local item = self.slots[slot]
-  return (item and item[attribute] or 0) * effectiveness
-end
-
 function Player:view_distance()
   return self.attributes.view_distance
-    + self:wear_effect(state.slots.head, "vision", 4)
-    + self:wear_effect(state.slots.left_hand, "vision", 4)
+    + self.inventory:wear_effect(state.slot_types.head, "vision", 4)
+    + self.inventory:wear_effect(state.slot_types.left_hand, "vision", 4)
 end
 
 function Player:dodge_skill()
   return self.attributes.dodge_skill
-    + self:wear_effect(state.slots.feet, "randomness", 0.3)
-    + self:wear_effect(state.slots.feet, "hit_rate", 0.2)
+    + self.inventory:wear_effect(state.slot_types.feet, "randomness", 0.3)
+    + self.inventory:wear_effect(state.slot_types.feet, "hit_rate", 0.2)
 end
 
 function Player:weapon_skill()
-  return self.attributes.weapon_skill + self:wear_effect(state.slots.left_hand, "hit_rate", 0.7)
+  return self.attributes.weapon_skill + self.inventory:wear_effect(state.slot_types.left_hand, "hit_rate", 0.7)
 end
 
 function Player:search_skill()
-  return self.attributes.search_skill + self:wear_effect(state.slots.head, "vision", 0.7)
+  return self.attributes.search_skill + self.inventory:wear_effect(state.slot_types.head, "vision", 0.7)
 end
 
 function Player:sneak_skill()
-  return self.attributes.sneak_skill + self:wear_effect(state.slots.feet, "vision", 0.7)
+  return self.attributes.sneak_skill + self.inventory:wear_effect(state.slot_types.feet, "vision", 0.7)
 end
 
 function Player:fuse_skill()
-  return self.attributes.fuse_skill + self:wear_effect(state.slots.left_hand, "randomness", 0.7)
+  return self.attributes.fuse_skill + self.inventory:wear_effect(state.slot_types.left_hand, "randomness", 0.7)
 end
 
 function Player:eat_skill()
-  return self.attributes.eat_skill + self:wear_effect(state.slots.body, "randomness", 0.7)
+  return self.attributes.eat_skill + self.inventory:wear_effect(state.slot_types.body, "randomness", 0.7)
 end
 
 function Player:deflect_skill()
   return self.attributes.deflect_skill
-    + self:wear_effect(state.slots.body, "durability", 0.4)
-    + self:wear_effect(state.slots.left_hand, "durability", 0.3)
+    + self.inventory:wear_effect(state.slot_types.body, "durability", 0.4)
+    + self.inventory:wear_effect(state.slot_types.left_hand, "durability", 0.3)
 end
 
 function Player:get_attributes()

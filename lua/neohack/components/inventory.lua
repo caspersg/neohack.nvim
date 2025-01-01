@@ -6,6 +6,7 @@ local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local state = require("neohack.state")
 local message = require("neohack.message")
+local Entity = require("neohack.entity")
 
 ---@class Inventory
 ---@field items Entity[]
@@ -147,6 +148,61 @@ function Inventory:retrieve_items(keys)
   end
   -- message.notify("Retrieved " .. table.concat(indexes, " "))
   return items
+end
+
+---comment
+---@param key string
+---@param slot string either short or long, eg h or head
+function Inventory:wear(key, slot)
+  -- unwear the current item
+  if #slot > 1 then
+    -- handle slot name
+    slot = state.slot_types[slot]
+  end
+  local current = self.slots[slot]
+  if current then
+    self:pickup_item(current)
+    self.slots[slot] = nil
+  end
+
+  if key == "0" or key == "nothing" then
+    return
+  end
+  local items = self:retrieve_items({ key })
+  if items and items[1] then
+    self.slots[slot] = items[1]
+    message.notify("Wearing " .. items[1].name .. " on " .. state.slot_name(slot))
+  else
+    return
+  end
+end
+
+---comment
+---@param slot string
+---@param attribute string
+---@param effectiveness number
+---@return number
+function Inventory:wear_effect(slot, attribute, effectiveness)
+  local item = self.slots[slot]
+  return (item and item[attribute] or 0) * effectiveness
+end
+
+---comment
+---@return Entity
+function Inventory:get_weapon()
+  return self.slots[state.slot_types.right_hand] or Entity.new(defs.slap, 0, 0)
+end
+
+---comment
+---@return string
+function Inventory:get_wearing()
+  local wearing = ""
+  for name, char in utils.sorted_pairs(state.slot_types) do
+    local item = self.slots[char]
+    local item_name = item and item.name or ""
+    wearing = wearing .. name .. ":" .. item_name .. " "
+  end
+  return wearing
 end
 
 return Inventory
