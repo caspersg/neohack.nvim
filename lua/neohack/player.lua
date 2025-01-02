@@ -18,8 +18,6 @@ local Combat = require("neohack.components.combat")
 local default_attributes = {
   ---@type integer how far player can see
   view_distance = 10,
-  ---@type number player ability to  dodge attacks
-  dodge_skill = 0.5,
   ---@type number player ability to hit
   weapon_skill = 0.5,
   ---@type number player ability to search
@@ -54,8 +52,6 @@ function Player.new()
     search_threshold = 0.5,
     ---@type number required to sneak
     sneak_threshold = 0.5,
-    ---@type number required to dodge
-    dodge_threshold = 0.5,
     ---@type number required to hit
     hit_threshold = 0.5,
     ---@type number player ability to sneak
@@ -297,7 +293,7 @@ function Player:eat(keys)
       p.health.health = p.health.health + (item.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
       -- TODO: make these changes revert after a timer
       p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(eat_skill, 1, item.vision)
-      p.attributes.dodge_skill = p.attributes.dodge_skill + chance.action_eat(eat_skill, 0.1, item.randomness)
+      p.combat.dodge_attribute = p.combat.dodge_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)
       p.attributes.weapon_skill = p.attributes.weapon_skill + chance.action_eat(eat_skill, 0.05, item.hit_rate)
       p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(eat_skill, 0.1, item.vision)
       p.attributes.sneak_skill = p.attributes.sneak_skill + chance.action_eat(eat_skill, 0.1, item.vision)
@@ -333,7 +329,7 @@ end
 ---@param col integer
 function Player:hit_by(attacker, row, col)
   -- test dodge success
-  if chance.action_success(self:dodge_skill(), 0, attacker.hit_rate or 0, self.dodge_threshold) then
+  if chance.action_success(self.combat:dodge_skill(), 0, attacker.hit_rate or 0, self.combat.dodge_threshold) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
     self.combat:dodge(attacker)
   else
@@ -359,12 +355,6 @@ function Player:view_distance()
   return self.attributes.view_distance
     + self.inventory:wear_effect(state.slot_types.head, "vision", 4)
     + self.inventory:wear_effect(state.slot_types.left_hand, "vision", 4)
-end
-
-function Player:dodge_skill()
-  return self.attributes.dodge_skill
-    + self.inventory:wear_effect(state.slot_types.feet, "randomness", 0.3)
-    + self.inventory:wear_effect(state.slot_types.feet, "hit_rate", 0.2)
 end
 
 function Player:weapon_skill()
@@ -401,7 +391,7 @@ function Player:get_attributes()
     .. " view distance:"
     .. self:view_distance()
     .. " dodge:"
-    .. self:dodge_skill()
+    .. self.combat:dodge_skill()
     .. " weapon:"
     .. self:weapon_skill()
     .. " search:"

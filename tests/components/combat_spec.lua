@@ -26,4 +26,12 @@ describe("combat", function()
     local attacker = { name = "attacker" }
     combat:dodge(attacker)
   end)
+
+  it("dodge_skill", function()
+    local inventory = Inventory.new()
+    local health = Health.new(inventory, 10)
+    local combat = Combat.new(inventory, health)
+
+    eq(0.5, combat:dodge_skill())
+  end)
 end)
