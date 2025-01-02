@@ -149,7 +149,7 @@ function Player:hit_enemy(row, col)
   local enemy = buffer.get_entity_at_pos(row, col)
   if enemy then
     -- if not self.combat:try_hit_enemy(enemy) then
-    self.combat:attack(enemy)
+    self.combat:attack(enemy.combat)
     if not enemy.health:is_dead() then
       -- bounce if enemy didn't die
       view_buffer.move_prev_cursor()
@@ -292,7 +292,7 @@ end
 ---@param col integer
 function Player:hit_by(attacker, row, col)
   -- local cursor_highlight = self.combat:hit_by(attacker)
-  local hit = attacker.combat:attack(self)
+  local hit = attacker.combat:attack(self.combat)
   if hit then
     buffer.highlight_cursor(constant_defs.cursor_hit_highlight)
   else

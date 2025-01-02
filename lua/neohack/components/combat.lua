@@ -8,8 +8,6 @@ local constant_defs = require("neohack.constant_defs")
 
 ---@class Combat
 ---@field parent Entity
----@field inventory Inventory
----@field health Health
 ---@field dodge_threshold number required to dodge
 ---@field hit_threshold number required to hit
 ---@field dodge_attribute number ability to dodge
@@ -23,17 +21,12 @@ Combat.__name = "Combat"
 
 ---comment
 ---@param parent Entity
----@param inventory Inventory
----@param health Health
 ---@param default_weapon function<Entity>
 ---@return Combat
-function Combat.new(parent, inventory, health, default_weapon)
+function Combat.new(parent, default_weapon)
   local instance = {
     -- the parent Entity
     parent = parent,
-    -- components
-    inventory = inventory,
-    health = health,
 
     --thresholds
     dodge_threshold = 0.5,
@@ -59,7 +52,7 @@ end
 ---@param attacker Entity
 function Combat:_try_dodge(attacker)
   if chance.action_success(self:dodge_skill(), 0, attacker.hit_rate or 0, self.dodge_threshold) then
-    message.notify(self.name .. " dodged " .. attacker.name .. ".")
+    message.notify(self.parent.name .. " dodged " .. attacker.name .. ".")
     return true
   else
     return false
@@ -70,18 +63,18 @@ end
 ---@return number
 function Combat:dodge_skill()
   return self.dodge_attribute
-    + self.inventory:wear_effect(state.slot_types.feet, "randomness", 0.3)
-    + self.inventory:wear_effect(state.slot_types.feet, "hit_rate", 0.2)
+    + self.parent.inventory:wear_effect(state.slot_types.feet, "randomness", 0.3)
+    + self.parent.inventory:wear_effect(state.slot_types.feet, "hit_rate", 0.2)
 end
 
 function Combat:deflect_skill()
   return self.deflect_attribute
-    + self.inventory:wear_effect(state.slot_types.body, "durability", 0.4)
-    + self.inventory:wear_effect(state.slot_types.left_hand, "durability", 0.3)
+    + self.parent.inventory:wear_effect(state.slot_types.body, "durability", 0.4)
+    + self.parent.inventory:wear_effect(state.slot_types.left_hand, "durability", 0.3)
 end
 
 function Combat:weapon_skill()
-  return self.weapon_attribute + self.inventory:wear_effect(state.slot_types.left_hand, "hit_rate", 0.7)
+  return self.weapon_attribute + self.parent.inventory:wear_effect(state.slot_types.left_hand, "hit_rate", 0.7)
 end
 
 --TODO: deprecated
@@ -90,13 +83,13 @@ end
 ---@return boolean true if enemy died
 function Combat:_try_hit_enemy(enemy)
   --TODO: extract slap so Entity can have combat
-  local weapon = self.inventory:get_weapon() or self.default_weapon()
+  local weapon = self.parent.inventory:get_weapon() or self.default_weapon()
   -- message.notify(self.name.." attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
   if chance.action_success(self:weapon_skill(), weapon.hit_rate, enemy.vision, self.hit_threshold) then
     return self:_hit_enemy_success(enemy, weapon)
   else
-    enemy.hit_highlight = constant_defs.missing_highlight
-    message.notify(self.name .. " missed " .. enemy.name)
+    enemy.combat.hit_highlight = constant_defs.missing_highlight
+    message.notify(self.parent.name .. " missed " .. enemy.name)
     return false
   end
 end
@@ -114,15 +107,15 @@ function Combat:_hit_enemy_success(enemy, weapon)
   enemy.health.health = enemy.health.health - damage
   weapon.durability = weapon.durability - 1
   if weapon.durability <= 0 then
-    message.notify(self.name .. " broke " .. weapon.name)
+    message.notify(self.parent.name .. " broke " .. weapon.name)
   end
   if enemy:check_dead() then
     table.insert(state.bodies, enemy)
-    message.notify(self.name .. " killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
+    message.notify(self.parent.name .. " killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
     return true
   else
-    enemy.hit_highlight = constant_defs.hitting_highlight
-    message.notify(self.name .. " hit " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
+    enemy.combat.hit_highlight = constant_defs.hitting_highlight
+    message.notify(self.parent.name .. " hit " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
     return false
   end
 end
@@ -139,16 +132,16 @@ function Combat:_hit_by(attacker)
     local damage = attacker.damage - self:deflect_skill()
     -- message.notify(self.name .." damage calc " .. self.health.health .. " " .. self.combat:deflect_skill() .. " " .. attacker.damage)
     if damage > 0 then
-      self.health.health = self.health.health - damage
+      self.parent.health.health = self.parent.health.health - damage
       -- TODO: hit player highlight not working
       -- highlight is set, but cursor overrides it
       -- view_buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
-      message.notify(self.name .. " hurt by " .. attacker.name .. " for " .. damage)
+      message.notify(self.parent.name .. " hurt by " .. attacker.name .. " for " .. damage)
 
-      self.health:check_dead()
+      self.parent.health:check_dead()
       return constant_defs.cursor_hit_highlight
     else
-      message.notify(self.name .. " deflected " .. attacker.name)
+      message.notify(self.parent.name .. " deflected " .. attacker.name)
       return constant_defs.cursor_dodge_highlight
     end
   end
@@ -160,10 +153,10 @@ end
 ------@return boolean if hit was successful
 function Combat:_entity_attack_entity(target)
   local damage = 1
-  if chance.action_success(1, self.hit_rate, target.vision, state.player.hit_threshold) then
+  if chance.action_success(1, self.parent.hit_rate, target.vision, state.player.hit_threshold) then
     target.health.health = target.health.health - damage
     self.hit_highlight = constant_defs.hurt_highlight
-    target.hit_highlight = constant_defs.hitting_highlight
+    target.combat.hit_highlight = constant_defs.hitting_highlight
     if target:check_dead() then
       message.notify(self.parent.name .. " killed " .. target.name .. " for " .. damage)
     else
@@ -187,7 +180,7 @@ end
 ---comment
 ---@param target Combat
 function Combat:attack(target)
-  local weapon = self.inventory:get_weapon() or self.default_weapon()
+  local weapon = self.parent.inventory:get_weapon() or self.default_weapon()
 
   local weapon_success = self:try_weapon(target, weapon)
   if not weapon_success then
@@ -229,8 +222,8 @@ function Combat:attack(target)
   end
 
   -- apply damage
-  target.health.health = target.health.health - damage
-  if target.health:check_dead() then
+  target.parent.health.health = target.parent.health.health - damage
+  if target.parent.health:check_dead() then
     table.insert(state.bodies, target)
     message.notify(
       self.parent.name .. " killed " .. target.parent.name .. " with a " .. weapon.name .. " for " .. damage
@@ -240,11 +233,6 @@ function Combat:attack(target)
     message.notify(self.parent.name .. " hit " .. target.parent.name .. " with a " .. weapon.name .. " for " .. damage)
     return true
   end
-
-  message.notify(target.name .. " hurt by " .. self.name .. " with " .. weapon.name .. " for " .. damage)
-
-  self.health:check_dead()
-  return constant_defs.cursor_hit_highlight
 end
 
 return Combat

@@ -115,7 +115,7 @@ M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
       and entity.type == Def.DefType.enemy -- attack other enemies
     then
       -- mover.combat:entity_attack_entity(mover, entity)
-      mover.combat:attack(entity)
+      mover.combat:attack(entity.combat)
     else
       M.make_move(mover, move)
       if in_fear then
@@ -148,7 +148,7 @@ M.friend_try_move = function(mover, move, in_fear, target_row, target_col)
       message.notify(mover.name .. " Hugged you")
     elseif entity and entity.type == Def.DefType.enemy then
       -- mover.combat:entity_attack_entity(mover, entity)
-      mover.combat:attack(entity)
+      mover.combat:attack(entity.combat)
     else
       M.make_move(mover, move)
       if in_fear then

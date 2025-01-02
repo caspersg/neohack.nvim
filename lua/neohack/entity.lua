@@ -42,7 +42,7 @@ function Entity.new(def, row, col)
   --TODO: drop inventory from corpse
   instance.inventory = Inventory.new()
   instance.health = Health.new(def.health)
-  instance.combat = Combat.new(instance.name, instance.inventory, instance.health, Entity.default_weapon)
+  instance.combat = Combat.new(instance, Entity.default_weapon)
   return instance
 end
 
