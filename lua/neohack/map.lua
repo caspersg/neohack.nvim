@@ -137,7 +137,7 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
       then
         entity.visible = false
         -- setting highlights individually for non visible chars hurts performance a lot
-        -- view_buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
+        -- view_buffer.set_highlight(row_index, col_index, constant_defs.hidden_highlight)
       else
         entity.visible = true
         if entity.type == Def.DefType.terrain then

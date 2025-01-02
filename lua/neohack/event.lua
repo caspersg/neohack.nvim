@@ -205,8 +205,8 @@ end
 M.entity_attack_entity = function(attacker, target)
   if chance.action_success(1, attacker.hit_rate, target.vision, state.player.hit_threshold) then
     target.health.health = target.health.health - attacker.damage
-    attacker.hit_highlight = defs.hit_by_highlight
-    target.hit_highlight = defs.hitting_highlight
+    attacker.hit_highlight = constant_defs.hit_by_highlight
+    target.hit_highlight = constant_defs.hitting_highlight
     if target:check_dead() then
       message.notify(attacker.name .. " Killed " .. target.name .. " for " .. attacker.damage)
     else

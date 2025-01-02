@@ -14,6 +14,7 @@ local utils = require("neohack.utils")
 local Inventory = require("neohack.components.inventory")
 local Health = require("neohack.components.health")
 local Combat = require("neohack.components.combat")
+local constant_defs = require("neohack.constant_defs")
 
 local default_attributes = {
   ---@type integer how far player can see
@@ -28,47 +29,55 @@ local default_attributes = {
   eat_skill = 0.1,
 }
 
----@class Player
----@field combat Combat
----@field inventory Inventory
----@field health Health
--- local Player = setmetatable({}, { __index = Entity })
-local Player = {}
+---@class Player: Entity
+---@field corpse_threshold number
+---@field search_threshold number
+---@field sneak_threshold number
+---@field fuse_low_threshold number
+---@field fuse_high_threshold number
+---@field handle_down function
+---@field handle_up function
+---@field attributes table<string, number>
+local Player = setmetatable({}, { __index = Entity })
 Player.__index = Player
 Player.__name = "Player"
 function Player.new()
-  local inventory = Inventory.new()
-  local health = Health.new(10)
-  local combat = Combat.new(inventory, health)
-
-  local instance = {
-    ---@type number required to search a corpse
-    corpse_threshold = 0.5,
-    ---@type number required to search the map
-    search_threshold = 0.5,
-    ---@type number required to sneak
-    sneak_threshold = 0.5,
-    ---@type number player ability to sneak
-    fuse_low_threshold = 0.3,
-    ---@type number player ability to sneak
-    fuse_high_threshold = 0.8,
-
-    ---@type function
-    handle_down = nil,
-    ---@type function
-    handle_up = nil,
-
-    attributes = utils.table_deep_copy(default_attributes),
-
-    ---@type Combat
-    combat = combat,
-    ---@type Inventory
-    inventory = inventory,
-    ---@type Health
-    health = health,
+  local def = {
+    type = Def.DefType.player,
+    block_vision = false,
+    char = constant_defs.player,
+    name = "player",
+    health = 10,
+    durability = 20,
+    damage = 1,
+    hit_rate = 0.5,
+    moves = nil,
+    randomness = 0.01,
+    vision = 0.5,
+    inscription = nil,
   }
-
+  ---@class Player
+  local instance = Entity.new(def, 0, 0)
   setmetatable(instance, Player)
+
+  ---@type number required to search a corpse
+  instance.corpse_threshold = 0.5
+  ---@type number required to search the map
+  instance.search_threshold = 0.5
+  ---@type number required to sneak
+  instance.sneak_threshold = 0.5
+  ---@type number player ability to sneak
+  instance.fuse_low_threshold = 0.3
+  ---@type number player ability to sneak
+  instance.fuse_high_threshold = 0.8
+
+  ---@type function
+  instance.handle_down = nil
+  ---@type function
+  instance.handle_up = nil
+
+  instance.attributes = utils.table_deep_copy(default_attributes)
+
   return instance
 end
 
@@ -151,7 +160,7 @@ end
 ---@param col integer
 ---@param terrain Entity
 function Player:hit_terrain(row, col, terrain)
-  view_buffer.highlight_hit(row, col, defs.hitting_highlight, 150)
+  view_buffer.highlight_hit(row, col, constant_defs.hitting_highlight, 150)
   -- bounce off terrain
   view_buffer.move_prev_cursor()
   if terrain.name == "down" then

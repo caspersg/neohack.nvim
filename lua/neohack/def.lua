@@ -1,5 +1,5 @@
 --- @class Def
---- @field type string
+--- @field type "terrain" | "item" | "enemy" | "friend" | "floor" | "player"
 --- @field block_vision boolean
 --- @field char string
 --- @field name string
@@ -42,6 +42,7 @@ Def.DefType = {
   enemy = "enemy",
   friend = "friend",
   floor = "floor",
+  player = "player",
 }
 
 return Def

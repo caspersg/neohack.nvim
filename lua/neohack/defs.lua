@@ -343,13 +343,6 @@ M.tome = Def.new({
   randomness = 0.99,
 })
 
-M.hidden_highlight = "LineNr"
-M.hit_by_highlight = "CurSearch"
-M.hitting_highlight = "Search"
-M.missing_highlight = "Question"
-M.cursor_hit_highlight = { bg = "#8f1122" }
-M.cursor_dodge_highlight = { bg = "#8f5d11" }
-
 ---comment
 ---@param defs Def
 ---@return Entity

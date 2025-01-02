@@ -149,6 +149,20 @@ function Inventory:retrieve_items(keys)
   return items
 end
 
+function Inventory:_wield(key, slot)
+  if key == "0" or key == "nothing" then
+    self.slots[slot] = nil
+    return
+  end
+  local items = self:retrieve_items({ key })
+  if items and items[1] then
+    self.slots[slot] = items[1]
+    message.notify("Wearing " .. items[1].name .. " on " .. state.slot_name(slot))
+  else
+    return
+  end
+end
+
 ---comment
 ---@param key string
 ---@param slot string either short or long, eg h or head
@@ -158,21 +172,12 @@ function Inventory:wear(key, slot)
     -- handle slot name
     slot = state.slot_types[slot]
   end
-  local current = self.slots[slot]
-  if current then
-    self:pickup_item(current)
-    self.slots[slot] = nil
-  end
+  local previous = self.slots[slot]
 
-  if key == "0" or key == "nothing" then
-    return
-  end
-  local items = self:retrieve_items({ key })
-  if items and items[1] then
-    self.slots[slot] = items[1]
-    message.notify("Wearing " .. items[1].name .. " on " .. state.slot_name(slot))
-  else
-    return
+  self:_wield(key, slot)
+  -- pickup old after wielding new, to maintain order
+  if previous then
+    self:pickup_item(previous)
   end
 end
 

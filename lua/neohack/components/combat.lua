@@ -4,8 +4,6 @@
 local message = require("neohack.message")
 local state = require("neohack.state")
 local chance = require("neohack.chance")
-local defs = require("neohack.defs")
-local Entity = require("neohack.entity")
 local constant_defs = require("neohack.constant_defs")
 
 ---@class Combat
@@ -16,10 +14,17 @@ local constant_defs = require("neohack.constant_defs")
 ---@field dodge_attribute number ability to dodge
 ---@field deflect_attribute number ability to deflect
 ---@field weapon_attribute number ability to hit
+---@field default_weapon function<Entity>
 local Combat = {}
 Combat.__index = Combat
 Combat.__name = "Combat"
-function Combat.new(inventory, health)
+
+---comment
+---@param inventory Inventory
+---@param health Health
+---@param default_weapon function<Entity>
+---@return Combat
+function Combat.new(inventory, health, default_weapon)
   local instance = {
     -- components
     inventory = inventory,
@@ -33,6 +38,9 @@ function Combat.new(inventory, health)
     dodge_attribute = 0.5,
     deflect_attribute = 0.01,
     weapon_attribute = 0.5,
+
+    --other
+    default_weapon = default_weapon,
   }
   setmetatable(instance, Combat)
   return instance
@@ -72,12 +80,12 @@ end
 ---@return boolean true if enemy died
 function Combat:try_hit_enemy(enemy)
   --TODO: extract slap so Entity can have combat
-  local weapon = self.inventory:get_weapon() or Entity.new(constant_defs.slap, 0, 0)
+  local weapon = self.inventory:get_weapon() or self.default_weapon()
   -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
   if chance.action_success(self:weapon_skill(), weapon.hit_rate, enemy.vision, self.hit_threshold) then
     return self:hit_enemy_success(enemy, weapon)
   else
-    enemy.hit_highlight = defs.missing_highlight
+    enemy.hit_highlight = constant_defs.missing_highlight
     message.notify("Missed " .. enemy.name)
     return false
   end
@@ -102,7 +110,7 @@ function Combat:hit_enemy_success(enemy, weapon)
     message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
     return true
   else
-    enemy.hit_highlight = defs.hitting_highlight
+    enemy.hit_highlight = constant_defs.hitting_highlight
     message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
     return false
   end
@@ -116,7 +124,7 @@ end
 function Combat:hit_by(attacker, row, col)
   -- test dodge success
   if self:try_dodge(attacker) then
-    return defs.cursor_dodge_highlight
+    return constant_defs.cursor_dodge_highlight
   else
     local damage = attacker.damage - self:deflect_skill()
     -- message.notify("damage calc " .. self.health.health .. " " .. self.combat:deflect_skill() .. " " .. attacker.damage)
@@ -127,11 +135,11 @@ function Combat:hit_by(attacker, row, col)
       -- view_buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
       message.notify("Hurt by " .. attacker.name .. " for " .. damage)
 
-      self.health:check_dead(row, col)
-      return defs.cursor_hit_highlight
+      self.health:check_dead()
+      return constant_defs.cursor_hit_highlight
     else
       message.notify("Deflected " .. attacker.name)
-      return defs.cursor_dodge_highlight
+      return constant_defs.cursor_dodge_highlight
     end
   end
 end

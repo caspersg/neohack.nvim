@@ -4,6 +4,7 @@ local moves = require("neohack.moves")
 local Inventory = require("neohack.components.inventory")
 local Health = require("neohack.components.health")
 local constant_defs = require("neohack.constant_defs")
+local Combat = require("neohack.components.combat")
 
 ---@class Entity : Def
 ---@field row integer
@@ -15,6 +16,7 @@ local constant_defs = require("neohack.constant_defs")
 ---@field highlight_group string
 ---@field inventory Inventory
 ---@field health Health
+---@field combat Combat
 local Entity = setmetatable({}, { __index = Def })
 Entity.__index = Entity
 Entity.__name = "Entity"
@@ -42,7 +44,14 @@ function Entity.new(def, row, col)
   --TODO: drop inventory from corpse
   instance.inventory = Inventory.new()
   instance.health = Health.new(def.health)
+  instance.combat = Combat.new(instance.inventory, instance.health, Entity.default_weapon)
   return instance
+end
+
+---comment
+---@return Entity
+Entity.default_weapon = function()
+  return Entity.new(constant_defs.slap, 0, 0)
 end
 
 ---comment
@@ -162,7 +171,7 @@ function Entity:get_attributes()
     .. (self.vision or 0)
     .. " inscription:"
     .. (self.inscription and self.inscription.inscription or "")
-    .. "\ninventory:"
+    .. "\n"
     .. (self.inventory:get_inventory() or "")
 end
 
