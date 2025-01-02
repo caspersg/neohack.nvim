@@ -12,7 +12,7 @@ local M = {
 M.actions = {
   ---comment
   inventory = function()
-    message.notify("You have " .. state.player:get_inventory())
+    message.notify("You have " .. state.player.inventory:get_inventory())
   end,
 
   ---comment

@@ -60,7 +60,7 @@ end)
 describe("inventory", function()
   local player = Player.new()
   it("get_inventory", function()
-    eq("wearing: body: feet: head: left_hand: right_hand: \nitems:\n\nkills: ", player:get_inventory())
+    eq("wearing: body: feet: head: left_hand: right_hand: \nitems:\n", player.inventory:get_inventory())
   end)
 
   it("get_weapon", function()

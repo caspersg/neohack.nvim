@@ -32,7 +32,6 @@ end
 function Health:check_dead()
   if self:is_dead() then
     self.alive = false
-    message.notify("YOU DIED")
     return true
   end
   return false

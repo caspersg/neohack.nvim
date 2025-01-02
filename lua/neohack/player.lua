@@ -172,18 +172,6 @@ function Player:hit_terrain(row, col, terrain)
 end
 
 ---comment
----@return string
-function Player:get_inventory()
-  local parts = {}
-  for _, body in pairs(state.bodies) do
-    table.insert(parts, body.name)
-  end
-  local bodies = table.concat(parts, " ")
-  local items_str = self.inventory:get_inventory_item_with_index()
-  return "wearing: " .. self.inventory:get_wearing() .. "\nitems:\n" .. items_str .. "\nkills: " .. bodies
-end
-
----comment
 ---@param keys string[]
 function Player:fuse(keys)
   local items = self.inventory:retrieve_items(keys)
@@ -266,8 +254,8 @@ function Player:eat(keys)
       -- TODO what other affects could eating have?
       message.notify("Ate a " .. item.name .. ". health:" .. p.health.health .. " " .. vim.inspect(p.attributes))
       local row, col = buffer.get_under_cursor()
-      if self.health:check_dead(row, col) then
-        self:drop_corpse(row, col)
+      if self.health:check_dead() then
+        self:died(row, col)
       end
     end
   end
@@ -295,7 +283,7 @@ function Player:hit_by(attacker, row, col)
   local cursor_highlight = self.combat:hit_by(attacker, row, col)
   buffer.highlight_cursor(cursor_highlight)
   if self.health:is_dead() then
-    self:drop_corpse(row, col)
+    self:died(row, col)
   end
 end
 
@@ -342,6 +330,18 @@ function Player:get_attributes()
     .. self:eat_skill()
     .. " deflect:"
     .. self.combat:deflect_skill()
+end
+
+function Player:died(row, col)
+  local parts = {}
+  for _, body in pairs(state.bodies) do
+    table.insert(parts, body.name)
+  end
+  local bodies = table.concat(parts, " ")
+
+  message.notify(self:get_attributes(), "\n", self.inventory:get_inventory(), "kills:", bodies)
+  message.notify("YOU DIED")
+  self:drop_corpse(row, col)
 end
 
 function Player:drop_corpse(row, col)
