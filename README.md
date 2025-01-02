@@ -95,6 +95,17 @@ Actions
     - [x] rename item
 - [ ] movement
   - [ ] restrict teleport with an item
+- [ ] physics
+  - [ ] entity weight
+  - [ ] entity strength
+  - [ ] force
+  - [ ] knockdown
+  - [ ] kick acceleration
+  - [ ] bump acceleration
+  - [ ] pickup weight
+  - [ ] teleport acceleration?
+  - [ ] water and density?
+  - [ ] slippery floor?
 - [ ] entity component system
   - [ ] refactor
   - [ ] enemies have inventory
