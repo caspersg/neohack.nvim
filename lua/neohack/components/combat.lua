@@ -105,4 +105,32 @@ function Combat:hit_enemy_success(enemy, weapon)
   end
 end
 
+--- player was hit by something
+---@param attacker Entity
+---@param row integer
+---@param col integer
+---@return table the cursor highlight
+function Combat:hit_by(attacker, row, col)
+  -- test dodge success
+  if self:try_dodge(attacker) then
+    return defs.cursor_dodge_highlight
+  else
+    local damage = attacker.damage - self:deflect_skill()
+    -- message.notify("damage calc " .. self.health.health .. " " .. self.combat:deflect_skill() .. " " .. attacker.damage)
+    if damage > 0 then
+      self.health.health = self.health.health - damage
+      -- TODO: hit player highlight not working
+      -- highlight is set, but cursor overrides it
+      -- view_buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
+      message.notify("Hurt by " .. attacker.name .. " for " .. damage)
+
+      self.health:check_dead(row, col)
+      return defs.cursor_hit_highlight
+    else
+      message.notify("Deflected " .. attacker.name)
+      return defs.cursor_dodge_highlight
+    end
+  end
+end
+
 return Combat

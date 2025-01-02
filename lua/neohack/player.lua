@@ -290,26 +290,8 @@ end
 ---@param row integer
 ---@param col integer
 function Player:hit_by(attacker, row, col)
-  -- test dodge success
-  if self.combat:try_dodge(attacker) then
-    buffer.highlight_cursor(defs.cursor_dodge_highlight)
-  else
-    local damage = attacker.damage - self.combat:deflect_skill()
-    -- message.notify("damage calc " .. self.health.health .. " " .. self.combat:deflect_skill() .. " " .. attacker.damage)
-    if damage > 0 then
-      self.health.health = self.health.health - damage
-      -- TODO: hit player highlight not working
-      -- highlight is set, but cursor overrides it
-      buffer.highlight_cursor(defs.cursor_hit_highlight)
-      view_buffer.highlight_hit(attacker.row, attacker.col, defs.hit_by_highlight, 200)
-      message.notify("Hurt by " .. attacker.name .. " for " .. damage)
-
-      self.health:check_dead(row, col)
-    else
-      buffer.highlight_cursor(defs.cursor_dodge_highlight)
-      message.notify("Deflected " .. attacker.name)
-    end
-  end
+  local cursor_highlight = self.combat:hit_by(attacker, row, col)
+  buffer.highlight_cursor(cursor_highlight)
 end
 
 function Player:view_distance()
