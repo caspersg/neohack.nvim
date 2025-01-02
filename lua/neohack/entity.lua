@@ -9,7 +9,6 @@ local Combat = require("neohack.components.combat")
 ---@class Entity : Def
 ---@field row integer
 ---@field col integer
----@field hit_highlight string
 ---@field visible boolean
 ---@field scared number
 ---@field seen boolean seen before by player
@@ -38,13 +37,12 @@ function Entity.new(def, row, col)
   instance.visible = true
   instance.scared = 0.01
   instance.seen = false
-  instance.hit_highlight = nil
   instance.highlight_group = Entity.create_highlight(instance)
 
   --TODO: drop inventory from corpse
   instance.inventory = Inventory.new()
   instance.health = Health.new(def.health)
-  instance.combat = Combat.new(instance.inventory, instance.health, Entity.default_weapon)
+  instance.combat = Combat.new(instance.name, instance.inventory, instance.health, Entity.default_weapon)
   return instance
 end
 

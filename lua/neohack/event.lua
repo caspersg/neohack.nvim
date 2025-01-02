@@ -114,7 +114,8 @@ M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
       and entity.type == Def.DefType.friend -- attack friends
       and entity.type == Def.DefType.enemy -- attack other enemies
     then
-      M.entity_attack_entity(mover, entity)
+      -- mover.combat:entity_attack_entity(mover, entity)
+      mover.combat:attack(entity)
     else
       M.make_move(mover, move)
       if in_fear then
@@ -146,7 +147,8 @@ M.friend_try_move = function(mover, move, in_fear, target_row, target_col)
       state.player.health.health = state.player.health.health + 0.5
       message.notify(mover.name .. " Hugged you")
     elseif entity and entity.type == Def.DefType.enemy then
-      M.entity_attack_entity(mover, entity)
+      -- mover.combat:entity_attack_entity(mover, entity)
+      mover.combat:attack(entity)
     else
       M.make_move(mover, move)
       if in_fear then
@@ -170,10 +172,10 @@ M.move_enemies = function()
       message.notify(string.gsub(enemy.name, "_corpse", "") .. " died")
     else
       M.move_closer_to(enemy, finalRow, finalCol, M.enemy_try_move)
-      if enemy.hit_highlight then
-        view_buffer.highlight_hit(enemy.row, enemy.col, enemy.hit_highlight, 400)
+      if enemy.combat.hit_highlight then
+        view_buffer.highlight_hit(enemy.row, enemy.col, enemy.combat.hit_highlight, 400)
       end
-      enemy.hit_highlight = nil
+      enemy.combat.hit_highlight = nil
     end
   end
 end
@@ -190,32 +192,11 @@ M.move_friends = function()
       message.notify(string.gsub(friend.name, "_corpse", "") .. " died")
     else
       M.move_closer_to(friend, finalRow, finalCol, M.friend_try_move)
-      if friend.hit_highlight then
-        view_buffer.highlight_hit(friend.row, friend.col, friend.hit_highlight, 400)
+      if friend.combat.hit_highlight then
+        view_buffer.highlight_hit(friend.row, friend.col, friend.combat.hit_highlight, 400)
       end
-      friend.hit_highlight = nil
+      friend.combat.hit_highlight = nil
     end
-  end
-end
-
----comment
----@param attacker Entity
----@param target Entity
-------@return boolean if hit was successful
-M.entity_attack_entity = function(attacker, target)
-  if chance.action_success(1, attacker.hit_rate, target.vision, state.player.hit_threshold) then
-    target.health.health = target.health.health - attacker.damage
-    attacker.hit_highlight = constant_defs.hit_by_highlight
-    target.hit_highlight = constant_defs.hitting_highlight
-    if target:check_dead() then
-      message.notify(attacker.name .. " Killed " .. target.name .. " for " .. attacker.damage)
-    else
-      message.notify(attacker.name .. " Hit " .. target.name .. " for " .. attacker.damage)
-    end
-    return true
-  else
-    message.notify(attacker.name .. " Missed " .. target.name)
-    return false
   end
 end
 
