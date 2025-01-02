@@ -10,9 +10,10 @@ local message = require("neohack.message")
 local Entity = require("neohack.entity")
 local chance = require("neohack.chance")
 local view_buffer = require("neohack.view_buffer")
-local Inventory = require("neohack.components.inventory")
 local utils = require("neohack.utils")
+local Inventory = require("neohack.components.inventory")
 local Health = require("neohack.components.health")
+local Combat = require("neohack.components.combat")
 
 local default_attributes = {
   ---@type integer how far player can see
@@ -34,6 +35,7 @@ local default_attributes = {
 }
 
 ---@class Player
+---@field combat Combat
 ---@field inventory Inventory
 ---@field health Health
 -- local Player = setmetatable({}, { __index = Entity })
@@ -43,6 +45,7 @@ Player.__name = "Player"
 function Player.new()
   local inventory = Inventory.new()
   local health = Health.new(inventory, 10)
+  local combat = Combat.new(inventory, health)
 
   local instance = {
     ---@type number required to search a corpse
@@ -71,11 +74,12 @@ function Player.new()
     ---@type Entity[]
     bodies = {},
 
-    ---@type Health
-    health = health,
-
+    ---@type Combat
+    combat = combat,
     ---@type Inventory
     inventory = inventory,
+    ---@type Health
+    health = health,
   }
 
   setmetatable(instance, Player)
@@ -323,12 +327,6 @@ function Player:drop(keys)
   end
 end
 
----comment
----@param mover Entity
-function Player:dodge(mover)
-  message.notify("Dodged " .. mover.name .. ".")
-end
-
 --- player was hit by something
 ---@param attacker Entity
 ---@param row integer
@@ -337,7 +335,7 @@ function Player:hit_by(attacker, row, col)
   -- test dodge success
   if chance.action_success(self:dodge_skill(), 0, attacker.hit_rate or 0, self.dodge_threshold) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
-    self:dodge(attacker)
+    self.combat:dodge(attacker)
   else
     local damage = attacker.damage - self:deflect_skill()
     -- message.notify("damage calc " .. self.health.health .. " " .. self:deflect_skill() .. " " .. attacker.damage)

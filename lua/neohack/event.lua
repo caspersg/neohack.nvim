@@ -101,7 +101,7 @@ M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
     -- invincible for a couple of moves
     if new_row == player_row and new_col == player_col then
       if state.turn_counter < 2 then
-        state.player:dodge(mover)
+        state.player.combat:dodge(mover)
       else
         -- hit player
         state.player:hit_by(mover, target_row, target_col)
