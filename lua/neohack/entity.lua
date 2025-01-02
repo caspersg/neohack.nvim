@@ -162,6 +162,8 @@ function Entity:get_attributes()
     .. (self.vision or 0)
     .. " inscription:"
     .. (self.inscription and self.inscription.inscription or "")
+    .. " inventory:"
+    .. (self.inventory:get_inventory_item_with_index() or "")
 end
 
 return Entity

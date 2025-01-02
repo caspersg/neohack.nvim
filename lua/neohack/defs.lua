@@ -97,18 +97,6 @@ M.item_defs = {
     vision = 0.5,
     randomness = 0.8,
   }),
-  [constant_defs.player_corpse] = Def.new({
-    type = Def.DefType.item,
-    name = "player_corpse",
-    char = constant_defs.player_corpse,
-    damage = 0,
-    durability = 5,
-    hit_rate = 0.5,
-    health = 0.5,
-    block_vision = false,
-    vision = 0.5,
-    randomness = 0.01,
-  }),
 }
 
 M.terrain_defs = {
@@ -303,6 +291,19 @@ M.enemy_defs = {
   }),
 }
 
+M.player_corpse = Def.new({
+  type = Def.DefType.item,
+  name = "player_corpse",
+  char = constant_defs.player_corpse,
+  damage = 0,
+  durability = 5,
+  hit_rate = 0.5,
+  health = 0.5,
+  block_vision = false,
+  vision = 0.5,
+  randomness = 0.01,
+})
+
 M.floor = Def.new({
   type = Def.DefType.floor,
   name = "floor",
@@ -354,10 +355,6 @@ M.cursor_dodge_highlight = { bg = "#8f5d11" }
 ---@return Entity
 M.new_random_of_type = function(defs, row, col)
   local random_key = utils.random_key(defs)
-  if random_key == constant_defs.player_corpse then
-    -- don't randomly pick a player corpse
-    return M.new_floor(row, col)
-  end
   local entity = Entity.new(defs[random_key], row, col)
   return entity
 end
@@ -372,6 +369,7 @@ M.new_random_entity = function(row, col)
     entity = M.new_random_of_type(M.item_defs, row, col)
   elseif math.random() < 0.005 then
     entity = M.new_random_of_type(M.enemy_defs, row, col)
+    table.insert(entity.inventory.items, M.new_random_of_type(M.item_defs, 0, 0))
     -- elseif math.random() < 0.001 then
     --   entity = M.new_down(row, col)
   elseif math.random() < 0.1 then
@@ -381,6 +379,7 @@ M.new_random_entity = function(row, col)
     entity = Entity.new(generated_defs.generate_item(), row, col)
   elseif math.random() < 0.005 then
     entity = Entity.new(generated_defs.generate_enemy(), row, col)
+    table.insert(entity.inventory.items, M.new_random_of_type(M.item_defs, 0, 0))
   end
   return entity
 end
@@ -413,7 +412,9 @@ M.new_entity_from_char = function(char, row, col)
   end
   local enemy = M.enemy_defs[char]
   if enemy then
-    return Entity.new(enemy, row, col)
+    local entity = Entity.new(enemy, row, col)
+    table.insert(entity.inventory.items, M.new_random_of_type(M.item_defs, 0, 0))
+    return entity
   end
   local def = M.get_def_from_char(char)
   if def then
@@ -451,7 +452,7 @@ end
 ---@param col integer
 ---@return Entity
 M.new_player_corpse = function(row, col)
-  return Entity.new(M.item_defs[constant_defs.player_corpse], row, col)
+  return Entity.new(M.player_corpse, row, col)
 end
 
 ---comment
