@@ -107,7 +107,12 @@ M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
         state.player:hit_by(mover, target_row, target_col)
       end
       return true
-    elseif entity and entity.type == Def.DefType.friend then
+    elseif
+      entity
+      --TODO: make enemy factions to generalize friend vs enemy
+      and entity.type == Def.DefType.friend -- attack friends
+      and entity.type == Def.DefType.enemy -- attack other enemies
+    then
       M.entity_attack_entity(mover, entity)
     else
       M.make_move(mover, move)
