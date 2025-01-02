@@ -52,7 +52,7 @@ describe("attributes", function()
     eq(0.5, player:sneak_skill())
     eq(0.5, player:fuse_skill())
     eq(0.1, player:eat_skill())
-    eq(0.01, player:deflect_skill())
+    eq(0.01, player.combat:deflect_skill())
     eq(
       "health:10 turns:0 view distance:10 dodge:0.5 weapon:0.5 search:0.5 sneak:0.5 fuse:0.5 eat:0.1 deflect:0.01",
       player:get_attributes()

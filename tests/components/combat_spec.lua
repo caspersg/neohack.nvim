@@ -11,6 +11,7 @@ local eq = assert.is.equal
 local not_nil = match.is_not_nil
 
 message.notify_func = print
+state.current_floor = 1
 state.current_bufnr = 1
 ---@diagnostic disable-next-line: missing-fields
 buffer.buffers[1] = {
@@ -18,13 +19,13 @@ buffer.buffers[1] = {
 }
 
 describe("combat", function()
-  it("dodge", function()
+  it("try_dodge", function()
     local inventory = Inventory.new()
     local health = Health.new(inventory, 10)
     local combat = Combat.new(inventory, health)
 
-    local attacker = { name = "attacker" }
-    combat:dodge(attacker)
+    eq(true, combat:try_dodge({ name = "attacker", hit_rate = 0 }))
+    eq(false, combat:try_dodge({ name = "attacker", hit_rate = 10 }))
   end)
 
   it("dodge_skill", function()
@@ -33,5 +34,13 @@ describe("combat", function()
     local combat = Combat.new(inventory, health)
 
     eq(0.5, combat:dodge_skill())
+  end)
+
+  it("deflect_skill", function()
+    local inventory = Inventory.new()
+    local health = Health.new(inventory, 10)
+    local combat = Combat.new(inventory, health)
+
+    eq(0.01, combat:deflect_skill())
   end)
 end)

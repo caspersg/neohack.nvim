@@ -28,8 +28,6 @@ local default_attributes = {
   fuse_skill = 0.5,
   ---@type number player ability to eat
   eat_skill = 0.1,
-  ---@type number player ability to deflect
-  deflect_skill = 0.01,
 }
 
 ---@class Player
@@ -329,12 +327,11 @@ end
 ---@param col integer
 function Player:hit_by(attacker, row, col)
   -- test dodge success
-  if chance.action_success(self.combat:dodge_skill(), 0, attacker.hit_rate or 0, self.combat.dodge_threshold) then
+  if self.combat:try_dodge(attacker) then
     buffer.highlight_cursor(defs.cursor_dodge_highlight)
-    self.combat:dodge(attacker)
   else
-    local damage = attacker.damage - self:deflect_skill()
-    -- message.notify("damage calc " .. self.health.health .. " " .. self:deflect_skill() .. " " .. attacker.damage)
+    local damage = attacker.damage - self.combat:deflect_skill()
+    -- message.notify("damage calc " .. self.health.health .. " " .. self.combat:deflect_skill() .. " " .. attacker.damage)
     if damage > 0 then
       self.health.health = self.health.health - damage
       -- TODO: hit player highlight not working
@@ -377,12 +374,6 @@ function Player:eat_skill()
   return self.attributes.eat_skill + self.inventory:wear_effect(state.slot_types.body, "randomness", 0.7)
 end
 
-function Player:deflect_skill()
-  return self.attributes.deflect_skill
-    + self.inventory:wear_effect(state.slot_types.body, "durability", 0.4)
-    + self.inventory:wear_effect(state.slot_types.left_hand, "durability", 0.3)
-end
-
 function Player:get_attributes()
   return "health:"
     .. self.health.health
@@ -403,7 +394,7 @@ function Player:get_attributes()
     .. " eat:"
     .. self:eat_skill()
     .. " deflect:"
-    .. self:deflect_skill()
+    .. self.combat:deflect_skill()
 end
 
 return Player
