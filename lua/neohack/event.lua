@@ -14,6 +14,7 @@ local utils = require("neohack.utils")
 local chance = require("neohack.chance")
 local Move = require("neohack.move")
 local view_buffer = require("neohack.view_buffer")
+local constant_defs = require("neohack.constant_defs")
 
 ---comment
 ---@return boolean
@@ -203,7 +204,7 @@ end
 ------@return boolean if hit was successful
 M.entity_attack_entity = function(attacker, target)
   if chance.action_success(1, attacker.hit_rate, target.vision, state.player.hit_threshold) then
-    target.health = target.health - attacker.damage
+    target.health.health = target.health.health - attacker.damage
     attacker.hit_highlight = defs.hit_by_highlight
     target.hit_highlight = defs.hitting_highlight
     if target:check_dead() then
@@ -230,7 +231,7 @@ M.kick = function(direction)
   local target = buffer.get_entity_at_pos(kick_row, kick_col)
   if target then
     -- message.notify("Kicking " .. target.row .. " " .. target.col .. " kick " .. kick_row .. " " .. kick_col)
-    if target.char == defs.enemy_corpse then
+    if target.char == constant_defs.enemy_corpse then
       local item = state.player:enemy_drop_item(target)
       if item then
         local spawn_point = buffer.get_entity_at_pos(target.row + move.row, target.col + move.col)

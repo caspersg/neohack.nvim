@@ -35,28 +35,6 @@ function Def.new(args)
   return instance
 end
 
----comment
----@return string description
-function Def:look()
-  return self.char
-    .. ":"
-    .. self.name
-    .. " health:"
-    .. (self.health or 0)
-    .. " durability:"
-    .. (self.durability or 0)
-    .. " damage:"
-    .. (self.damage or 0)
-    .. " hit_rate:"
-    .. (self.hit_rate or 0)
-    .. " randomness:"
-    .. (self.randomness or 0)
-    .. " vision:"
-    .. (self.vision or 0)
-    .. " inscription:"
-    .. (self.inscription and self.inscription.inscription or "")
-end
-
 -- enum of Def type values
 Def.DefType = {
   terrain = "terrain",

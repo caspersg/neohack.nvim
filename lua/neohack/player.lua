@@ -38,7 +38,7 @@ Player.__index = Player
 Player.__name = "Player"
 function Player.new()
   local inventory = Inventory.new()
-  local health = Health.new(inventory, 10)
+  local health = Health.new(10)
   local combat = Combat.new(inventory, health)
 
   local instance = {
@@ -98,7 +98,7 @@ function Player:player_hit_move()
     -- do nothing
   elseif entity.type == Def.DefType.friend then
     view_buffer.move_prev_cursor()
-    entity.health = entity.health + 0.5
+    entity.health.health = entity.health.health + 0.5
     message.notify("Hugged " .. entity.name)
   elseif entity.type == Def.DefType.enemy then
     self:hit_enemy(row, col)
@@ -111,7 +111,7 @@ function Player:player_hit_move()
   self:store_previous_position()
   -- TODO: do we need to mark the player?
   -- mark the player position
-  -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, defs.player)
+  -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, constant_defs.player)
 end
 
 function Player:store_previous_position()
@@ -193,14 +193,14 @@ function Player:fuse(keys)
   message.notify("Fusing " .. vim.inspect(items))
 
   -- got all items, fuse them
-  local new_def = items[1]
+  ---@type Entity
+  local new_item = items[1]
   for i = 2, #items do
-    local latest = fuse.fuse(new_def, items[i], self:fuse_skill(), self.fuse_low_threshold, self.fuse_high_threshold)
+    local latest = fuse.fuse(new_item, items[i], self:fuse_skill(), self.fuse_low_threshold, self.fuse_high_threshold)
     if latest then
-      new_def = latest
+      new_item = latest
     end
   end
-  local new_item = Entity.new(new_def, 0, 0)
   message.notify("Fused " .. table.concat(keys, " ") .. " into " .. new_item.name)
   self.inventory:pickup_item(new_item)
 end
@@ -235,7 +235,7 @@ function Player:look(keys)
   for _, item in ipairs(items) do
     if item then
       self.inventory:pickup_item(item)
-      message.notify("Looked at " .. item:look())
+      message.notify("Looked at " .. item:get_attributes())
     end
   end
 end
@@ -251,7 +251,7 @@ function Player:eat(keys)
   for _, item in ipairs(items) do
     if item then
       local p = self
-      p.health.health = p.health.health + (item.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
+      p.health.health = p.health.health + (item.health.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
       -- TODO: make these changes revert after a timer
       p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(eat_skill, 1, item.vision)
       p.combat.dodge_attribute = p.combat.dodge_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)
@@ -266,7 +266,9 @@ function Player:eat(keys)
       -- TODO what other affects could eating have?
       message.notify("Ate a " .. item.name .. ". health:" .. p.health.health .. " " .. vim.inspect(p.attributes))
       local row, col = buffer.get_under_cursor()
-      self.health:check_dead(row, col)
+      if self.health:check_dead(row, col) then
+        self:drop_corpse(row, col)
+      end
     end
   end
 end
@@ -292,6 +294,9 @@ end
 function Player:hit_by(attacker, row, col)
   local cursor_highlight = self.combat:hit_by(attacker, row, col)
   buffer.highlight_cursor(cursor_highlight)
+  if self.health:is_dead() then
+    self:drop_corpse(row, col)
+  end
 end
 
 function Player:view_distance()
@@ -337,6 +342,18 @@ function Player:get_attributes()
     .. self:eat_skill()
     .. " deflect:"
     .. self.combat:deflect_skill()
+end
+
+function Player:drop_corpse(row, col)
+  --TODO: make this work for enemies
+  local items = self.inventory:get_items()
+  for _, item in pairs(self.inventory.slots) do
+    table.insert(items, item)
+  end
+  -- error("Dropping" .. vim.inspect(self.inventory.slots))
+  --TODO: generalize this to enemy corpse
+  state.corpse = { row = row, col = col, items = items }
+  buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
 end
 
 return Player

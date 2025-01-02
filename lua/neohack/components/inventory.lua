@@ -3,10 +3,9 @@
 
 local utils = require("neohack.utils")
 local Def = require("neohack.def")
-local defs = require("neohack.defs")
 local state = require("neohack.state")
 local message = require("neohack.message")
-local Entity = require("neohack.entity")
+local constant_defs = require("neohack.constant_defs")
 
 ---@class Inventory
 ---@field items Entity[]
@@ -44,7 +43,7 @@ end
 ---comment
 ---@param entity Entity
 function Inventory:pickup(entity)
-  if entity.char == defs.player_corpse then
+  if entity.char == constant_defs.player_corpse then
     self:pickup_player_corpse()
   elseif entity.type == Def.DefType.item then
     self:pickup_item(entity)
@@ -190,7 +189,7 @@ end
 ---comment
 ---@return Entity
 function Inventory:get_weapon()
-  return self.slots[state.slot_types.right_hand] or Entity.new(defs.slap, 0, 0)
+  return self.slots[state.slot_types.right_hand]
 end
 
 ---comment

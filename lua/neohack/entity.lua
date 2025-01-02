@@ -1,14 +1,20 @@
 local Def = require("neohack.def")
 local Move = require("neohack.move")
 local moves = require("neohack.moves")
+local Inventory = require("neohack.components.inventory")
+local Health = require("neohack.components.health")
+local constant_defs = require("neohack.constant_defs")
 
---- @class Entity : Def
---- @field row integer
---- @field col integer
---- @field hit_highlight string
---- @field visible boolean
---- @field scared number
---- @field seen boolean seen before by player
+---@class Entity : Def
+---@field row integer
+---@field col integer
+---@field hit_highlight string
+---@field visible boolean
+---@field scared number
+---@field seen boolean seen before by player
+---@field highlight_group string
+---@field inventory Inventory
+---@field health Health
 local Entity = setmetatable({}, { __index = Def })
 Entity.__index = Entity
 Entity.__name = "Entity"
@@ -32,10 +38,12 @@ function Entity.new(def, row, col)
   instance.seen = false
   instance.hit_highlight = nil
   instance.highlight_group = Entity.create_highlight(instance)
+
+  --TODO: drop inventory from corpse
+  instance.inventory = Inventory.new()
+  instance.health = Health.new(def.health)
   return instance
 end
-
-Entity.enemy_corpse = "x"
 
 ---comment
 ---@param row integer
@@ -120,17 +128,40 @@ function Entity:get_highlight()
   return self.highlight_group
 end
 
+--TODO: move this into health
 ---comment
 ---@return boolean if entity is dead
 function Entity:check_dead()
-  if self.health <= 0 then
-    self.char = Entity.enemy_corpse
+  if self.health:is_dead() then
+    self.char = constant_defs.enemy_corpse
     self.name = self.name .. "_corpse"
     self.type = Def.DefType.item
     self.block_vision = false
     return true
   end
   return false
+end
+
+---comment
+---@return string description
+function Entity:get_attributes()
+  return self.char
+    .. ":"
+    .. self.name
+    .. " health:"
+    .. (self.health.health or 0)
+    .. " durability:"
+    .. (self.durability or 0)
+    .. " damage:"
+    .. (self.damage or 0)
+    .. " hit_rate:"
+    .. (self.hit_rate or 0)
+    .. " randomness:"
+    .. (self.randomness or 0)
+    .. " vision:"
+    .. (self.vision or 0)
+    .. " inscription:"
+    .. (self.inscription and self.inscription.inscription or "")
 end
 
 return Entity

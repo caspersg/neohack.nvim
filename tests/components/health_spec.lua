@@ -2,8 +2,6 @@ local message = require("neohack.message")
 local state = require("neohack.state")
 local buffer = require("neohack.buffer")
 local Health = require("neohack.components.health")
-local Inventory = require("neohack.components.inventory")
-local defs = require("neohack.defs")
 
 local match = require("luassert.match")
 ---@diagnostic disable-next-line: undefined-field
@@ -19,8 +17,7 @@ buffer.buffers[1] = {
 
 describe("health", function()
   it("is_dead", function()
-    local inventory = Inventory.new()
-    local health = Health.new(inventory, 10)
+    local health = Health.new(10)
 
     eq(false, health:is_dead())
 
@@ -33,27 +30,15 @@ describe("health", function()
   end)
 
   it("check_dead", function()
-    local inventory = Inventory.new()
-    local health = Health.new(inventory, 10)
+    local health = Health.new(10)
 
-    eq(0, #state.corpse.items)
-
-    local one = defs.new_entity_from_char("$", 1, 1)
-    local two = defs.new_entity_from_char("!", 1, 1)
-    inventory:pickup(one)
-    inventory:pickup(two)
-    inventory:wear("coin", "right_hand")
-    eq(1, #health.inventory.items)
-    eq("coin", health.inventory.slots["r"].name)
-    eq("body: feet: head: left_hand: right_hand:coin ", health.inventory:get_wearing())
-    eq(false, health:check_dead(1, 1))
+    eq(false, health:check_dead())
 
     health.health = 0
-    eq(true, health:check_dead(1, 1))
-    eq(2, #state.corpse.items)
+    eq(true, health:check_dead())
 
     health.health = 10
     health.alive = false
-    eq(true, health:check_dead(1, 1))
+    eq(true, health:check_dead())
   end)
 end)

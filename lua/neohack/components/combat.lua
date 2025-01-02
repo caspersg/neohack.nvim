@@ -5,6 +5,8 @@ local message = require("neohack.message")
 local state = require("neohack.state")
 local chance = require("neohack.chance")
 local defs = require("neohack.defs")
+local Entity = require("neohack.entity")
+local constant_defs = require("neohack.constant_defs")
 
 ---@class Combat
 ---@field inventory Inventory
@@ -69,7 +71,8 @@ end
 ---@param enemy Entity
 ---@return boolean true if enemy died
 function Combat:try_hit_enemy(enemy)
-  local weapon = self.inventory:get_weapon()
+  --TODO: extract slap so Entity can have combat
+  local weapon = self.inventory:get_weapon() or Entity.new(constant_defs.slap, 0, 0)
   -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
   if chance.action_success(self:weapon_skill(), weapon.hit_rate, enemy.vision, self.hit_threshold) then
     return self:hit_enemy_success(enemy, weapon)
@@ -89,7 +92,7 @@ function Combat:hit_enemy_success(enemy, weapon)
   if weapon.durability <= 0 then
     damage = weapon.damage * 0.1
   end
-  enemy.health = enemy.health - damage
+  enemy.health.health = enemy.health.health - damage
   weapon.durability = weapon.durability - 1
   if weapon.durability <= 0 then
     message.notify("Broke " .. weapon.name)

@@ -1,3 +1,4 @@
+local constant_defs = require("neohack.constant_defs")
 --- all the interactions with the actual neovim buffer that is seen, ie the view
 ---
 
@@ -99,7 +100,7 @@ M.write_buf = function(bufnr, cells)
       elseif col.seen then
         table.insert(value, col.char)
       else
-        table.insert(value, defs.not_visible)
+        table.insert(value, constant_defs.not_visible)
       end
     end
     lines[row_index] = table.concat(value)

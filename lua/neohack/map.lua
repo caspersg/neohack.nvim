@@ -9,6 +9,7 @@ local buffer = require("neohack.buffer")
 local message = require("neohack.message")
 local state = require("neohack.state")
 local view_buffer = require("neohack.view_buffer")
+local constant_defs = require("neohack.constant_defs")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies
@@ -25,11 +26,11 @@ M.scan_buf = function(bufnr)
         first_floor = { row = row_index, col = col_index }
       end
 
-      if col.type == Def.DefType.enemy and col.char ~= defs.enemy_corpse then
+      if col.type == Def.DefType.enemy and col.char ~= constant_defs.enemy_corpse then
         table.insert(enemies, col)
       end
 
-      if col.type == Def.DefType.friend and col.char ~= defs.enemy_corpse then
+      if col.type == Def.DefType.friend and col.char ~= constant_defs.enemy_corpse then
         table.insert(friends, col)
       end
     end
@@ -54,7 +55,7 @@ M.scan_area = function(bufnr, row, col, range)
     for col_index = col - range, col + range do
       if cells[row_index] and cells[row_index][col_index] then
         local cell = cells[row_index][col_index]
-        if cell.type == Def.DefType.enemy and cell.char ~= defs.enemy_corpse then
+        if cell.type == Def.DefType.enemy and cell.char ~= constant_defs.enemy_corpse then
           table.insert(enemies, cell)
         elseif cell.type == Def.DefType.item then
           table.insert(items, cell)
@@ -248,7 +249,8 @@ M.find_deleted_positions = function(old_buffer, new_buffer)
         if not new_buffer[row] or not new_buffer[row][col] then
           table.insert(deleted_positions, old_buffer[row][col])
         elseif
-          new_buffer[row][col].char ~= defs.not_visible and new_buffer[row][col].char ~= old_buffer[row][col].char
+          new_buffer[row][col].char ~= constant_defs.not_visible
+          and new_buffer[row][col].char ~= old_buffer[row][col].char
         then
           -- message.notify(old_buffer[row][col].char .. " vs " .. new_buffer[row][col].char)
           table.insert(deleted_positions, old_buffer[row][col])
@@ -278,7 +280,7 @@ M.find_patterns = function(grid, row_start, col_start, pattern_lines)
       local cell = grid[row][col]
       -- message.notify("looking at " .. cell.char .. " " .. row .. " " .. col)
       -- not visible matches anything
-      if cell.char ~= sub_pattern and sub_pattern ~= defs.not_visible then
+      if cell.char ~= sub_pattern and sub_pattern ~= constant_defs.not_visible then
         -- message.notify("no match " .. cell.char .. " " .. sub_pattern)
         return nil
       end

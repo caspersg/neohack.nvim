@@ -21,7 +21,7 @@ buffer.buffers[1] = {
 describe("combat", function()
   it("try_dodge", function()
     local inventory = Inventory.new()
-    local health = Health.new(inventory, 10)
+    local health = Health.new(10)
     local combat = Combat.new(inventory, health)
 
     eq(true, combat:try_dodge({ name = "attacker", hit_rate = 0 }))
@@ -30,7 +30,7 @@ describe("combat", function()
 
   it("dodge_skill", function()
     local inventory = Inventory.new()
-    local health = Health.new(inventory, 10)
+    local health = Health.new(10)
     local combat = Combat.new(inventory, health)
 
     eq(0.5, combat:dodge_skill())
@@ -38,7 +38,7 @@ describe("combat", function()
 
   it("deflect_skill", function()
     local inventory = Inventory.new()
-    local health = Health.new(inventory, 10)
+    local health = Health.new(10)
     local combat = Combat.new(inventory, health)
 
     eq(0.01, combat:deflect_skill())

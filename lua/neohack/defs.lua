@@ -6,23 +6,9 @@ local Entity = require("neohack.entity")
 local Def = require("neohack.def")
 local generated_defs = require("neohack.generated_defs")
 local utils = require("neohack.utils")
+local constant_defs = require("neohack.constant_defs")
 
 local M = {}
-
-M.player = "@"
-M.enemy_corpse = Entity.enemy_corpse
-M.player_corpse = "X"
-M.not_visible = "."
-
-M.slap = Def.new({
-  type = Def.DefType.item,
-  name = "slap",
-  char = "slap", -- TODO: is this needed?
-  damage = 1,
-  durability = 10,
-  hit_rate = 0.5,
-  block_vision = false,
-})
 
 ---@type table<string, Def>
 M.item_defs = {
@@ -99,9 +85,9 @@ M.item_defs = {
     randomness = 0.01,
   }),
 
-  [M.enemy_corpse] = Def.new({
+  [constant_defs.enemy_corpse] = Def.new({
     type = Def.DefType.item,
-    char = M.enemy_corpse,
+    char = constant_defs.enemy_corpse,
     name = "corpse",
     damage = 0,
     durability = 2,
@@ -111,10 +97,10 @@ M.item_defs = {
     vision = 0.5,
     randomness = 0.8,
   }),
-  [M.player_corpse] = Def.new({
+  [constant_defs.player_corpse] = Def.new({
     type = Def.DefType.item,
     name = "player_corpse",
-    char = "X",
+    char = constant_defs.player_corpse,
     damage = 0,
     durability = 5,
     hit_rate = 0.5,
@@ -368,7 +354,7 @@ M.cursor_dodge_highlight = { bg = "#8f5d11" }
 ---@return Entity
 M.new_random_of_type = function(defs, row, col)
   local random_key = utils.random_key(defs)
-  if random_key == M.player_corpse then
+  if random_key == constant_defs.player_corpse then
     -- don't randomly pick a player corpse
     return M.new_floor(row, col)
   end
@@ -465,7 +451,7 @@ end
 ---@param col integer
 ---@return Entity
 M.new_player_corpse = function(row, col)
-  return Entity.new(M.item_defs[M.player_corpse], row, col)
+  return Entity.new(M.item_defs[constant_defs.player_corpse], row, col)
 end
 
 ---comment

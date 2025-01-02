@@ -76,7 +76,7 @@ end)
 describe("slots", function()
   it("get_weapon", function()
     local inventory = Inventory.new()
-    eq("slap", inventory:get_weapon().name)
+    eq(nil, inventory:get_weapon())
   end)
 
   it("wear", function()

@@ -13,7 +13,7 @@ message.notify_func = print
 state.current_bufnr = 1
 ---@diagnostic disable-next-line: missing-fields
 buffer.buffers[1] = {
-  cells = {},
+  cells = { {} },
 }
 
 describe("health", function()
@@ -30,6 +30,33 @@ describe("health", function()
   end)
 end)
 
+describe("corpse", function()
+  it("drop_corpse", function()
+    eq(0, #state.corpse.items)
+
+    local player = Player.new()
+
+    local one = defs.new_entity_from_char("$", 1, 1)
+    local two = defs.new_entity_from_char("!", 1, 1)
+    player.inventory:pickup(one)
+    player.inventory:pickup(two)
+    player.inventory:wear("coin", "right_hand")
+    eq(1, #player.inventory.items)
+    eq("coin", player.inventory.slots["r"].name)
+    eq("body: feet: head: left_hand: right_hand:coin ", player.inventory:get_wearing())
+    eq(false, player.health:check_dead())
+
+    player.health.health = 0
+    eq(true, player.health:check_dead())
+    player:drop_corpse(1, 1)
+    eq(2, #state.corpse.items)
+
+    player.health.health = 10
+    player.health.alive = false
+    eq(true, player.health:check_dead())
+  end)
+end)
+
 describe("inventory", function()
   local player = Player.new()
   it("get_inventory", function()
@@ -37,7 +64,7 @@ describe("inventory", function()
   end)
 
   it("get_weapon", function()
-    eq("slap", player.inventory:get_weapon().name)
+    eq(nil, player.inventory:get_weapon())
   end)
 end)
 
