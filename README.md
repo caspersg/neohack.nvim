@@ -43,7 +43,6 @@ Actions
     - [x] unknown letters are terrain
     - [x] health items
     - [x] collect your corpse
-        - [ ] drop full inventory chars
 - [x] copy to new buffer on game start
 - [x] highlight hurt
 - [x] miss hits and dodges
@@ -94,9 +93,12 @@ Actions
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
     - [x] rename item
+- [ ] movement
+  - [ ] restrict teleport with an item
 - [ ] entity component system
   - [ ] refactor
   - [ ] enemies have inventory
+  - [ ] player and enemies drop inventory the same way
   - [ ] enemies pickup items
   - [ ] enemies use weapons
   - [ ] npcs
@@ -134,6 +136,7 @@ Actions
 - [ ] performance
     - [x] write buffer once per tick
     - [x] store map as 2D array
+- [ ] vim tutor/tutorial map
 - [ ] easy run
     - [x] minimal neovim config with single command to run
     - [ ] slash screen
