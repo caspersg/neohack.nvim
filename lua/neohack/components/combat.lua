@@ -4,13 +4,16 @@
 local message = require("neohack.message")
 local state = require("neohack.state")
 local chance = require("neohack.chance")
+local defs = require("neohack.defs")
 
 ---@class Combat
 ---@field inventory Inventory
 ---@field health Health
 ---@field dodge_threshold number required to dodge
+---@field hit_threshold number required to hit
 ---@field dodge_attribute number ability to dodge
 ---@field deflect_attribute number ability to deflect
+---@field weapon_attribute number ability to hit
 local Combat = {}
 Combat.__index = Combat
 Combat.__name = "Combat"
@@ -22,10 +25,12 @@ function Combat.new(inventory, health)
 
     --thresholds
     dodge_threshold = 0.5,
+    hit_threshold = 0.5,
 
     --attributes
     dodge_attribute = 0.5,
     deflect_attribute = 0.01,
+    weapon_attribute = 0.5,
   }
   setmetatable(instance, Combat)
   return instance
@@ -54,6 +59,50 @@ function Combat:deflect_skill()
   return self.deflect_attribute
     + self.inventory:wear_effect(state.slot_types.body, "durability", 0.4)
     + self.inventory:wear_effect(state.slot_types.left_hand, "durability", 0.3)
+end
+
+function Combat:weapon_skill()
+  return self.weapon_attribute + self.inventory:wear_effect(state.slot_types.left_hand, "hit_rate", 0.7)
+end
+
+--- bounce off enemies, unless you kill them
+---@param enemy Entity
+---@return boolean true if enemy died
+function Combat:try_hit_enemy(enemy)
+  local weapon = self.inventory:get_weapon()
+  -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
+  if chance.action_success(self:weapon_skill(), weapon.hit_rate, enemy.vision, self.hit_threshold) then
+    return self:hit_enemy_success(enemy, weapon)
+  else
+    enemy.hit_highlight = defs.missing_highlight
+    message.notify("Missed " .. enemy.name)
+    return false
+  end
+end
+
+---comment
+---@param enemy Entity
+---@param weapon Entity
+---@return boolean true if enemy died
+function Combat:hit_enemy_success(enemy, weapon)
+  local damage = weapon.damage
+  if weapon.durability <= 0 then
+    damage = weapon.damage * 0.1
+  end
+  enemy.health = enemy.health - damage
+  weapon.durability = weapon.durability - 1
+  if weapon.durability <= 0 then
+    message.notify("Broke " .. weapon.name)
+  end
+  if enemy:check_dead() then
+    table.insert(state.bodies, enemy)
+    message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
+    return true
+  else
+    enemy.hit_highlight = defs.hitting_highlight
+    message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
+    return false
+  end
 end
 
 return Combat

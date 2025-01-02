@@ -34,6 +34,10 @@ local M = {
     ---@type Entity[]
     items = {},
   },
+
+  --- list of kills
+  ---@type Entity[]
+  bodies = {},
 }
 
 M.slot_types = {

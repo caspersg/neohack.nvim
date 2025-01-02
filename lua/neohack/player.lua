@@ -18,8 +18,6 @@ local Combat = require("neohack.components.combat")
 local default_attributes = {
   ---@type integer how far player can see
   view_distance = 10,
-  ---@type number player ability to hit
-  weapon_skill = 0.5,
   ---@type number player ability to search
   search_skill = 0.5,
   ---@type number player ability to sneak
@@ -50,8 +48,6 @@ function Player.new()
     search_threshold = 0.5,
     ---@type number required to sneak
     sneak_threshold = 0.5,
-    ---@type number required to hit
-    hit_threshold = 0.5,
     ---@type number player ability to sneak
     fuse_low_threshold = 0.3,
     ---@type number player ability to sneak
@@ -63,10 +59,6 @@ function Player.new()
     handle_up = nil,
 
     attributes = utils.table_deep_copy(default_attributes),
-
-    --- list of dead bodies
-    ---@type Entity[]
-    bodies = {},
 
     ---@type Combat
     combat = combat,
@@ -147,39 +139,10 @@ end
 function Player:hit_enemy(row, col)
   local enemy = buffer.get_entity_at_pos(row, col)
   if enemy then
-    local weapon = self.inventory:get_weapon()
-    -- message.notify("Attacking " .. enemy.name .. " with a " .. vim.inspect(weapon.name))
-    if chance.action_success(self:weapon_skill(), weapon.hit_rate, enemy.vision, self.hit_threshold) then
-      self:hit_enemy_success(enemy, weapon)
-    else
+    if not self.combat:try_hit_enemy(enemy) then
+      -- bounce if enemy didn't die
       view_buffer.move_prev_cursor()
-      enemy.hit_highlight = defs.missing_highlight
-      message.notify("Missed " .. enemy.name)
     end
-  end
-end
-
----comment
----@param enemy Entity
----@param weapon Entity
-function Player:hit_enemy_success(enemy, weapon)
-  local damage = weapon.damage
-  if weapon.durability <= 0 then
-    damage = weapon.damage * 0.1
-  end
-  enemy.health = enemy.health - damage
-  if enemy:check_dead() then
-    table.insert(self.bodies, enemy)
-    message.notify("Killed " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
-  else
-    enemy.hit_highlight = defs.hitting_highlight
-    view_buffer.move_prev_cursor()
-    message.notify("Hit " .. enemy.name .. " with a " .. weapon.name .. " for " .. damage)
-  end
-
-  weapon.durability = weapon.durability - 1
-  if weapon.durability <= 0 then
-    message.notify("Broke " .. weapon.name)
   end
 end
 
@@ -212,7 +175,7 @@ end
 ---@return string
 function Player:get_inventory()
   local parts = {}
-  for _, body in pairs(self.bodies) do
+  for _, body in pairs(state.bodies) do
     table.insert(parts, body.name)
   end
   local bodies = table.concat(parts, " ")
@@ -293,7 +256,7 @@ function Player:eat(keys)
       p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(eat_skill, 1, item.vision)
       p.combat.dodge_attribute = p.combat.dodge_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)
       p.combat.deflect_attribute = p.combat.deflect_attribute + chance.action_eat(eat_skill, 0.1, item.durability)
-      p.attributes.weapon_skill = p.attributes.weapon_skill + chance.action_eat(eat_skill, 0.05, item.hit_rate)
+      p.combat.weapon_attribute = p.combat.weapon_attribute + chance.action_eat(eat_skill, 0.05, item.hit_rate)
       p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(eat_skill, 0.1, item.vision)
       p.attributes.sneak_skill = p.attributes.sneak_skill + chance.action_eat(eat_skill, 0.1, item.vision)
       p.attributes.fuse_skill = p.attributes.fuse_skill + chance.action_eat(eat_skill, 0.1, item.randomness)
@@ -355,10 +318,6 @@ function Player:view_distance()
     + self.inventory:wear_effect(state.slot_types.left_hand, "vision", 4)
 end
 
-function Player:weapon_skill()
-  return self.attributes.weapon_skill + self.inventory:wear_effect(state.slot_types.left_hand, "hit_rate", 0.7)
-end
-
 function Player:search_skill()
   return self.attributes.search_skill + self.inventory:wear_effect(state.slot_types.head, "vision", 0.7)
 end
@@ -385,7 +344,7 @@ function Player:get_attributes()
     .. " dodge:"
     .. self.combat:dodge_skill()
     .. " weapon:"
-    .. self:weapon_skill()
+    .. self.combat:weapon_skill()
     .. " search:"
     .. self:search_skill()
     .. " sneak:"
