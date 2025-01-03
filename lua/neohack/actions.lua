@@ -45,6 +45,11 @@ M.actions = {
   end,
 
   ---comment
+  pilfer = function(request)
+    state.player:pilfer(request.object)
+  end,
+
+  ---comment
   eat = function(request)
     state.player:eat({ request.object })
     M.tick()
@@ -87,7 +92,7 @@ M.actions = {
         .. M.leader_key
         .. "'\n"
         .. "Actions: "
-        .. "i to show inventory, w to wear, k to kick, f to fuse, r to rename, l to look, e to eat, s to say, d to drop, <space> to wait, ? for help"
+        .. "i to show inventory, w to wear, k to kick, f to fuse, r to rename, l to look, p to pilfer, e to eat, s to say, d to drop, <space> to wait, ? for help"
     )
   end,
 }
@@ -114,6 +119,12 @@ M.synonyms = {
   l = "look",
   read = "look",
   examine = "look",
+
+  p = "pilfer",
+  steal = "pilfer",
+  pickpocket = "pilfer",
+  loot = "pilfer",
+  take = "pilfer",
 
   e = "eat",
 
@@ -196,6 +207,17 @@ M.prompt_look = function()
     if index then
       -- M.insert_action("look " .. index)
       M.actions.look({ object = index })
+    end
+  end, 50)
+end
+
+---comment
+M.prompt_pilfer = function()
+  message.notify("You have:\n0:self\n" .. state.player.inventory:get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt_one_word("Pilfer from what?")
+    if index then
+      M.actions.pilfer({ object = index })
     end
   end, 50)
 end
@@ -297,6 +319,7 @@ M.setup = function(bufnr, tick)
   map("f", M.prompt_fuse, "fuse")
   map("r", M.prompt_rename, "rename")
   map("l", M.prompt_look, "look")
+  map("p", M.prompt_pilfer, "pilfer")
   map("e", M.prompt_eat, "eat")
   map("d", M.prompt_drop, "drop")
   map("s", M.prompt_say, "say")

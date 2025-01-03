@@ -213,6 +213,8 @@ M.kick = function(direction)
   if target then
     -- message.notify("Kicking " .. target.row .. " " .. target.col .. " kick " .. kick_row .. " " .. kick_col)
     if target.char == constant_defs.enemy_corpse then
+      --TODO: corpse drops items from inventory
+      ----TODO: open corpse to get items after pickup of corpse??
       local item = state.player:enemy_drop_item(target)
       if item then
         local spawn_point = buffer.get_entity_at_pos(target.row + move.row, target.col + move.col)

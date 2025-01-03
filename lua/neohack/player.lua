@@ -236,6 +236,27 @@ function Player:look(keys)
   end
 end
 
+---pilfer/loot items out of the inventory of another item
+---@param key string
+function Player:pilfer(key)
+  local lootables = self.inventory:retrieve_items({ key })
+  if not lootables then
+    return
+  end
+  for _, lootable in ipairs(lootables) do
+    if lootable then
+      local extracted = ""
+      local loot = lootable.inventory:extract_all()
+      for _, item in ipairs(loot) do
+        self.inventory:pickup_item(item)
+        extracted = extracted .. item.name .. " "
+      end
+      self.inventory:pickup_item(lootable)
+      message.notify("Took", extracted, "from", lootable.name)
+    end
+  end
+end
+
 ---comment
 ---@param keys string[]
 function Player:eat(keys)

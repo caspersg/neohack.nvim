@@ -138,6 +138,18 @@ function Inventory:retrieve_items(keys)
   return items
 end
 
+---comment
+---@return Entity[] all extracted items
+function Inventory:extract_all()
+  local items = self:get_items()
+  for key, value in pairs(self.slots) do
+    table.insert(items, value)
+    self.slots[key] = nil
+  end
+  self.items = {}
+  return items
+end
+
 function Inventory:_wield(key, slot)
   if key == "0" or key == "nothing" then
     self.slots[slot] = nil
