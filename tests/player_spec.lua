@@ -3,18 +3,14 @@ local message = require("neohack.message")
 local state = require("neohack.state")
 local buffer = require("neohack.buffer")
 local defs = require("neohack.defs")
+local helpers = require("tests.helpers")
 
 local match = require("luassert.match")
 ---@diagnostic disable-next-line: undefined-field
 local eq = assert.is.equal
 local not_nil = match.is_not_nil
 
-message.notify_func = print
-state.current_bufnr = 1
----@diagnostic disable-next-line: missing-fields
-buffer.buffers[1] = {
-  cells = { {} },
-}
+helpers.setup_game()
 
 describe("health", function()
   local player = Player.new()
@@ -40,6 +36,8 @@ describe("corpse", function()
     local two = defs.new_entity_from_char("!", 1, 1)
     player.inventory:pickup(one)
     player.inventory:pickup(two)
+    eq(2, #player.inventory.items)
+
     player.inventory:wear("coin", "right_hand")
     eq(1, #player.inventory.items)
     eq("coin", player.inventory.slots["r"].name)
@@ -48,8 +46,11 @@ describe("corpse", function()
 
     player.health.health = 0
     eq(true, player.health:check_dead())
-    player:drop_corpse(1, 1)
-    eq(2, #state.corpse.items)
+    player:died(1, 1)
+
+    local player_corpse = buffer.buffers[1].cells[1][1]
+    eq("x", player_corpse.char)
+    eq(2, #player_corpse.inventory.items)
 
     player.health.health = 10
     player.health.alive = false
@@ -81,7 +82,7 @@ describe("attributes", function()
     eq(0.1, player:eat_skill())
     eq(0.01, player.combat:deflect_skill())
     eq(
-      "health:10 turns:0 view distance:10 dodge:0.5 weapon:0.5 search:0.5 sneak:0.5 fuse:0.5 eat:0.1 deflect:0.01",
+      "@:player health:10 durability:20 damage:1 hit_rate:0.5 randomness:0.01 vision:0.5 inscription:\n dodge:0.5 weapon:0.5 deflect:0.01\nwearing: body: feet: head: left_hand: right_hand: \nitems:\n turns:0 view distance:10 search:0.5 sneak:0.5 fuse:0.5 eat:0.1",
       player:get_attributes()
     )
   end)

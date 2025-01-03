@@ -41,7 +41,7 @@ function Entity.new(def, row, col)
 
   --TODO: drop inventory from corpse
   instance.inventory = Inventory.new()
-  instance.health = Health.new(def.health)
+  instance.health = Health.new(instance, def.health)
   instance.combat = Combat.new(instance, Entity.default_weapon)
   return instance
 end
@@ -135,10 +135,10 @@ function Entity:get_highlight()
   return self.highlight_group
 end
 
---TODO: move this into health
+--TODO: deprecated
 ---comment
 ---@return boolean if entity is dead
-function Entity:check_dead()
+function Entity:_check_dead()
   if self.health:is_dead() then
     self.char = constant_defs.enemy_corpse
     self.name = self.name .. "_corpse"
@@ -151,7 +151,7 @@ end
 
 ---comment
 ---@return string description
-function Entity:get_attributes()
+function Entity.get_attributes(self)
   return self.char
     .. ":"
     .. self.name
@@ -170,7 +170,14 @@ function Entity:get_attributes()
     .. " inscription:"
     .. (self.inscription and self.inscription.inscription or "")
     .. "\n"
-    .. (self.inventory:get_inventory() or "")
+    .. " dodge:"
+    .. self.combat:dodge_skill()
+    .. " weapon:"
+    .. self.combat:weapon_skill()
+    .. " deflect:"
+    .. self.combat:deflect_skill()
+    .. "\n"
+    .. self.inventory:get_inventory()
 end
 
 return Entity

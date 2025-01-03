@@ -176,7 +176,7 @@ M.set_entity_at_cell = function(row, col, entity)
   if not buf then
     error("no buffer")
   end
-  -- message.notify("set entity at", row, col)
+  -- error("set entity at " .. row .. " " .. col)
   -- message.notify(vim.inspect(buf.cells[row][col]))
   buf.cells[row][col] = entity
 end

@@ -2,15 +2,23 @@
 ---
 
 local message = require("neohack.message")
+local constant_defs = require("neohack.constant_defs")
+local Def = require("neohack.def")
 
 ---@class Health
+---@field parent Entity
 ---@field alive boolean
 ---@field health number
 local Health = {}
 Health.__index = Health
 Health.__name = "Health"
-function Health.new(health)
+---comment
+---@param parent Entity
+---@param health number
+---@return Health
+function Health.new(parent, health)
   local instance = {
+    parent = parent,
 
     ---@type boolean is alive?
     alive = true,
@@ -28,13 +36,29 @@ function Health:is_dead()
 end
 
 ---comment
----@return boolean true if player is now dead
+---@return boolean true if entity is now dead
 function Health:check_dead()
   if self:is_dead() then
     self.alive = false
+    self:drop_corpse()
     return true
   end
   return false
+end
+
+function Health:drop_corpse()
+  self.parent.char = constant_defs.enemy_corpse
+  self.parent.name = self.parent.name .. "_corpse"
+  self.parent.type = Def.DefType.item
+  self.parent.block_vision = false
+
+  -- move worn items to inventory
+  local items = self.parent.inventory:get_items()
+  for _, item in pairs(self.parent.inventory.slots) do
+    table.insert(items, item)
+  end
+  self.parent.inventory.items = items
+  -- error("Dropping" .. vim.inspect(self.inventory.slots))
 end
 
 return Health

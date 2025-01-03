@@ -168,7 +168,7 @@ M.move_enemies = function()
   local enemies = map.scan_buf(state.current_bufnr)
   -- message.notify("enemies " .. vim.inspect(enemies))
   for _, enemy in ipairs(enemies) do
-    if enemy:check_dead() then
+    if enemy.health:check_dead() then
       message.notify(string.gsub(enemy.name, "_corpse", "") .. " died")
     else
       M.move_closer_to(enemy, finalRow, finalCol, M.enemy_try_move)
@@ -188,7 +188,7 @@ M.move_friends = function()
   local _, friends = map.scan_buf(state.current_bufnr)
   -- message.notify("friends " .. vim.inspect(friends))
   for _, friend in ipairs(friends) do
-    if friend:check_dead() then
+    if friend.health:check_dead() then
       message.notify(string.gsub(friend.name, "_corpse", "") .. " died")
     else
       M.move_closer_to(friend, finalRow, finalCol, M.friend_try_move)

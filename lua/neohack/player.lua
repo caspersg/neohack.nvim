@@ -299,7 +299,7 @@ function Player:hit_by(attacker, row, col)
     buffer.highlight_cursor(constant_defs.cursor_dodge_highlight)
   end
 
-  if self.health:is_dead() then
+  if self.health:check_dead() then
     self:died(row, col)
   end
 end
@@ -327,16 +327,11 @@ function Player:eat_skill()
 end
 
 function Player:get_attributes()
-  return "health:"
-    .. self.health.health
+  return Entity.get_attributes(self)
     .. " turns:"
     .. state.turn_counter
     .. " view distance:"
     .. self:view_distance()
-    .. " dodge:"
-    .. self.combat:dodge_skill()
-    .. " weapon:"
-    .. self.combat:weapon_skill()
     .. " search:"
     .. self:search_skill()
     .. " sneak:"
@@ -345,8 +340,6 @@ function Player:get_attributes()
     .. self:fuse_skill()
     .. " eat:"
     .. self:eat_skill()
-    .. " deflect:"
-    .. self.combat:deflect_skill()
 end
 
 function Player:died(row, col)
@@ -358,19 +351,9 @@ function Player:died(row, col)
 
   message.notify(self:get_attributes(), "\n", self.inventory:get_inventory(), "kills:", bodies)
   message.notify("YOU DIED")
-  self:drop_corpse(row, col)
-end
 
-function Player:drop_corpse(row, col)
-  --TODO: make this work for enemies
-  local items = self.inventory:get_items()
-  for _, item in pairs(self.inventory.slots) do
-    table.insert(items, item)
-  end
-  -- error("Dropping" .. vim.inspect(self.inventory.slots))
-  --TODO: generalize this to enemy corpse
-  state.corpse = { row = row, col = col, items = items }
-  buffer.set_entity_at_cell(row, col, defs.new_player_corpse(row, col))
+  -- put the dead player's corpse at the current cursor location
+  buffer.set_entity_at_cell(row, col, self)
 end
 
 return Player
