@@ -6,6 +6,7 @@ local Health = require("neohack.components.health")
 local constant_defs = require("neohack.constant_defs")
 local Combat = require("neohack.components.combat")
 local Sneak = require("neohack.components.sneak")
+local Fuse = require("neohack.components.fuse")
 
 ---@class Entity : Def
 ---@field row integer
@@ -45,6 +46,7 @@ function Entity.new(def, row, col)
   instance.health = Health.new(instance, def.health)
   instance.combat = Combat.new(instance, Entity.default_weapon)
   instance.sneak = Sneak.new(instance)
+  instance.fuse = Fuse.new(instance)
   return instance
 end
 
@@ -181,6 +183,8 @@ function Entity.get_attributes(self)
     .. self.combat:deflect_skill()
     .. " sneak:"
     .. self.sneak:sneak_skill()
+    .. " fuse:"
+    .. self.fuse:fuse_skill()
     .. "\n"
     .. self.inventory:get_inventory()
 end

@@ -29,7 +29,7 @@ M.actions = {
   ---comment
   fuse = function(request)
     --TODO: allow for multiple objects? or just keep to object and target
-    state.player:fuse({ request.object, request.target })
+    state.player.fuse:fuse({ request.object, request.target })
     M.tick()
   end,
 

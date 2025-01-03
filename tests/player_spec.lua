@@ -77,11 +77,11 @@ describe("attributes", function()
     eq(0.5, player.combat:weapon_skill())
     eq(0.5, player:search_skill())
     eq(0.5, player.sneak:sneak_skill())
-    eq(0.5, player:fuse_skill())
+    eq(0.5, player.fuse:fuse_skill())
     eq(0.1, player:eat_skill())
     eq(0.01, player.combat:deflect_skill())
     eq(
-      "@:player health:10 durability:20 damage:1 hit_rate:0.5 randomness:0.01 vision:0.5 inscription:\n dodge:0.5 weapon:0.5 deflect:0.01 sneak:0.5\nwearing: body: feet: head: left_hand: right_hand: \nitems:\n turns:0 view distance:10 search:0.5 fuse:0.5 eat:0.1",
+      "@:player health:10 durability:20 damage:1 hit_rate:0.5 randomness:0.01 vision:0.5 inscription:\n dodge:0.5 weapon:0.5 deflect:0.01 sneak:0.5 fuse:0.5\nwearing: body: feet: head: left_hand: right_hand: \nitems:\n turns:0 view distance:10 search:0.5 eat:0.1",
       player:get_attributes()
     )
   end)

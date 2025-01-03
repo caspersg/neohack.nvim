@@ -1,9 +1,7 @@
 local M = {}
 
-local Entity = require("neohack.entity")
 local message = require("neohack.message")
 local chance = require("neohack.chance")
-local Health = require("neohack.components.health")
 
 ---Fuses attributes from two into one with some chance
 ---@param one Entity
@@ -13,15 +11,11 @@ local Health = require("neohack.components.health")
 ---@param high_chance number
 ---@return Entity | nil
 function M.fuse(one, two, skill, low_chance, high_chance)
-  local n = setmetatable({}, Entity)
-  n.type = one.type
+  local n = one
   n.block_vision = one.block_vision or two.block_vision
   n.char = M.average_chars(one.char, two.char) or one.char
   n.name = M.combine_strings_exclusive_alternating(one.name, two.name)
   n.moves = M.combine_arrays_exclusive_alternating(one.moves, two.moves)
-  n.health = Health.new(0)
-  n.row = 0
-  n.col = 0
 
   local met = chance.action_success_bucket(skill, 0.1, 0, { 0, low_chance, high_chance })
   if met == nil then

@@ -1,7 +1,6 @@
 --- player stuff
 ---
 
-local fuse = require("neohack.fuse")
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
@@ -18,8 +17,6 @@ local default_attributes = {
   view_distance = 10,
   ---@type number player ability to search
   search_skill = 0.5,
-  ---@type number player ability to fuse
-  fuse_skill = 0.5,
   ---@type number player ability to eat
   eat_skill = 0.1,
 }
@@ -27,8 +24,6 @@ local default_attributes = {
 ---@class Player: Entity
 ---@field corpse_threshold number
 ---@field search_threshold number
----@field fuse_low_threshold number
----@field fuse_high_threshold number
 ---@field handle_down function
 ---@field handle_up function
 ---@field attributes table<string, number>
@@ -58,10 +53,6 @@ function Player.new()
   instance.corpse_threshold = 0.5
   ---@type number required to search the map
   instance.search_threshold = 0.5
-  ---@type number player ability to fuse
-  instance.fuse_low_threshold = 0.3
-  ---@type number player ability to fuse
-  instance.fuse_high_threshold = 0.8
 
   ---@type function
   instance.handle_down = nil
@@ -160,28 +151,6 @@ function Player:hit_terrain(row, col, terrain)
 end
 
 ---comment
----@param keys string[]
-function Player:fuse(keys)
-  local items = self.inventory:retrieve_items(keys)
-  if not items then
-    return
-  end
-  message.notify("Fusing " .. vim.inspect(items))
-
-  -- got all items, fuse them
-  ---@type Entity
-  local new_item = items[1]
-  for i = 2, #items do
-    local latest = fuse.fuse(new_item, items[i], self:fuse_skill(), self.fuse_low_threshold, self.fuse_high_threshold)
-    if latest then
-      new_item = latest
-    end
-  end
-  message.notify("Fused " .. table.concat(keys, " ") .. " into " .. new_item.name)
-  self.inventory:pickup_item(new_item)
-end
-
----comment
 ---@param key string
 ---@param new_name string
 function Player:rename(key, new_name)
@@ -264,7 +233,7 @@ function Player:eat(keys)
       p.combat.weapon_attribute = p.combat.weapon_attribute + chance.action_eat(eat_skill, 0.05, item.hit_rate)
       p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(eat_skill, 0.1, item.vision)
       p.sneak.sneak_attribute = p.sneak.sneak_attribute + chance.action_eat(eat_skill, 0.1, item.vision)
-      p.attributes.fuse_skill = p.attributes.fuse_skill + chance.action_eat(eat_skill, 0.1, item.randomness)
+      p.fuse.fuse_attribute = p.fuse.fuse_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)
 
       p.attributes.eat_skill = p.attributes.eat_skill + 0.01
 
@@ -320,10 +289,6 @@ function Player:search_skill()
   return self.attributes.search_skill + self.inventory:wear_effect(state.slot_types.head, "vision", 0.7)
 end
 
-function Player:fuse_skill()
-  return self.attributes.fuse_skill + self.inventory:wear_effect(state.slot_types.left_hand, "randomness", 0.7)
-end
-
 function Player:eat_skill()
   return self.attributes.eat_skill + self.inventory:wear_effect(state.slot_types.body, "randomness", 0.7)
 end
@@ -336,8 +301,6 @@ function Player:get_attributes()
     .. self:view_distance()
     .. " search:"
     .. self:search_skill()
-    .. " fuse:"
-    .. self:fuse_skill()
     .. " eat:"
     .. self:eat_skill()
 end
