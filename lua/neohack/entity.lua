@@ -9,14 +9,10 @@ local Sneak = require("neohack.components.sneak")
 local Fuse = require("neohack.components.fuse")
 local Eat = require("neohack.components.eat")
 local Vision = require("neohack.components.vision")
+local Movement = require("neohack.components.movement")
 
----@class Entity : Def
----@field row integer
----@field col integer
----@field visible boolean
----@field scared number
----@field seen boolean seen before by player
----@field highlight_group string
+---@class Entity
+---@field movement Movement
 ---@field inventory Inventory
 ---@field health Health
 ---@field combat Combat
@@ -24,12 +20,13 @@ local Vision = require("neohack.components.vision")
 ---@field fuse Fuse
 ---@field eat Eat
 ---@field vision Vision
-local Entity = {} -- setmetatable({}, { __index = Def })
+---@field highlight_group string
+local Entity = {}
 Entity.__index = Entity
 Entity.__name = "Entity"
 
 ---comment
----@param def Def a def
+---@param def Def the template to base this entity on
 ---@param row integer
 ---@param col integer
 ---@return Entity
@@ -38,30 +35,22 @@ function Entity.new(def, row, col)
   local instance = {}
   setmetatable(instance, Entity)
   -- from def
-  instance.char = def.char
   instance.name = def.name
   instance.type = def.type
 
   -- TODO: extract
-  instance.moves = def.moves
   instance.randomness = def.randomness
   instance.inscription = def.inscription
 
-  -- TODO: extract
-  instance.row = row
-  instance.col = col
-  instance.visible = true
-  instance.scared = 0.01
-  instance.seen = false
-
   -- components
+  instance.movement = Movement.new(instance, def.char, def.moves, row, col, def.block_vision)
   instance.inventory = Inventory.new()
   instance.health = Health.new(instance, def.health)
   instance.combat = Combat.new(instance, def.damage, def.durability, def.hit_rate, Entity.default_weapon)
   instance.sneak = Sneak.new(instance)
   instance.fuse = Fuse.new(instance)
   instance.eat = Eat.new(instance)
-  instance.vision = Vision.new(instance, def.vision, def.block_vision)
+  instance.vision = Vision.new(instance, def.vision)
 
   -- must come last to include above attributes
   instance.highlight_group = Entity.create_highlight(instance)
@@ -81,8 +70,8 @@ end
 function Entity:moves_by_distance(row, col)
   ---@type Move[]
   local moves_with_distances = {}
-  for _, move in pairs(self.moves or moves.eight) do
-    local distance = move.manhattan_distance(self.row + move.row, self.col + move.col, row, col)
+  for _, move in pairs(self.movement.moves or moves.eight) do
+    local distance = move.manhattan_distance(self.movement.row + move.row, self.movement.col + move.col, row, col)
     table.insert(moves_with_distances, Move.new({ dir = move.dir, row = move.row, col = move.col, dist = distance }))
   end
   table.sort(moves_with_distances, function(a, b)
@@ -169,10 +158,10 @@ end
 ---@return boolean if entity is dead
 function Entity:_check_dead()
   if self.health:is_dead() then
-    self.char = constant_defs.enemy_corpse
     self.name = self.name .. "_corpse"
     self.type = Def.DefType.item
-    self.vision.block_vision = false
+    self.movement.char = constant_defs.enemy_corpse
+    self.movement.block_vision = false
     return true
   end
   return false
@@ -182,7 +171,7 @@ end
 ---@return string description
 function Entity.get_attributes(self)
   --TODO: extract items to each components
-  return self.char
+  return self.movement.char
     .. ":"
     .. self.name
     .. " health:"

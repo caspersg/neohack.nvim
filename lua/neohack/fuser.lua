@@ -12,10 +12,10 @@ local chance = require("neohack.chance")
 ---@return Entity | nil
 function M.fuse_entities(one, two, skill, low_chance, high_chance)
   local n = one
-  n.vision.block_vision = one.vision.block_vision or two.vision.block_vision
-  n.char = M.average_chars(one.char, two.char) or one.char
+  n.movement.block_vision = one.movement.block_vision or two.movement.block_vision
+  n.movement.char = M.average_chars(one.movement.char, two.movement.char) or one.movement.char
   n.name = M.combine_strings_exclusive_alternating(one.name, two.name)
-  n.moves = M.combine_arrays_exclusive_alternating(one.moves, two.moves)
+  n.movement.moves = M.combine_arrays_exclusive_alternating(one.movement.moves, two.movement.moves)
 
   local met = chance.action_success_bucket(skill, 0.1, 0, { 0, low_chance, high_chance })
   if met == nil then
@@ -85,7 +85,7 @@ end
 --- Combine two arrays by picking an alternating element from each, exclusively
 --- @param one table | nil
 --- @param two table | nil
---- @return table | nil
+--- @return Move[] | nil
 M.combine_arrays_exclusive_alternating = function(one, two)
   if one == nil or two == nil then
     return M.handle_nil(one, two)

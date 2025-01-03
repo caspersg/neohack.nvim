@@ -84,10 +84,10 @@ end
 ---@return Entity?
 function Inventory:retrieve_item_char(char)
   for i = #self.items, 1, -1 do
-    if self.items[i].char == char then
+    if self.items[i].movement.char == char then
       local entity = table.remove(self.items, i)
       -- TODO: deal with retrieve for action being too verbose
-      message.notify("Retrieved " .. entity.char)
+      message.notify("Retrieved " .. entity.movement.char)
       return entity
     end
   end

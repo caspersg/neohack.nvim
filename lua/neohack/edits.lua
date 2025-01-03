@@ -106,7 +106,7 @@ M.handle_changed = function()
     local deleted_e = ""
     for _, entity in ipairs(deleted_entities) do
       -- message.notify("Deleted entity: '" .. vim.inspect(entity) .. "'")
-      deleted_e = deleted_e .. entity.char
+      deleted_e = deleted_e .. entity.movement.char
     end
     -- message.notify("Deleted entities: '" .. deleted_e .. "'")
 
@@ -117,7 +117,7 @@ M.handle_changed = function()
       local char = deleted_chars:sub(i, i)
       local found = false
       for e_i, entity in ipairs(deleted_entities) do
-        if entity.char == char then
+        if entity.movement.char == char then
           found = true
           if not state.player.inventory:can_pickup(entity) then
             all_items = false
@@ -139,14 +139,18 @@ M.handle_changed = function()
     else
       for _, entity in ipairs(entities) do
         state.player.inventory:pickup(entity)
-        buffer.set_entity_at_cell(entity.row, entity.col, defs.new_floor(entity.row, entity.col))
+        buffer.set_entity_at_cell(
+          entity.movement.row,
+          entity.movement.col,
+          defs.new_floor(entity.movement.row, entity.movement.col)
+        )
 
         -- TODO: do this once for all entities
         -- in the real buffer too, otherwise it only updates on the next tick
         local line = vim.api.nvim_get_current_line()
-        local new_line = line:sub(1, entity.col)
+        local new_line = line:sub(1, entity.movement.col)
           .. string.rep(defs.floor.char, #deleted_chars)
-          .. line:sub(entity.col or #line)
+          .. line:sub(entity.movement.col or #line)
         vim.api.nvim_set_current_line(new_line)
       end
       -- -- deleted not always under cursor
@@ -191,7 +195,7 @@ M.handle_yanked = function()
       if entity.type ~= Def.DefType.floor then
         local search_success =
           chance.action_success(state.player.vision:search_skill(), 0.3, 0.1, state.player.vision.corpse_threshold)
-        if entity.visible or search_success then
+        if entity.movement.visible or search_success then
           table.insert(names, entity.name)
         else
           table.insert(names, "unknown")

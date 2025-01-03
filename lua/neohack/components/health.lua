@@ -47,7 +47,7 @@ function Health:check_dead()
 end
 
 function Health:drop_corpse()
-  self.parent.char = constant_defs.enemy_corpse
+  self.parent.movement.char = constant_defs.enemy_corpse
   self.parent.name = self.parent.name .. "_corpse"
   self.parent.type = Def.DefType.item
   self.parent.block_vision = false

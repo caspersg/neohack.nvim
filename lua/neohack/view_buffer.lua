@@ -95,10 +95,10 @@ M.write_buf = function(bufnr, cells)
   for row_index, row in ipairs(cells) do
     local value = {}
     for _, col in ipairs(row) do
-      if col.visible then
-        table.insert(value, col.char)
-      elseif col.seen then
-        table.insert(value, col.char)
+      if col.movement.visible then
+        table.insert(value, col.movement.char)
+      elseif col.movement.seen then
+        table.insert(value, col.movement.char)
       else
         table.insert(value, constant_defs.not_visible)
       end

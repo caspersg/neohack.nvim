@@ -59,8 +59,8 @@ local function assertFound(expected, found)
   if found then
     eq(#expected, #found)
     for i, e in ipairs(expected) do
-      eq(e[1], found[i].row, e[1] .. " " .. e[2])
-      eq(e[2], found[i].col, e[1] .. " " .. e[2])
+      eq(e[1], found[i].movement.row, e[1] .. " " .. e[2])
+      eq(e[2], found[i].movement.col, e[1] .. " " .. e[2])
     end
   end
 end
@@ -100,7 +100,7 @@ describe("find_deleted_positions", function()
 
     local deleted = ""
     for _, entity in ipairs(result) do
-      deleted = deleted .. entity.char
+      deleted = deleted .. entity.movement.char
     end
     -- eq("aeijkno", deleted)
     -- TODO: this is not correct, it should be "aeijkno"
@@ -126,7 +126,7 @@ local function as_chars(result)
   local chars = ""
   for _, entities in ipairs(result) do
     for _, entity in ipairs(entities) do
-      chars = chars .. entity.char
+      chars = chars .. entity.movement.char
     end
     chars = chars .. "\n"
   end

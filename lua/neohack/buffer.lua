@@ -140,10 +140,8 @@ M.get_entity_at_pos = function(row, col)
   end
   local entity = line[col]
   if entity then
-    if entity.row ~= row or entity.col ~= col then
-      message.notify(
-        "entity mismatch " .. entity.char .. " " .. entity.row .. " " .. entity.col .. " " .. row .. " " .. col
-      )
+    if entity.movement.row ~= row or entity.movement.col ~= col then
+      message.notify("entity mismatch", entity.movement.char, entity.movement.row, entity.movement.col, row, col)
     end
   else
     -- message.notify("nothing at " .. row .. " " .. col)
@@ -159,7 +157,7 @@ M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
   local entity = M.get_entity_at_pos(row, col)
-  -- message.notify("under cursor " .. row .. " " .. col .. " " .. entity.char)
+  -- message.notify("under cursor " .. row .. " " .. col .. " " .. entity.movement.char)
   return row, col, entity
 end
 
@@ -169,8 +167,8 @@ end
 ---@param entity Entity
 M.set_entity_at_cell = function(row, col, entity)
   local bufnr = state.current_bufnr
-  entity.row = row
-  entity.col = col
+  entity.movement.row = row
+  entity.movement.col = col
   -- TODO: deal with nil
   local buf = M.buffers[bufnr]
   if not buf then
@@ -187,8 +185,8 @@ end
 ---@param entity Entity
 M.insert_entity_at_cell = function(row, col, entity)
   local bufnr = state.current_bufnr
-  entity.row = row
-  entity.col = col
+  entity.movement.row = row
+  entity.movement.col = col
   table.insert(M.buffers[bufnr].cells[row], col, entity)
   -- increment the remaining cols in the row
   for i = col + 1, #M.buffers[bufnr].cells[row] do

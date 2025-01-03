@@ -8,6 +8,8 @@ local Sneak = require("neohack.components.sneak")
 local Fuse = require("neohack.components.fuse")
 local Vision = require("neohack.components.vision")
 local Eat = require("neohack.components.eat")
+local Movement = require("neohack.components.movement")
+local moves = require("neohack.moves")
 
 local M = {}
 
@@ -40,13 +42,14 @@ M.entity = function(name)
   local it = {
     name = name,
   }
+  it.movement = Movement.new(it, name[1], moves.four, 1, 1, false)
   it.inventory = Inventory.new()
   it.health = Health.new(it, 10)
   it.combat = Combat.new(it, 2, 4, 0.5, M.good_weapon)
   it.sneak = Sneak.new(it)
   it.fuse = Fuse.new(it)
   it.eat = Eat.new(it)
-  it.vision = Vision.new(it, 0.5, false)
+  it.vision = Vision.new(it, 0.5)
   return it
 end
 

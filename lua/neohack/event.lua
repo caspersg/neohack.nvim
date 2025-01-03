@@ -38,16 +38,20 @@ end
 ---@param mover Entity
 ---@param move Move
 M.make_move = function(mover, move)
-  local new_row, new_col = mover.row + move.row, mover.col + move.col
+  local new_row, new_col = mover.movement.row + move.row, mover.movement.col + move.col
   local entity = buffer.get_entity_at_pos(new_row, new_col)
-  if entity and entity.char == defs.floor.char and new_row > 0 and new_col > 0 then
+  if entity and entity.movement.char == defs.floor.char and new_row > 0 and new_col > 0 then
     -- message.notify("making move " .. vim.inspect(mover) .. " " .. vim.inspect(move))
-    buffer.set_entity_at_cell(mover.row, mover.col, defs.new_floor(mover.row, mover.col))
-    view_buffer.set_highlight(mover.row, mover.col, nil)
+    buffer.set_entity_at_cell(
+      mover.movement.row,
+      mover.movement.col,
+      defs.new_floor(mover.movement.row, mover.movement.col)
+    )
+    view_buffer.set_highlight(mover.movement.row, mover.movement.col, nil)
 
     buffer.set_entity_at_cell(new_row, new_col, mover)
     -- TODO: without this it leaves a hit to the enemy location
-    if mover.visible then
+    if mover.movement.visible then
       view_buffer.set_highlight(new_row, new_col, Entity.enemy_highlight)
     end
     return true
@@ -65,7 +69,7 @@ end
 M.move_closer_to = function(mover, target_row, target_col, try_move)
   local move_list = mover:moves_by_distance(target_row, target_col)
   local in_fear = false
-  if mover.scared > math.random() then
+  if mover.movement.scared > math.random() then
     move_list = utils.reverse_array(move_list)
     in_fear = true
   end
@@ -92,11 +96,11 @@ end
 ---@param target_col integer
 ---@return boolean move successful
 M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
-  local new_row = mover.row + move.row
-  local new_col = mover.col + move.col
+  local new_row = mover.movement.row + move.row
+  local new_col = mover.movement.col + move.col
   local entity = buffer.get_entity_at_pos(new_row, new_col)
   local player_row, player_col = buffer.get_under_cursor()
-  -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.row + move.row .. " c:" .. mover.col + move.col)
+  -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.movement.row + move.row .. " c:" .. mover.movement.col + move.col)
   if entity then
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
     -- invincible for a couple of moves
@@ -135,11 +139,11 @@ end
 ---@param target_col integer
 ---@return boolean move successful
 M.friend_try_move = function(mover, move, in_fear, target_row, target_col)
-  local new_row = mover.row + move.row
-  local new_col = mover.col + move.col
+  local new_row = mover.movement.row + move.row
+  local new_col = mover.movement.col + move.col
   local entity = buffer.get_entity_at_pos(new_row, new_col)
   local player_row, player_col = buffer.get_under_cursor()
-  -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.row + move.row .. " c:" .. mover.col + move.col)
+  -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.movement.row + move.row .. " c:" .. mover.movement.col + move.col)
   if entity then
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
     -- invincible for a couple of moves
@@ -173,7 +177,7 @@ M.move_enemies = function()
     else
       M.move_closer_to(enemy, finalRow, finalCol, M.enemy_try_move)
       if enemy.combat.hit_highlight then
-        view_buffer.highlight_hit(enemy.row, enemy.col, enemy.combat.hit_highlight, 400)
+        view_buffer.highlight_hit(enemy.movement.row, enemy.movement.col, enemy.combat.hit_highlight, 400)
       end
       enemy.combat.hit_highlight = nil
     end
@@ -193,7 +197,7 @@ M.move_friends = function()
     else
       M.move_closer_to(friend, finalRow, finalCol, M.friend_try_move)
       if friend.combat.hit_highlight then
-        view_buffer.highlight_hit(friend.row, friend.col, friend.combat.hit_highlight, 400)
+        view_buffer.highlight_hit(friend.movement.row, friend.movement.col, friend.combat.hit_highlight, 400)
       end
       friend.combat.hit_highlight = nil
     end
@@ -231,7 +235,7 @@ M.say = function(words)
   for _, spell_item in pairs(state.player.inventory:get_spell_items()) do
     if string.find(word_str, spell_item.inscription.inscription) ~= nil then
       table.insert(casting, spell_item)
-      spell_names = spell_names .. spell_item.inscription.inscription .. " "
+      spell_names = spell_names .. spell_item.inscription.effect.name .. " "
     end
   end
   if #casting > 0 then

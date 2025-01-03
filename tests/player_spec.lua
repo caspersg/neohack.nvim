@@ -49,7 +49,7 @@ describe("corpse", function()
     player:died(1, 1)
 
     local player_corpse = buffer.buffers[1].cells[1][1]
-    eq(constant_defs.enemy_corpse, player_corpse.char)
+    eq(constant_defs.enemy_corpse, player_corpse.movement.char)
     eq(2, #player_corpse.inventory.items)
 
     player.health.health = 10
@@ -101,7 +101,7 @@ describe("pilfer", function()
     one.inventory:wear("1", "right_hand")
     eq("body: feet: head: left_hand: right_hand:wooden_leg ", one.inventory:get_wearing())
     eq(1, #one.inventory.items)
-    eq("l", one.inventory.slots[state.slot_types.right_hand].char)
+    eq("l", one.inventory.slots[state.slot_types.right_hand].movement.char)
 
     player.inventory:pickup(one)
     eq(1, #player.inventory.items)

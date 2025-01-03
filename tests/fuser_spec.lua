@@ -23,7 +23,7 @@ describe("fuse", function()
     local result = fuse.fuse_entities(one, two, 0.01, 0, 0)
     not_nil(result)
     if result then
-      eq("F", result.char)
+      eq("F", result.movement.char)
       eq(3, result.combat.damage)
     end
   end)
@@ -34,7 +34,7 @@ describe("fuse", function()
     local result = fuse.fuse_entities(one, two, 100, 0.001, 0.1)
     not_nil(result)
     if result then
-      eq("F", result.char)
+      eq("F", result.movement.char)
       eq(5, result.combat.damage)
     end
   end)
