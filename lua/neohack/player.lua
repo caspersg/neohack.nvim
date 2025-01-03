@@ -54,7 +54,7 @@ function Player:player_sneak_move()
   if self.sneak:try_sneak(entity.sneak) then
     message.notify("Sneaked past a " .. entity.name)
   else
-    view_buffer.move_prev_cursor()
+    self:restore_previous_position()
     message.notify("Sneaked failed")
   end
 
@@ -71,7 +71,7 @@ function Player:player_hit_move()
   elseif entity.type == Def.DefType.floor then
     -- do nothing
   elseif entity.type == Def.DefType.friend then
-    view_buffer.move_prev_cursor()
+    self:restore_previous_position()
     entity.health.health = entity.health.health + 0.5
     message.notify("Hugged " .. entity.name)
   elseif entity.type == Def.DefType.enemy then
@@ -94,6 +94,19 @@ function Player:store_previous_position()
   state.prev_cursor = { row = prevRow, col = prevCol + 1 }
 end
 
+function Player:restore_previous_position()
+  view_buffer.move_prev_cursor()
+  self:set_position_from_cursor()
+end
+
+--TODO: when does the cursor need to be moved based on the entity? ie in the other direction
+---updates the entity position based on the cursor
+function Player:set_position_from_cursor()
+  local cursor_row, cursor_col = buffer.get_under_cursor()
+  self.movement.row = cursor_row
+  self.movement.col = cursor_col
+end
+
 --- bounce off enemies, unless you kill them
 ---@param row integer
 ---@param col integer
@@ -104,7 +117,7 @@ function Player:hit_enemy(row, col)
     self.combat:attack(enemy.combat)
     if not enemy.health:is_dead() then
       -- bounce if enemy didn't die
-      view_buffer.move_prev_cursor()
+      self:restore_previous_position()
     end
   end
 end
@@ -116,7 +129,7 @@ end
 function Player:hit_terrain(row, col, terrain)
   view_buffer.highlight_hit(row, col, constant_defs.hitting_highlight, 150)
   -- bounce off terrain
-  view_buffer.move_prev_cursor()
+  self:restore_previous_position()
   if terrain.name == "down" then
     local level = self:handle_down()
     message.notify("Went down to " .. level)

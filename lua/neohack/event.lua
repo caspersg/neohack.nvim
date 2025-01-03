@@ -3,16 +3,11 @@
 
 local M = {}
 
-local Def = require("neohack.def")
-local defs = require("neohack.defs")
 local message = require("neohack.message")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local utils = require("neohack.utils")
-local Move = require("neohack.move")
 local view_buffer = require("neohack.view_buffer")
-local constant_defs = require("neohack.constant_defs")
 
 ---comment
 ---@return boolean
@@ -25,6 +20,8 @@ end
 
 ---comment
 M.player_move = function()
+  state.player:set_position_from_cursor()
+
   if M.in_sneak_move() then
     state.player:player_sneak_move()
   else
@@ -68,48 +65,6 @@ M.move_friends = function()
         view_buffer.highlight_hit(friend.movement.row, friend.movement.col, friend.combat.hit_highlight, 400)
       end
       friend.combat.hit_highlight = nil
-    end
-  end
-end
-
-M.say = function(words)
-  local word_str = table.concat(words, " ")
-  message.notify("You said: " .. word_str)
-
-  local spell_names = ""
-  ---@type Entity[]
-  local casting = {}
-  for _, spell_item in pairs(state.player.inventory:get_spell_items()) do
-    if string.find(word_str, spell_item.inscription.inscription) ~= nil then
-      table.insert(casting, spell_item)
-      spell_names = spell_names .. spell_item.inscription.effect.name .. " "
-    end
-  end
-  if #casting > 0 then
-    message.notify("Casting " .. spell_names)
-  end
-
-  local row, col = buffer.get_under_cursor()
-  local enemies, items = map.scan_area(state.current_bufnr, row, col, state.player.vision:view_distance())
-
-  local seen = {}
-  for _, enemy in ipairs(enemies) do
-    table.insert(seen, enemy)
-  end
-  for _, item in ipairs(items) do
-    table.insert(seen, item)
-  end
-
-  for _, entity in ipairs(seen) do
-    local cast = (#casting > 0 and " cast " .. spell_names) or ""
-    if string.find(word_str, entity.name) ~= nil then
-      if entity.type == Def.DefType.enemy then
-        message.notify(entity.name .. " heard you" .. cast)
-      end
-      for _, spell in ipairs(casting) do
-        spell.inscription.effect.cast(entity, 1)
-        message.notify("Cast " .. spell.inscription.effect.name .. " on " .. entity.name)
-      end
     end
   end
 end

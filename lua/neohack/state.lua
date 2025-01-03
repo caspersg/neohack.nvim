@@ -35,6 +35,9 @@ local M = {
     ---@type function<Entity>
     new_entity_from_char = nil,
   },
+
+  ---@type function<Entity[],Entity[]>
+  scan_area = nil,
 }
 
 M.slot_types = {

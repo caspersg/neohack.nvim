@@ -36,6 +36,7 @@ M.start_game = function()
 
   state.entity_generator.new_floor = defs.new_floor
   state.entity_generator.new_entity_from_char = defs.new_entity_from_char
+  state.scan_area = map.scan_area
   state.player.handle_down = M.handle_down
   state.player.handle_up = M.handle_up
   message.notify("New game started.")
@@ -136,8 +137,7 @@ M.end_game = function()
   vim.schedule(function()
     for bufnr, _ in pairs(buffer.buffers) do
       local _, _, first_floor = map.scan_buf(bufnr)
-      vim.api.nvim_set_current_buf(bufnr)
-      view_buffer.set_cursor(first_floor.row, first_floor.col)
+      view_buffer.setup_buffer(bufnr, first_floor)
       map.all_visible(bufnr)
     end
     buffer.end_game()

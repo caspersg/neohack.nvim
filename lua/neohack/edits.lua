@@ -71,7 +71,7 @@ M.handle_insert_exit = function()
   state.insert_enter_start = {}
   if #inserted > 0 then
     -- reset cursor position before performing any action
-    view_buffer.move_prev_cursor()
+    state.player:restore_previous_position()
 
     for _, line in ipairs(inserted) do
       actions.execute_action(line)

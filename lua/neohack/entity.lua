@@ -8,6 +8,7 @@ local Eat = require("neohack.components.eat")
 local Vision = require("neohack.components.vision")
 local Movement = require("neohack.components.movement")
 local highlight = require("neohack.highlight")
+local Speak = require("neohack.components.speak")
 
 ---@class Entity
 ---@field movement Movement
@@ -49,6 +50,7 @@ function Entity.new(def, row, col)
   instance.fuse = Fuse.new(instance)
   instance.eat = Eat.new(instance)
   instance.vision = Vision.new(instance, def.vision)
+  instance.speak = Speak.new(instance)
 
   -- must come last to include above attributes
   instance.highlight_group = highlight.create_highlight(instance)

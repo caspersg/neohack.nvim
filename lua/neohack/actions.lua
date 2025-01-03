@@ -63,7 +63,7 @@ M.actions = {
 
   ---comment
   say = function(request)
-    event.say({ request.object, request.target })
+    state.player.speak:say({ request.object, request.target })
     M.tick()
   end,
 
