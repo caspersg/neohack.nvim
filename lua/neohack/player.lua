@@ -17,8 +17,6 @@ local default_attributes = {
   view_distance = 10,
   ---@type number player ability to search
   search_skill = 0.5,
-  ---@type number player ability to eat
-  eat_skill = 0.1,
 }
 
 ---@class Player: Entity
@@ -206,44 +204,11 @@ function Player:pilfer(key)
   end
 end
 
----comment
----@param keys string[]
 function Player:eat(keys)
-  local items = self.inventory:retrieve_items(keys)
-  if not items then
-    return
-  end
-  local eat_skill = self:eat_skill()
-  for _, item in ipairs(items) do
-    if item then
-      local loot = item.inventory:extract_all()
-      if #loot > 0 then
-        for _, loot_item in ipairs(loot) do
-          message.notify("Threw up a " .. loot_item.name)
-          self.inventory:pickup_item(loot_item)
-        end
-      end
-
-      local p = self
-      p.health.health = p.health.health + (item.health.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
-      -- TODO: make these changes revert after a timer
-      p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(eat_skill, 1, item.vision)
-      p.combat.dodge_attribute = p.combat.dodge_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)
-      p.combat.deflect_attribute = p.combat.deflect_attribute + chance.action_eat(eat_skill, 0.1, item.durability)
-      p.combat.weapon_attribute = p.combat.weapon_attribute + chance.action_eat(eat_skill, 0.05, item.hit_rate)
-      p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(eat_skill, 0.1, item.vision)
-      p.sneak.sneak_attribute = p.sneak.sneak_attribute + chance.action_eat(eat_skill, 0.1, item.vision)
-      p.fuse.fuse_attribute = p.fuse.fuse_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)
-
-      p.attributes.eat_skill = p.attributes.eat_skill + 0.01
-
-      -- TODO what other affects could eating have?
-      message.notify("Ate a " .. item.name .. ". health:" .. p.health.health .. " " .. vim.inspect(p.attributes))
-      local row, col = buffer.get_under_cursor()
-      if self.health:check_dead() then
-        self:died(row, col)
-      end
-    end
+  local died = Entity.eat(self, keys)
+  if died then
+    local row, col = buffer.get_under_cursor()
+    self:died(row, col)
   end
 end
 
@@ -289,10 +254,6 @@ function Player:search_skill()
   return self.attributes.search_skill + self.inventory:wear_effect(state.slot_types.head, "vision", 0.7)
 end
 
-function Player:eat_skill()
-  return self.attributes.eat_skill + self.inventory:wear_effect(state.slot_types.body, "randomness", 0.7)
-end
-
 function Player:get_attributes()
   return Entity.get_attributes(self)
     .. " turns:"
@@ -301,8 +262,6 @@ function Player:get_attributes()
     .. self:view_distance()
     .. " search:"
     .. self:search_skill()
-    .. " eat:"
-    .. self:eat_skill()
 end
 
 function Player:died(row, col)

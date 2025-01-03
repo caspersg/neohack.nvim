@@ -7,6 +7,7 @@ local constant_defs = require("neohack.constant_defs")
 local Combat = require("neohack.components.combat")
 local Sneak = require("neohack.components.sneak")
 local Fuse = require("neohack.components.fuse")
+local Eat = require("neohack.components.eat")
 
 ---@class Entity : Def
 ---@field row integer
@@ -18,6 +19,9 @@ local Fuse = require("neohack.components.fuse")
 ---@field inventory Inventory
 ---@field health Health
 ---@field combat Combat
+---@field sneak Sneak
+---@field fuse Fuse
+---@field eat Eat
 local Entity = setmetatable({}, { __index = Def })
 Entity.__index = Entity
 Entity.__name = "Entity"
@@ -47,6 +51,7 @@ function Entity.new(def, row, col)
   instance.combat = Combat.new(instance, Entity.default_weapon)
   instance.sneak = Sneak.new(instance)
   instance.fuse = Fuse.new(instance)
+  instance.eat = Eat.new(instance)
   return instance
 end
 
@@ -185,6 +190,8 @@ function Entity.get_attributes(self)
     .. self.sneak:sneak_skill()
     .. " fuse:"
     .. self.fuse:fuse_skill()
+    .. " eat:"
+    .. self.eat:eat_skill()
     .. "\n"
     .. self.inventory:get_inventory()
 end

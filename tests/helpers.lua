@@ -3,6 +3,9 @@ local state = require("neohack.state")
 local buffer = require("neohack.buffer")
 local Health = require("neohack.components.health")
 local Inventory = require("neohack.components.inventory")
+local Combat = require("neohack.components.combat")
+local Sneak = require("neohack.components.sneak")
+local Fuse = require("neohack.components.fuse")
 
 local M = {}
 
@@ -35,6 +38,9 @@ M.entity = function(name)
     inventory = Inventory.new(),
   }
   it.health = Health.new(it, 10)
+  it.combat = Combat.new(it, M.good_weapon)
+  it.sneak = Sneak.new(it)
+  it.fuse = Fuse.new(it)
   return it
 end
 
