@@ -108,8 +108,12 @@ Actions
   - [ ] slippery floor?
 - [ ] entity component system
   - [ ] refactor
-  - [ ] enemies have inventory
-  - [ ] player and enemies drop inventory the same way
+    - [ ] all player actions can be performed by entities
+    - [ ] ai for entities to choose action
+    - [ ] control player movement with a spell
+  - [x] enemies have inventory
+  - [x] player and enemies drop inventory the same way
+  - [ ] target for enemies and friends
   - [ ] enemies pickup items
   - [ ] enemies use weapons
   - [ ] npcs
