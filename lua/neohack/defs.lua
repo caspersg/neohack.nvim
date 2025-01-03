@@ -150,7 +150,7 @@ M.terrain_defs = {
     char = "0",
     name = "snake_pit",
     damage = 3,
-    hit_rate = 0.5,
+    hit_rate = 0.9,
     block_vision = false,
     vision = 0.7,
   }),
