@@ -267,6 +267,14 @@ function Player:eat(keys)
   local eat_skill = self:eat_skill()
   for _, item in ipairs(items) do
     if item then
+      local loot = item.inventory:extract_all()
+      if #loot > 0 then
+        for _, loot_item in ipairs(loot) do
+          message.notify("Threw up a " .. loot_item.name)
+          self.inventory:pickup_item(loot_item)
+        end
+      end
+
       local p = self
       p.health.health = p.health.health + (item.health.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
       -- TODO: make these changes revert after a timer
