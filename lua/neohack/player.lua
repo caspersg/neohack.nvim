@@ -119,19 +119,6 @@ function Player:store_previous_position()
   state.prev_cursor = { row = prevRow, col = prevCol + 1 }
 end
 
----comment
----@param entity Entity
----@return Entity | nil
-function Player:enemy_drop_item(entity)
-  local resistance = (entity.randomness and entity.randomness * 0.3) or 0
-  if chance.action_success(self:search_skill(), 0.3, resistance, self.corpse_threshold) then
-    return defs.new_random_item(nil, nil)
-  else
-    message.notify("Empty corpse.")
-    return nil
-  end
-end
-
 --- bounce off enemies, unless you kill them
 ---@param row integer
 ---@param col integer

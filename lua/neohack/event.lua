@@ -211,20 +211,6 @@ M.kick = function(direction)
   local kick_row, kick_col = player_row + move.row, player_col + move.col
   local target = buffer.get_entity_at_pos(kick_row, kick_col)
   if target then
-    -- message.notify("Kicking " .. target.row .. " " .. target.col .. " kick " .. kick_row .. " " .. kick_col)
-    if target.char == constant_defs.enemy_corpse then
-      --TODO: corpse drops items from inventory
-      ----TODO: open corpse to get items after pickup of corpse??
-      local item = state.player:enemy_drop_item(target)
-      if item then
-        local spawn_point = buffer.get_entity_at_pos(target.row + move.row, target.col + move.col)
-        if spawn_point and spawn_point.type == Def.DefType.floor then
-          buffer.set_entity_at_cell(target.row + move.row, target.col + move.col, item)
-          return
-        end
-      end
-    end
-
     if M.make_move(target, move) then
       message.notify("Kicked " .. target.name)
     else
