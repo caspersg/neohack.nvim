@@ -46,7 +46,7 @@ M.create_new_buffer = function(lines, handlers)
   M.buffers[bufnr] = init_buffer(bufnr, handlers)
   table.insert(M.levels, bufnr)
   M.buffers[bufnr].level = #M.levels
-  M.read_buf(bufnr)
+  -- M.read_buf(bufnr)
   return bufnr, #M.levels
 end
 
@@ -98,12 +98,12 @@ M.add_handlers = function(bufnr)
   end
 end
 
---- Read buffer content and update the cells for a specific buffer
----@param bufnr integer
-M.read_buf = function(bufnr)
-  -- replace the old frame
-  M.buffers[bufnr].cells = view_buffer.read_a_buf(bufnr)
-end
+-- --- Read buffer content and update the cells for a specific buffer
+-- ---@param bufnr integer
+-- M.read_buf = function(bufnr)
+--   -- replace the old frame
+--   M.buffers[bufnr].cells = view_buffer.read_a_buf(bufnr)
+-- end
 
 --- Write the buffer content based on the cells for a specific buffer
 ---comment
@@ -190,7 +190,7 @@ M.insert_entity_at_cell = function(row, col, entity)
   table.insert(M.buffers[bufnr].cells[row], col, entity)
   -- increment the remaining cols in the row
   for i = col + 1, #M.buffers[bufnr].cells[row] do
-    M.buffers[bufnr].cells[row][i].col = i
+    M.buffers[bufnr].cells[row][i].movement.col = i
   end
 end
 

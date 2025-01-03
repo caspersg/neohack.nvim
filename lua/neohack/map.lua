@@ -6,7 +6,6 @@ local M = {}
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
-local message = require("neohack.message")
 local state = require("neohack.state")
 local view_buffer = require("neohack.view_buffer")
 local constant_defs = require("neohack.constant_defs")
@@ -142,7 +141,7 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
         if entity.type == Def.DefType.terrain then
           entity.movement.seen = true
         end
-        local hi = entity:get_highlight()
+        local hi = entity.highlight_group
         if hi then
           view_buffer.set_highlight(row_index, col_index, hi)
         end
@@ -219,49 +218,49 @@ end
 ---comment
 ---@param bufnr integer
 ---@return Entity[][]
-M.find_deleted = function(bufnr)
-  local new_buffer = view_buffer.read_a_buf(bufnr)
-  local old_buffer = buffer.buffers[bufnr].cells
-  -- TODO: this doesn't work properly on the last line
-  while #new_buffer < #old_buffer do
-    -- there are deleted lines
-    local cursor_row = vim.api.nvim_win_get_cursor(0)[1]
-    if cursor_row == #new_buffer then
-      cursor_row = cursor_row + 1
-    end
-    -- message.notify("inserted empty row at " .. cursor_row)
-    table.insert(new_buffer, cursor_row, {})
-  end
-  return M.find_deleted_positions(old_buffer, new_buffer)
-end
--- Function to compare two states of the buffer and find deleted positions
----comment
----@param old_buffer Entity[][]
----@param new_buffer Entity[][]
----@return Entity[]
-M.find_deleted_positions = function(old_buffer, new_buffer)
-  local deleted_positions = {}
-
-  for row = 1, #old_buffer do
-    for col = 1, #old_buffer[row] do
-      if old_buffer[row][col].movement.visible then
-        if not new_buffer[row] or not new_buffer[row][col] then
-          table.insert(deleted_positions, old_buffer[row][col])
-        elseif
-          new_buffer[row][col].movement.char ~= constant_defs.not_visible
-          and new_buffer[row][col].movement.char ~= old_buffer[row][col].movement.char
-        then
-          -- message.notify(old_buffer[row][col].movement.char .. " vs " .. new_buffer[row][col].movement.char)
-          table.insert(deleted_positions, old_buffer[row][col])
-        end
-      else
-        -- message.notify("not visible " .. vim.inspect(old_buffer[row][col]))
-      end
-    end
-  end
-
-  return deleted_positions
-end
+-- M.find_deleted = function(bufnr)
+--   local new_buffer = view_buffer.read_a_buf(bufnr)
+--   local old_buffer = buffer.buffers[bufnr].cells
+--   -- TODO: this doesn't work properly on the last line
+--   while #new_buffer < #old_buffer do
+--     -- there are deleted lines
+--     local cursor_row = vim.api.nvim_win_get_cursor(0)[1]
+--     if cursor_row == #new_buffer then
+--       cursor_row = cursor_row + 1
+--     end
+--     -- message.notify("inserted empty row at " .. cursor_row)
+--     table.insert(new_buffer, cursor_row, {})
+--   end
+--   return M.find_deleted_positions(old_buffer, new_buffer)
+-- end
+-- -- Function to compare two states of the buffer and find deleted positions
+-- ---comment
+-- ---@param old_buffer Entity[][]
+-- ---@param new_buffer Entity[][]
+-- ---@return Entity[]
+-- M.find_deleted_positions = function(old_buffer, new_buffer)
+--   local deleted_positions = {}
+--
+--   for row = 1, #old_buffer do
+--     for col = 1, #old_buffer[row] do
+--       if old_buffer[row][col].movement.visible then
+--         if not new_buffer[row] or not new_buffer[row][col] then
+--           table.insert(deleted_positions, old_buffer[row][col])
+--         elseif
+--           new_buffer[row][col].movement.char ~= constant_defs.not_visible
+--           and new_buffer[row][col].movement.char ~= old_buffer[row][col].movement.char
+--         then
+--           -- message.notify(old_buffer[row][col].movement.char .. " vs " .. new_buffer[row][col].movement.char)
+--           table.insert(deleted_positions, old_buffer[row][col])
+--         end
+--       else
+--         -- message.notify("not visible " .. vim.inspect(old_buffer[row][col]))
+--       end
+--     end
+--   end
+--
+--   return deleted_positions
+-- end
 
 ---comment
 ---@param grid Entity[][]

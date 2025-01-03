@@ -1,5 +1,6 @@
 local tick_timer = require("neohack.tick_timer")
 local view_buffer = require("neohack.view_buffer")
+local defs = require("neohack.defs")
 --- the overall game
 ---
 
@@ -33,6 +34,8 @@ M.start_game = function()
     M.setup_buffer(buffer.buffers[bufnr].bufnr, 1)
   end
 
+  state.entity_generator.new_floor = defs.new_floor
+  state.entity_generator.new_entity_from_char = defs.new_entity_from_char
   state.player.handle_down = M.handle_down
   state.player.handle_up = M.handle_up
   message.notify("New game started.")

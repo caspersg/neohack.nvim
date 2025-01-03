@@ -27,6 +27,8 @@ function Sneak.new(parent)
   return instance
 end
 
+--TODO: enemy sneaking
+
 ---comment
 ---@return number
 function Sneak:sneak_skill()

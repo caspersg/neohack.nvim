@@ -9,9 +9,7 @@ local message = require("neohack.message")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local Entity = require("neohack.entity")
 local utils = require("neohack.utils")
-local chance = require("neohack.chance")
 local Move = require("neohack.move")
 local view_buffer = require("neohack.view_buffer")
 local constant_defs = require("neohack.constant_defs")
@@ -35,136 +33,6 @@ M.player_move = function()
 end
 
 ---comment
----@param mover Entity
----@param move Move
-M.make_move = function(mover, move)
-  local new_row, new_col = mover.movement.row + move.row, mover.movement.col + move.col
-  local entity = buffer.get_entity_at_pos(new_row, new_col)
-  if entity and entity.movement.char == defs.floor.char and new_row > 0 and new_col > 0 then
-    -- message.notify("making move " .. vim.inspect(mover) .. " " .. vim.inspect(move))
-    buffer.set_entity_at_cell(
-      mover.movement.row,
-      mover.movement.col,
-      defs.new_floor(mover.movement.row, mover.movement.col)
-    )
-    view_buffer.set_highlight(mover.movement.row, mover.movement.col, nil)
-
-    buffer.set_entity_at_cell(new_row, new_col, mover)
-    -- TODO: without this it leaves a hit to the enemy location
-    if mover.movement.visible then
-      view_buffer.set_highlight(new_row, new_col, Entity.enemy_highlight)
-    end
-    return true
-  else
-    -- message.notify("can't move to " .. char or "" .. " " .. vim.inspect(mover) .. " " .. vim.inspect(move))
-    return false
-  end
-end
-
----comment
----@param mover Entity
----@param target_row integer
----@param target_col integer
----@param try_move function
-M.move_closer_to = function(mover, target_row, target_col, try_move)
-  local move_list = mover:moves_by_distance(target_row, target_col)
-  local in_fear = false
-  if mover.movement.scared > math.random() then
-    move_list = utils.reverse_array(move_list)
-    in_fear = true
-  end
-  -- message.notify("moves " .. vim.inspect(moves))
-  if math.random() < mover.randomness then
-    -- randomly do a random move
-    -- message.notify("random move")
-    M.make_move(mover, move_list[math.random(#move_list)])
-  else
-    -- message.notify("move " .. mover.name .. vim.inspect(move_list))
-    for _, move in ipairs(move_list) do
-      if try_move(mover, move, in_fear, target_row, target_col) then
-        return
-      end
-    end
-  end
-end
-
----comment
----@param mover Entity
----@param move Move
----@param in_fear boolean
----@param target_row integer
----@param target_col integer
----@return boolean move successful
-M.enemy_try_move = function(mover, move, in_fear, target_row, target_col)
-  local new_row = mover.movement.row + move.row
-  local new_col = mover.movement.col + move.col
-  local entity = buffer.get_entity_at_pos(new_row, new_col)
-  local player_row, player_col = buffer.get_under_cursor()
-  -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.movement.row + move.row .. " c:" .. mover.movement.col + move.col)
-  if entity then
-    -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
-    -- invincible for a couple of moves
-    if new_row == player_row and new_col == player_col then
-      if state.turn_counter < 2 then
-        state.player.combat:dodge(mover)
-      else
-        -- hit player
-        state.player:hit_by(mover, target_row, target_col)
-      end
-      return true
-    elseif
-      entity
-      --TODO: make enemy factions to generalize friend vs enemy
-      and entity.type == Def.DefType.friend -- attack friends
-      and entity.type == Def.DefType.enemy -- attack other enemies
-    then
-      -- mover.combat:entity_attack_entity(mover, entity)
-      mover.combat:attack(entity.combat)
-    else
-      M.make_move(mover, move)
-      if in_fear then
-        message.notify(mover.name .. " is scared")
-      end
-      return true
-    end
-  end
-  return false
-end
-
----comment
----@param mover Entity
----@param move Move
----@param in_fear boolean
----@param target_row integer
----@param target_col integer
----@return boolean move successful
-M.friend_try_move = function(mover, move, in_fear, target_row, target_col)
-  local new_row = mover.movement.row + move.row
-  local new_col = mover.movement.col + move.col
-  local entity = buffer.get_entity_at_pos(new_row, new_col)
-  local player_row, player_col = buffer.get_under_cursor()
-  -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. mover.movement.row + move.row .. " c:" .. mover.movement.col + move.col)
-  if entity then
-    -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
-    -- invincible for a couple of moves
-    if new_row == player_row and new_col == player_col then
-      state.player.health.health = state.player.health.health + 0.5
-      message.notify(mover.name .. " Hugged you")
-    elseif entity and entity.type == Def.DefType.enemy then
-      -- mover.combat:entity_attack_entity(mover, entity)
-      mover.combat:attack(entity.combat)
-    else
-      M.make_move(mover, move)
-      if in_fear then
-        message.notify(mover.name .. " is scared")
-      end
-      return true
-    end
-  end
-  return false
-end
-
----comment
 M.move_enemies = function()
   -- get player again after hitting things
   local finalRow, finalCol = buffer.get_under_cursor()
@@ -175,7 +43,7 @@ M.move_enemies = function()
     if enemy.health:check_dead() then
       message.notify(string.gsub(enemy.name, "_corpse", "") .. " died")
     else
-      M.move_closer_to(enemy, finalRow, finalCol, M.enemy_try_move)
+      enemy.movement:move_closer_to(finalRow, finalCol, enemy.movement.enemy_try_move)
       if enemy.combat.hit_highlight then
         view_buffer.highlight_hit(enemy.movement.row, enemy.movement.col, enemy.combat.hit_highlight, 400)
       end
@@ -195,33 +63,12 @@ M.move_friends = function()
     if friend.health:check_dead() then
       message.notify(string.gsub(friend.name, "_corpse", "") .. " died")
     else
-      M.move_closer_to(friend, finalRow, finalCol, M.friend_try_move)
+      friend.movement:move_closer_to(finalRow, finalCol, friend.movement.friend_try_move)
       if friend.combat.hit_highlight then
         view_buffer.highlight_hit(friend.movement.row, friend.movement.col, friend.combat.hit_highlight, 400)
       end
       friend.combat.hit_highlight = nil
     end
-  end
-end
-
----comment
----@param direction string hjkl
-M.kick = function(direction)
-  local move = Move.directions[direction]
-  if move == nil then
-    return
-  end
-  local player_row, player_col = buffer.get_under_cursor()
-  local kick_row, kick_col = player_row + move.row, player_col + move.col
-  local target = buffer.get_entity_at_pos(kick_row, kick_col)
-  if target then
-    if M.make_move(target, move) then
-      message.notify("Kicked " .. target.name)
-    else
-      message.notify("Kick failed on " .. target.name)
-    end
-  else
-    message.notify("Kicked the air")
   end
 end
 

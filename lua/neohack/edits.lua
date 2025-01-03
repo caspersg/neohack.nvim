@@ -142,7 +142,7 @@ M.handle_changed = function()
         buffer.set_entity_at_cell(
           entity.movement.row,
           entity.movement.col,
-          defs.new_floor(entity.movement.row, entity.movement.col)
+          state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
         )
 
         -- TODO: do this once for all entities

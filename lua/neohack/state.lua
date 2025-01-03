@@ -28,6 +28,13 @@ local M = {
   --- list of kills
   ---@type Entity[]
   bodies = {},
+
+  entity_generator = {
+    ---@type function<Entity>
+    new_floor = nil,
+    ---@type function<Entity>
+    new_entity_from_char = nil,
+  },
 }
 
 M.slot_types = {

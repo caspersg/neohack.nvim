@@ -294,7 +294,7 @@ M.enemy_defs = {
 M.floor = Def.new({
   type = Def.DefType.floor,
   name = "floor",
-  char = " ",
+  char = constant_defs.floor_char,
   block_vision = false,
   vision = -0.5,
 })
