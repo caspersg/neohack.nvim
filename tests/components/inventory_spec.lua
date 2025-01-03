@@ -62,17 +62,6 @@ describe("pickup", function()
   end)
 end)
 
-describe("pickup_player_corpse", function()
-  it("get_inventory_item_with_index", function()
-    local inventory = Inventory.new()
-    local item = defs.new_entity_from_char("!", 1, 1)
-    state.corpse.items = { item }
-    inventory:pickup_player_corpse()
-    eq(item, inventory:get_items()[1])
-    eq("1:long_sword\n", inventory:get_inventory_item_with_index())
-  end)
-end)
-
 describe("slots", function()
   it("get_weapon", function()
     local inventory = Inventory.new()

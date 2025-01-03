@@ -43,22 +43,11 @@ end
 ---comment
 ---@param entity Entity
 function Inventory:pickup(entity)
-  if entity.char == constant_defs.player_corpse then
-    self:pickup_player_corpse()
-  elseif entity.type == Def.DefType.item then
+  if entity.type == Def.DefType.item then
     self:pickup_item(entity)
   else
     -- do nothing
   end
-end
-
---- collect items from your corpse
-function Inventory:pickup_player_corpse()
-  for _, value in ipairs(state.corpse.items) do
-    table.insert(self.items, value)
-  end
-  state.corpse = { row = nil, col = nil, items = {} }
-  message.notify("Got your corpse.")
 end
 
 --- pick up item

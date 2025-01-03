@@ -7,7 +7,6 @@ local M = {}
 
 M.player = "@"
 M.enemy_corpse = "x"
-M.player_corpse = "X"
 M.not_visible = "."
 
 M.hidden_highlight = "LineNr" -- gray fg

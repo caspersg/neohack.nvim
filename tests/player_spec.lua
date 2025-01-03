@@ -4,6 +4,7 @@ local state = require("neohack.state")
 local buffer = require("neohack.buffer")
 local defs = require("neohack.defs")
 local helpers = require("tests.helpers")
+local constant_defs = require("neohack.constant_defs")
 
 local match = require("luassert.match")
 ---@diagnostic disable-next-line: undefined-field
@@ -28,8 +29,6 @@ end)
 
 describe("corpse", function()
   it("drop_corpse", function()
-    eq(0, #state.corpse.items)
-
     local player = Player.new()
 
     local one = defs.new_entity_from_char("$", 1, 1)
@@ -49,7 +48,7 @@ describe("corpse", function()
     player:died(1, 1)
 
     local player_corpse = buffer.buffers[1].cells[1][1]
-    eq("x", player_corpse.char)
+    eq(constant_defs.enemy_corpse, player_corpse.char)
     eq(2, #player_corpse.inventory.items)
 
     player.health.health = 10

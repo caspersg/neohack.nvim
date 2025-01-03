@@ -25,16 +25,6 @@ local M = {
   ---@type integer[]
   insert_enter_start = {},
 
-  --- previous player corpse
-  corpse = {
-    ---@type integer
-    row = nil,
-    ---@type integer
-    col = nil,
-    ---@type Entity[]
-    items = {},
-  },
-
   --- list of kills
   ---@type Entity[]
   bodies = {},

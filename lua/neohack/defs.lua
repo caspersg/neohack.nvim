@@ -291,19 +291,6 @@ M.enemy_defs = {
   }),
 }
 
-M.player_corpse = Def.new({
-  type = Def.DefType.item,
-  name = "player_corpse",
-  char = constant_defs.player_corpse,
-  damage = 0,
-  durability = 5,
-  hit_rate = 0.5,
-  health = 0.5,
-  block_vision = false,
-  vision = 0.5,
-  randomness = 0.01,
-})
-
 M.floor = Def.new({
   type = Def.DefType.floor,
   name = "floor",

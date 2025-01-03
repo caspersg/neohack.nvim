@@ -97,10 +97,7 @@ end
 function Player:player_hit_move()
   local row, col, entity = buffer.get_under_cursor()
   -- TODO: refactor to put hit logic inside the entity
-  if row == state.corpse.row and col == state.corpse.col then
-    -- delete to pickup
-    -- self:hit_corpse(row, col)
-  elseif entity.type == Def.DefType.item then
+  if entity.type == Def.DefType.item then
     -- delete to pickup
     -- self:hit_item(row, col, defs.item_defs[curr])
   elseif entity.type == Def.DefType.floor then
