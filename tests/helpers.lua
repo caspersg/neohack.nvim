@@ -6,6 +6,8 @@ local Inventory = require("neohack.components.inventory")
 local Combat = require("neohack.components.combat")
 local Sneak = require("neohack.components.sneak")
 local Fuse = require("neohack.components.fuse")
+local Vision = require("neohack.components.vision")
+local Eat = require("neohack.components.eat")
 
 local M = {}
 
@@ -24,23 +26,27 @@ M.setup_game = function()
 end
 
 M.good_weapon = function()
-  return { name = "long_sword", damage = 3, hit_rate = 1.5, durability = 10 }
+  return { name = "long_sword", combat = { damage = 3, hit_rate = 1.5, durability = 10 } }
 end
 
 M.bad_weapon = function()
-  return { name = "long_sword", damage = 3, hit_rate = 0.01, durability = 2 }
+  return { name = "long_sword", combat = { damage = 3, hit_rate = 0.01, durability = 2 } }
 end
 
+---comment
+---@param name any
+---@return Entity
 M.entity = function(name)
   local it = {
     name = name,
-    vision = 0.5,
-    inventory = Inventory.new(),
   }
+  it.inventory = Inventory.new()
   it.health = Health.new(it, 10)
-  it.combat = Combat.new(it, M.good_weapon)
+  it.combat = Combat.new(it, 2, 4, 0.5, M.good_weapon)
   it.sneak = Sneak.new(it)
   it.fuse = Fuse.new(it)
+  it.eat = Eat.new(it)
+  it.vision = Vision.new(it, 0.5, false)
   return it
 end
 

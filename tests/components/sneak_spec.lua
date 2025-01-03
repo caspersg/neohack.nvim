@@ -18,14 +18,14 @@ describe("sneak", function()
     it("try_sneak success", function()
       local one = Sneak.new(helpers.entity("one"))
       local two = Sneak.new(helpers.entity("one"))
-      two.parent.vision = 0.01
+      two.parent.vision.vision = 0.01
       eq(true, one:try_sneak(two))
     end)
 
     it("try_sneak failure", function()
       local one = Sneak.new(helpers.entity("one"))
       local two = Sneak.new(helpers.entity("one"))
-      two.parent.vision = 1
+      two.parent.vision.vision = 1
       eq(false, one:try_sneak(two))
     end)
   end)

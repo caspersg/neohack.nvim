@@ -1,7 +1,7 @@
 --- ability to fuse
 ---
 
-local fuse = require("neohack.fuse")
+local fuse = require("neohack.fuser")
 local state = require("neohack.state")
 local message = require("neohack.message")
 local attributes = require("neohack.attributes")
@@ -48,7 +48,8 @@ function Fuse:fuse(keys)
   ---@type Entity
   local new_item = items[1]
   for i = 2, #items do
-    local latest = fuse.fuse(new_item, items[i], self:fuse_skill(), self.fuse_low_threshold, self.fuse_high_threshold)
+    local latest =
+      fuse.fuse_entities(new_item, items[i], self:fuse_skill(), self.fuse_low_threshold, self.fuse_high_threshold)
     if latest then
       new_item = latest
     end

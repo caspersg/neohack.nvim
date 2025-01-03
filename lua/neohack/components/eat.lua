@@ -52,7 +52,9 @@ function Eat:eat(keys)
       end
 
       local p = self.parent
-      p.health.health = p.health.health + (item.health.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
+      p.health.health = p.health.health
+        + (item.health.health or 0)
+        - chance.action_eat(eat_skill, 0.8, item.combat.damage)
       -- TODO: make these changes revert after a timer
       p.vision.view_attribute = p.vision.view_attribute + chance.action_eat(eat_skill, 1, item.vision.vision)
       p.combat.dodge_attribute = p.combat.dodge_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)

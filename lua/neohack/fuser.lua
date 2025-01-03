@@ -10,9 +10,9 @@ local chance = require("neohack.chance")
 ---@param low_chance number
 ---@param high_chance number
 ---@return Entity | nil
-function M.fuse(one, two, skill, low_chance, high_chance)
+function M.fuse_entities(one, two, skill, low_chance, high_chance)
   local n = one
-  n.block_vision = one.block_vision or two.block_vision
+  n.vision.block_vision = one.vision.block_vision or two.vision.block_vision
   n.char = M.average_chars(one.char, two.char) or one.char
   n.name = M.combine_strings_exclusive_alternating(one.name, two.name)
   n.moves = M.combine_arrays_exclusive_alternating(one.moves, two.moves)
@@ -25,22 +25,24 @@ function M.fuse(one, two, skill, low_chance, high_chance)
 
   local function select_attribute(func)
     return func(one.health.health, two.health.health),
-      func(one.durability, two.durability),
-      func(one.damage, two.damage),
-      func(one.hit_rate, two.hit_rate),
+      func(one.combat.durability, two.combat.durability),
+      func(one.combat.damage, two.combat.damage),
+      func(one.combat.hit_rate, two.combat.hit_rate),
       func(one.randomness, two.randomness),
       func(one.vision.vision, two.vision.vision)
   end
   if met == 0 then
     message.notify("Fuse of low quality for " .. two.name)
-    n.health.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision.vision = select_attribute(M.min)
+    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.randomness, n.vision.vision =
+      select_attribute(M.min)
   elseif met == low_chance then
     message.notify("Fuse of mid quality for " .. two.name)
-    n.health.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision.vision =
+    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.randomness, n.vision.vision =
       select_attribute(M.average_numbers)
   else
     message.notify("Fuse of high quality for " .. two.name)
-    n.health.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision.vision = select_attribute(M.max)
+    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.randomness, n.vision.vision =
+      select_attribute(M.max)
   end
 
   return n

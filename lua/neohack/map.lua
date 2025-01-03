@@ -94,8 +94,7 @@ M.is_visible_line_of_sight = function(row, col, target_row, target_col, cells)
     elseif
       cells[row]
       and cells[row][col]
-      -- TODO: add block_vision
-      and cells[row][col].block_vision
+      and cells[row][col].vision.block_vision
       and cells[row][col].char ~= defs.floor.char
     then
       -- hidden

@@ -22,7 +22,7 @@ M.effects = {
     cast = function(target, amount)
       if target.type == Def.DefType.enemy then
         target.type = Def.DefType.friend
-        target.block_vision = false
+        target.vision.block_vision = false
         tick_timer.add_event(4, function(tick)
           if tick <= 0 then
             target.type = Def.DefType.enemy
@@ -87,11 +87,11 @@ M.effects = {
   blunting = {
     name = "blunting",
     cast = function(target, amount)
-      local old = target.damage
-      target.damage = target.damage - (1 * amount)
+      local old = target.combat.damage
+      target.combat.damage = target.combat.damage - (1 * amount)
       tick_timer.add_event(10, function(tick)
         if tick <= 0 then
-          target.damage = old
+          target.combat.damage = old
           message.notify("sharpen wore off on " .. target.name)
           return true
         end
@@ -101,11 +101,11 @@ M.effects = {
   sharpen = {
     name = "sharpen",
     cast = function(target, amount)
-      local old = target.damage
-      target.damage = target.damage + (1 * amount)
+      local old = target.combat.damage
+      target.combat.damage = target.combat.damage + (1 * amount)
       tick_timer.add_event(10, function(tick)
         if tick <= 0 then
-          target.damage = old
+          target.combat.damage = old
           message.notify("sharpen wore off on " .. target.name)
           return true
         end

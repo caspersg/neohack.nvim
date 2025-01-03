@@ -24,7 +24,7 @@ local Vision = require("neohack.components.vision")
 ---@field fuse Fuse
 ---@field eat Eat
 ---@field vision Vision
-local Entity = setmetatable({}, { __index = Def })
+local Entity = {} -- setmetatable({}, { __index = Def })
 Entity.__index = Entity
 Entity.__name = "Entity"
 
@@ -35,26 +35,36 @@ Entity.__name = "Entity"
 ---@return Entity
 function Entity.new(def, row, col)
   ---@class Entity
-  local instance = Def.new(def)
+  local instance = {}
   setmetatable(instance, Entity)
-  -- if def.row < 1 or def.col < 1 then
-  --   error("Invalid cell coordinates " .. def.row .. " " .. def.col)
-  -- end
+  -- from def
+  instance.char = def.char
+  instance.name = def.name
+  instance.type = def.type
+
+  -- TODO: extract
+  instance.moves = def.moves
+  instance.randomness = def.randomness
+  instance.inscription = def.inscription
+
+  -- TODO: extract
   instance.row = row
   instance.col = col
   instance.visible = true
   instance.scared = 0.01
   instance.seen = false
-  instance.highlight_group = Entity.create_highlight(instance)
 
-  --TODO: drop inventory from corpse
+  -- components
   instance.inventory = Inventory.new()
   instance.health = Health.new(instance, def.health)
-  instance.combat = Combat.new(instance, Entity.default_weapon)
+  instance.combat = Combat.new(instance, def.damage, def.durability, def.hit_rate, Entity.default_weapon)
   instance.sneak = Sneak.new(instance)
   instance.fuse = Fuse.new(instance)
   instance.eat = Eat.new(instance)
-  instance.vision = Vision.new(instance, def.vision)
+  instance.vision = Vision.new(instance, def.vision, def.block_vision)
+
+  -- must come last to include above attributes
+  instance.highlight_group = Entity.create_highlight(instance)
   return instance
 end
 
@@ -103,33 +113,40 @@ local function normalize(num, max_value)
 end
 
 --- Generate a color based on the values of a Def
---- @param def Def
+--- @param entity Entity
 --- @return string
-Entity.generate_colour = function(def)
+Entity.generate_colour = function(entity)
   -- add type offsets
   local redOffset = 0
   local greenOffset = 0
   local blueOffset = 0
-  if def.type == Def.DefType.item then
+  if entity.type == Def.DefType.item then
     greenOffset = 60
     blueOffset = 20
     redOffset = -10
-  elseif def.type == Def.DefType.enemy then
+  elseif entity.type == Def.DefType.enemy then
     redOffset = 60
     blueOffset = 20
     greenOffset = -20
-  elseif def.type == Def.DefType.terrain then
+  elseif entity.type == Def.DefType.terrain then
     blueOffset = 60
     redOffset = 20
     greenOffset = 10
   end
 
   -- Normalize attributes to create RGB values
-  local greenAmount =
-    normalize(greenOffset + normalize(def.health or 0, 10) + normalize(def.durability or 0, 10) * 0.4, 255)
-  local redAmount = normalize(redOffset + normalize(def.damage or 0, 10) + normalize(def.hit_rate or 1, 1) * 0.4, 255)
-  local blueAmount =
-    normalize(blueOffset + normalize(def.randomness or 0, 1) * 0.3 + normalize(def.vision or 10, 1) * 0.4, 255)
+  local greenAmount = normalize(
+    greenOffset + normalize(entity.health.health or 0, 10) + normalize(entity.combat.durability or 0, 10) * 0.4,
+    255
+  )
+  local redAmount = normalize(
+    redOffset + normalize(entity.combat.damage or 0, 10) + normalize(entity.combat.hit_rate or 1, 1) * 0.4,
+    255
+  )
+  local blueAmount = normalize(
+    blueOffset + normalize(entity.randomness or 0, 1) * 0.3 + normalize(entity.vision.vision or 10, 1) * 0.4,
+    255
+  )
 
   -- Calculate RGB values
   local red = math.min(255, redAmount)
@@ -155,7 +172,7 @@ function Entity:_check_dead()
     self.char = constant_defs.enemy_corpse
     self.name = self.name .. "_corpse"
     self.type = Def.DefType.item
-    self.block_vision = false
+    self.vision.block_vision = false
     return true
   end
   return false
@@ -171,11 +188,11 @@ function Entity.get_attributes(self)
     .. " health:"
     .. (self.health.health or 0)
     .. " durability:"
-    .. (self.durability or 0)
+    .. (self.combat.durability or 0)
     .. " damage:"
-    .. (self.damage or 0)
+    .. (self.combat.damage or 0)
     .. " hit_rate:"
-    .. (self.hit_rate or 0)
+    .. (self.combat.hit_rate or 0)
     .. " randomness:"
     .. (self.randomness or 0)
     .. " vision:"

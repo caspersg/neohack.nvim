@@ -127,7 +127,7 @@ function Player:hit_terrain(row, col, terrain)
     else
       message.notify("Up is blocked. On " .. state.current_floor)
     end
-  elseif terrain.damage then
+  elseif terrain.combat.damage then
     self:hit_by(terrain, state.prev_cursor.row, state.prev_cursor.col)
   else
     message.notify("Bumped a " .. terrain.name)

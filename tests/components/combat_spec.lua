@@ -8,23 +8,30 @@ local not_nil = match.is_not_nil
 
 describe("combat", function()
   helpers.setup_game()
+  local damage_default = 3
+  local durability = 4
+  local hit_rate = 0.5
+
+  local function new_combat(name, weapon)
+    return Combat.new(helpers.entity(name), damage_default, durability, hit_rate, weapon)
+  end
 
   describe("skills", function()
     it("dodge_skill", function()
       local weapon = helpers.bad_weapon
-      local combat = Combat.new(helpers.entity("one"), weapon)
+      local combat = new_combat("one", weapon)
       eq(0.5, combat:dodge_skill())
     end)
 
     it("deflect_skill", function()
       local weapon = helpers.bad_weapon
-      local combat = Combat.new(helpers.entity("one"), weapon)
+      local combat = new_combat("one", weapon)
       eq(0.01, combat:deflect_skill())
     end)
 
     it("weapon_skill", function()
       local weapon = helpers.bad_weapon
-      local combat = Combat.new(helpers.entity("one"), weapon)
+      local combat = new_combat("one", weapon)
       eq(0.5, combat:weapon_skill())
     end)
   end)
@@ -33,39 +40,39 @@ describe("combat", function()
     it("try_weapon success", function()
       local weapon = helpers.good_weapon
 
-      local one = Combat.new(helpers.entity("one"), weapon)
-      local two = Combat.new(helpers.entity("two"), weapon)
+      local one = new_combat("one", weapon)
+      local two = new_combat("two", weapon)
       eq(true, one:try_weapon(two, weapon()))
     end)
 
     it("try_weapon failure", function()
       local weapon = helpers.bad_weapon
 
-      local one = Combat.new(helpers.entity("one"), weapon)
-      local two = Combat.new(helpers.entity("two"), weapon)
+      local one = new_combat("one", weapon)
+      local two = new_combat("two", weapon)
       eq(false, one:try_weapon(two, weapon()))
     end)
 
     it("try_dodge success", function()
       local weapon = helpers.bad_weapon
-      local one = Combat.new(helpers.entity("one"), weapon)
-      local two = Combat.new(helpers.entity("two"), weapon)
+      local one = new_combat("one", weapon)
+      local two = new_combat("two", weapon)
 
       eq(true, one:try_dodge(two, weapon()))
     end)
 
     it("try_dodge failure", function()
       local weapon = helpers.good_weapon
-      local one = Combat.new(helpers.entity("one"), weapon)
-      local two = Combat.new(helpers.entity("two"), weapon)
+      local one = new_combat("one", weapon)
+      local two = new_combat("two", weapon)
 
       eq(false, one:try_dodge(two, weapon()))
     end)
 
     it("try_damage_dealt success", function()
       local weapon = helpers.good_weapon
-      local one = Combat.new(helpers.entity("one"), weapon)
-      local two = Combat.new(helpers.entity("two"), weapon)
+      local one = new_combat("one", weapon)
+      local two = new_combat("two", weapon)
 
       local damage, success = one:try_damage_dealt(two, weapon())
       eq(true, success)
@@ -74,8 +81,8 @@ describe("combat", function()
 
     it("try_damage_dealt failure", function()
       local weapon = helpers.bad_weapon
-      local one = Combat.new(helpers.entity("one"), weapon)
-      local two = Combat.new(helpers.entity("two"), weapon)
+      local one = new_combat("one", weapon)
+      local two = new_combat("two", weapon)
 
       local damage, success = one:try_damage_dealt(two, weapon())
       eq(false, success)
@@ -85,33 +92,33 @@ describe("combat", function()
 
   it("apply durability", function()
     local weapon = helpers.bad_weapon
-    local one = Combat.new(helpers.entity("one"), weapon)
+    local one = new_combat("one", weapon)
     local a_weapon = weapon()
     local damage = one:apply_durability(10, a_weapon)
     eq(10, damage)
-    eq(1, a_weapon.durability)
+    eq(1, a_weapon.combat.durability)
 
     local damage2 = one:apply_durability(10, a_weapon)
     eq(10, damage2)
-    eq(0, a_weapon.durability)
+    eq(0, a_weapon.combat.durability)
 
     local damage3 = one:apply_durability(10, a_weapon)
-    eq(0.30000000000000004441, damage3)
-    eq(-1, a_weapon.durability)
+    eq(1, damage3)
+    eq(-1, a_weapon.combat.durability)
   end)
 
   it("attack fail", function()
     local weapon = helpers.bad_weapon
-    local one = Combat.new(helpers.entity("one"), weapon)
-    local two = Combat.new(helpers.entity("two"), weapon)
+    local one = new_combat("one", weapon)
+    local two = new_combat("two", weapon)
 
     eq(false, one:attack(two))
   end)
 
   it("attack success", function()
     local weapon = helpers.good_weapon
-    local one = Combat.new(helpers.entity("one"), weapon)
-    local two = Combat.new(helpers.entity("two"), weapon)
+    local one = new_combat("one", weapon)
+    local two = new_combat("two", weapon)
 
     eq(true, one:attack(two))
   end)
