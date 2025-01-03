@@ -5,7 +5,6 @@ local utils = require("neohack.utils")
 local Def = require("neohack.def")
 local state = require("neohack.state")
 local message = require("neohack.message")
-local constant_defs = require("neohack.constant_defs")
 
 ---@class Inventory
 ---@field items Entity[]

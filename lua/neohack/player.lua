@@ -11,9 +11,6 @@ local Entity = require("neohack.entity")
 local chance = require("neohack.chance")
 local view_buffer = require("neohack.view_buffer")
 local utils = require("neohack.utils")
-local Inventory = require("neohack.components.inventory")
-local Health = require("neohack.components.health")
-local Combat = require("neohack.components.combat")
 local constant_defs = require("neohack.constant_defs")
 
 local default_attributes = {
@@ -21,8 +18,6 @@ local default_attributes = {
   view_distance = 10,
   ---@type number player ability to search
   search_skill = 0.5,
-  ---@type number player ability to sneak
-  sneak_skill = 0.5,
   ---@type number player ability to fuse
   fuse_skill = 0.5,
   ---@type number player ability to eat
@@ -32,7 +27,6 @@ local default_attributes = {
 ---@class Player: Entity
 ---@field corpse_threshold number
 ---@field search_threshold number
----@field sneak_threshold number
 ---@field fuse_low_threshold number
 ---@field fuse_high_threshold number
 ---@field handle_down function
@@ -64,11 +58,9 @@ function Player.new()
   instance.corpse_threshold = 0.5
   ---@type number required to search the map
   instance.search_threshold = 0.5
-  ---@type number required to sneak
-  instance.sneak_threshold = 0.5
-  ---@type number player ability to sneak
+  ---@type number player ability to fuse
   instance.fuse_low_threshold = 0.3
-  ---@type number player ability to sneak
+  ---@type number player ability to fuse
   instance.fuse_high_threshold = 0.8
 
   ---@type function
@@ -84,12 +76,13 @@ end
 ---comment
 function Player:player_sneak_move()
   local _, _, entity = buffer.get_under_cursor()
-  if chance.action_success(self:sneak_skill(), 0, entity.vision, self.sneak_threshold) then
+  if self.sneak:try_sneak(entity.sneak) then
     message.notify("Sneaked past a " .. entity.name)
   else
     view_buffer.move_prev_cursor()
     message.notify("Sneaked failed")
   end
+
   self:store_previous_position()
 end
 
@@ -283,7 +276,7 @@ function Player:eat(keys)
       p.combat.deflect_attribute = p.combat.deflect_attribute + chance.action_eat(eat_skill, 0.1, item.durability)
       p.combat.weapon_attribute = p.combat.weapon_attribute + chance.action_eat(eat_skill, 0.05, item.hit_rate)
       p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(eat_skill, 0.1, item.vision)
-      p.attributes.sneak_skill = p.attributes.sneak_skill + chance.action_eat(eat_skill, 0.1, item.vision)
+      p.sneak.sneak_attribute = p.sneak.sneak_attribute + chance.action_eat(eat_skill, 0.1, item.vision)
       p.attributes.fuse_skill = p.attributes.fuse_skill + chance.action_eat(eat_skill, 0.1, item.randomness)
 
       p.attributes.eat_skill = p.attributes.eat_skill + 0.01
@@ -340,10 +333,6 @@ function Player:search_skill()
   return self.attributes.search_skill + self.inventory:wear_effect(state.slot_types.head, "vision", 0.7)
 end
 
-function Player:sneak_skill()
-  return self.attributes.sneak_skill + self.inventory:wear_effect(state.slot_types.feet, "vision", 0.7)
-end
-
 function Player:fuse_skill()
   return self.attributes.fuse_skill + self.inventory:wear_effect(state.slot_types.left_hand, "randomness", 0.7)
 end
@@ -360,8 +349,6 @@ function Player:get_attributes()
     .. self:view_distance()
     .. " search:"
     .. self:search_skill()
-    .. " sneak:"
-    .. self:sneak_skill()
     .. " fuse:"
     .. self:fuse_skill()
     .. " eat:"

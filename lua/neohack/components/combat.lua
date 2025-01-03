@@ -183,6 +183,8 @@ end
 ---@return integer damage
 ---@return boolean true if any damage was dealt
 function Combat:try_damage_dealt(target, weapon)
+  --TODO: test sneak to avoid being seen
+
   local weapon_success = self:try_weapon(target, weapon)
   if not weapon_success then
     target.hit_highlight = constant_defs.missing_highlight

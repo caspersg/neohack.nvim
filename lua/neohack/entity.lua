@@ -5,6 +5,7 @@ local Inventory = require("neohack.components.inventory")
 local Health = require("neohack.components.health")
 local constant_defs = require("neohack.constant_defs")
 local Combat = require("neohack.components.combat")
+local Sneak = require("neohack.components.sneak")
 
 ---@class Entity : Def
 ---@field row integer
@@ -43,6 +44,7 @@ function Entity.new(def, row, col)
   instance.inventory = Inventory.new()
   instance.health = Health.new(instance, def.health)
   instance.combat = Combat.new(instance, Entity.default_weapon)
+  instance.sneak = Sneak.new(instance)
   return instance
 end
 
@@ -152,6 +154,7 @@ end
 ---comment
 ---@return string description
 function Entity.get_attributes(self)
+  --TODO: extract items to each components
   return self.char
     .. ":"
     .. self.name
@@ -176,6 +179,8 @@ function Entity.get_attributes(self)
     .. self.combat:weapon_skill()
     .. " deflect:"
     .. self.combat:deflect_skill()
+    .. " sneak:"
+    .. self.sneak:sneak_skill()
     .. "\n"
     .. self.inventory:get_inventory()
 end
