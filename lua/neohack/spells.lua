@@ -161,7 +161,7 @@ M.effects = {
   blind = {
     name = "blind",
     cast = function(target, amount)
-      target.vision = target.vision - (0.5 * amount)
+      target.vision.vision = target.vision.vision - (0.5 * amount)
     end,
   },
 

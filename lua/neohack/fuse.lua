@@ -29,17 +29,18 @@ function M.fuse(one, two, skill, low_chance, high_chance)
       func(one.damage, two.damage),
       func(one.hit_rate, two.hit_rate),
       func(one.randomness, two.randomness),
-      func(one.vision, two.vision)
+      func(one.vision.vision, two.vision.vision)
   end
   if met == 0 then
     message.notify("Fuse of low quality for " .. two.name)
-    n.health.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision = select_attribute(M.min)
+    n.health.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision.vision = select_attribute(M.min)
   elseif met == low_chance then
     message.notify("Fuse of mid quality for " .. two.name)
-    n.health.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision = select_attribute(M.average_numbers)
+    n.health.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision.vision =
+      select_attribute(M.average_numbers)
   else
     message.notify("Fuse of high quality for " .. two.name)
-    n.health.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision = select_attribute(M.max)
+    n.health.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision.vision = select_attribute(M.max)
   end
 
   return n

@@ -5,6 +5,7 @@ local message = require("neohack.message")
 local state = require("neohack.state")
 local chance = require("neohack.chance")
 local constant_defs = require("neohack.constant_defs")
+local attributes = require("neohack.attributes")
 
 ---@class Combat
 ---@field parent Entity
@@ -63,18 +64,18 @@ end
 ---@return number
 function Combat:dodge_skill()
   return self.dodge_attribute
-    + self.parent.inventory:wear_effect(state.slot_types.feet, "randomness", 0.3)
-    + self.parent.inventory:wear_effect(state.slot_types.feet, "hit_rate", 0.2)
+    + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.randomness, 0.3)
+    + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.hit_rate, 0.2)
 end
 
 function Combat:deflect_skill()
   return self.deflect_attribute
-    + self.parent.inventory:wear_effect(state.slot_types.body, "durability", 0.4)
-    + self.parent.inventory:wear_effect(state.slot_types.left_hand, "durability", 0.3)
+    + self.parent.inventory:wear_effect(state.slot_types.body, attributes.durability, 0.4)
+    + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.durability, 0.3)
 end
 
 function Combat:weapon_skill()
-  return self.weapon_attribute + self.parent.inventory:wear_effect(state.slot_types.left_hand, "hit_rate", 0.7)
+  return self.weapon_attribute + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.hit_rate, 0.7)
 end
 
 -- --TODO: deprecated
@@ -170,11 +171,16 @@ end
 -- end
 
 function Combat:try_weapon(target, weapon)
-  return chance.action_success(self:weapon_skill(), weapon.hit_rate, target.parent.vision, self.hit_threshold)
+  return chance.action_success(self:weapon_skill(), weapon.hit_rate, target.parent.vision.vision, self.hit_threshold)
 end
 
 function Combat:try_dodge(target, weapon)
-  return chance.action_success(target:dodge_skill(), target.parent.vision, weapon.hit_rate or 0, target.dodge_threshold)
+  return chance.action_success(
+    target:dodge_skill(),
+    target.parent.vision.vision,
+    weapon.hit_rate or 0,
+    target.dodge_threshold
+  )
 end
 
 ---comment

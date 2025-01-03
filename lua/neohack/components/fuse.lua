@@ -4,6 +4,7 @@
 local fuse = require("neohack.fuse")
 local state = require("neohack.state")
 local message = require("neohack.message")
+local attributes = require("neohack.attributes")
 
 ---@class Fuse
 ---@field parent Entity
@@ -31,7 +32,7 @@ function Fuse.new(parent)
 end
 
 function Fuse:fuse_skill()
-  return self.fuse_attribute + self.parent.inventory:wear_effect(state.slot_types.left_hand, "randomness", 0.7)
+  return self.fuse_attribute + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.randomness, 0.7)
 end
 
 ---comment

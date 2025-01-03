@@ -190,7 +190,7 @@ M.handle_yanked = function()
     for _, entity in ipairs(entities) do
       if entity.type ~= Def.DefType.floor then
         local search_success =
-          chance.action_success(state.player:search_skill(), 0.3, 0.1, state.player.corpse_threshold)
+          chance.action_success(state.player.vision:search_skill(), 0.3, 0.1, state.player.vision.corpse_threshold)
         if entity.visible or search_success then
           table.insert(names, entity.name)
         else

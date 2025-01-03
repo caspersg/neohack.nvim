@@ -239,7 +239,7 @@ M.say = function(words)
   end
 
   local row, col = buffer.get_under_cursor()
-  local enemies, items = map.scan_area(state.current_bufnr, row, col, state.player:view_distance())
+  local enemies, items = map.scan_area(state.current_bufnr, row, col, state.player.vision:view_distance())
 
   local seen = {}
   for _, enemy in ipairs(enemies) do

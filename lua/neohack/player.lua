@@ -2,26 +2,17 @@
 ---
 
 local Def = require("neohack.def")
-local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local message = require("neohack.message")
 local Entity = require("neohack.entity")
-local chance = require("neohack.chance")
 local view_buffer = require("neohack.view_buffer")
 local utils = require("neohack.utils")
 local constant_defs = require("neohack.constant_defs")
 
-local default_attributes = {
-  ---@type integer how far player can see
-  view_distance = 10,
-  ---@type number player ability to search
-  search_skill = 0.5,
-}
+local default_attributes = {}
 
 ---@class Player: Entity
----@field corpse_threshold number
----@field search_threshold number
 ---@field handle_down function
 ---@field handle_up function
 ---@field attributes table<string, number>
@@ -46,11 +37,6 @@ function Player.new()
   ---@class Player
   local instance = Entity.new(def, 0, 0)
   setmetatable(instance, Player)
-
-  ---@type number required to search a corpse
-  instance.corpse_threshold = 0.5
-  ---@type number required to search the map
-  instance.search_threshold = 0.5
 
   ---@type function
   instance.handle_down = nil
@@ -204,8 +190,8 @@ function Player:pilfer(key)
   end
 end
 
-function Player:eat(keys)
-  local died = Entity.eat(self, keys)
+function Player:eat_keys(keys)
+  local died = self.eat:eat(keys)
   if died then
     local row, col = buffer.get_under_cursor()
     self:died(row, col)
@@ -244,24 +230,8 @@ function Player:hit_by(attacker, row, col)
   end
 end
 
-function Player:view_distance()
-  return self.attributes.view_distance
-    + self.inventory:wear_effect(state.slot_types.head, "vision", 4)
-    + self.inventory:wear_effect(state.slot_types.left_hand, "vision", 4)
-end
-
-function Player:search_skill()
-  return self.attributes.search_skill + self.inventory:wear_effect(state.slot_types.head, "vision", 0.7)
-end
-
 function Player:get_attributes()
-  return Entity.get_attributes(self)
-    .. " turns:"
-    .. state.turn_counter
-    .. " view distance:"
-    .. self:view_distance()
-    .. " search:"
-    .. self:search_skill()
+  return Entity.get_attributes(self) .. " turns:" .. state.turn_counter
 end
 
 function Player:died(row, col)

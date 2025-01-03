@@ -113,6 +113,7 @@ Actions
     - [ ] control player movement with a spell
   - [x] enemies have inventory
   - [x] player and enemies drop inventory the same way
+  - [ ] enemies have view_distance
   - [ ] target for enemies and friends
   - [ ] enemies pickup items
   - [ ] enemies use weapons

@@ -183,12 +183,13 @@ end
 
 ---comment
 ---@param slot string
----@param attribute string
+---@param get_attribute function<number>
 ---@param effectiveness number
 ---@return number
-function Inventory:wear_effect(slot, attribute, effectiveness)
+function Inventory:wear_effect(slot, get_attribute, effectiveness)
+  --TODO: refactor this
   local item = self.slots[slot]
-  return (item and item[attribute] or 0) * effectiveness
+  return (get_attribute(item) or 0) * effectiveness
 end
 
 ---comment

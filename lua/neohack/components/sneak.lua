@@ -3,6 +3,7 @@
 
 local state = require("neohack.state")
 local chance = require("neohack.chance")
+local attributes = require("neohack.attributes")
 
 ---@class Sneak
 ---@field parent Entity
@@ -29,7 +30,7 @@ end
 ---comment
 ---@return number
 function Sneak:sneak_skill()
-  return self.sneak_attribute + self.parent.inventory:wear_effect(state.slot_types.feet, "vision", 0.7)
+  return self.sneak_attribute + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.vision, 0.7)
 end
 
 ---comment
@@ -37,7 +38,7 @@ end
 ---@param target Sneak
 ---@return boolean
 function Sneak:try_sneak(target)
-  return chance.action_success(self:sneak_skill(), 0, target.parent.vision, self.sneak_threshold)
+  return chance.action_success(self:sneak_skill(), 0, target.parent.vision.vision, self.sneak_threshold)
 end
 
 return Sneak

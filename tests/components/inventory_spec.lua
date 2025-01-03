@@ -4,6 +4,7 @@ local defs = require("neohack.defs")
 local state = require("neohack.state")
 local Entity = require("neohack.entity")
 local generated_defs = require("neohack.generated_defs")
+local attributes = require("neohack.attributes")
 
 local match = require("luassert.match")
 ---@diagnostic disable-next-line: undefined-field
@@ -96,7 +97,7 @@ end)
 describe("attributes", function()
   it("defaults", function()
     local inventory = Inventory.new()
-    eq(0, inventory:wear_effect(state.slot_types.head, "vision", 4))
+    eq(0, inventory:wear_effect(state.slot_types.head, attributes.vision, 4))
   end)
 end)
 

@@ -8,6 +8,7 @@ local Combat = require("neohack.components.combat")
 local Sneak = require("neohack.components.sneak")
 local Fuse = require("neohack.components.fuse")
 local Eat = require("neohack.components.eat")
+local Vision = require("neohack.components.vision")
 
 ---@class Entity : Def
 ---@field row integer
@@ -22,6 +23,7 @@ local Eat = require("neohack.components.eat")
 ---@field sneak Sneak
 ---@field fuse Fuse
 ---@field eat Eat
+---@field vision Vision
 local Entity = setmetatable({}, { __index = Def })
 Entity.__index = Entity
 Entity.__name = "Entity"
@@ -52,6 +54,7 @@ function Entity.new(def, row, col)
   instance.sneak = Sneak.new(instance)
   instance.fuse = Fuse.new(instance)
   instance.eat = Eat.new(instance)
+  instance.vision = Vision.new(instance, def.vision)
   return instance
 end
 
@@ -176,7 +179,7 @@ function Entity.get_attributes(self)
     .. " randomness:"
     .. (self.randomness or 0)
     .. " vision:"
-    .. (self.vision or 0)
+    .. (self.vision.vision or 0)
     .. " inscription:"
     .. (self.inscription and self.inscription.inscription or "")
     .. "\n"
@@ -192,6 +195,10 @@ function Entity.get_attributes(self)
     .. self.fuse:fuse_skill()
     .. " eat:"
     .. self.eat:eat_skill()
+    .. " view distance:"
+    .. self.vision:view_distance()
+    .. " search:"
+    .. self.vision:search_skill()
     .. "\n"
     .. self.inventory:get_inventory()
 end

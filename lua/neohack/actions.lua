@@ -51,7 +51,7 @@ M.actions = {
 
   ---comment
   eat = function(request)
-    state.player.eat:eat({ request.object })
+    state.player:eat_keys({ request.object })
     M.tick()
   end,
 

@@ -4,6 +4,7 @@
 local state = require("neohack.state")
 local chance = require("neohack.chance")
 local message = require("neohack.message")
+local attributes = require("neohack.attributes")
 
 ---@class Eat
 ---@field parent Entity
@@ -28,7 +29,7 @@ end
 ---comment
 ---@return number
 function Eat:eat_skill()
-  return self.eat_attribute + self.parent.inventory:wear_effect(state.slot_types.body, "randomness", 0.7)
+  return self.eat_attribute + self.parent.inventory:wear_effect(state.slot_types.body, attributes.randomness, 0.7)
 end
 
 ---comment
@@ -53,14 +54,12 @@ function Eat:eat(keys)
       local p = self.parent
       p.health.health = p.health.health + (item.health.health or 0) - chance.action_eat(eat_skill, 0.8, item.damage)
       -- TODO: make these changes revert after a timer
-      -- TODO: add back
-      -- p.attributes.view_distance = p.attributes.view_distance + chance.action_eat(eat_skill, 1, item.vision)
+      p.vision.view_attribute = p.vision.view_attribute + chance.action_eat(eat_skill, 1, item.vision.vision)
       p.combat.dodge_attribute = p.combat.dodge_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)
       p.combat.deflect_attribute = p.combat.deflect_attribute + chance.action_eat(eat_skill, 0.1, item.durability)
       p.combat.weapon_attribute = p.combat.weapon_attribute + chance.action_eat(eat_skill, 0.05, item.hit_rate)
-      -- TODO: add back
-      -- p.attributes.search_skill = p.attributes.search_skill + chance.action_eat(eat_skill, 0.1, item.vision)
-      p.sneak.sneak_attribute = p.sneak.sneak_attribute + chance.action_eat(eat_skill, 0.1, item.vision)
+      p.vision.search_attribute = p.vision.search_attribute + chance.action_eat(eat_skill, 0.1, item.vision.vision)
+      p.sneak.sneak_attribute = p.sneak.sneak_attribute + chance.action_eat(eat_skill, 0.1, item.vision.vision)
       p.fuse.fuse_attribute = p.fuse.fuse_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)
 
       self.eat_attribute = self.eat_attribute + 0.01
