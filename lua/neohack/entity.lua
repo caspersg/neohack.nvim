@@ -11,6 +11,7 @@ local highlight = require("neohack.highlight")
 local Speak = require("neohack.components.speak")
 local Decision = require("neohack.components.decision")
 local utils = require("neohack.utils")
+local Attributes = require("neohack.components.attributes")
 
 ---@class Entity
 ---@field movement Movement
@@ -41,6 +42,7 @@ function Entity.new(def, row, col)
   instance.type = def.type
 
   -- components
+  instance.attributes = Attributes.new()
   instance.movement = Movement.new(instance, def.char, def.moves, row, col, def.block_vision)
   instance.inventory = Inventory.new(instance)
   instance.health = Health.new(instance, def.health)
@@ -75,12 +77,13 @@ function Entity:components()
     self.speak,
     self.decision,
     self.inventory,
+    self.attributes,
   }
 end
 
 ---comment
 ---@return table<string, any> all entity attributes
-function Entity:attributes()
+function Entity:get_attributes()
   ---@type table<string, any>
   local result = {
     name = self.name,

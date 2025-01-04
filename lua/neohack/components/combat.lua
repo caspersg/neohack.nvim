@@ -5,19 +5,12 @@ local message = require("neohack.message")
 local state = require("neohack.state")
 local chance = require("neohack.chance")
 local constant_defs = require("neohack.constant_defs")
-local attributes = require("neohack.attributes")
+local attributes = require("neohack.attribute_getters")
 
 ---@class Combat
 ---@field parent Entity
 ---@field dodge_threshold number required to dodge
 ---@field hit_threshold number required to hit
----@field dodge_attribute number ability to dodge
----@field deflect_attribute number ability to deflect
----@field weapon_attribute number ability to hit
----@field damage number
----@field durability number
----@field hit_rate number
----@field hit_highlight string
 ---@field default_weapon function<Entity>
 local Combat = {}
 Combat.__index = Combat
@@ -36,31 +29,30 @@ function Combat.new(parent, damage, durability, hit_rate, default_weapon)
     dodge_threshold = 0.5,
     hit_threshold = 0.5,
 
-    --attributes
-    dodge_attribute = 0.5,
-    deflect_attribute = 0.01,
-    weapon_attribute = 0.5,
-    damage = damage,
-    durability = durability,
-    hit_rate = hit_rate,
-
-    --status
-    hit_highlight = nil,
-
     --other
     default_weapon = default_weapon,
   }
+  --attributes
+  parent.attributes.dodge_attribute = 0.5
+  parent.attributes.deflect_attribute = 0.01
+  parent.attributes.weapon_attribute = 0.5
+  parent.attributes.damage = damage
+  parent.attributes.durability = durability
+  parent.attributes.hit_rate = hit_rate
+  --status
+  parent.attributes.hit_highlight = nil
+
   setmetatable(instance, Combat)
   return instance
 end
 
 function Combat:inspect()
   return "durability="
-    .. self.durability
+    .. self.parent.attributes.durability
     .. " damage="
-    .. self.damage
+    .. self.parent.attributes.damage
     .. " hit_rate="
-    .. self.hit_rate
+    .. self.parent.attributes.hit_rate
     .. " dodge_skill="
     .. self:dodge_skill()
     .. " weapon_skill="
@@ -70,12 +62,12 @@ function Combat:inspect()
 end
 function Combat:attributes()
   return {
-    durability = self.durability,
-    damage = self.damage,
-    hit_rate = self.hit_rate,
-    dodge_attribute = self.dodge_attribute,
-    weapon_attribute = self.weapon_attribute,
-    deflect_attribute = self.deflect_attribute,
+    durability = self.parent.attributes.durability,
+    damage = self.parent.attributes.damage,
+    hit_rate = self.parent.attributes.hit_rate,
+    dodge_attribute = self.parent.attributes.dodge_attribute,
+    weapon_attribute = self.parent.attributes.weapon_attribute,
+    deflect_attribute = self.parent.attributes.deflect_attribute,
   }
 end
 
@@ -94,35 +86,44 @@ end
 ---comment
 ---@return number
 function Combat:dodge_skill()
-  return self.dodge_attribute
+  return self.parent.attributes.dodge_attribute
     + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.randomness, 0.3)
     + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.hit_rate, 0.2)
 end
 
 function Combat:deflect_skill()
-  return self.deflect_attribute
+  return self.parent.attributes.deflect_attribute
     + self.parent.inventory:wear_effect(state.slot_types.body, attributes.durability, 0.4)
     + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.durability, 0.3)
 end
 
 function Combat:weapon_skill()
-  return self.weapon_attribute + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.hit_rate, 0.7)
+  return self.parent.attributes.weapon_attribute
+    + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.hit_rate, 0.7)
 end
 
+---comment
+---@param target Combat
+---@param weapon Entity
+---@return boolean
 function Combat:try_weapon(target, weapon)
   return chance.action_success(
     self:weapon_skill(),
-    weapon.combat.hit_rate,
-    target.parent.vision.vision,
+    weapon.attributes.hit_rate,
+    target.parent.attributes.vision,
     self.hit_threshold
   )
 end
 
+---comment
+---@param target Combat
+---@param weapon Entity
+---@return boolean
 function Combat:try_dodge(target, weapon)
   return chance.action_success(
     target:dodge_skill(),
-    target.parent.vision.vision,
-    weapon.combat.hit_rate or 0,
+    target.parent.attributes.vision,
+    weapon.attributes.hit_rate or 0,
     target.dodge_threshold
   )
 end
@@ -144,12 +145,12 @@ function Combat:try_damage_dealt(target, weapon)
 
   local dodge_success = self:try_dodge(target, weapon)
   if dodge_success then
-    message.notify(target.parent.name .. " dodged " .. self.parent.name .. ".")
+    self:dodge(target)
     -- return constant_defs.cursor_dodge_highlight
     return 0, false
   end
 
-  local damage = weapon.combat.damage - target:deflect_skill()
+  local damage = weapon.attributes.damage - target:deflect_skill()
   if damage <= 0 then
     message.notify(target.parent.name .. " deflected " .. self.parent.name)
     -- return constant_defs.cursor_dodge_highlight
@@ -157,6 +158,12 @@ function Combat:try_damage_dealt(target, weapon)
   end
 
   return damage, true
+end
+
+---comment
+---@param target Combat
+function Combat:dodge(target)
+  message.notify(target.parent.name .. " dodged " .. self.parent.name .. ".")
 end
 
 ---comment
@@ -174,11 +181,11 @@ end
 ---@param weapon Entity
 ---@return number damage
 function Combat:apply_durability(damage, weapon)
-  if weapon.combat.durability <= 0 then
+  if weapon.attributes.durability <= 0 then
     damage = damage * 0.1
   end
-  weapon.combat.durability = weapon.combat.durability - 1
-  if weapon.combat.durability <= 0 then
+  weapon.attributes.durability = weapon.attributes.durability - 1
+  if weapon.attributes.durability <= 0 then
     message.notify(self.parent.name .. " broke " .. weapon.name)
   end
   return damage
@@ -189,7 +196,7 @@ end
 ---@param target Combat
 ---@param weapon Entity
 function Combat:apply_damage(damage, target, weapon)
-  target.parent.health.health = target.parent.health.health - damage
+  target.parent.attributes.health = target.parent.attributes.health - damage
   if target.parent.health:check_dead() then
     table.insert(state.bodies, target)
     message.notify(

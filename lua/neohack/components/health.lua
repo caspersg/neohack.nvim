@@ -7,7 +7,6 @@ local Def = require("neohack.def")
 ---@class Health
 ---@field parent Entity
 ---@field alive boolean
----@field health number
 local Health = {}
 Health.__index = Health
 Health.__name = "Health"
@@ -19,26 +18,22 @@ function Health.new(parent, health)
   local instance = {
     parent = parent,
 
-    ---@type boolean is alive?
     alive = true,
-
-    --- health
-    ---@type number
-    health = health,
   }
+  parent.attributes.health = health
   setmetatable(instance, Health)
   return instance
 end
 
 function Health:inspect()
-  return "health=" .. self.health
+  return "health=" .. self.parent.attributes.health
 end
 function Health:attributes()
-  return { health = self.health }
+  return { health = self.parent.attributes.health }
 end
 
 function Health:is_dead()
-  return not self.alive or self.health <= 0
+  return not self.alive or self.parent.attributes.health <= 0
 end
 
 ---comment
@@ -56,7 +51,7 @@ function Health:drop_corpse()
   self.parent.movement.char = constant_defs.enemy_corpse
   self.parent.name = self.parent.name .. "_corpse"
   self.parent.type = Def.DefType.item
-  self.parent.movement.block_vision = false
+  self.parent.attributes.block_vision = false
 
   -- move worn items to inventory
   local items = self.parent.inventory:get_items()

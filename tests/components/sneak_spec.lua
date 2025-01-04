@@ -9,23 +9,23 @@ describe("sneak", function()
 
   describe("skills", function()
     it("sneak_skill", function()
-      local combat = Sneak.new(helpers.entity("one"))
+      local combat = Sneak.new(helpers.new_entity("one"))
       eq(0.5, combat:sneak_skill())
     end)
   end)
 
   describe("try", function()
     it("try_sneak success", function()
-      local one = Sneak.new(helpers.entity("one"))
-      local two = Sneak.new(helpers.entity("one"))
-      two.parent.vision.vision = 0.01
+      local one = Sneak.new(helpers.new_entity("one"))
+      local two = Sneak.new(helpers.new_entity("one"))
+      two.parent.attributes.vision = 0.01
       eq(true, one:try_sneak(two))
     end)
 
     it("try_sneak failure", function()
-      local one = Sneak.new(helpers.entity("one"))
-      local two = Sneak.new(helpers.entity("one"))
-      two.parent.vision.vision = 1
+      local one = Sneak.new(helpers.new_entity("one"))
+      local two = Sneak.new(helpers.new_entity("one"))
+      two.parent.attributes.vision = 1
       eq(false, one:try_sneak(two))
     end)
   end)

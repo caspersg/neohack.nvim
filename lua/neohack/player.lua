@@ -7,10 +7,7 @@ local state = require("neohack.state")
 local message = require("neohack.message")
 local Entity = require("neohack.entity")
 local view_buffer = require("neohack.view_buffer")
-local utils = require("neohack.utils")
 local constant_defs = require("neohack.constant_defs")
-
-local default_attributes = {}
 
 ---@class Player: Entity
 ---@field handle_down function
@@ -44,8 +41,6 @@ function Player.new()
   ---@type function
   instance.handle_up = nil
 
-  instance.attributes = utils.table_deep_copy(default_attributes)
-
   return instance
 end
 
@@ -73,7 +68,7 @@ function Player:player_hit_move()
     -- do nothing
   elseif entity.type == Def.DefType.friend then
     self:restore_previous_position()
-    entity.health.health = entity.health.health + 0.5
+    entity.attributes.health = entity.attributes.health + 0.5
     message.notify("Hugged " .. entity.name)
   elseif entity.type == Def.DefType.enemy then
     self:hit_enemy(row, col)
@@ -141,7 +136,7 @@ function Player:hit_terrain(row, col, terrain)
     else
       message.notify("Up is blocked. On " .. state.current_floor)
     end
-  elseif terrain.combat.damage then
+  elseif terrain.attributes.damage then
     self:hit_by(terrain, state.prev_cursor.row, state.prev_cursor.col)
   else
     message.notify("Bumped a " .. terrain.name)

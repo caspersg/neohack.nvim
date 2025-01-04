@@ -1,4 +1,3 @@
-local defs = require("neohack.defs")
 local state = require("neohack.state")
 
 local M = {}

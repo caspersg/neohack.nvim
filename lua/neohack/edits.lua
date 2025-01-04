@@ -9,7 +9,6 @@ local state = require("neohack.state")
 local utils = require("neohack.utils")
 local chance = require("neohack.chance")
 local actions = require("neohack.actions")
-local view_buffer = require("neohack.view_buffer")
 
 M.handle_insert_enter = function()
   state.insert_enter_start = vim.api.nvim_win_get_cursor(0)

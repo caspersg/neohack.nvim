@@ -18,9 +18,7 @@ local message = require("neohack.message")
 ---@field row integer
 ---@field col integer
 ---@field visible boolean
----@field scared number
 ---@field seen boolean
----@field block_vision boolean
 local Movement = {}
 Movement.__index = Movement
 Movement.__name = "Movement"
@@ -37,18 +35,20 @@ function Movement.new(parent, char, moves_set, row, col, block_vision)
   local instance = {
     parent = parent,
 
+    --TODO: should these be attributes?
     char = char,
     moves = moves_set,
-
+    --TODO: if these were attributes, spells could affect position
     row = row,
     col = col,
+
+    --TODO: could these be attributes?
     visible = true,
     seen = false,
-
-    scared = 0.01,
-    --TODO: make this a number
-    block_vision = block_vision,
   }
+  parent.attributes.scared = 0.01
+  --TODO: make this a number
+  parent.attributes.block_vision = block_vision
   setmetatable(instance, Movement)
   return instance
 end
@@ -64,8 +64,8 @@ function Movement:attributes()
     col = self.col,
     visible = self.visible,
     seen = self.seen,
-    scared = self.scared,
-    block_vision = self.block_vision,
+    scared = self.parent.attributes.scared,
+    block_vision = self.parent.attributes.block_vision,
   }
 end
 
@@ -115,12 +115,12 @@ end
 function Movement:move_closer_to(target_row, target_col, try_move)
   local move_list = self:moves_by_distance(target_row, target_col)
   local in_fear = false
-  if self.scared > math.random() then
+  if self.parent.attributes.scared > math.random() then
     move_list = utils.reverse_array(move_list)
     in_fear = true
   end
   -- message.notify("moves " .. vim.inspect(moves))
-  if math.random() < self.parent.decision.randomness then
+  if math.random() < self.parent.attributes.randomness then
     -- randomly do a random move
     -- message.notify("random move")
     self:make_move(move_list[math.random(#move_list)])
@@ -151,7 +151,7 @@ function Movement:enemy_try_move(move, in_fear, target_row, target_col)
     -- invincible for a couple of moves
     if new_row == player_row and new_col == player_col then
       if state.turn_counter < 2 then
-        state.player.combat:dodge(self)
+        state.player.combat:dodge(self.parent.combat)
       else
         -- hit player
         state.player:hit_by(self.parent, target_row, target_col)
@@ -192,7 +192,7 @@ function Movement:friend_try_move(move, in_fear, target_row, target_col)
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
     -- invincible for a couple of moves
     if new_row == player_row and new_col == player_col then
-      state.player.health.health = state.player.health.health + 0.5
+      state.player.attributes.health = state.player.attributes.health + 0.5
       message.notify(self.parent.name .. " Hugged you")
     elseif entity and entity.type == Def.DefType.enemy then
       -- mover.combat:entity_attack_entity(mover, entity)

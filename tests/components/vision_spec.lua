@@ -10,18 +10,18 @@ describe("vision", function()
 
   describe("skills", function()
     it("search_skill", function()
-      local one = Vision.new(helpers.entity("one"), 1)
+      local one = Vision.new(helpers.new_entity("one"), 1)
       eq(0.5, one:search_skill())
     end)
   end)
 
   describe("view_distance", function()
     it("try_sneak success", function()
-      local one = Vision.new(helpers.entity("one"), 1)
+      local one = Vision.new(helpers.new_entity("one"), 1)
       eq(10, one:view_distance())
 
       local two = defs.new_entity_from_char("!", 1, 1)
-      two.vision.vision = 3
+      two.attributes.vision = 3
       one.parent.inventory:pickup(two)
       one.parent.inventory:wear(two.name, "h")
       eq(22, one:view_distance())

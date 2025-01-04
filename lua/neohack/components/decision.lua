@@ -3,7 +3,6 @@
 
 ---@class Decision
 ---@field parent Entity
----@field randomness number
 local Decision = {}
 Decision.__index = Decision
 Decision.__name = "Decision"
@@ -15,19 +14,18 @@ Decision.__name = "Decision"
 function Decision.new(parent, randomness)
   local instance = {
     parent = parent,
-
-    randomness = randomness,
   }
+  parent.attributes.randomness = randomness
   setmetatable(instance, Decision)
   return instance
 end
 
 function Decision:inspect()
-  return "randomness=" .. self.randomness
+  return "randomness=" .. self.parent.attributes.randomness
 end
 function Decision:attributes()
   return {
-    randomness = self.randomness,
+    randomness = self.parent.attributes.randomness,
   }
 end
 

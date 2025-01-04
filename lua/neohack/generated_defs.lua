@@ -214,7 +214,7 @@ end
 ---@return table
 M.numeric_attributes = function()
   local attrs = {}
-  for key, value in utils.sorted_pairs(M.example_entity():attributes()) do
+  for key, value in utils.sorted_pairs(M.example_entity():get_attributes()) do
     -- includes both float and integer
     if type(value) == "number" then
       attrs[key] = value
@@ -243,9 +243,9 @@ M.generate_effect = function()
       local old = target[attribute]
       local change_value = 1 * amount
       if plus == 0 then
-        target[attribute] = target[attribute] + change_value
+        target.attributes[attribute] = target.attributes[attribute] + change_value
       else
-        target[attribute] = target[attribute] - change_value
+        target.attributes[attribute] = target.attributes[attribute] - change_value
       end
       tick_timer.add_event(time, function(tick)
         if tick <= 0 then

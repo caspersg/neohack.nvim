@@ -2,15 +2,12 @@
 ---
 
 local state = require("neohack.state")
-local attributes = require("neohack.attributes")
+local attributes = require("neohack.attribute_getters")
 
 ---@class Vision
 ---@field parent Entity
 ---@field search_threshold number
 ---@field corpse_threshold number
----@field view_attribute number
----@field search_attribute number
----@field vision number
 local Vision = {}
 Vision.__index = Vision
 Vision.__name = "Vision"
@@ -25,12 +22,11 @@ function Vision.new(parent, vision_attribute)
 
     corpse_threshold = 0.5,
     search_threshold = 0.5,
-
-    --TODO: simplify to a single attribute
-    view_attribute = 10,
-    search_attribute = 0.5,
-    vision = vision_attribute,
   }
+  --TODO: simplify to a single attribute
+  parent.attributes.view_attribute = 10
+  parent.attributes.search_attribute = 0.5
+  parent.attributes.vision = vision_attribute
   setmetatable(instance, Vision)
   return instance
 end
@@ -41,26 +37,27 @@ function Vision:inspect()
     .. " search_skill="
     .. self:search_skill()
     .. " vision="
-    .. self.vision
+    .. self.parent.attributes.vision
 end
 function Vision:attributes()
   return {
-    view_attribute = self.view_attribute,
-    search_attribute = self.search_attribute,
-    vision = self.vision,
+    view_attribute = self.parent.attributes.view_attribute,
+    search_attribute = self.parent.attributes.search_attribute,
+    vision = self.parent.attributes.vision,
   }
 end
 
 ---comment
 ---@return number
 function Vision:search_skill()
-  return self.search_attribute + self.parent.inventory:wear_effect(state.slot_types.head, attributes.vision, 0.7)
+  return self.parent.attributes.search_attribute
+    + self.parent.inventory:wear_effect(state.slot_types.head, attributes.vision, 0.7)
 end
 
 ---comment
 ---@return number
 function Vision:view_distance()
-  return self.view_attribute
+  return self.parent.attributes.view_attribute
     + self.parent.inventory:wear_effect(state.slot_types.head, attributes.vision, 4)
     + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.vision, 4)
 end

@@ -10,14 +10,14 @@ describe("fuse", function()
 
   describe("skills", function()
     it("fuse_skill", function()
-      local combat = Fuse.new(helpers.entity("one"))
+      local combat = Fuse.new(helpers.new_entity("one"))
       eq(0.5, combat:fuse_skill())
     end)
   end)
 
   describe("try", function()
     it("try_fuse success", function()
-      local fuser = Fuse.new(helpers.entity("one"))
+      local fuser = Fuse.new(helpers.new_entity("one"))
       local one = defs.new_entity_from_char("!", 1, 1)
       local two = defs.new_entity_from_char("l", 1, 1)
 

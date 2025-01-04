@@ -4,7 +4,6 @@ local message = require("neohack.message")
 
 ---@diagnostic disable-next-line: undefined-field
 local eq = assert.is.equal
-local not_nil = match.is_not_nil
 
 actions.leader_key = " "
 actions.tick = function()

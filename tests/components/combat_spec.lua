@@ -1,10 +1,8 @@
 local Combat = require("neohack.components.combat")
 local helpers = require("tests.helpers")
 
-local match = require("luassert.match")
 ---@diagnostic disable-next-line: undefined-field
 local eq = assert.is.equal
-local not_nil = match.is_not_nil
 
 describe("combat", function()
   helpers.setup_game()
@@ -13,7 +11,7 @@ describe("combat", function()
   local hit_rate = 0.5
 
   local function new_combat(name, weapon)
-    return Combat.new(helpers.entity(name), damage_default, durability, hit_rate, weapon)
+    return Combat.new(helpers.new_entity(name), damage_default, durability, hit_rate, weapon)
   end
 
   describe("skills", function()
@@ -96,15 +94,15 @@ describe("combat", function()
     local a_weapon = weapon()
     local damage = one:apply_durability(10, a_weapon)
     eq(10, damage)
-    eq(1, a_weapon.combat.durability)
+    eq(1, a_weapon.attributes.durability)
 
     local damage2 = one:apply_durability(10, a_weapon)
     eq(10, damage2)
-    eq(0, a_weapon.combat.durability)
+    eq(0, a_weapon.attributes.durability)
 
     local damage3 = one:apply_durability(10, a_weapon)
     eq(1, damage3)
-    eq(-1, a_weapon.combat.durability)
+    eq(-1, a_weapon.attributes.durability)
   end)
 
   it("attack fail", function()

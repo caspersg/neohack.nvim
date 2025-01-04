@@ -1,7 +1,6 @@
 local chat = require("neohack.chat")
 local state = require("neohack.state")
 local message = require("neohack.message")
-local event = require("neohack.event")
 local utils = require("neohack.utils")
 
 local M = {

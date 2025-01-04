@@ -24,7 +24,7 @@ describe("fuse", function()
     not_nil(result)
     if result then
       eq("F", result.movement.char)
-      eq(3, result.combat.damage)
+      eq(3, result.attributes.damage)
     end
   end)
 
@@ -35,7 +35,7 @@ describe("fuse", function()
     not_nil(result)
     if result then
       eq("F", result.movement.char)
-      eq(5, result.combat.damage)
+      eq(5, result.attributes.damage)
     end
   end)
 end)

@@ -1,6 +1,9 @@
 local Def = require("neohack.def")
 local M = {}
 
+---comment
+---@param instance Entity
+---@return string
 M.create_highlight = function(instance)
   local colour = M.generate_colour(instance)
   local highlight_group = instance.name:gsub("[^%w]", "_")
@@ -43,15 +46,17 @@ M.generate_colour = function(entity)
 
   -- Normalize attributes to create RGB values
   local greenAmount = normalize(
-    greenOffset + normalize(entity.health.health or 0, 10) + normalize(entity.combat.durability or 0, 10) * 0.4,
+    greenOffset + normalize(entity.attributes.health or 0, 10) + normalize(entity.attributes.durability or 0, 10) * 0.4,
     255
   )
   local redAmount = normalize(
-    redOffset + normalize(entity.combat.damage or 0, 10) + normalize(entity.combat.hit_rate or 1, 1) * 0.4,
+    redOffset + normalize(entity.attributes.damage or 0, 10) + normalize(entity.attributes.hit_rate or 1, 1) * 0.4,
     255
   )
   local blueAmount = normalize(
-    blueOffset + normalize(entity.decision.randomness or 0, 1) * 0.3 + normalize(entity.vision.vision or 10, 1) * 0.4,
+    blueOffset
+      + normalize(entity.attributes.randomness or 0, 1) * 0.3
+      + normalize(entity.attributes.vision or 10, 1) * 0.4,
     255
   )
 

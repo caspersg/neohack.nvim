@@ -195,7 +195,7 @@ M.status_line = function()
     game_mode[mode] or mode,
     state.current_floor,
     state.turn_counter,
-    state.player.health.health,
+    state.player.attributes.health,
     line,
     col
   )

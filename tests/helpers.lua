@@ -61,36 +61,44 @@ M.setup_game = function()
 end
 
 M.good_weapon = function()
-  return { name = "long_sword", combat = { damage = 3, hit_rate = 1.5, durability = 10 } }
+  local w = M.new_entity("good_weapon")
+  w.attributes.damage = 3
+  w.attributes.hit_rate = 1.5
+  w.attributes.durability = 10
+  return w
 end
 
 M.bad_weapon = function()
-  return { name = "long_sword", combat = { damage = 3, hit_rate = 0.01, durability = 2 } }
+  local w = M.new_entity("bad_weapon")
+  w.attributes.damage = 3
+  w.attributes.hit_rate = 0.01
+  w.attributes.durability = 2
+  return w
 end
 
----comment
----@param name any
----@return Entity
-M.entity = function(name)
-  local it = {
-    name = name,
-  }
-  it.movement = Movement.new(it, name[1], moves.four, 1, 1, false)
-  it.inventory = Inventory.new(it)
-  it.health = Health.new(it, 10)
-  it.combat = Combat.new(it, 2, 4, 0.5, M.good_weapon)
-  it.sneak = Sneak.new(it)
-  it.fuse = Fuse.new(it)
-  it.eat = Eat.new(it)
-  it.vision = Vision.new(it, 0.5)
-  return it
-end
+-- ---comment
+-- ---@param name any
+-- ---@return Entity
+-- M.entity = function(name)
+--   local it = {
+--     name = name,
+--   }
+--   it.movement = Movement.new(it, name[1], moves.four, 1, 1, false)
+--   it.inventory = Inventory.new(it)
+--   it.health = Health.new(it, 10)
+--   it.combat = Combat.new(it, 2, 4, 0.5, M.good_weapon)
+--   it.sneak = Sneak.new(it)
+--   it.fuse = Fuse.new(it)
+--   it.eat = Eat.new(it)
+--   it.vision = Vision.new(it, 0.5)
+--   return it
+-- end
 
 ---comment
 ---@return Entity
-M.new_entity = function()
+M.new_entity = function(name)
   local def = {
-    name = "one",
+    name = name,
     type = "enemy",
     char = "o",
     moves = nil,

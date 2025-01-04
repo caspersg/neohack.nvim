@@ -1,10 +1,9 @@
 local Inventory = require("neohack.components.inventory")
-local message = require("neohack.message")
 local defs = require("neohack.defs")
 local state = require("neohack.state")
 local Entity = require("neohack.entity")
 local generated_defs = require("neohack.generated_defs")
-local attributes = require("neohack.attributes")
+local attributes = require("neohack.attribute_getters")
 local helpers = require("tests.helpers")
 local Player = require("neohack.player")
 
@@ -12,10 +11,10 @@ local match = require("luassert.match")
 ---@diagnostic disable-next-line: undefined-field
 local eq = assert.is.equal
 
-message.notify_func = print
+helpers.setup_game()
 
 describe("can_pickup", function()
-  local inventory = Inventory.new(helpers.new_entity())
+  local inventory = Inventory.new(helpers.new_entity("one"))
   it("can", function()
     eq(true, inventory:can_pickup(defs.new_entity_from_char("!", 1, 1)))
     eq(true, inventory:can_pickup(defs.new_entity_from_char(" ", 1, 1)))
@@ -28,7 +27,7 @@ end)
 
 describe("pickup", function()
   it("get_inventory_item_with_index", function()
-    local inventory = Inventory.new(helpers.new_entity())
+    local inventory = Inventory.new(helpers.new_entity("one"))
     local item = defs.new_entity_from_char("!", 1, 1)
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
@@ -36,7 +35,7 @@ describe("pickup", function()
   end)
 
   it("get_spell_items", function()
-    local inventory = Inventory.new(helpers.new_entity())
+    local inventory = Inventory.new(helpers.new_entity("one"))
     state.current_floor = 1
     generated_defs.init()
 
@@ -48,7 +47,7 @@ describe("pickup", function()
   end)
 
   it("retrieve_item_char", function()
-    local inventory = Inventory.new(helpers.new_entity())
+    local inventory = Inventory.new(helpers.new_entity("one"))
     local item = defs.new_entity_from_char("!", 1, 1)
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
@@ -56,7 +55,7 @@ describe("pickup", function()
   end)
 
   it("retrieve_items", function()
-    local inventory = Inventory.new(helpers.new_entity())
+    local inventory = Inventory.new(helpers.new_entity("one"))
     local item = defs.new_entity_from_char("!", 1, 1)
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
@@ -66,12 +65,12 @@ end)
 
 describe("slots", function()
   it("get_weapon", function()
-    local inventory = Inventory.new(helpers.new_entity())
+    local inventory = Inventory.new(helpers.new_entity("one"))
     eq(nil, inventory:get_weapon())
   end)
 
   it("wear", function()
-    local inventory = Inventory.new(helpers.new_entity())
+    local inventory = Inventory.new(helpers.new_entity("one"))
     eq("body= feet= head= left_hand= right_hand= ", inventory:get_wearing())
 
     inventory:wear("0", "head")
@@ -97,14 +96,14 @@ end)
 
 describe("attributes", function()
   it("defaults", function()
-    local inventory = Inventory.new(helpers.new_entity())
+    local inventory = Inventory.new(helpers.new_entity("one"))
     eq(0, inventory:wear_effect(state.slot_types.head, attributes.vision, 4))
   end)
 end)
 
 describe("extract_all", function()
   it("returns all", function()
-    local inventory = Inventory.new(helpers.new_entity())
+    local inventory = Inventory.new(helpers.new_entity("one"))
 
     local one = defs.new_entity_from_char("$", 1, 1)
     local two = defs.new_entity_from_char("!", 1, 1)

@@ -4,13 +4,12 @@
 local fuse = require("neohack.fuser")
 local state = require("neohack.state")
 local message = require("neohack.message")
-local attributes = require("neohack.attributes")
+local attributes = require("neohack.attribute_getters")
 
 ---@class Fuse
 ---@field parent Entity
 ---@field fuse_low_threshold number
 ---@field fuse_high_threshold number
----@field fuse_attribute number
 local Fuse = {}
 Fuse.__index = Fuse
 Fuse.__name = "Fuse"
@@ -24,9 +23,8 @@ function Fuse.new(parent)
 
     fuse_low_threshold = 0.3,
     fuse_high_threshold = 0.8,
-
-    fuse_attribute = 0.5,
   }
+  parent.attributes.fuse_attribute = 0.5
   setmetatable(instance, Fuse)
   return instance
 end
@@ -36,12 +34,13 @@ function Fuse:inspect()
 end
 function Fuse:attributes()
   return {
-    fuse_attribute = self.fuse_attribute,
+    fuse_attribute = self.parent.attributes.fuse_attribute,
   }
 end
 
 function Fuse:fuse_skill()
-  return self.fuse_attribute + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.randomness, 0.7)
+  return self.parent.attributes.fuse_attribute
+    + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.randomness, 0.7)
 end
 
 ---comment

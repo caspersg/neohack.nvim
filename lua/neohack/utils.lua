@@ -1,7 +1,5 @@
 local M = {}
 
-local message = require("neohack.message")
-
 M.table_deep_copy = function(orig)
   local orig_type = type(orig)
   local copy

@@ -1,6 +1,5 @@
 local helpers = require("tests.helpers")
 local Speak = require("neohack.components.speak")
-local defs = require("neohack.defs")
 local state = require("neohack.state")
 local Def = require("neohack.def")
 
@@ -16,7 +15,7 @@ describe("speak", function()
   end
 
   it("say word", function()
-    local one = Speak.new(helpers.entity("one"))
+    local one = Speak.new(helpers.new_entity("one"))
     one:say({ "hello" })
   end)
 
@@ -26,7 +25,7 @@ describe("speak", function()
         { type = Def.DefType.enemy, name = "enemy" },
       }, {}
     end
-    local one = Speak.new(helpers.entity("one"))
+    local one = Speak.new(helpers.new_entity("one"))
     one:say({ "hello" })
   end)
 
@@ -36,7 +35,7 @@ describe("speak", function()
         { type = Def.DefType.enemy, name = "enemy" },
       }, {}
     end
-    local one = Speak.new(helpers.entity("one"))
+    local one = Speak.new(helpers.new_entity("one"))
     one:say({ "hello" })
   end)
 end)

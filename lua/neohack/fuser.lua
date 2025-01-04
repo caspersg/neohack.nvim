@@ -12,7 +12,8 @@ local chance = require("neohack.chance")
 ---@return Entity | nil
 function M.fuse_entities(one, two, skill, low_chance, high_chance)
   local n = one
-  n.movement.block_vision = one.movement.block_vision or two.movement.block_vision
+  local a = n.attributes
+  a.block_vision = one.attributes.block_vision or two.attributes.block_vision
   n.movement.char = M.average_chars(one.movement.char, two.movement.char) or one.movement.char
   n.name = M.combine_strings_exclusive_alternating(one.name, two.name)
   n.movement.moves = M.combine_arrays_exclusive_alternating(one.movement.moves, two.movement.moves)
@@ -24,25 +25,24 @@ function M.fuse_entities(one, two, skill, low_chance, high_chance)
   end
 
   local function select_attribute(func)
-    return func(one.health.health, two.health.health),
-      func(one.combat.durability, two.combat.durability),
-      func(one.combat.damage, two.combat.damage),
-      func(one.combat.hit_rate, two.combat.hit_rate),
-      func(one.decision.randomness, two.decision.randomness),
-      func(one.vision.vision, two.vision.vision)
+    local o = one.attributes
+    local t = two.attributes
+    return func(o.health, t.health),
+      func(o.durability, t.durability),
+      func(o.damage, t.damage),
+      func(o.hit_rate, t.hit_rate),
+      func(o.randomness, t.randomness),
+      func(o.vision, t.vision)
   end
   if met == 0 then
     message.notify("Fuse of low quality for " .. two.name)
-    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.decision.randomness, n.vision.vision =
-      select_attribute(M.min)
+    a.health, a.durability, a.damage, a.hit_rate, a.randomness, a.vision = select_attribute(M.min)
   elseif met == low_chance then
     message.notify("Fuse of mid quality for " .. two.name)
-    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.decision.randomness, n.vision.vision =
-      select_attribute(M.average_numbers)
+    a.health, a.durability, a.damage, a.hit_rate, a.randomness, a.vision = select_attribute(M.average_numbers)
   else
     message.notify("Fuse of high quality for " .. two.name)
-    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.decision.randomness, n.vision.vision =
-      select_attribute(M.max)
+    a.health, a.durability, a.damage, a.hit_rate, a.randomness, a.vision = select_attribute(M.max)
   end
 
   return n
