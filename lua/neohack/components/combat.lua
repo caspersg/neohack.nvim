@@ -51,6 +51,8 @@ function Combat:inspect()
     .. self.parent.attributes.durability
     .. " damage="
     .. self.parent.attributes.damage
+    .. " weapon_damage="
+    .. self:get_weapon().attributes.damage
     .. " hit_rate="
     .. self.parent.attributes.hit_rate
     .. " dodge_skill="
@@ -208,12 +210,17 @@ function Combat:apply_damage(damage, target, weapon)
 end
 
 ---comment
+---@return Entity
+function Combat:get_weapon()
+  return self.parent.inventory:get_weapon() or self.default_weapon()
+end
+
+---comment
 ---@param target Combat
 function Combat:attack(target)
   --the target will target the attacker
   target.parent.attributes.target = self.parent
-
-  local weapon = self.parent.inventory:get_weapon() or self.default_weapon()
+  local weapon = self:get_weapon()
 
   local damage, dealt = self:try_damage_dealt(target, weapon)
   if not dealt then
