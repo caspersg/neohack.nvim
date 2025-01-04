@@ -40,7 +40,7 @@ describe("pickup", function()
     generated_defs.init()
 
     local item = Entity.new(defs.tome, 1, 1)
-    item.inscription = generated_defs.generate_spell()
+    item.speak.spell = generated_defs.generate_spell()
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
     match.equal({}, inventory:get_spell_items())

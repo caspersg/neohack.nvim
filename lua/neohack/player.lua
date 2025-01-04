@@ -32,7 +32,7 @@ function Player.new()
     moves = nil,
     randomness = 0.01,
     vision = 0.5,
-    inscription = nil,
+    spell = nil,
   }
   ---@class Player
   local instance = Entity.new(def, 0, 0)

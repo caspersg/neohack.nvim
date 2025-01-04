@@ -3,11 +3,11 @@
 
 local state = require("neohack.state")
 local message = require("neohack.message")
-local buffer = require("neohack.buffer")
 local Def = require("neohack.def")
 
 ---@class Speak
 ---@field parent Entity
+---@field spell Spell
 local Speak = {}
 Speak.__index = Speak
 Speak.__name = "Speak"
@@ -15,9 +15,11 @@ Speak.__name = "Speak"
 ---comment
 ---@param parent Entity
 ---@return Speak
-function Speak.new(parent)
+function Speak.new(parent, spell)
   local instance = {
     parent = parent,
+
+    spell = spell,
   }
   setmetatable(instance, Speak)
   return instance
@@ -31,9 +33,11 @@ function Speak:say(words)
   ---@type Entity[]
   local casting = {}
   for _, spell_item in pairs(self.parent.inventory:get_spell_items()) do
-    if string.find(word_str, spell_item.inscription.inscription) ~= nil then
-      table.insert(casting, spell_item)
-      spell_names = spell_names .. spell_item.inscription.effect.name .. " "
+    if string.find(word_str, spell_item.speak.spell.inscription) ~= nil then
+      if spell_item.speak.spell.effect then
+        table.insert(casting, spell_item)
+        spell_names = spell_names .. spell_item.speak.spell.effect.name .. " "
+      end
     end
   end
   if #casting > 0 then
@@ -62,8 +66,10 @@ function Speak:say(words)
         message.notify(entity.name, "heard", self.parent.name, cast)
       end
       for _, spell in ipairs(casting) do
-        spell.inscription.effect.cast(entity, 1)
-        message.notify(self.parent.name, "Cast", spell.inscription.effect.name, "on", entity.name)
+        if spell.speak.spell.effect then
+          spell.speak.spell.effect.cast(entity, 1)
+          message.notify(self.parent.name, "Cast", spell.speak.spell.effect.name, "on", entity.name)
+        end
       end
     end
   end

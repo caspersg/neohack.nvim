@@ -72,7 +72,7 @@ end
 function Inventory:get_spell_items()
   local spells = {}
   for _, item in pairs(self.items) do
-    if item.inscription then
+    if item.speak.spell then
       table.insert(spells, item)
     end
   end

@@ -354,7 +354,7 @@ M.new_random_entity = function(row, col)
     --   entity = M.new_down(row, col)
   elseif math.random() < 0.1 then
     entity = Entity.new(M.tome, row, col)
-    entity.inscription = generated_defs.generate_spell()
+    entity.speak.spell = generated_defs.generate_spell()
   elseif math.random() < 0.02 then
     entity = Entity.new(generated_defs.generate_item(), row, col)
   elseif math.random() < 0.005 then

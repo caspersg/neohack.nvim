@@ -39,7 +39,6 @@ function Entity.new(def, row, col)
 
   -- TODO: extract
   instance.randomness = def.randomness
-  instance.inscription = def.inscription
 
   -- components
   instance.movement = Movement.new(instance, def.char, def.moves, row, col, def.block_vision)
@@ -50,7 +49,7 @@ function Entity.new(def, row, col)
   instance.fuse = Fuse.new(instance)
   instance.eat = Eat.new(instance)
   instance.vision = Vision.new(instance, def.vision)
-  instance.speak = Speak.new(instance)
+  instance.speak = Speak.new(instance, def.spell)
 
   -- must come last to include above attributes
   instance.highlight_group = highlight.create_highlight(instance)
@@ -83,7 +82,7 @@ function Entity.get_attributes(self)
     .. " vision:"
     .. (self.vision.vision or 0)
     .. " inscription:"
-    .. (self.inscription and self.inscription.inscription or "")
+    .. (self.speak.spell and self.speak.spell.inscription or "")
     .. "\n"
     .. " dodge:"
     .. self.combat:dodge_skill()
