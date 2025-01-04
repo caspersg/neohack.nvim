@@ -137,12 +137,7 @@ M.handle_changed = function()
       -- message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
       for _, entity in ipairs(entities) do
-        state.player.inventory:pickup(entity)
-        buffer.set_entity_at_cell(
-          entity.movement.row,
-          entity.movement.col,
-          state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
-        )
+        state.player.inventory:pickup_off_floor(entity)
 
         -- TODO: do this once for all entities
         -- in the real buffer too, otherwise it only updates on the next tick

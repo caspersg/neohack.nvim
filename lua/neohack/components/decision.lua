@@ -97,6 +97,25 @@ function Decision:target_type(target)
 end
 
 function Decision:choose_move()
+  -- wear items
+  if self.parent.inventory:fill_slots() then
+    return
+  end
+
+  -- pickup nearby items
+  local _, items = state.scan_area(
+    state.current_bufnr,
+    self.parent.movement.row,
+    self.parent.movement.col,
+    1 -- next to items
+  )
+  if #items > 0 then
+    --TODO: they shouldn't pick everything up
+    self.parent.inventory:pickup_off_floor(items[1])
+    return
+  end
+
+  -- move towards target
   local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
   self:choose_target(targets)
   self.parent.movement:move_closer_to_target()

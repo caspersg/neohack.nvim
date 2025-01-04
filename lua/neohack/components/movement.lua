@@ -180,12 +180,7 @@ function Movement:try_move(move, in_fear, target_row, target_col)
   else
     if type == Def.DefType.item then
       -- if cell has an item, pick it up and move to it
-      self.parent.inventory:pickup(entity)
-      buffer.set_entity_at_cell(
-        entity.movement.row,
-        entity.movement.col,
-        state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
-      )
+      self.parent.inventory:pickup_off_floor(entity)
     end
     self:make_move(move)
     if in_fear then
