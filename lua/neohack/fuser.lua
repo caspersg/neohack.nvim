@@ -28,20 +28,20 @@ function M.fuse_entities(one, two, skill, low_chance, high_chance)
       func(one.combat.durability, two.combat.durability),
       func(one.combat.damage, two.combat.damage),
       func(one.combat.hit_rate, two.combat.hit_rate),
-      func(one.randomness, two.randomness),
+      func(one.decision.randomness, two.decision.randomness),
       func(one.vision.vision, two.vision.vision)
   end
   if met == 0 then
     message.notify("Fuse of low quality for " .. two.name)
-    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.randomness, n.vision.vision =
+    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.decision.randomness, n.vision.vision =
       select_attribute(M.min)
   elseif met == low_chance then
     message.notify("Fuse of mid quality for " .. two.name)
-    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.randomness, n.vision.vision =
+    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.decision.randomness, n.vision.vision =
       select_attribute(M.average_numbers)
   else
     message.notify("Fuse of high quality for " .. two.name)
-    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.randomness, n.vision.vision =
+    n.health.health, n.combat.durability, n.combat.damage, n.combat.hit_rate, n.decision.randomness, n.vision.vision =
       select_attribute(M.max)
   end
 

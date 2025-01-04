@@ -54,6 +54,31 @@ function Combat.new(parent, damage, durability, hit_rate, default_weapon)
   return instance
 end
 
+function Combat:inspect()
+  return "durability="
+    .. self.durability
+    .. " damage="
+    .. self.damage
+    .. " hit_rate="
+    .. self.hit_rate
+    .. " dodge_skill="
+    .. self:dodge_skill()
+    .. " weapon_skill="
+    .. self:weapon_skill()
+    .. " deflect_skill="
+    .. self:deflect_skill()
+end
+function Combat:attributes()
+  return {
+    durability = self.durability,
+    damage = self.damage,
+    hit_rate = self.hit_rate,
+    dodge_attribute = self.dodge_attribute,
+    weapon_attribute = self.weapon_attribute,
+    deflect_attribute = self.deflect_attribute,
+  }
+end
+
 -- --TODO: deprecated
 -- ---comment
 -- ---@param attacker Entity

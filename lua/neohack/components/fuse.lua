@@ -31,6 +31,15 @@ function Fuse.new(parent)
   return instance
 end
 
+function Fuse:inspect()
+  return "fuse_skill=" .. self:fuse_skill()
+end
+function Fuse:attributes()
+  return {
+    fuse_attribute = self.fuse_attribute,
+  }
+end
+
 function Fuse:fuse_skill()
   return self.fuse_attribute + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.randomness, 0.7)
 end

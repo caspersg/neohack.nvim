@@ -166,7 +166,7 @@ end
 function Player:look(keys)
   for i, key in ipairs(keys) do
     if key == "0" or key == "self" then
-      message.notify("Looked at self " .. self:get_attributes())
+      message.notify("Looked at self " .. self:inspect())
       table.remove(keys, i)
     end
   end
@@ -177,7 +177,7 @@ function Player:look(keys)
   for _, item in ipairs(items) do
     if item then
       self.inventory:pickup_item(item)
-      message.notify("Looked at " .. item:get_attributes())
+      message.notify("Looked at " .. item:inspect())
     end
   end
 end
@@ -243,8 +243,8 @@ function Player:hit_by(attacker, row, col)
   end
 end
 
-function Player:get_attributes()
-  return Entity.get_attributes(self) .. " turns:" .. state.turn_counter
+function Player:inspect()
+  return Entity.inspect(self) .. " turns:" .. state.turn_counter
 end
 
 function Player:died(row, col)
@@ -254,7 +254,7 @@ function Player:died(row, col)
   end
   local bodies = table.concat(parts, " ")
 
-  message.notify(self:get_attributes(), "\n", self.inventory:get_inventory(), "kills:", bodies)
+  message.notify(self:inspect(), "\n", self.inventory:get_inventory(), "kills:", bodies)
   message.notify("YOU DIED")
 
   -- put the dead player's corpse at the current cursor location

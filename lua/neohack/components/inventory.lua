@@ -26,6 +26,13 @@ function Inventory.new()
   return instance
 end
 
+function Inventory:inspect()
+  return self:get_inventory()
+end
+function Inventory:attributes()
+  return {}
+end
+
 ---comment
 ---@return Entity[]
 function Inventory:get_items()
@@ -205,7 +212,7 @@ function Inventory:get_wearing()
   for name, char in utils.sorted_pairs(state.slot_types) do
     local item = self.slots[char]
     local item_name = item and item.name or ""
-    wearing = wearing .. name .. ":" .. item_name .. " "
+    wearing = wearing .. name .. "=" .. item_name .. " "
   end
   return wearing
 end

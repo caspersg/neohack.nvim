@@ -10,8 +10,38 @@ local Vision = require("neohack.components.vision")
 local Eat = require("neohack.components.eat")
 local Movement = require("neohack.components.movement")
 local moves = require("neohack.moves")
+local generated_defs = require("neohack.generated_defs")
 
 local M = {}
+
+M.word_list = {
+  a = { "abc" },
+  b = { "abc" },
+  c = { "abc" },
+  d = { "abc" },
+  e = { "abc" },
+  f = { "abc" },
+  g = { "abc" },
+  h = { "abc" },
+  i = { "abc" },
+  j = { "abc" },
+  k = { "abc" },
+  l = { "abc" },
+  m = { "abc" },
+  n = { "abc" },
+  o = { "abc" },
+  p = { "abc" },
+  q = { "abc" },
+  r = { "abc" },
+  s = { "abc" },
+  t = { "abc" },
+  u = { "abc" },
+  v = { "abc" },
+  w = { "abc" },
+  x = { "abc" },
+  y = { "abc" },
+  z = { "abc" },
+}
 
 M.setup_game = function()
   message.notify_func = print
@@ -25,6 +55,8 @@ M.setup_game = function()
       {},
     } },
   }
+  generated_defs.enemy_list = M.word_list
+  generated_defs.item_list = M.word_list
 end
 
 M.good_weapon = function()

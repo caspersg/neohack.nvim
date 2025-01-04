@@ -1,7 +1,6 @@
---- inventory entity component
+--- health and life
 ---
 
-local message = require("neohack.message")
 local constant_defs = require("neohack.constant_defs")
 local Def = require("neohack.def")
 
@@ -31,6 +30,13 @@ function Health.new(parent, health)
   return instance
 end
 
+function Health:inspect()
+  return "health=" .. self.health
+end
+function Health:attributes()
+  return { health = self.health }
+end
+
 function Health:is_dead()
   return not self.alive or self.health <= 0
 end
@@ -50,7 +56,7 @@ function Health:drop_corpse()
   self.parent.movement.char = constant_defs.enemy_corpse
   self.parent.name = self.parent.name .. "_corpse"
   self.parent.type = Def.DefType.item
-  self.parent.block_vision = false
+  self.parent.movement.block_vision = false
 
   -- move worn items to inventory
   local items = self.parent.inventory:get_items()

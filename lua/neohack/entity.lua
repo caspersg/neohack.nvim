@@ -9,6 +9,7 @@ local Vision = require("neohack.components.vision")
 local Movement = require("neohack.components.movement")
 local highlight = require("neohack.highlight")
 local Speak = require("neohack.components.speak")
+local Decision = require("neohack.components.decision")
 
 ---@class Entity
 ---@field movement Movement
@@ -19,6 +20,7 @@ local Speak = require("neohack.components.speak")
 ---@field fuse Fuse
 ---@field eat Eat
 ---@field vision Vision
+---@field decision Decision
 ---@field highlight_group string
 local Entity = {}
 Entity.__index = Entity
@@ -37,9 +39,6 @@ function Entity.new(def, row, col)
   instance.name = def.name
   instance.type = def.type
 
-  -- TODO: extract
-  instance.randomness = def.randomness
-
   -- components
   instance.movement = Movement.new(instance, def.char, def.moves, row, col, def.block_vision)
   instance.inventory = Inventory.new()
@@ -50,6 +49,7 @@ function Entity.new(def, row, col)
   instance.eat = Eat.new(instance)
   instance.vision = Vision.new(instance, def.vision)
   instance.speak = Speak.new(instance, def.spell)
+  instance.decision = Decision.new(instance, def.randomness)
 
   -- must come last to include above attributes
   instance.highlight_group = highlight.create_highlight(instance)
@@ -62,46 +62,81 @@ Entity.default_weapon = function()
   return Entity.new(constant_defs.slap, 0, 0)
 end
 
+function Entity:components()
+  return {
+    self.movement,
+    self.health,
+    self.combat,
+    self.sneak,
+    self.fuse,
+    self.eat,
+    self.vision,
+    self.speak,
+    self.decision,
+    self.inventory,
+  }
+end
+
+---comment
+---@return table<string, any> all entity attributes
+function Entity:attributes()
+  ---@type table<string, any>
+  local result = {
+    name = self.name,
+  }
+  for _, component in ipairs(self:components()) do
+    for key, value in pairs(component:attributes()) do
+      result[key] = value
+    end
+  end
+  return result
+end
+
 ---comment
 ---@return string description
-function Entity.get_attributes(self)
-  --TODO: extract items to each components
-  return self.movement.char
-    .. ":"
-    .. self.name
-    .. " health:"
-    .. (self.health.health or 0)
-    .. " durability:"
-    .. (self.combat.durability or 0)
-    .. " damage:"
-    .. (self.combat.damage or 0)
-    .. " hit_rate:"
-    .. (self.combat.hit_rate or 0)
-    .. " randomness:"
-    .. (self.randomness or 0)
-    .. " vision:"
-    .. (self.vision.vision or 0)
-    .. " inscription:"
-    .. (self.speak.spell and self.speak.spell.inscription or "")
-    .. "\n"
-    .. " dodge:"
-    .. self.combat:dodge_skill()
-    .. " weapon:"
-    .. self.combat:weapon_skill()
-    .. " deflect:"
-    .. self.combat:deflect_skill()
-    .. " sneak:"
-    .. self.sneak:sneak_skill()
-    .. " fuse:"
-    .. self.fuse:fuse_skill()
-    .. " eat:"
-    .. self.eat:eat_skill()
-    .. " view distance:"
-    .. self.vision:view_distance()
-    .. " search:"
-    .. self.vision:search_skill()
-    .. "\n"
-    .. self.inventory:get_inventory()
+function Entity:inspect()
+  local result = "name=" .. self.name .. " "
+  for _, component in ipairs(self:components()) do
+    result = result .. component:inspect() .. " "
+  end
+
+  return result
+  -- return self.movement.char
+  --   .. ":"
+  --   .. self.name
+  --   .. " health:"
+  --   .. (self.health.health or 0)
+  --   .. " durability:"
+  --   .. (self.combat.durability or 0)
+  --   .. " damage:"
+  --   .. (self.combat.damage or 0)
+  --   .. " hit_rate:"
+  --   .. (self.combat.hit_rate or 0)
+  --   .. " randomness:"
+  --   .. (self.decision.randomness or 0)
+  --   .. " vision:"
+  --   .. (self.vision.vision or 0)
+  --   .. " inscription:"
+  --   .. (self.speak.spell and self.speak.spell.inscription or "")
+  --   .. "\n"
+  --   .. " dodge:"
+  --   .. self.combat:dodge_skill()
+  --   .. " weapon:"
+  --   .. self.combat:weapon_skill()
+  --   .. " deflect:"
+  --   .. self.combat:deflect_skill()
+  --   .. " sneak:"
+  --   .. self.sneak:sneak_skill()
+  --   .. " fuse:"
+  --   .. self.fuse:fuse_skill()
+  --   .. " eat:"
+  --   .. self.eat:eat_skill()
+  --   .. " view distance:"
+  --   .. self.vision:view_distance()
+  --   .. " search:"
+  --   .. self.vision:search_skill()
+  --   .. "\n"
+  --   .. self.inventory:get_inventory()
 end
 
 return Entity

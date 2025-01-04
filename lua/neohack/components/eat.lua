@@ -26,6 +26,15 @@ function Eat.new(parent)
   return instance
 end
 
+function Eat:inspect()
+  return "eat_skill=" .. self:eat_skill()
+end
+function Eat:attributes()
+  return {
+    eat_attribute = self.eat_attribute,
+  }
+end
+
 ---comment
 ---@return number
 function Eat:eat_skill()
@@ -57,12 +66,13 @@ function Eat:eat(keys)
         - chance.action_eat(eat_skill, 0.8, item.combat.damage)
       -- TODO: make these changes revert after a timer
       p.vision.view_attribute = p.vision.view_attribute + chance.action_eat(eat_skill, 1, item.vision.vision)
-      p.combat.dodge_attribute = p.combat.dodge_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)
-      p.combat.deflect_attribute = p.combat.deflect_attribute + chance.action_eat(eat_skill, 0.1, item.durability)
-      p.combat.weapon_attribute = p.combat.weapon_attribute + chance.action_eat(eat_skill, 0.05, item.hit_rate)
+      p.combat.dodge_attribute = p.combat.dodge_attribute + chance.action_eat(eat_skill, 0.1, item.decision.randomness)
+      p.combat.deflect_attribute = p.combat.deflect_attribute
+        + chance.action_eat(eat_skill, 0.1, item.combat.durability)
+      p.combat.weapon_attribute = p.combat.weapon_attribute + chance.action_eat(eat_skill, 0.05, item.combat.hit_rate)
       p.vision.search_attribute = p.vision.search_attribute + chance.action_eat(eat_skill, 0.1, item.vision.vision)
       p.sneak.sneak_attribute = p.sneak.sneak_attribute + chance.action_eat(eat_skill, 0.1, item.vision.vision)
-      p.fuse.fuse_attribute = p.fuse.fuse_attribute + chance.action_eat(eat_skill, 0.1, item.randomness)
+      p.fuse.fuse_attribute = p.fuse.fuse_attribute + chance.action_eat(eat_skill, 0.1, item.decision.randomness)
 
       self.eat_attribute = self.eat_attribute + 0.01
 

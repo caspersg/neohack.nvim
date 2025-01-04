@@ -39,16 +39,34 @@ function Movement.new(parent, char, moves_set, row, col, block_vision)
 
     char = char,
     moves = moves_set,
+
     row = row,
     col = col,
     visible = true,
-    scared = 0.01,
     seen = false,
+
+    scared = 0.01,
     --TODO: make this a number
     block_vision = block_vision,
   }
   setmetatable(instance, Movement)
   return instance
+end
+
+function Movement:inspect()
+  return "char=" .. self.char .. " row=" .. self.row .. " col=" .. self.col
+end
+function Movement:attributes()
+  return {
+    char = self.char,
+    moves = self.moves,
+    row = self.row,
+    col = self.col,
+    visible = self.visible,
+    seen = self.seen,
+    scared = self.scared,
+    block_vision = self.block_vision,
+  }
 end
 
 ---comment
@@ -102,7 +120,7 @@ function Movement:move_closer_to(target_row, target_col, try_move)
     in_fear = true
   end
   -- message.notify("moves " .. vim.inspect(moves))
-  if math.random() < self.parent.randomness then
+  if math.random() < self.parent.decision.randomness then
     -- randomly do a random move
     -- message.notify("random move")
     self:make_move(move_list[math.random(#move_list)])

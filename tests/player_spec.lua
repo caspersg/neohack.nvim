@@ -1,5 +1,4 @@
 local Player = require("neohack.player")
-local message = require("neohack.message")
 local state = require("neohack.state")
 local buffer = require("neohack.buffer")
 local defs = require("neohack.defs")
@@ -7,10 +6,8 @@ local helpers = require("tests.helpers")
 local constant_defs = require("neohack.constant_defs")
 local attributes = require("neohack.attributes")
 
-local match = require("luassert.match")
 ---@diagnostic disable-next-line: undefined-field
 local eq = assert.is.equal
-local not_nil = match.is_not_nil
 
 helpers.setup_game()
 
@@ -41,7 +38,7 @@ describe("corpse", function()
     player.inventory:wear("coin", "right_hand")
     eq(1, #player.inventory.items)
     eq("coin", player.inventory.slots["r"].name)
-    eq("body: feet: head: left_hand: right_hand:coin ", player.inventory:get_wearing())
+    eq("body= feet= head= left_hand= right_hand=coin ", player.inventory:get_wearing())
     eq(false, player.health:check_dead())
 
     player.health.health = 0
@@ -61,7 +58,7 @@ end)
 describe("inventory", function()
   local player = Player.new()
   it("get_inventory", function()
-    eq("wearing: body: feet: head: left_hand: right_hand: \nitems:\n", player.inventory:get_inventory())
+    eq("wearing: body= feet= head= left_hand= right_hand= \nitems:\n", player.inventory:get_inventory())
   end)
 
   it("get_weapon", function()
@@ -69,7 +66,7 @@ describe("inventory", function()
   end)
 end)
 
-describe("attributes", function()
+describe("inspect", function()
   local player = Player.new()
   it("defaults", function()
     eq(0, player.inventory:wear_effect(state.slot_types.head, attributes.vision, 4))
@@ -82,8 +79,8 @@ describe("attributes", function()
     eq(0.1, player.eat:eat_skill())
     eq(0.01, player.combat:deflect_skill())
     eq(
-      "@:player health:10 durability:20 damage:1 hit_rate:0.5 randomness:0.01 vision:0.5 inscription:\n dodge:0.5 weapon:0.5 deflect:0.01 sneak:0.5 fuse:0.5 eat:0.1 view distance:10 search:0.5\nwearing: body: feet: head: left_hand: right_hand: \nitems:\n turns:0",
-      player:get_attributes()
+      "name=player char=@ row=0 col=0 health=10 durability=20 damage=1 hit_rate=0.5 dodge_skill=0.5 weapon_skill=0.5 deflect_skill=0.01 sneak_skill=0.5 fuse_skill=0.5 eat_skill=0.1 view_distance=10 search_skill=0.5 vision=0.5 inscription= randomness=0.01 wearing: body= feet= head= left_hand= right_hand= \nitems:\n  turns:0",
+      player:inspect()
     )
   end)
 end)
@@ -99,7 +96,7 @@ describe("pilfer", function()
     one.inventory:pickup(two)
     one.inventory:pickup(three)
     one.inventory:wear("1", "right_hand")
-    eq("body: feet: head: left_hand: right_hand:wooden_leg ", one.inventory:get_wearing())
+    eq("body= feet= head= left_hand= right_hand=wooden_leg ", one.inventory:get_wearing())
     eq(1, #one.inventory.items)
     eq("l", one.inventory.slots[state.slot_types.right_hand].movement.char)
 

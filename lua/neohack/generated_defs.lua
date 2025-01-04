@@ -1,5 +1,7 @@
 local M = {
+  ---@type table<string, string[]>
   enemy_list = nil,
+  ---@type table<string, string[]>
   item_list = nil,
 }
 
@@ -48,7 +50,7 @@ M.random_letter = function()
 end
 
 -- Helper function to allocate portions of total points to each stat
-local function allocate_portions(total_points)
+M.allocate_portions = function(total_points)
   local portions = {}
 
   local health = math.random()
@@ -83,7 +85,7 @@ M.generate_item = function()
   local name = M.random_word_starting_with(M.item_list, char)
   local total_points = state.current_floor * math.random() * 10
   -- local total_points = 10 * math.random() * 10
-  local portions = allocate_portions(total_points)
+  local portions = M.allocate_portions(total_points)
 
   local health = calculate_stat_integer(1, portions.health, 2)
   local durability = calculate_stat_integer(0, portions.durability, 5)
@@ -136,7 +138,7 @@ M.generate_enemy = function()
   local name = M.random_word_starting_with(M.enemy_list, char)
   local total_points = state.current_floor * math.random() * 2
   -- local total_points = 10 * math.random() * 2
-  local portions = allocate_portions(total_points)
+  local portions = M.allocate_portions(total_points)
 
   local health = calculate_stat_integer(1, portions.health, 2)
   local durability = calculate_stat_integer(1, portions.durability, 2)
@@ -203,17 +205,22 @@ local function generate_spell()
 end
 
 ---comment
+---@return Entity
+M.example_entity = function()
+  return Entity.new(M.generate_enemy(), 0, 0)
+end
+
+---comment
 ---@return table
 M.numeric_attributes = function()
-  local entity = Entity.new(M.generate_enemy(), 0, 0)
-  local numeric_attributes = {}
-  for key, value in pairs(entity) do
+  local attrs = {}
+  for key, value in pairs(M.example_entity():attributes()) do
     -- includes both float and integer
     if type(value) == "number" then
-      numeric_attributes[key] = value
+      attrs[key] = value
     end
   end
-  return numeric_attributes
+  return attrs
 end
 
 ---comment

@@ -5,15 +5,15 @@ M.vision = function(item)
 end
 
 M.randomness = function(item)
-  return item and item.randomness or 0
+  return item and item.decision.randomness or 0
 end
 
 M.hit_rate = function(item)
-  return item and item.hit_rate or 0
+  return item and item.combat.hit_rate or 0
 end
 
 M.durability = function(item)
-  return item and item.durability or 0
+  return item and item.combat.durability or 0
 end
 
 return M

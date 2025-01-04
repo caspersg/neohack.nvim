@@ -21,10 +21,18 @@ function Sneak.new(parent)
     parent = parent,
 
     sneak_threshold = 0.5,
+
     sneak_attribute = 0.5,
   }
   setmetatable(instance, Sneak)
   return instance
+end
+
+function Sneak:inspect()
+  return "sneak_skill=" .. self:sneak_skill()
+end
+function Sneak:attributes()
+  return { sneak_attribute = self.sneak_attribute }
 end
 
 --TODO: enemy sneaking

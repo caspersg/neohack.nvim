@@ -25,6 +25,16 @@ function Speak.new(parent, spell)
   return instance
 end
 
+function Speak:inspect()
+  return "inscription=" .. (self.spell and self.spell.inscription or "")
+end
+function Speak:attributes()
+  return {
+    inscription = self.spell and self.spell.inscription,
+    effect = self.spell and self.spell.effect,
+  }
+end
+
 function Speak:say(words)
   local word_str = table.concat(words, " ")
   message.notify(self.parent.name, "said", word_str)

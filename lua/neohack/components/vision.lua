@@ -26,12 +26,29 @@ function Vision.new(parent, vision_attribute)
     corpse_threshold = 0.5,
     search_threshold = 0.5,
 
+    --TODO: simplify to a single attribute
     view_attribute = 10,
     search_attribute = 0.5,
     vision = vision_attribute,
   }
   setmetatable(instance, Vision)
   return instance
+end
+
+function Vision:inspect()
+  return "view_distance="
+    .. self:view_distance()
+    .. " search_skill="
+    .. self:search_skill()
+    .. " vision="
+    .. self.vision
+end
+function Vision:attributes()
+  return {
+    view_attribute = self.view_attribute,
+    search_attribute = self.search_attribute,
+    vision = self.vision,
+  }
 end
 
 ---comment

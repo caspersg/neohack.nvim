@@ -187,7 +187,7 @@ M.effects = {
     ---@param target Entity
     ---@param amount number
     cast = function(target, amount)
-      target.randomness = target.randomness + (0.5 * amount)
+      target.decision.randomness = target.decision.randomness + (0.5 * amount)
     end,
   },
 

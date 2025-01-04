@@ -51,7 +51,7 @@ M.generate_colour = function(entity)
     255
   )
   local blueAmount = normalize(
-    blueOffset + normalize(entity.randomness or 0, 1) * 0.3 + normalize(entity.vision.vision or 10, 1) * 0.4,
+    blueOffset + normalize(entity.decision.randomness or 0, 1) * 0.3 + normalize(entity.vision.vision or 10, 1) * 0.4,
     255
   )
 
