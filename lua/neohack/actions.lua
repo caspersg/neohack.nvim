@@ -265,7 +265,7 @@ M.prompt_wait = function()
     local str = M.prompt_one_word("Wait how long?")
     if str then
       -- M.insert_action("wait " .. str)
-      M.actions.wait({ object = str })
+      M.actions.wait({ action = "wait", object = str })
     end
   end, 50)
 end

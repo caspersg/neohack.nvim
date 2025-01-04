@@ -55,7 +55,7 @@ function Eat:eat(keys)
       if #loot > 0 then
         for _, loot_item in ipairs(loot) do
           message.notify("Threw up a " .. loot_item.name)
-          self.parent.inventory:pickup_item(loot_item)
+          self.parent.inventory:pickup(loot_item)
         end
       end
 

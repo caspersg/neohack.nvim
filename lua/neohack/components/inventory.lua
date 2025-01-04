@@ -57,17 +57,11 @@ end
 ---@param entity Entity
 function Inventory:pickup(entity)
   if entity.type == Def.DefType.item then
-    self:pickup_item(entity)
+    table.insert(self.items, 1, entity)
+    message.notify(self.parent.name, "got a", entity.name)
   else
     -- do nothing
   end
-end
-
---- pick up item
----@param item Entity
-function Inventory:pickup_item(item)
-  table.insert(self.items, 1, item)
-  message.notify("Got a " .. item.name)
 end
 
 ---comment
@@ -191,7 +185,7 @@ function Inventory:wear(key, slot)
   self:_wield(key, slot)
   -- pickup old after wielding new, to maintain order
   if previous then
-    self:pickup_item(previous)
+    self:pickup(previous)
   end
 end
 
@@ -243,7 +237,7 @@ function Inventory:rename(key, new_name)
   local item = items[1]
   message.notify("Renaming " .. item.name .. " to " .. new_name)
   item.name = new_name
-  self:pickup_item(item)
+  self:pickup(item)
 end
 
 ---comment
@@ -261,7 +255,7 @@ function Inventory:look(keys)
   end
   for _, item in ipairs(items) do
     if item then
-      self:pickup_item(item)
+      self:pickup(item)
       message.notify("Looked at " .. item:inspect())
     end
   end
@@ -279,10 +273,10 @@ function Inventory:pilfer(key)
       local extracted = ""
       local loot = lootable.inventory:extract_all()
       for _, item in ipairs(loot) do
-        self:pickup_item(item)
+        self:pickup(item)
         extracted = extracted .. item.name .. " "
       end
-      self:pickup_item(lootable)
+      self:pickup(lootable)
       message.notify("Took", extracted, "from", lootable.name)
     end
   end

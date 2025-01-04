@@ -78,14 +78,14 @@ describe("slots", function()
 
     local one = defs.new_entity_from_char("!", 1, 1)
     eq("long_sword", one.name)
-    inventory:pickup_item(one)
+    inventory:pickup(one)
     inventory:wear("1", "right_hand")
     eq("body= feet= head= left_hand= right_hand=long_sword ", inventory:get_wearing())
     eq("long_sword", inventory:get_weapon().name)
 
     local two = defs.new_entity_from_char("$", 1, 1)
     eq("coin", two.name)
-    inventory:pickup_item(two)
+    inventory:pickup(two)
     inventory:wear("coin", "right_hand")
     eq("body= feet= head= left_hand= right_hand=coin ", inventory:get_wearing())
 
