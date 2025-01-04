@@ -37,6 +37,8 @@ M.start_game = function()
   state.entity_generator.new_floor = defs.new_floor
   state.entity_generator.new_entity_from_char = defs.new_entity_from_char
   state.scan_area = map.scan_area
+  state.get_visible_entities = map.get_visible_entities
+
   state.player.handle_down = M.handle_down
   state.player.handle_up = M.handle_up
   message.notify("New game started.")
@@ -165,9 +167,7 @@ M.tick = function()
 
     event.player_move()
 
-    event.move_enemies()
-
-    event.move_friends()
+    event.move_entities()
 
     if state.player.health:is_dead() then
       M.end_game()

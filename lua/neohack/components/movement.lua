@@ -91,8 +91,7 @@ end
 function Movement:make_move(move)
   local new_row, new_col = self.row + move.row, self.col + move.col
   local entity = buffer.get_entity_at_pos(new_row, new_col)
-  local player_row, player_col = state.player.movement.row, state.player.movement.col
-  local on_player = new_row == player_row and new_col == player_col
+  local on_player = entity and entity.type == Def.DefType.player
   local is_floor = entity and entity.movement.char == constant_defs.floor_char
   if is_floor and not on_player and new_row > 0 and new_col > 0 then
     -- message.notify("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
@@ -112,8 +111,7 @@ function Movement:make_move(move)
 end
 
 ---comment
----@param try_move function
-function Movement:move_closer_to_target(try_move)
+function Movement:move_closer_to_target()
   if self.parent.attributes.target then
     local target_row = self.parent.attributes.target.movement.row
     local target_col = self.parent.attributes.target.movement.col
@@ -135,7 +133,7 @@ function Movement:move_closer_to_target(try_move)
     else
       -- message.notify("move " .. mover.name .. vim.inspect(move_list))
       for _, move in ipairs(move_list) do
-        if try_move(self, move, in_fear, target_row, target_col) then
+        if self:try_move(move, in_fear, target_row, target_col) then
           return
         end
       end
@@ -152,70 +150,39 @@ end
 ---@param target_row integer
 ---@param target_col integer
 ---@return boolean move successful
-function Movement:enemy_try_move(move, in_fear, target_row, target_col)
+function Movement:try_move(move, in_fear, target_row, target_col)
   local new_row = self.row + move.row
   local new_col = self.col + move.col
-  local player_row, player_col = state.player.movement.row, state.player.movement.col
   local entity = buffer.get_entity_at_pos(new_row, new_col)
-  -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. self.row + move.row .. " c:" .. self.col + move.col)
-  if entity then
-    -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
-    -- invincible for a couple of moves
-    if new_row == player_row and new_col == player_col then
+
+  if entity == nil then
+    return false
+  end
+
+  local type = self.parent.decision:target_type(entity)
+  if type == Def.DefType.enemy then
+    if entity.type == Def.DefType.player then
       if state.turn_counter < 2 then
+        -- player is invincible for a couple of moves
         state.player.combat:dodge(self.parent.combat)
       else
         -- hit player
         state.player:hit_by(self.parent, target_row, target_col)
       end
       return true
-    elseif
-      entity
-      --TODO: make enemy factions to generalize friend vs enemy
-      and entity.type == Def.DefType.friend -- attack friends
-      and entity.type == Def.DefType.enemy -- attack other enemies
-    then
+    else
       -- mover.combat:entity_attack_entity(mover, entity)
       self.parent.combat:attack(entity.combat)
-    else
-      self:make_move(move)
-      if in_fear then
-        message.notify(self.parent.name .. " is scared")
-      end
-      return true
     end
-  end
-  return false
-end
-
----comment
----@param move Move
----@param in_fear boolean
----@param target_row integer
----@param target_col integer
----@return boolean move successful
-function Movement:friend_try_move(move, in_fear, target_row, target_col)
-  local new_row = self.row + move.row
-  local new_col = self.col + move.col
-  local player_row, player_col = state.player.movement.row, state.player.movement.col
-  local entity = buffer.get_entity_at_pos(new_row, new_col)
-  -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. self.row + move.row .. " c:" .. self.col + move.col)
-  if entity then
-    -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
-    -- invincible for a couple of moves
-    if new_row == player_row and new_col == player_col then
-      state.player.attributes.health = state.player.attributes.health + 0.5
-      message.notify(self.parent.name .. " Hugged you")
-    elseif entity and entity.type == Def.DefType.enemy then
-      -- mover.combat:entity_attack_entity(mover, entity)
-      self.parent.combat:attack(entity.combat)
-    else
-      self:make_move(move)
-      if in_fear then
-        message.notify(self.parent.name .. " is scared")
-      end
-      return true
+  elseif type == Def.DefType.friend then
+    entity.attributes.health = entity.attributes.health + 0.5
+    message.notify(self.parent.name, "hugged", entity.name)
+  else
+    self:make_move(move)
+    if in_fear then
+      message.notify(self.parent.name .. " is scared")
     end
+    return true
   end
   return false
 end

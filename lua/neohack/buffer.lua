@@ -125,11 +125,17 @@ M.tick = function(callback)
   M.write_buf(nil)
 end
 
---- Get the entity at a specific position in a specific buffer
+--- Get the entity at a specific position in a specific buffer, including player
 ---@param row integer
 ---@param col integer
+---@param skip_player boolean?
 ---@return Entity
-M.get_entity_at_pos = function(row, col)
+M.get_entity_at_pos = function(row, col, skip_player)
+  if not skip_player then
+    if state.player.movement.row == row and state.player.movement.col == col then
+      return state.player
+    end
+  end
   local bufnr = state.current_bufnr
   local line = M.buffers[bufnr].cells[row]
   if not line then
@@ -156,7 +162,7 @@ end
 M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
-  local entity = M.get_entity_at_pos(row, col)
+  local entity = M.get_entity_at_pos(row, col, true)
   -- message.notify("under cursor " .. row .. " " .. col .. " " .. entity.movement.char)
   return row, col, entity
 end

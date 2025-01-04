@@ -109,7 +109,7 @@ end
 ---@param row integer
 ---@param col integer
 function Player:hit_enemy(row, col)
-  local enemy = buffer.get_entity_at_pos(row, col)
+  local enemy = buffer.get_entity_at_pos(row, col, true)
   if enemy then
     -- if not self.combat:try_hit_enemy(enemy) then
     self.combat:attack(enemy.combat)

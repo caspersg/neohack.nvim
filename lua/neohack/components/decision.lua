@@ -3,6 +3,7 @@
 
 local Def = require("neohack.def")
 local message = require("neohack.message")
+local state = require("neohack.state")
 
 ---@class Decision
 ---@field parent Entity
@@ -74,6 +75,31 @@ function Decision:choose_target(visible_targets)
   local target = self:find_target(visible_targets)
   self.parent.attributes.target = target
   -- message.notify(self.parent.name, "targeting", (target and target.name or "nothing"))
+end
+
+---what is the target relative to self? DefType are normally relative to the player
+---@param target Entity
+---@return string
+function Decision:target_type(target)
+  if self.parent.type == Def.DefType.enemy then
+    if
+      target.type == Def.DefType.friend
+      or target.type == Def.DefType.player
+      or target.type == Def.DefType.enemy -- enemies attack each other
+    then
+      return Def.DefType.enemy
+      -- enemies have no friends
+      -- elseif target.type == Def.DefType.enemy then
+      --   return Def.DefType.friend
+    end
+  end
+  return target.type
+end
+
+function Decision:choose_move()
+  local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
+  self:choose_target(targets)
+  self.parent.movement:move_closer_to_target()
 end
 
 return Decision

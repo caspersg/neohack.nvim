@@ -30,41 +30,25 @@ M.player_move = function()
 end
 
 ---comment
-M.move_enemies = function()
+M.move_entities = function()
   -- move enemies
-  local enemies = map.scan_buf(state.current_bufnr)
-  -- message.notify("enemies " .. vim.inspect(enemies))
-  for _, enemy in ipairs(enemies) do
-    if enemy.health:check_dead() then
-      message.notify(string.gsub(enemy.name, "_corpse", "") .. " died")
-    else
-      local targets = map.get_visible_entities(state.current_bufnr, enemy, enemy.vision:view_distance())
-      enemy.decision:choose_target(targets)
-      enemy.movement:move_closer_to_target(enemy.movement.enemy_try_move)
-      if enemy.combat.hit_highlight then
-        view_buffer.highlight_hit(enemy.movement.row, enemy.movement.col, enemy.combat.hit_highlight, 400)
-      end
-      enemy.combat.hit_highlight = nil
-    end
-  end
+  local enemies, friends = map.scan_buf(state.current_bufnr)
+  M.make_moves(enemies)
+  M.make_moves(friends)
 end
 
 ---comment
-M.move_friends = function()
-  -- move friends
-  local _, friends = map.scan_buf(state.current_bufnr)
-  -- message.notify("friends " .. vim.inspect(friends))
-  for _, friend in ipairs(friends) do
-    if friend.health:check_dead() then
-      message.notify(string.gsub(friend.name, "_corpse", "") .. " died")
+---@param movers Entity[]
+M.make_moves = function(movers)
+  for _, mover in ipairs(movers) do
+    if mover.health:check_dead() then
+      message.notify(string.gsub(mover.name, "_corpse", "") .. " died")
     else
-      local targets = map.get_visible_entities(state.current_bufnr, friend, friend.vision:view_distance())
-      friend.decision:choose_target(targets)
-      friend.movement:move_closer_to_target(friend.movement.friend_try_move)
-      if friend.combat.hit_highlight then
-        view_buffer.highlight_hit(friend.movement.row, friend.movement.col, friend.combat.hit_highlight, 400)
+      mover.decision:choose_move()
+      if mover.combat.hit_highlight then
+        view_buffer.highlight_hit(mover.movement.row, mover.movement.col, mover.combat.hit_highlight, 400)
       end
-      friend.combat.hit_highlight = nil
+      mover.combat.hit_highlight = nil
     end
   end
 end

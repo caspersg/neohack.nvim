@@ -12,6 +12,7 @@ local Movement = require("neohack.components.movement")
 local moves = require("neohack.moves")
 local generated_defs = require("neohack.generated_defs")
 local Entity = require("neohack.entity")
+local Player = require("neohack.player")
 
 local M = {}
 
@@ -58,6 +59,8 @@ M.setup_game = function()
   }
   generated_defs.enemy_list = M.word_list
   generated_defs.item_list = M.word_list
+
+  state.player = Player.new()
 end
 
 M.good_weapon = function()
