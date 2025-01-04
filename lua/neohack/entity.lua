@@ -10,6 +10,7 @@ local Movement = require("neohack.components.movement")
 local highlight = require("neohack.highlight")
 local Speak = require("neohack.components.speak")
 local Decision = require("neohack.components.decision")
+local utils = require("neohack.utils")
 
 ---@class Entity
 ---@field movement Movement
@@ -41,7 +42,7 @@ function Entity.new(def, row, col)
 
   -- components
   instance.movement = Movement.new(instance, def.char, def.moves, row, col, def.block_vision)
-  instance.inventory = Inventory.new()
+  instance.inventory = Inventory.new(instance)
   instance.health = Health.new(instance, def.health)
   instance.combat = Combat.new(instance, def.damage, def.durability, def.hit_rate, Entity.default_weapon)
   instance.sneak = Sneak.new(instance)
@@ -85,7 +86,7 @@ function Entity:attributes()
     name = self.name,
   }
   for _, component in ipairs(self:components()) do
-    for key, value in pairs(component:attributes()) do
+    for key, value in utils.sorted_pairs(component:attributes()) do
       result[key] = value
     end
   end

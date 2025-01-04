@@ -214,7 +214,7 @@ end
 ---@return table
 M.numeric_attributes = function()
   local attrs = {}
-  for key, value in pairs(M.example_entity():attributes()) do
+  for key, value in utils.sorted_pairs(M.example_entity():attributes()) do
     -- includes both float and integer
     if type(value) == "number" then
       attrs[key] = value
@@ -224,7 +224,7 @@ M.numeric_attributes = function()
 end
 
 ---comment
----@return Spell
+---@return Effect
 M.generate_effect = function()
   -- use an example enemy definition
   local attribute = utils.random_key(M.numeric_attributes())

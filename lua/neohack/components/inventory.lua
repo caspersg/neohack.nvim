@@ -5,15 +5,22 @@ local utils = require("neohack.utils")
 local Def = require("neohack.def")
 local state = require("neohack.state")
 local message = require("neohack.message")
+local buffer = require("neohack.buffer")
 
 ---@class Inventory
+---@field parent Entity
 ---@field items Entity[]
 ---@field slots table<string, Entity>
 local Inventory = {}
 Inventory.__index = Inventory
 Inventory.__name = "Inventory"
-function Inventory.new()
+
+---comment
+---@param parent Entity
+---@return Inventory
+function Inventory.new(parent)
   local instance = {
+    parent = parent,
 
     --- a stack of items
     ---@type Entity[]
@@ -222,6 +229,77 @@ end
 function Inventory:get_inventory()
   local items_str = self:get_inventory_item_with_index()
   return "wearing: " .. self:get_wearing() .. "\nitems:\n" .. items_str
+end
+
+---comment
+---@param key string
+---@param new_name string
+function Inventory:rename(key, new_name)
+  --TODO: don't pull out
+  local items = self:retrieve_items({ key })
+  if not items then
+    return
+  end
+  local item = items[1]
+  message.notify("Renaming " .. item.name .. " to " .. new_name)
+  item.name = new_name
+  self:pickup_item(item)
+end
+
+---comment
+---@param keys string[]
+function Inventory:look(keys)
+  for i, key in ipairs(keys) do
+    if key == "0" or key == "self" then
+      message.notify("Looked at self " .. self.parent:inspect())
+      table.remove(keys, i)
+    end
+  end
+  local items = self:retrieve_items(keys)
+  if not items then
+    return
+  end
+  for _, item in ipairs(items) do
+    if item then
+      self:pickup_item(item)
+      message.notify("Looked at " .. item:inspect())
+    end
+  end
+end
+
+---pilfer/loot items out of the inventory of another item
+---@param key string
+function Inventory:pilfer(key)
+  local lootables = self:retrieve_items({ key })
+  if not lootables then
+    return
+  end
+  for _, lootable in ipairs(lootables) do
+    if lootable then
+      local extracted = ""
+      local loot = lootable.inventory:extract_all()
+      for _, item in ipairs(loot) do
+        self:pickup_item(item)
+        extracted = extracted .. item.name .. " "
+      end
+      self:pickup_item(lootable)
+      message.notify("Took", extracted, "from", lootable.name)
+    end
+  end
+end
+
+---comment
+---@param keys string[]
+function Inventory:drop(keys)
+  local items = self:retrieve_items(keys)
+  if not items then
+    return
+  end
+  local row, col = self.parent.movement.row, self.parent.movement.col
+  for _, item in ipairs(items) do
+    -- TODO: allow drop without overwrite
+    buffer.set_entity_at_cell(row, col, item)
+  end
 end
 
 return Inventory

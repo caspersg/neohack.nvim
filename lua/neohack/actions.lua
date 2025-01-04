@@ -17,7 +17,7 @@ M.actions = {
 
   ---comment
   kick = function(request)
-    event.kick(request.object)
+    state.player.movement:kick(request.object)
     M.tick()
   end,
 
@@ -35,18 +35,18 @@ M.actions = {
 
   ---comment
   rename = function(request)
-    state.player:rename(request.object, request.target)
+    state.player.inventory:rename(request.object, request.target)
     M.tick()
   end,
 
   ---comment
   look = function(request)
-    state.player:look({ request.object })
+    state.player.inventory:look({ request.object })
   end,
 
   ---comment
   pilfer = function(request)
-    state.player:pilfer(request.object)
+    state.player.inventory:pilfer(request.object)
   end,
 
   ---comment
@@ -57,7 +57,7 @@ M.actions = {
 
   ---comment
   drop = function(request)
-    state.player:drop({ request.object })
+    state.player.inventory:drop({ request.object })
     M.tick()
   end,
 

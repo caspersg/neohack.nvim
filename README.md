@@ -108,6 +108,7 @@ Actions
   - [ ] slippery floor?
 - [ ] entity component system
   - [ ] refactor
+    - [ ] extract all features into components
     - [ ] all player actions can be performed by entities
     - [ ] ai for entities to choose action
     - [ ] control player movement with a spell

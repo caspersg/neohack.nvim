@@ -1,6 +1,6 @@
 local match = require("luassert.match")
 local generated_defs = require("neohack.generated_defs")
-local helper = require("tests.helpers")
+local helpers = require("tests.helpers")
 local utils = require("neohack.utils")
 
 ---@diagnostic disable-next-line: undefined-field
@@ -8,7 +8,7 @@ local eq = assert.is.equal
 local not_nil = match.is_not_nil
 
 describe("attributes", function()
-  helper.setup_game()
+  helpers.setup_game()
   it("example_entity", function()
     local attrs = generated_defs.example_entity():attributes()
     eq(23, #utils.keys(attrs))
@@ -22,7 +22,7 @@ describe("attributes", function()
 end)
 
 describe("random_word_starting_with", function()
-  helper.setup_game()
+  helpers.setup_game()
 
   it("a word", function()
     eq("abc", generated_defs.random_word_starting_with(generated_defs.enemy_list, "a"))
@@ -32,7 +32,7 @@ describe("random_word_starting_with", function()
 end)
 
 describe("random_letter", function()
-  helper.setup_game()
+  helpers.setup_game()
 
   math.randomseed(12345)
 
@@ -42,7 +42,7 @@ describe("random_letter", function()
 end)
 
 describe("allocate_portions", function()
-  helper.setup_game()
+  helpers.setup_game()
 
   math.randomseed(12345)
 
@@ -54,5 +54,23 @@ describe("allocate_portions", function()
     not_nil(portions.hit_rate)
     not_nil(portions.randomness)
     not_nil(portions.vision)
+  end)
+end)
+
+describe("generate_effect", function()
+  math.randomseed(12345)
+  helpers.setup_game()
+
+  it("cast effect attribute", function()
+    ---@type Effect
+    local effect = generated_defs.generate_effect()
+    match.is_not_nil(effect.name)
+
+    local entity = helpers.new_entity()
+    local attrs = entity:attributes()
+    match.equal(attrs, entity:attributes())
+    effect.cast(entity, 1)
+    -- some attribute was affected by the spell
+    match.not_equal(attrs, entity:attributes())
   end)
 end)

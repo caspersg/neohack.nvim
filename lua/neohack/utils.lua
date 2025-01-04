@@ -117,6 +117,9 @@ M.capitalize_first_letter = function(str)
   return str:gsub("^%l", string.upper)
 end
 
+---comment
+---@param t table<any,any>
+---@return function
 M.sorted_pairs = function(t)
   local keys = {}
   for k in pairs(t) do

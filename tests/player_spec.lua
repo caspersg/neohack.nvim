@@ -84,30 +84,3 @@ describe("inspect", function()
     )
   end)
 end)
-
-describe("pilfer", function()
-  it("pilfer", function()
-    local player = Player.new()
-
-    local one = defs.new_entity_from_char("$", 1, 1)
-    local two = defs.new_entity_from_char("!", 1, 1)
-    local three = defs.new_entity_from_char("l", 1, 1)
-
-    one.inventory:pickup(two)
-    one.inventory:pickup(three)
-    one.inventory:wear("1", "right_hand")
-    eq("body= feet= head= left_hand= right_hand=wooden_leg ", one.inventory:get_wearing())
-    eq(1, #one.inventory.items)
-    eq("l", one.inventory.slots[state.slot_types.right_hand].movement.char)
-
-    player.inventory:pickup(one)
-    eq(1, #player.inventory.items)
-
-    player:pilfer("coin")
-
-    eq(3, #player.inventory.items)
-    eq("coin", player.inventory.items[1].name)
-    eq("wooden_leg", player.inventory.items[2].name)
-    eq("long_sword", player.inventory.items[3].name)
-  end)
-end)

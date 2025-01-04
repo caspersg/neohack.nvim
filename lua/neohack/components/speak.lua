@@ -30,8 +30,9 @@ function Speak:inspect()
 end
 function Speak:attributes()
   return {
-    inscription = self.spell and self.spell.inscription,
-    effect = self.spell and self.spell.effect,
+    --TODO: is there a way to treat this like attributes?
+    -- inscription = self.spell and self.spell.inscription,
+    -- effect = self.spell and self.spell.effect,
   }
 end
 

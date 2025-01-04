@@ -2,8 +2,9 @@
 ---
 
 local M = {
-  --- the player state
-  player = {},
+  --- the player entity
+  ---@type Player
+  player = nil,
   --- the previous cursor position
   prev_cursor = { row = 1, col = 1 },
 
@@ -58,6 +59,8 @@ M.slot_name = function(char)
 end
 
 --- Initialize the game state
+---comment
+---@param player Player
 M.init_state = function(player)
   M.player = player
   M.prev_cursor = { row = 1, col = 1 }

@@ -11,6 +11,7 @@ local Eat = require("neohack.components.eat")
 local Movement = require("neohack.components.movement")
 local moves = require("neohack.moves")
 local generated_defs = require("neohack.generated_defs")
+local Entity = require("neohack.entity")
 
 local M = {}
 
@@ -75,7 +76,7 @@ M.entity = function(name)
     name = name,
   }
   it.movement = Movement.new(it, name[1], moves.four, 1, 1, false)
-  it.inventory = Inventory.new()
+  it.inventory = Inventory.new(it)
   it.health = Health.new(it, 10)
   it.combat = Combat.new(it, 2, 4, 0.5, M.good_weapon)
   it.sneak = Sneak.new(it)
@@ -83,6 +84,25 @@ M.entity = function(name)
   it.eat = Eat.new(it)
   it.vision = Vision.new(it, 0.5)
   return it
+end
+
+---comment
+---@return Entity
+M.new_entity = function()
+  local def = {
+    name = "one",
+    type = "enemy",
+    char = "o",
+    moves = nil,
+    block_vision = false,
+    health = 10,
+    damage = 1,
+    durability = 10,
+    hit_rate = 0.5,
+    vision = 0.5,
+    randomness = 0.1,
+  }
+  return Entity.new(def, 1, 1)
 end
 
 return M

@@ -20,6 +20,7 @@ local Player = setmetatable({}, { __index = Entity })
 Player.__index = Player
 Player.__name = "Player"
 function Player.new()
+  -- defaults for player
   local def = {
     type = Def.DefType.player,
     block_vision = false,
@@ -147,81 +148,11 @@ function Player:hit_terrain(row, col, terrain)
   end
 end
 
----comment
----@param key string
----@param new_name string
-function Player:rename(key, new_name)
-  local items = self.inventory:retrieve_items({ key })
-  if not items then
-    return
-  end
-  local item = items[1]
-  message.notify("Renaming " .. item.name .. " to " .. new_name)
-  item.name = new_name
-  self.inventory:pickup_item(item)
-end
-
----comment
----@param keys string[]
-function Player:look(keys)
-  for i, key in ipairs(keys) do
-    if key == "0" or key == "self" then
-      message.notify("Looked at self " .. self:inspect())
-      table.remove(keys, i)
-    end
-  end
-  local items = self.inventory:retrieve_items(keys)
-  if not items then
-    return
-  end
-  for _, item in ipairs(items) do
-    if item then
-      self.inventory:pickup_item(item)
-      message.notify("Looked at " .. item:inspect())
-    end
-  end
-end
-
----pilfer/loot items out of the inventory of another item
----@param key string
-function Player:pilfer(key)
-  local lootables = self.inventory:retrieve_items({ key })
-  if not lootables then
-    return
-  end
-  for _, lootable in ipairs(lootables) do
-    if lootable then
-      local extracted = ""
-      local loot = lootable.inventory:extract_all()
-      for _, item in ipairs(loot) do
-        self.inventory:pickup_item(item)
-        extracted = extracted .. item.name .. " "
-      end
-      self.inventory:pickup_item(lootable)
-      message.notify("Took", extracted, "from", lootable.name)
-    end
-  end
-end
-
 function Player:eat_keys(keys)
   local died = self.eat:eat(keys)
   if died then
     local row, col = buffer.get_under_cursor()
     self:died(row, col)
-  end
-end
-
----comment
----@param keys string[]
-function Player:drop(keys)
-  local items = self.inventory:retrieve_items(keys)
-  if not items then
-    return
-  end
-  local row, col = buffer.get_under_cursor()
-  for _, item in ipairs(items) do
-    -- TODO: allow drop without overwrite
-    buffer.set_entity_at_cell(row, col, item)
   end
 end
 
