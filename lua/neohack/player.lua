@@ -102,7 +102,7 @@ function Player:set_position_from_cursor()
   local cursor_row, cursor_col = buffer.get_under_cursor()
   self.movement.row = cursor_row
   self.movement.col = cursor_col
-  message.notify("set position from cursor", cursor_row, cursor_col)
+  -- message.notify("set position from cursor", cursor_row, cursor_col)
 end
 
 --- bounce off enemies, unless you kill them

@@ -69,11 +69,11 @@ function Decision:choose_target(visible_targets)
   for _, entity in ipairs(visible_targets) do
     targets = targets .. entity.name .. " "
   end
-  message.notify(self.parent.name, "available targets", targets)
+  -- message.notify(self.parent.name, "available targets", targets)
 
   local target = self:find_target(visible_targets)
   self.parent.attributes.target = target
-  message.notify(self.parent.name, "targeting", (target and target.name or "nothing"))
+  -- message.notify(self.parent.name, "targeting", (target and target.name or "nothing"))
 end
 
 return Decision
