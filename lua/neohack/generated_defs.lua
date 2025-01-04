@@ -244,10 +244,12 @@ M.generate_effect = function()
     cast = function(target, amount)
       local old = target[attribute]
       local change_value = 1 * amount
-      if plus == 0 then
-        target.attributes[attribute] = target.attributes[attribute] + change_value
-      else
-        target.attributes[attribute] = target.attributes[attribute] - change_value
+      if target.attributes[attribute] ~= nil then
+        if plus == 0 then
+          target.attributes[attribute] = target.attributes[attribute] + change_value
+        else
+          target.attributes[attribute] = target.attributes[attribute] - change_value
+        end
       end
       tick_timer.add_event(time, function(tick)
         if tick <= 0 then
