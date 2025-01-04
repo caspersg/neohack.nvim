@@ -76,6 +76,7 @@ end
 ---@param cells Entity[][]
 ---@return boolean
 M.is_visible_line_of_sight = function(row, col, target_row, target_col, cells)
+  local start_row, start_col = row, col
   -- distance
   local dx = math.abs(target_col - col)
   local dy = math.abs(target_row - row)
@@ -97,7 +98,10 @@ M.is_visible_line_of_sight = function(row, col, target_row, target_col, cells)
       and cells[row][col].movement.char ~= defs.floor.char
     then
       -- hidden
-      return false
+      -- cannot block yourself
+      if row ~= start_row and col ~= start_col then
+        return false
+      end
     end
     -- keep looking
     local e2 = 2 * err
@@ -122,7 +126,7 @@ M.manhattan_distance = function(r1, c1, r2, c2)
   return math.abs(r1 - r2) + math.abs(c1 - c2)
 end
 
----comment
+---set the player's visible area
 ---@param view_distance integer
 M.show_visible_line_of_sight = function(bufnr, view_distance)
   local player_row, player_col = buffer.get_under_cursor()
@@ -148,6 +152,40 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
       end
     end
   end
+end
+
+--- find entities that are visible by an entity
+---@param bufnr integer
+---@param viewer_entity Entity
+---@param view_distance integer
+---@return Entity[]
+M.get_visible_entities = function(bufnr, viewer_entity, view_distance)
+  local found = {}
+  local start_row, start_col = viewer_entity.movement.row, viewer_entity.movement.col
+  local player_row, player_col = state.player.movement.row, state.player.movement.col
+  local cells = buffer.buffers[bufnr].cells
+  for row_index, line in ipairs(cells) do
+    for col_index, entity in ipairs(line) do
+      if
+        M.manhattan_distance(row_index, col_index, start_row, start_col) > view_distance
+        or not M.is_visible_line_of_sight(start_row, start_col, row_index, col_index, cells)
+      then
+        -- not visible
+      else
+        --visible
+        local is_player = row_index == player_row and col_index == player_col
+        local is_enemy = entity.type == Def.DefType.enemy
+        local is_item = entity.type == Def.DefType.item
+        local is_self = entity == viewer_entity
+        if is_player then
+          table.insert(found, state.player)
+        elseif is_enemy or is_item and not is_self then
+          table.insert(found, entity)
+        end
+      end
+    end
+  end
+  return found
 end
 
 ---comment

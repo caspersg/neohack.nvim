@@ -10,6 +10,7 @@
 --- @field moves nil | Move[] -- the moves this entity can make
 --- @field randomness nil | number -- how chaotic entity is
 --- @field vision nil | number -- how well entity can see movements and attacks
+--- @field view_distance  number
 --- @field spell nil | Spell -- a spell written on the item
 local Def = {}
 Def.__index = Def
@@ -31,6 +32,7 @@ function Def.new(args)
   instance.moves = args.moves
   instance.randomness = args.randomness
   instance.vision = args.vision
+  instance.view_distance = args.view_distance
   instance.spell = args.spell
   return instance
 end

@@ -108,14 +108,18 @@ Actions
   - [ ] slippery floor?
 - [ ] entity component system
   - [ ] refactor
-    - [ ] extract all features into components
-    - [ ] all player actions can be performed by entities
-    - [ ] ai for entities to choose action
-    - [ ] control player movement with a spell
+    - [x] extract all features into components
+    - [x] all player actions can be performed by entities
+    - [ ] use the same move logic for everything
+  - [ ] ai for entities to choose action
+    - [ ] choose target
+    - [ ] choose other actions
+  - [ ] control player movement with a spell
   - [x] enemies have inventory
   - [x] player and enemies drop inventory the same way
-  - [ ] enemies have view_distance
-  - [ ] target for enemies and friends
+  - [x] enemies have view_distance
+  - [x] target for enemies
+  - [ ] target for friends
   - [ ] enemies pickup items
   - [ ] enemies use weapons
   - [ ] npcs

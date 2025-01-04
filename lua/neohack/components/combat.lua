@@ -210,6 +210,9 @@ end
 ---comment
 ---@param target Combat
 function Combat:attack(target)
+  --the target will target the attacker
+  target.parent.attributes.target = self.parent
+
   local weapon = self.parent.inventory:get_weapon() or self.default_weapon()
 
   local damage, dealt = self:try_damage_dealt(target, weapon)

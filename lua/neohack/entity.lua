@@ -50,7 +50,7 @@ function Entity.new(def, row, col)
   instance.sneak = Sneak.new(instance)
   instance.fuse = Fuse.new(instance)
   instance.eat = Eat.new(instance)
-  instance.vision = Vision.new(instance, def.vision)
+  instance.vision = Vision.new(instance, def.vision, def.view_distance)
   instance.speak = Speak.new(instance, def.spell)
   instance.decision = Decision.new(instance, def.randomness)
 

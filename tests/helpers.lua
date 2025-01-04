@@ -109,6 +109,7 @@ M.new_entity = function(name)
     hit_rate = 0.5,
     vision = 0.5,
     randomness = 0.1,
+    view_distance = 10,
   }
   return Entity.new(def, 1, 1)
 end

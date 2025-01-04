@@ -109,28 +109,37 @@ function Movement:make_move(move)
 end
 
 ---comment
----@param target_row integer
----@param target_col integer
 ---@param try_move function
-function Movement:move_closer_to(target_row, target_col, try_move)
-  local move_list = self:moves_by_distance(target_row, target_col)
-  local in_fear = false
-  if self.parent.attributes.scared > math.random() then
-    move_list = utils.reverse_array(move_list)
-    in_fear = true
-  end
-  -- message.notify("moves " .. vim.inspect(moves))
-  if math.random() < self.parent.attributes.randomness then
-    -- randomly do a random move
-    -- message.notify("random move")
-    self:make_move(move_list[math.random(#move_list)])
-  else
-    -- message.notify("move " .. mover.name .. vim.inspect(move_list))
-    for _, move in ipairs(move_list) do
-      if try_move(self, move, in_fear, target_row, target_col) then
-        return
+function Movement:move_closer_to_target(try_move)
+  if self.parent.attributes.target then
+    local target_row = self.parent.attributes.target.movement.row
+    local target_col = self.parent.attributes.target.movement.col
+    local move_list = self:moves_by_distance(target_row, target_col)
+
+    -- run away from target if scared
+    local in_fear = false
+    if self.parent.attributes.scared > math.random() then
+      move_list = utils.reverse_array(move_list)
+      in_fear = true
+    end
+
+    -- message.notify("moves " .. vim.inspect(moves))
+    -- makes the random move when targeting lower
+    if (math.random() * 0.2) < self.parent.attributes.randomness then
+      -- randomly do a random move
+      -- message.notify("random move")
+      self:make_move(self.moves[math.random(#self.moves)])
+    else
+      -- message.notify("move " .. mover.name .. vim.inspect(move_list))
+      for _, move in ipairs(move_list) do
+        if try_move(self, move, in_fear, target_row, target_col) then
+          return
+        end
       end
     end
+  else
+    -- move randomly if no target
+    self:make_move(self.moves[math.random(#self.moves)])
   end
 end
 
@@ -143,8 +152,8 @@ end
 function Movement:enemy_try_move(move, in_fear, target_row, target_col)
   local new_row = self.row + move.row
   local new_col = self.col + move.col
+  local player_row, player_col = state.player.movement.row, state.player.movement.col
   local entity = buffer.get_entity_at_pos(new_row, new_col)
-  local player_row, player_col = buffer.get_under_cursor()
   -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. self.row + move.row .. " c:" .. self.col + move.col)
   if entity then
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))
@@ -185,8 +194,8 @@ end
 function Movement:friend_try_move(move, in_fear, target_row, target_col)
   local new_row = self.row + move.row
   local new_col = self.col + move.col
+  local player_row, player_col = state.player.movement.row, state.player.movement.col
   local entity = buffer.get_entity_at_pos(new_row, new_col)
-  local player_row, player_col = buffer.get_under_cursor()
   -- message.notify( "move " .. mover.name .. " to 'nil' " .. vim.inspect(move) .. " dist: " .. move.dist .. " r:" .. self.row + move.row .. " c:" .. self.col + move.col)
   if entity then
     -- message.notify("move " .. mover.name .. " to '" .. char .. "' " .. vim.inspect(move))

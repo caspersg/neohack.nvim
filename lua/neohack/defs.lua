@@ -22,6 +22,7 @@ M.item_defs = {
     block_vision = false,
     vision = 0,
     randomness = 0.1,
+    view_distance = 2,
   }),
   p = Def.new({
     type = Def.DefType.item,
@@ -34,6 +35,7 @@ M.item_defs = {
     block_vision = false,
     vision = 0.1,
     randomness = 0.5,
+    view_distance = 6,
   }),
   u = Def.new({
     type = Def.DefType.item,
@@ -45,6 +47,7 @@ M.item_defs = {
     block_vision = false,
     vision = 0.5,
     randomness = 0.01,
+    view_distance = 10,
   }),
   ["!"] = Def.new({
     type = Def.DefType.item,
@@ -56,6 +59,7 @@ M.item_defs = {
     block_vision = false,
     vision = 0,
     randomness = 0.01,
+    view_distance = 10,
   }),
   l = Def.new({
     type = Def.DefType.item,
@@ -68,6 +72,7 @@ M.item_defs = {
     block_vision = false,
     vision = 0.1,
     randomness = 0.7,
+    view_distance = 6,
   }),
 
   -- TODO: add wizard eye
@@ -83,6 +88,7 @@ M.item_defs = {
     block_vision = false,
     vision = 0,
     randomness = 0.01,
+    view_distance = 6,
   }),
 
   [constant_defs.enemy_corpse] = Def.new({
@@ -168,6 +174,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = false,
     vision = 0.2,
+    view_distance = 8,
   }),
   r = Def.new({
     type = Def.DefType.enemy,
@@ -180,6 +187,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = false,
     vision = 0.6,
+    view_distance = 12,
   }),
   g = Def.new({
     type = Def.DefType.enemy,
@@ -192,6 +200,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = true,
     vision = 0.7,
+    view_distance = 9,
   }),
   f = Def.new({
     type = Def.DefType.enemy,
@@ -204,6 +213,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = false,
     vision = 0.3,
+    view_distance = 3,
   }),
   b = Def.new({
     type = Def.DefType.enemy,
@@ -216,6 +226,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = false,
     vision = 0.1,
+    view_distance = 3,
   }),
   ["="] = Def.new({
     type = Def.DefType.enemy,
@@ -228,6 +239,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = true,
     vision = 0.01,
+    view_distance = 1,
   }),
   ["("] = Def.new({
     type = Def.DefType.enemy,
@@ -240,6 +252,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = true,
     vision = 0.01,
+    view_distance = 1,
   }),
   [")"] = Def.new({
     type = Def.DefType.enemy,
@@ -252,6 +265,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = true,
     vision = 0.01,
+    view_distance = 1,
   }),
   ['"'] = Def.new({
     type = Def.DefType.enemy,
@@ -264,6 +278,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = true,
     vision = 0.01,
+    view_distance = 1,
   }),
   ["*"] = Def.new({
     type = Def.DefType.enemy,
@@ -276,6 +291,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = false,
     vision = 0.01,
+    view_distance = 3,
   }),
   A = Def.new({
     type = Def.DefType.enemy,
@@ -288,6 +304,7 @@ M.enemy_defs = {
     hit_rate = 0.5,
     block_vision = true,
     vision = 0.9,
+    view_distance = 5,
   }),
 }
 

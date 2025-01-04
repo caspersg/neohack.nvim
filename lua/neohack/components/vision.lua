@@ -3,6 +3,7 @@
 
 local state = require("neohack.state")
 local attributes = require("neohack.attribute_getters")
+local message = require("neohack.message")
 
 ---@class Vision
 ---@field parent Entity
@@ -15,8 +16,9 @@ Vision.__name = "Vision"
 ---comment
 ---@param parent Entity
 ---@param vision_attribute number
+---@param view_attribute number
 ---@return Vision
-function Vision.new(parent, vision_attribute)
+function Vision.new(parent, vision_attribute, view_attribute)
   local instance = {
     parent = parent,
 
@@ -24,7 +26,7 @@ function Vision.new(parent, vision_attribute)
     search_threshold = 0.5,
   }
   --TODO: simplify to a single attribute
-  parent.attributes.view_attribute = 10
+  parent.attributes.view_attribute = view_attribute
   parent.attributes.search_attribute = 0.5
   parent.attributes.vision = vision_attribute
   setmetatable(instance, Vision)
@@ -57,7 +59,9 @@ end
 ---comment
 ---@return number
 function Vision:view_distance()
-  return self.parent.attributes.view_attribute
+  local base_distance = self.parent.attributes.view_attribute or 1
+  -- message.notify(self.parent.name, "view_distance=", base_distance)
+  return base_distance
     + self.parent.inventory:wear_effect(state.slot_types.head, attributes.vision, 4)
     + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.vision, 4)
 end

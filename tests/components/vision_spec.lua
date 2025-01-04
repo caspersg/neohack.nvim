@@ -10,14 +10,14 @@ describe("vision", function()
 
   describe("skills", function()
     it("search_skill", function()
-      local one = Vision.new(helpers.new_entity("one"), 1)
+      local one = Vision.new(helpers.new_entity("one"), 1, 10)
       eq(0.5, one:search_skill())
     end)
   end)
 
   describe("view_distance", function()
     it("try_sneak success", function()
-      local one = Vision.new(helpers.new_entity("one"), 1)
+      local one = Vision.new(helpers.new_entity("one"), 1, 10)
       eq(10, one:view_distance())
 
       local two = defs.new_entity_from_char("!", 1, 1)

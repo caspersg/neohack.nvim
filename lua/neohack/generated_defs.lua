@@ -146,6 +146,7 @@ M.generate_enemy = function()
   local hit_rate = calculate_stat_float(0.1, portions.hit_rate, 0.05)
   local randomness = calculate_stat_float(0.2, portions.randomness, 0.5)
   local vision = calculate_stat_float(0.2, portions.vision, 0.1)
+  local view_distance = math.random(3, 15)
   local block_vision = math.random() > 0.5
 
   local new_def = Def.new({
@@ -159,6 +160,7 @@ M.generate_enemy = function()
     randomness = randomness,
     block_vision = block_vision,
     vision = vision,
+    view_distance = view_distance,
     -- TODO: random moveset
     moves = moves.eight,
   })

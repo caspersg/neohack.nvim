@@ -31,6 +31,7 @@ function Player.new()
     randomness = 0.01,
     vision = 0.5,
     spell = nil,
+    view_distance = 10,
   }
   ---@class Player
   local instance = Entity.new(def, 0, 0)
@@ -101,6 +102,7 @@ function Player:set_position_from_cursor()
   local cursor_row, cursor_col = buffer.get_under_cursor()
   self.movement.row = cursor_row
   self.movement.col = cursor_col
+  message.notify("set position from cursor", cursor_row, cursor_col)
 end
 
 --- bounce off enemies, unless you kill them

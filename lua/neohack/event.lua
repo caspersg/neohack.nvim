@@ -31,8 +31,6 @@ end
 
 ---comment
 M.move_enemies = function()
-  -- get player again after hitting things
-  local finalRow, finalCol = buffer.get_under_cursor()
   -- move enemies
   local enemies = map.scan_buf(state.current_bufnr)
   -- message.notify("enemies " .. vim.inspect(enemies))
@@ -40,7 +38,9 @@ M.move_enemies = function()
     if enemy.health:check_dead() then
       message.notify(string.gsub(enemy.name, "_corpse", "") .. " died")
     else
-      enemy.movement:move_closer_to(finalRow, finalCol, enemy.movement.enemy_try_move)
+      local targets = map.get_visible_entities(state.current_bufnr, enemy, enemy.vision:view_distance())
+      enemy.decision:choose_target(targets)
+      enemy.movement:move_closer_to_target(enemy.movement.enemy_try_move)
       if enemy.combat.hit_highlight then
         view_buffer.highlight_hit(enemy.movement.row, enemy.movement.col, enemy.combat.hit_highlight, 400)
       end
@@ -51,8 +51,6 @@ end
 
 ---comment
 M.move_friends = function()
-  -- get player again after hitting things
-  local finalRow, finalCol = buffer.get_under_cursor()
   -- move friends
   local _, friends = map.scan_buf(state.current_bufnr)
   -- message.notify("friends " .. vim.inspect(friends))
@@ -60,7 +58,9 @@ M.move_friends = function()
     if friend.health:check_dead() then
       message.notify(string.gsub(friend.name, "_corpse", "") .. " died")
     else
-      friend.movement:move_closer_to(finalRow, finalCol, friend.movement.friend_try_move)
+      local targets = map.get_visible_entities(state.current_bufnr, friend, friend.vision:view_distance())
+      friend.decision:choose_target(targets)
+      friend.movement:move_closer_to_target(friend.movement.friend_try_move)
       if friend.combat.hit_highlight then
         view_buffer.highlight_hit(friend.movement.row, friend.movement.col, friend.combat.hit_highlight, 400)
       end
