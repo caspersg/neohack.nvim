@@ -4,6 +4,7 @@
 local Def = require("neohack.def")
 local message = require("neohack.message")
 local state = require("neohack.state")
+local move = require("neohack.move")
 
 ---@class Decision
 ---@field parent Entity
@@ -97,18 +98,42 @@ function Decision:target_type(target)
 end
 
 function Decision:choose_move()
+  -- attack player
+  if
+    move.manhattan_distance(
+      self.parent.movement.row,
+      self.parent.movement.col,
+      state.player.movement.row,
+      state.player.movement.col
+    ) <= 1
+  then
+    self.parent.combat:attack(state.player.combat)
+    return
+  end
+
   -- wear items
   if self.parent.inventory:fill_slots() then
     return
   end
 
-  -- pickup nearby items
-  local _, items = state.scan_area(
+  local enemies, items = state.scan_area(
     state.current_bufnr,
     self.parent.movement.row,
     self.parent.movement.col,
-    1 -- next to items
+    1 -- only right next to
   )
+
+  -- attack enemy
+  if #enemies > 0 then
+    for _, enemy in ipairs(enemies) do
+      if enemy ~= self.parent then
+        self.parent.combat:attack(enemy.combat)
+        return
+      end
+    end
+  end
+
+  -- pickup nearby items
   if #items > 0 then
     --TODO: they shouldn't pick everything up
     self.parent.inventory:pickup_off_floor(items[1])

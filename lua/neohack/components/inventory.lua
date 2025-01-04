@@ -291,7 +291,9 @@ function Inventory:pilfer(key)
         extracted = extracted .. item.name .. " "
       end
       self:pickup(lootable)
-      message.notify(self.parent.name, "took", extracted, "from", lootable.name)
+      if #loot > 0 then
+        message.notify(self.parent.name, "took", extracted, "from", lootable.name)
+      end
     end
   end
 end
