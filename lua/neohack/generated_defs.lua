@@ -150,7 +150,7 @@ M.generate_enemy = function()
 
   local new_def = Def.new({
     type = Def.DefType.enemy,
-    char = char,
+    char = string.upper(char),
     name = name,
     health = health,
     damage = damage,

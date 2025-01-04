@@ -159,7 +159,7 @@ M.terrain_defs = {
 M.enemy_defs = {
   s = Def.new({
     type = Def.DefType.enemy,
-    char = "s",
+    char = "S",
     name = "snake",
     health = 3,
     moves = moves.four,
@@ -171,7 +171,7 @@ M.enemy_defs = {
   }),
   r = Def.new({
     type = Def.DefType.enemy,
-    char = "r",
+    char = "R",
     name = "rat",
     health = 1,
     moves = moves.eight,
@@ -183,7 +183,7 @@ M.enemy_defs = {
   }),
   g = Def.new({
     type = Def.DefType.enemy,
-    char = "g",
+    char = "G",
     name = "goblin",
     health = 8,
     moves = moves.four,
@@ -195,7 +195,7 @@ M.enemy_defs = {
   }),
   f = Def.new({
     type = Def.DefType.enemy,
-    char = "f",
+    char = "F",
     name = "frog",
     health = 1,
     moves = moves.jump,
@@ -207,7 +207,7 @@ M.enemy_defs = {
   }),
   b = Def.new({
     type = Def.DefType.enemy,
-    char = "b",
+    char = "B",
     name = "bat",
     health = 2,
     moves = moves.diag,
