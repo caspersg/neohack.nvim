@@ -91,7 +91,10 @@ end
 function Movement:make_move(move)
   local new_row, new_col = self.row + move.row, self.col + move.col
   local entity = buffer.get_entity_at_pos(new_row, new_col)
-  if entity and entity.movement.char == constant_defs.floor_char and new_row > 0 and new_col > 0 then
+  local player_row, player_col = state.player.movement.row, state.player.movement.col
+  local on_player = new_row == player_row and new_col == player_col
+  local is_floor = entity and entity.movement.char == constant_defs.floor_char
+  if is_floor and not on_player and new_row > 0 and new_col > 0 then
     -- message.notify("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
     buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
     view_buffer.set_highlight(self.row, self.col, nil)
