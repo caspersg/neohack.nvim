@@ -122,6 +122,7 @@ Decision.actions = {
       end
     end,
   },
+
   wear = {
     ---@param self Decision
     ---@return boolean
@@ -129,6 +130,7 @@ Decision.actions = {
       return self.parent.inventory:fill_slots()
     end,
   },
+
   attack_enemies = {
     ---@param self Decision
     ---@return boolean
@@ -150,6 +152,7 @@ Decision.actions = {
       return false
     end,
   },
+
   pickup_items = {
     ---@param self Decision
     ---@return boolean
@@ -168,6 +171,35 @@ Decision.actions = {
       return false
     end,
   },
+
+  cast_spell = {
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      local spells = self.parent.inventory:get_spell_items()
+      if #spells > 0 then
+        -- random spell
+        local spell = spells[math.random(#spells)]
+        local enemies, items = state.scan_area(
+          state.current_bufnr,
+          self.parent.movement.row,
+          self.parent.movement.col,
+          self.parent.vision:view_distance()
+        )
+        -- on close random enemy or item
+        if #enemies > 0 then
+          local enemy = enemies[math.random(#enemies)]
+          return self.parent.speak:say(spell.speak.spell.inscription, enemy.name)
+        elseif #items > 0 then
+          local item = items[math.random(#items)]
+          return self.parent.speak:say(spell.speak.spell.inscription, item.name)
+        end
+        return false
+      end
+      return false
+    end,
+  },
+
   move_towards_target = {
     ---@param self Decision
     ---@return boolean
@@ -177,6 +209,7 @@ Decision.actions = {
       return self.parent.movement:move_closer_to_target()
     end,
   },
+
   kick = {
     ---@param self Decision
     ---@return boolean
@@ -185,6 +218,7 @@ Decision.actions = {
       return self.parent.movement:kick(dir)
     end,
   },
+
   wait = {
     ---@param self Decision
     ---@return boolean
@@ -199,10 +233,13 @@ function Decision:choose_action()
   if Decision.actions.attack_player.act(self) then
     return
   end
-  if Decision.actions.wear.act(self) then
+  if Decision.actions.attack_enemies.act(self) then
     return
   end
-  if Decision.actions.attack_enemies.act(self) then
+  if Decision.actions.cast_spell.act(self) then
+    return
+  end
+  if Decision.actions.wear.act(self) then
     return
   end
   if Decision.actions.pickup_items.act(self) then
