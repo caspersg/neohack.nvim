@@ -5,7 +5,7 @@ local M = {
 
 ---comment
 M.open = function()
-  vim.cmd("10 split")
+  vim.cmd("20 split")
   vim.cmd("enew")
   M.message_buf = vim.api.nvim_get_current_buf()
   vim.api.nvim_command("wincmd p")
