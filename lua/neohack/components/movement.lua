@@ -6,7 +6,6 @@ local Move = require("neohack.move")
 local buffer = require("neohack.buffer")
 local constant_defs = require("neohack.constant_defs")
 local view_buffer = require("neohack.view_buffer")
-local utils = require("neohack.utils")
 local state = require("neohack.state")
 local Def = require("neohack.def")
 local message = require("neohack.message")
@@ -118,39 +117,39 @@ function Movement:move_closer_to_target()
     local move_list = self:moves_by_distance(target_row, target_col)
 
     -- run away from target if scared
+    -- TODO: add back
+    -- local in_fear = false
+    -- if self.parent.attributes.scared > math.random() then
+    --   move_list = utils.reverse_array(move_list)
+    --   in_fear = true
+    -- end
     local in_fear = false
-    if self.parent.attributes.scared > math.random() then
-      move_list = utils.reverse_array(move_list)
-      in_fear = true
-    end
 
     -- message.notify("moves " .. vim.inspect(moves))
     -- makes the random move when targeting lower
     if (math.random() * 0.2) < self.parent.attributes.randomness then
       -- randomly do a random move
       -- message.notify("random move")
-      self:make_move(self.moves[math.random(#self.moves)])
+      return self:make_move(self.moves[math.random(#self.moves)])
     else
       -- message.notify("move " .. mover.name .. vim.inspect(move_list))
       for _, move in ipairs(move_list) do
-        if self:try_move(move, in_fear, target_row, target_col) then
-          return
+        if self:try_move(move, in_fear) then
+          return true
         end
       end
     end
   else
     -- move randomly if no target
-    self:make_move(self.moves[math.random(#self.moves)])
+    return self:make_move(self.moves[math.random(#self.moves)])
   end
 end
 
 ---comment
 ---@param move Move
 ---@param in_fear boolean
----@param target_row integer
----@param target_col integer
 ---@return boolean move successful
-function Movement:try_move(move, in_fear, target_row, target_col)
+function Movement:try_move(move, in_fear)
   local new_row = self.row + move.row
   local new_col = self.col + move.col
   local entity = buffer.get_entity_at_pos(new_row, new_col)
@@ -167,7 +166,7 @@ function Movement:try_move(move, in_fear, target_row, target_col)
         state.player.combat:dodge(self.parent.combat)
       else
         -- hit player
-        state.player:hit_by(self.parent, target_row, target_col)
+        state.player:hit_by(self.parent)
       end
       return true
     else

@@ -27,7 +27,7 @@ end)
 
 describe("corpse", function()
   it("drop_corpse", function()
-    local player = Player.new()
+    local player = state.player
 
     local one = defs.new_entity_from_char("$", 1, 1)
     local two = defs.new_entity_from_char("!", 1, 1)
@@ -43,7 +43,7 @@ describe("corpse", function()
 
     player.attributes.health = 0
     eq(true, player.health:check_dead())
-    player:died(1, 1)
+    player:died()
 
     local player_corpse = buffer.buffers[1].cells[1][1]
     eq(constant_defs.enemy_corpse, player_corpse.movement.char)

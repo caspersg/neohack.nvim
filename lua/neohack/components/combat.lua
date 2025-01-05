@@ -217,6 +217,7 @@ end
 
 ---comment
 ---@param target Combat
+---@return boolean if damage was dealth
 function Combat:attack(target)
   --the target will target the attacker
   target.parent.attributes.target = self.parent

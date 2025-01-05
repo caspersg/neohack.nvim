@@ -148,16 +148,13 @@ end
 function Player:eat_keys(keys)
   local died = self.eat:eat(keys)
   if died then
-    local row, col = buffer.get_under_cursor()
-    self:died(row, col)
+    self:died()
   end
 end
 
 --- player was hit by something
 ---@param attacker Entity
----@param row integer
----@param col integer
-function Player:hit_by(attacker, row, col)
+function Player:hit_by(attacker)
   -- local cursor_highlight = self.combat:hit_by(attacker)
   local hit = attacker.combat:attack(self.combat)
   if hit then
@@ -167,7 +164,7 @@ function Player:hit_by(attacker, row, col)
   end
 
   if self.health:check_dead() then
-    self:died(row, col)
+    self:died()
   end
 end
 
@@ -175,7 +172,7 @@ function Player:inspect()
   return Entity.inspect(self) .. " turns:" .. state.turn_counter
 end
 
-function Player:died(row, col)
+function Player:died()
   local parts = {}
   for _, body in pairs(state.bodies) do
     table.insert(parts, body.name)
@@ -186,7 +183,7 @@ function Player:died(row, col)
   message.notify("YOU DIED")
 
   -- put the dead player's corpse at the current cursor location
-  buffer.set_entity_at_cell(row, col, self)
+  buffer.set_entity_at_cell(self.movement.row, self.movement.col, self)
 end
 
 return Player

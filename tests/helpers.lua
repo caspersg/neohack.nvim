@@ -61,6 +61,8 @@ M.setup_game = function()
   generated_defs.item_list = M.word_list
 
   state.player = Player.new()
+  state.player.movement.row = 1
+  state.player.movement.col = 1
 end
 
 M.good_weapon = function()

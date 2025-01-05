@@ -5,6 +5,7 @@ local Def = require("neohack.def")
 local message = require("neohack.message")
 local state = require("neohack.state")
 local move = require("neohack.move")
+local constant_defs = require("neohack.constant_defs")
 
 ---@class Decision
 ---@field parent Entity
@@ -97,53 +98,113 @@ function Decision:target_type(target)
   return target.type
 end
 
-function Decision:choose_move()
-  -- attack player
-  if
-    move.manhattan_distance(
-      self.parent.movement.row,
-      self.parent.movement.col,
-      state.player.movement.row,
-      state.player.movement.col
-    ) <= 1
-  then
-    self.parent.combat:attack(state.player.combat)
-    return
-  end
-
-  -- wear items
-  if self.parent.inventory:fill_slots() then
-    return
-  end
-
-  local enemies, items = state.scan_area(
-    state.current_bufnr,
-    self.parent.movement.row,
-    self.parent.movement.col,
-    1 -- only right next to
-  )
-
-  -- attack enemy
-  if #enemies > 0 then
-    for _, enemy in ipairs(enemies) do
-      if enemy ~= self.parent then
-        self.parent.combat:attack(enemy.combat)
-        return
+--- available actions
+Decision.actions = {
+  attack_player = {
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      -- attack player from 1 space away regardless of entity's available moves
+      local can = self.parent ~= state.player
+        and move.manhattan_distance(
+            self.parent.movement.row,
+            self.parent.movement.col,
+            state.player.movement.row,
+            state.player.movement.col
+          )
+          <= 1
+      if can then
+        state.player:hit_by(self.parent)
+        return true -- attack was attempted
+      else
+        return false
       end
-    end
-  end
+    end,
+  },
+  wear = {
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      return self.parent.inventory:fill_slots()
+    end,
+  },
+  attack_enemies = {
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      local enemies, _ = state.scan_area(
+        state.current_bufnr,
+        self.parent.movement.row,
+        self.parent.movement.col,
+        1 -- only right next to
+      )
+      if #enemies > 0 then
+        for _, enemy in ipairs(enemies) do
+          if enemy ~= self.parent then
+            self.parent.combat:attack(enemy.combat)
+            return true -- attack was attempted
+          end
+        end
+      end
+      return false
+    end,
+  },
+  pickup_items = {
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      local _, items = state.scan_area(
+        state.current_bufnr,
+        self.parent.movement.row,
+        self.parent.movement.col,
+        1 -- only right next to
+      )
+      if #items > 0 then
+        --TODO: they shouldn't pick everything up
+        local item = items[1]
+        if item.char ~= constant_defs.enemy_corpse then
+          return self.parent.inventory:pickup_off_floor(item)
+        end
+      end
+      return false
+    end,
+  },
+  move_towards_target = {
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
+      self:choose_target(targets)
+      return self.parent.movement:move_closer_to_target()
+    end,
+  },
+  wait = {
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      message.notify(self.parent.name, "is bored")
+      return true
+    end,
+  },
+}
 
-  -- pickup nearby items
-  if #items > 0 then
-    --TODO: they shouldn't pick everything up
-    self.parent.inventory:pickup_off_floor(items[1])
+function Decision:choose_action()
+  if Decision.actions.attack_player.act(self) then
     return
   end
-
-  -- move towards target
-  local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
-  self:choose_target(targets)
-  self.parent.movement:move_closer_to_target()
+  if Decision.actions.wear.act(self) then
+    return
+  end
+  if Decision.actions.attack_enemies.act(self) then
+    return
+  end
+  if Decision.actions.pickup_items.act(self) then
+    return
+  end
+  if Decision.actions.move_towards_target.act(self) then
+    return
+  end
+  Decision.actions.wait.act(self)
 end
 
 return Decision

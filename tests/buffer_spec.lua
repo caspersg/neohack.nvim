@@ -34,7 +34,7 @@ describe("get_entity_at_pos", function()
       },
     })
 
-    local result = buffer.get_entity_at_pos(1, 1)
+    local result = buffer.get_entity_at_pos(1, 1, true)
     eq(nil, result)
   end)
 

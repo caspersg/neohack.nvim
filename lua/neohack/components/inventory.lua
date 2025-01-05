@@ -62,7 +62,9 @@ function Inventory:pickup_off_floor(entity)
       entity.movement.col,
       state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
     )
+    return true
   end
+  return false
 end
 
 ---comment
@@ -313,12 +315,19 @@ function Inventory:drop(keys)
 end
 
 function Inventory:fill_slots()
-  for k, v in pairs(state.slot_types) do
-    if self.slots[v] == nil then
+  local priority = {
+    state.slot_types.right_hand,
+    state.slot_types.left_hand,
+    state.slot_types.body,
+    state.slot_types.head,
+    state.slot_types.feet,
+  }
+  for _, s in ipairs(priority) do
+    if self.slots[s] == nil then
       -- empty slot
       if #self.items > 0 then
         -- so wear first item
-        self:wear("1", k)
+        self:wear("1", s)
         return true
       end
     end
