@@ -57,10 +57,10 @@ function Movement:inspect()
 end
 function Movement:attributes()
   return {
-    char = self.char,
+    -- char = self.char,
     moves = self.moves,
-    row = self.row,
-    col = self.col,
+    -- row = self.row,
+    -- col = self.col,
     visible = self.visible,
     seen = self.seen,
     scared = self.parent.attributes.scared,

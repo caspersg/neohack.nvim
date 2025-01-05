@@ -84,7 +84,7 @@ M.effects = {
     ---@param target Entity
     ---@param amount number
     cast = function(target, amount)
-      target.health = target.health - (1 * amount)
+      target.attributes.health = target.attributes.health - (1 * amount)
       -- death with be checked on next tick
     end,
   },
