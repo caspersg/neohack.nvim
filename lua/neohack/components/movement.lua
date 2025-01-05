@@ -237,7 +237,7 @@ function Movement:find_floor()
   local floor = nil
   local_cells(self.parent.movement.row, self.parent.movement.col, function(row, col)
     local entity = buffer.get_entity_at_pos(row, col, true)
-    if entity.type == Def.DefType.floor then
+    if entity and entity.type == Def.DefType.floor then
       floor = entity
       return true
     end
