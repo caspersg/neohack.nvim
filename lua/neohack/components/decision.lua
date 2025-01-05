@@ -4,8 +4,9 @@
 local Def = require("neohack.def")
 local message = require("neohack.message")
 local state = require("neohack.state")
-local move = require("neohack.move")
 local constant_defs = require("neohack.constant_defs")
+local Move = require("neohack.move")
+local utils = require("neohack.utils")
 
 ---@class Decision
 ---@field parent Entity
@@ -106,7 +107,7 @@ Decision.actions = {
     act = function(self)
       -- attack player from 1 space away regardless of entity's available moves
       local can = self.parent ~= state.player
-        and move.manhattan_distance(
+        and Move.manhattan_distance(
             self.parent.movement.row,
             self.parent.movement.col,
             state.player.movement.row,
@@ -162,9 +163,7 @@ Decision.actions = {
       if #items > 0 then
         --TODO: they shouldn't pick everything up
         local item = items[1]
-        if item.char ~= constant_defs.enemy_corpse then
-          return self.parent.inventory:pickup_off_floor(item)
-        end
+        return self.parent.inventory:npc_pickup_off_floor(item)
       end
       return false
     end,
@@ -176,6 +175,14 @@ Decision.actions = {
       local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
       self:choose_target(targets)
       return self.parent.movement:move_closer_to_target()
+    end,
+  },
+  kick = {
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      local dir = utils.random_key(Move.directions)
+      return self.parent.movement:kick(dir)
     end,
   },
   wait = {
@@ -202,6 +209,9 @@ function Decision:choose_action()
     return
   end
   if Decision.actions.move_towards_target.act(self) then
+    return
+  end
+  if Decision.actions.kick.act(self) then
     return
   end
   Decision.actions.wait.act(self)

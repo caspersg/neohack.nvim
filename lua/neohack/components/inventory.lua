@@ -6,6 +6,7 @@ local Def = require("neohack.def")
 local state = require("neohack.state")
 local message = require("neohack.message")
 local buffer = require("neohack.buffer")
+local constant_defs = require("neohack.constant_defs")
 
 ---@class Inventory
 ---@field parent Entity
@@ -55,6 +56,17 @@ end
 
 ---comment
 ---@param entity Entity
+---@return boolean
+function Inventory:npc_pickup_off_floor(entity)
+  if entity.movement.char == constant_defs.enemy_corpse and entity.type == Def.DefType.player then
+    return false
+  end
+  return self:pickup_off_floor(entity)
+end
+
+---comment
+---@param entity Entity
+---@return boolean
 function Inventory:pickup_off_floor(entity)
   if self:pickup(entity) then
     buffer.set_entity_at_cell(

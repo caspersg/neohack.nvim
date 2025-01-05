@@ -178,8 +178,10 @@ function Movement:try_move(move, in_fear)
     message.notify(self.parent.name, "hugged", entity.name)
   else
     if type == Def.DefType.item then
-      -- if cell has an item, pick it up and move to it
-      self.parent.inventory:pickup_off_floor(entity)
+      -- if cell has an item, pick it up
+      if self.parent.inventory:npc_pickup_off_floor(entity) then
+        return true
+      end
     end
     self:make_move(move)
     if in_fear then
@@ -192,22 +194,24 @@ end
 
 ---comment
 ---@param direction string hjkl
+---@return boolean if kick was attempted
 function Movement:kick(direction)
   local move = Move.directions[direction]
   if move == nil then
-    return
+    return false
   end
-  local player_row, player_col = buffer.get_under_cursor()
-  local kick_row, kick_col = player_row + move.row, player_col + move.col
+  local row, col = self.parent.movement.row, self.parent.movement.col
+  local kick_row, kick_col = row + move.row, col + move.col
   local target = buffer.get_entity_at_pos(kick_row, kick_col)
-  if target then
+  if target and target.type ~= Def.DefType.floor then
     if target.movement:make_move(move) then
-      message.notify("Kicked " .. target.name)
+      message.notify(self.parent.name, "kicked", target.name)
     else
-      message.notify("Kick failed on " .. target.name)
+      message.notify(self.parent.name, "kick failed on", target.name)
     end
+    return true
   else
-    message.notify("Kicked the air")
+    return false
   end
 end
 
