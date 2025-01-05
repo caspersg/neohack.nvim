@@ -150,6 +150,7 @@ end
 M.tick = function()
   -- vim.api.nvim_buf_add_highlight(M.bufnr, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
   buffer.tick(function()
+    --TODO: nvim crashes on long waits or after too many turns
     state.turn_counter = state.turn_counter + 1
     message.notify("turn", state.turn_counter)
 
