@@ -258,16 +258,18 @@ end
 ---comment
 ---@param key string
 ---@param new_name string
+---@return boolean
 function Inventory:rename(key, new_name)
   --TODO: don't pull out
   local items = self:retrieve_items({ key })
   if not items then
-    return
+    return false
   end
   local item = items[1]
-  message.notify(self.parent.name, "renaming", item.name, "to", new_name)
+  message.notify(self.parent.name, "renamed", item.name, "to", new_name)
   item.name = new_name
   self:pickup(item)
+  return true
 end
 
 ---comment
@@ -315,17 +317,19 @@ function Inventory:pilfer(key)
 end
 
 ---comment
----@param keys string[]
-function Inventory:drop(keys)
-  local items = self:retrieve_items(keys)
+---@param key string
+---@return boolean
+function Inventory:drop(key)
+  local items = self:retrieve_items({ key })
   if not items then
-    return
+    return false
   end
   local row, col = self.parent.movement.row, self.parent.movement.col
   for _, item in ipairs(items) do
-    -- TODO: allow drop without overwrite
     buffer.set_entity_at_cell(row, col, item)
+    message.notify(self.parent.name, "dropped", item.name)
   end
+  return true
 end
 
 function Inventory:fill_slots()

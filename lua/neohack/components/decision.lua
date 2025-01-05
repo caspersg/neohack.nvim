@@ -219,6 +219,42 @@ Decision.actions = {
     end,
   },
 
+  rename = {
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      -- write your name on an item
+      if #self.parent.inventory.items > 0 then
+        local item_index = math.random(#self.parent.inventory.items)
+        local item = self.parent.inventory.items[item_index]
+        if item_index and item then
+          if not utils.starts_with(item.name, item.name) then
+            return self.parent.inventory:rename(tostring(item_index), self.parent.name .. "s_" .. item.name)
+          end
+        end
+      end
+      return false
+    end,
+  },
+
+  drop = {
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      if #self.parent.inventory.items > 0 then
+        local item_index = math.random(#self.parent.inventory.items)
+        if item_index then
+          return self.parent.inventory:drop(tostring(item_index))
+        end
+      end
+      return false
+    end,
+  },
+
+  -- this actions cause there to be fewer total items
+  --TODO: fuse?
+  --TODO eat?
+
   wait = {
     ---@param self Decision
     ---@return boolean
@@ -230,28 +266,25 @@ Decision.actions = {
 }
 
 function Decision:choose_action()
-  if Decision.actions.attack_player.act(self) then
-    return
+  local decisions = {
+    "attack_player",
+    "attack_enemies",
+    "wear",
+    "pickup_items",
+    "rename",
+    "drop",
+    "cast_spell",
+    "move_towards_target",
+    "kick",
+    "wait",
+  }
+  for _, name in ipairs(decisions) do
+    local decision = Decision.actions[name]
+    if decision.act(self) then
+      -- message.notify(self.parent.name, "chose", name)
+      return
+    end
   end
-  if Decision.actions.attack_enemies.act(self) then
-    return
-  end
-  if Decision.actions.cast_spell.act(self) then
-    return
-  end
-  if Decision.actions.wear.act(self) then
-    return
-  end
-  if Decision.actions.pickup_items.act(self) then
-    return
-  end
-  if Decision.actions.move_towards_target.act(self) then
-    return
-  end
-  if Decision.actions.kick.act(self) then
-    return
-  end
-  Decision.actions.wait.act(self)
 end
 
 return Decision

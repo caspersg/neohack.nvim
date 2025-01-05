@@ -56,7 +56,7 @@ M.actions = {
 
   ---comment
   drop = function(request)
-    state.player.inventory:drop({ request.object })
+    state.player.inventory:drop(request.object)
     M.tick()
   end,
 

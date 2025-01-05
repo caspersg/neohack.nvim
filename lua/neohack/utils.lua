@@ -154,4 +154,12 @@ M.mixin = function(target, ...)
   })
 end
 
+---comment
+---@param str string
+---@param prefix string
+---@return boolean
+M.starts_with = function(str, prefix)
+  return string.sub(str, 1, string.len(prefix)) == prefix
+end
+
 return M
