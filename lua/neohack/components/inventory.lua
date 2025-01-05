@@ -324,12 +324,18 @@ function Inventory:drop(key)
   if not items then
     return false
   end
-  local row, col = self.parent.movement.row, self.parent.movement.col
+
   for _, item in ipairs(items) do
-    buffer.set_entity_at_cell(row, col, item)
+    local floor = self.parent.movement:find_floor()
+    if not floor then
+      message.notify(self.parent.name, "has no space to drop", item.name)
+      return false
+    end
+    buffer.set_entity_at_cell(floor.movement.row, floor.movement.col, item)
     message.notify(self.parent.name, "dropped", item.name)
+    return true
   end
-  return true
+  return false
 end
 
 function Inventory:fill_slots()

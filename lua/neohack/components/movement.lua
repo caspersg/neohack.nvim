@@ -215,4 +215,35 @@ function Movement:kick(direction)
   end
 end
 
+---comment
+---@param row integer
+---@param col integer
+---@param callback fun(int,int):boolean
+local function local_cells(row, col, callback)
+  -- try current pos first
+  local order = { 0, -1, 1 }
+  for _, delta_row in ipairs(order) do
+    for _, delta_col in ipairs(order) do
+      if callback(row + delta_row, col + delta_col) then
+        return
+      end
+    end
+  end
+end
+
+---comment
+---@return Entity?
+function Movement:find_floor()
+  local floor = nil
+  local_cells(self.parent.movement.row, self.parent.movement.col, function(row, col)
+    local entity = buffer.get_entity_at_pos(row, col, true)
+    if entity.type == Def.DefType.floor then
+      floor = entity
+      return true
+    end
+    return false
+  end)
+  return floor
+end
+
 return Movement
