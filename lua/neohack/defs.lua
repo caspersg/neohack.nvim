@@ -102,6 +102,7 @@ M.item_defs = {
     block_vision = false,
     vision = 0.5,
     randomness = 0.8,
+    view_distance = 2,
   }),
 }
 
@@ -114,6 +115,7 @@ M.terrain_defs = {
     hit_rate = 0.5,
     block_vision = true,
     vision = 1,
+    view_distance = 1,
   }),
   ["|"] = Def.new({
     type = Def.DefType.terrain,
@@ -123,6 +125,7 @@ M.terrain_defs = {
     hit_rate = 0.5,
     block_vision = true,
     vision = 1,
+    view_distance = 1,
   }),
   ["_"] = Def.new({
     type = Def.DefType.terrain,
@@ -132,6 +135,7 @@ M.terrain_defs = {
     hit_rate = 0.5,
     block_vision = true,
     vision = 1,
+    view_distance = 1,
   }),
   ["-"] = Def.new({
     type = Def.DefType.terrain,
@@ -141,6 +145,7 @@ M.terrain_defs = {
     hit_rate = 0.5,
     block_vision = true,
     vision = 1,
+    view_distance = 1,
   }),
   o = Def.new({
     type = Def.DefType.terrain,
@@ -150,6 +155,7 @@ M.terrain_defs = {
     hit_rate = 0.5,
     block_vision = false,
     vision = 1,
+    view_distance = 1,
   }),
   ["0"] = Def.new({
     type = Def.DefType.terrain,
@@ -159,6 +165,7 @@ M.terrain_defs = {
     hit_rate = 0.9,
     block_vision = false,
     vision = 0.7,
+    view_distance = 1,
   }),
 }
 
@@ -175,6 +182,7 @@ M.enemy_defs = {
     block_vision = false,
     vision = 0.2,
     view_distance = 8,
+    durability = 2,
   }),
   r = Def.new({
     type = Def.DefType.enemy,
@@ -188,6 +196,7 @@ M.enemy_defs = {
     block_vision = false,
     vision = 0.6,
     view_distance = 12,
+    durability = 2,
   }),
   g = Def.new({
     type = Def.DefType.enemy,
@@ -201,6 +210,7 @@ M.enemy_defs = {
     block_vision = true,
     vision = 0.7,
     view_distance = 9,
+    durability = 6,
   }),
   f = Def.new({
     type = Def.DefType.enemy,
@@ -214,6 +224,7 @@ M.enemy_defs = {
     block_vision = false,
     vision = 0.3,
     view_distance = 3,
+    durability = 1,
   }),
   b = Def.new({
     type = Def.DefType.enemy,
@@ -227,6 +238,7 @@ M.enemy_defs = {
     block_vision = false,
     vision = 0.1,
     view_distance = 3,
+    durability = 1,
   }),
   ["="] = Def.new({
     type = Def.DefType.enemy,
@@ -240,6 +252,7 @@ M.enemy_defs = {
     block_vision = true,
     vision = 0.01,
     view_distance = 1,
+    durability = 10,
   }),
   ["("] = Def.new({
     type = Def.DefType.enemy,
@@ -253,6 +266,7 @@ M.enemy_defs = {
     block_vision = true,
     vision = 0.01,
     view_distance = 1,
+    durability = 1,
   }),
   [")"] = Def.new({
     type = Def.DefType.enemy,
@@ -266,6 +280,7 @@ M.enemy_defs = {
     block_vision = true,
     vision = 0.01,
     view_distance = 1,
+    durability = 1,
   }),
   ['"'] = Def.new({
     type = Def.DefType.enemy,
@@ -279,6 +294,7 @@ M.enemy_defs = {
     block_vision = true,
     vision = 0.01,
     view_distance = 1,
+    durability = 4,
   }),
   ["*"] = Def.new({
     type = Def.DefType.enemy,
@@ -292,6 +308,7 @@ M.enemy_defs = {
     block_vision = false,
     vision = 0.01,
     view_distance = 3,
+    durability = 2,
   }),
   A = Def.new({
     type = Def.DefType.enemy,
@@ -305,6 +322,7 @@ M.enemy_defs = {
     block_vision = true,
     vision = 0.9,
     view_distance = 5,
+    durability = 6,
   }),
 }
 
@@ -314,6 +332,7 @@ M.floor = Def.new({
   char = constant_defs.floor_char,
   block_vision = false,
   vision = -0.5,
+  view_distance = 1,
 })
 M.down = Def.new({
   type = Def.DefType.terrain,
@@ -323,6 +342,7 @@ M.down = Def.new({
   hit_rate = 0.0,
   block_vision = false,
   vision = 1.0,
+  view_distance = 1,
 })
 M.up = Def.new({
   type = Def.DefType.terrain,
@@ -332,6 +352,7 @@ M.up = Def.new({
   hit_rate = 0.0,
   block_vision = false,
   vision = 1.0,
+  view_distance = 1,
 })
 
 M.tome = Def.new({
@@ -345,6 +366,7 @@ M.tome = Def.new({
   block_vision = false,
   vision = 0,
   randomness = 0.99,
+  view_distance = 1,
 })
 
 ---comment
@@ -464,6 +486,7 @@ M.new_unknown = function(row, col, char)
     char = char,
     block_vision = false,
     damage = 0,
+    view_distance = 1,
   })
   return Entity.new(def, row, col)
 end

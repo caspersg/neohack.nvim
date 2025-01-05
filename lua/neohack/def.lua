@@ -15,6 +15,24 @@
 local Def = {}
 Def.__index = Def
 
+--- @class DefArgs
+--- @field type "terrain" | "item" | "enemy" | "friend" | "floor" | "player"
+--- @field block_vision boolean
+--- @field char string
+--- @field name string
+--- @field health nil | number
+--- @field durability nil | number
+--- @field damage nil | number
+--- @field hit_rate nil | number -- how accurate entity is as a weapon
+--- @field moves nil | Move[] -- the moves this entity can make
+--- @field randomness nil | number -- how chaotic entity is
+--- @field vision nil | number -- how well entity can see movements and attacks
+--- @field view_distance  number
+--- @field spell nil | Spell -- a spell written on the item
+
+---comment
+---@param args DefArgs
+---@return Def
 function Def.new(args)
   local instance = setmetatable({}, Def)
   instance.type = args.type

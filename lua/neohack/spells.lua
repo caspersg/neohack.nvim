@@ -84,8 +84,10 @@ M.effects = {
     ---@param target Entity
     ---@param amount number
     cast = function(target, amount)
-      target.attributes.health = target.attributes.health - (1 * amount)
-      -- death with be checked on next tick
+      if target.attributes.health then
+        target.attributes.health = target.attributes.health - (1 * amount)
+        -- death with be checked on next tick
+      end
     end,
   },
 
@@ -95,7 +97,9 @@ M.effects = {
     ---@param target Entity
     ---@param amount number
     cast = function(target, amount)
-      target.attributes.durability = target.attributes.durability - (1 * amount)
+      if target.attributes.durability then
+        target.attributes.durability = target.attributes.durability - (1 * amount)
+      end
     end,
   },
 
@@ -105,15 +109,17 @@ M.effects = {
     ---@param target Entity
     ---@param amount number
     cast = function(target, amount)
-      local old = target.attributes.damage
-      target.attributes.damage = target.attributes.damage - (1 * amount)
-      tick_timer.add_event(10, function(tick)
-        if tick <= 0 then
-          target.attributes.damage = old
-          message.notify("sharpen wore off on " .. target.name)
-          return true
-        end
-      end)
+      if target.attributes.damage then
+        local old = target.attributes.damage
+        target.attributes.damage = target.attributes.damage - (1 * amount)
+        tick_timer.add_event(10, function(tick)
+          if tick <= 0 then
+            target.attributes.damage = old
+            message.notify("sharpen wore off on " .. target.name)
+            return true
+          end
+        end)
+      end
     end,
   },
   sharpen = {
@@ -122,15 +128,17 @@ M.effects = {
     ---@param target Entity
     ---@param amount number
     cast = function(target, amount)
-      local old = target.attributes.damage
-      target.attributes.damage = target.attributes.damage + (1 * amount)
-      tick_timer.add_event(10, function(tick)
-        if tick <= 0 then
-          target.attributes.damage = old
-          message.notify("sharpen wore off on " .. target.name)
-          return true
-        end
-      end)
+      if target.attributes.damage then
+        local old = target.attributes.damage
+        target.attributes.damage = target.attributes.damage + (1 * amount)
+        tick_timer.add_event(10, function(tick)
+          if tick <= 0 then
+            target.attributes.damage = old
+            message.notify("sharpen wore off on " .. target.name)
+            return true
+          end
+        end)
+      end
     end,
   },
 
@@ -140,7 +148,9 @@ M.effects = {
     ---@param target Entity
     ---@param amount number
     cast = function(target, amount)
-      target.attributes.hit_rate = target.attributes.hit_rate - (1 * amount)
+      if target.attributes.hit_rate then
+        target.attributes.hit_rate = target.attributes.hit_rate - (1 * amount)
+      end
     end,
   },
 
@@ -187,7 +197,9 @@ M.effects = {
     ---@param target Entity
     ---@param amount number
     cast = function(target, amount)
-      target.attributes.randomness = target.attributes.randomness + (0.5 * amount)
+      if target.attributes.randomness then
+        target.attributes.randomness = target.attributes.randomness + (0.5 * amount)
+      end
     end,
   },
 
@@ -197,7 +209,9 @@ M.effects = {
     ---@param target Entity
     ---@param amount number
     cast = function(target, amount)
-      target.attributes.vision = target.attributes.vision - (0.5 * amount)
+      if target.attributes.vision then
+        target.attributes.vision = target.attributes.vision - (0.5 * amount)
+      end
     end,
   },
 
