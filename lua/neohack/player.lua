@@ -37,6 +37,10 @@ function Player.new()
   local instance = Entity.new(def, 0, 0)
   setmetatable(instance, Player)
 
+  instance.attributes.dodge_attribute = 0.5
+  instance.attributes.deflect_attribute = 0.05
+  instance.attributes.weapon_attribute = 0.5
+
   ---@type function
   instance.handle_down = nil
   ---@type function

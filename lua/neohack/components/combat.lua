@@ -32,13 +32,16 @@ function Combat.new(parent, damage, durability, hit_rate, default_weapon)
     --other
     default_weapon = default_weapon,
   }
-  --attributes
-  parent.attributes.dodge_attribute = 0.5
+  --as an attacker attributes
+  --TODO: generate these for enemies
+  parent.attributes.dodge_attribute = 0.1
   parent.attributes.deflect_attribute = 0.01
-  parent.attributes.weapon_attribute = 0.5
+  parent.attributes.weapon_attribute = 0.1
+  --as a weapon attribute
+  parent.attributes.hit_rate = hit_rate
   parent.attributes.damage = damage
   parent.attributes.durability = durability
-  parent.attributes.hit_rate = hit_rate
+
   --status
   parent.attributes.hit_highlight = nil
 
@@ -95,8 +98,8 @@ end
 
 function Combat:deflect_skill()
   return self.parent.attributes.deflect_attribute
-    + self.parent.inventory:wear_effect(state.slot_types.body, attributes.durability, 0.4)
-    + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.durability, 0.3)
+    + self.parent.inventory:wear_effect(state.slot_types.body, attributes.durability, 0.08)
+    + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.durability, 0.05)
 end
 
 function Combat:weapon_skill()
