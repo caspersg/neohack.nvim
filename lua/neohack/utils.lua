@@ -162,4 +162,28 @@ M.starts_with = function(str, prefix)
   return string.sub(str, 1, string.len(prefix)) == prefix
 end
 
+-- Define the decisions and their weights
+-- Function to select a decision based on weights
+---comment
+---@param actions Action[]
+---@return Action?
+---@return number?
+M.weighted_random = function(actions)
+  local totalWeight = 0
+  for _, action in ipairs(actions) do
+    totalWeight = totalWeight + action.weight
+  end
+
+  local randomWeight = math.random() * totalWeight
+  local cumulativeWeight = 0
+
+  for index, action in ipairs(actions) do
+    cumulativeWeight = cumulativeWeight + action.weight
+    if randomWeight <= cumulativeWeight then
+      return action, index
+    end
+  end
+  return nil, nil
+end
+
 return M

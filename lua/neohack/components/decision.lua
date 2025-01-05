@@ -99,9 +99,17 @@ function Decision:target_type(target)
   return target.type
 end
 
+---@class Action
+---@field name string
+---@field weight number
+---@field act fun(self: Decision): boolean
+
 --- available actions
+---@type table<string,Action>
 Decision.actions = {
   attack_player = {
+    name = "attack_player",
+    weight = 20,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -124,6 +132,8 @@ Decision.actions = {
   },
 
   wear = {
+    name = "wear",
+    weight = 5,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -132,6 +142,8 @@ Decision.actions = {
   },
 
   attack_enemies = {
+    name = "attack_enemies",
+    weight = 5,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -154,6 +166,8 @@ Decision.actions = {
   },
 
   pickup_items = {
+    name = "pickup_items",
+    weight = 5,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -173,6 +187,8 @@ Decision.actions = {
   },
 
   cast_spell = {
+    name = "cast_spell",
+    weight = 2,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -201,6 +217,8 @@ Decision.actions = {
   },
 
   move_towards_target = {
+    name = "move_towards_target",
+    weight = 10,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -211,6 +229,8 @@ Decision.actions = {
   },
 
   kick = {
+    name = "kick",
+    weight = 4,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -220,6 +240,8 @@ Decision.actions = {
   },
 
   rename = {
+    name = "rename",
+    weight = 2,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -238,6 +260,8 @@ Decision.actions = {
   },
 
   drop = {
+    name = "drop",
+    weight = 2,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -256,6 +280,8 @@ Decision.actions = {
   --TODO eat?
 
   wait = {
+    name = "wait",
+    weight = 1,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -265,26 +291,29 @@ Decision.actions = {
   },
 }
 
+---chose the action to perform and do it
 function Decision:choose_action()
-  local decisions = {
-    "attack_player",
-    "attack_enemies",
-    "wear",
-    "pickup_items",
-    "rename",
-    "drop",
-    "cast_spell",
-    "move_towards_target",
-    "kick",
-    "wait",
-  }
-  for _, name in ipairs(decisions) do
-    local decision = Decision.actions[name]
-    if decision.act(self) then
-      -- message.notify(self.parent.name, "chose", name)
-      return
+  local list = {}
+  for _, action in pairs(Decision.actions) do
+    table.insert(list, action)
+  end
+  for i = 1, #list + 1, 1 do
+    local action, index = utils.weighted_random(list)
+    if action then
+      table.remove(list, index) -- don't try this again
+      if action.act(self) then
+        -- message.notify(self.parent.name, "chose", action.name)
+        return
+      else
+        -- message.notify(self.parent.name, "failed at", action.name)
+      end
+    else
+      -- message.notify(self.parent.name, "cannot chose")
     end
   end
+
+  Decision.actions.wait.act(self)
+  -- message.notify(self.parent.name, "fallback to wait")
 end
 
 return Decision
