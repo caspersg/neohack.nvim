@@ -240,8 +240,10 @@ function Inventory:get_wearing()
   local wearing = ""
   for name, char in utils.sorted_pairs(state.slot_types) do
     local item = self.slots[char]
-    local item_name = item and item.name or ""
-    wearing = wearing .. name .. "=" .. item_name .. " "
+    if item then
+      local item_name = item.name
+      wearing = wearing .. name .. "=" .. item_name .. " "
+    end
   end
   return wearing
 end

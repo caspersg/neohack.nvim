@@ -190,7 +190,11 @@ M.handle_yanked = function()
         local search_success =
           chance.action_success(state.player.vision:search_skill(), 0.3, 0.1, state.player.vision.corpse_threshold)
         if entity.movement.visible or search_success then
-          table.insert(names, entity.name)
+          local entry = entity.name
+          if #entity.inventory:get_wearing() > 0 then
+            entry = entry .. " (" .. entity.inventory:get_wearing() .. ")"
+          end
+          table.insert(names, entry)
         else
           table.insert(names, "unknown")
         end
