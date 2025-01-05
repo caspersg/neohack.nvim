@@ -19,14 +19,17 @@ M.effects = {
 
   friendship = {
     name = "friendship",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
       if target.type == Def.DefType.enemy then
         target.type = Def.DefType.friend
-        target.block_vision = false
+        target.attributes.block_vision = false
         tick_timer.add_event(4, function(tick)
           if tick <= 0 then
             target.type = Def.DefType.enemy
-            target.block_vision = false
+            target.attributes.block_vision = false
             message.notify("friendship wore off on " .. target.name)
             return true
           end
@@ -37,13 +40,16 @@ M.effects = {
 
   sentience = {
     name = "sentience",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
       -- TODO: bring items to life
       -- TODO: randomly enemy or friend
       if target.type == Def.DefType.item then
         if amount > 0.5 then
           target.type = Def.DefType.friend
-          target.block_vision = false
+          target.attributes.block_vision = false
         else
           target.type = Def.DefType.enemy
         end
@@ -60,8 +66,11 @@ M.effects = {
 
   peering = {
     name = "peering",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
-      target.block_vision = false
+      target.attributes.block_vision = false
     end,
   },
 
@@ -71,6 +80,9 @@ M.effects = {
 
   hurt = {
     name = "hurt",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
       target.health = target.health - (1 * amount)
       -- death with be checked on next tick
@@ -79,19 +91,25 @@ M.effects = {
 
   erosion = {
     name = "erosion",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
-      target.durability = target.durability - (1 * amount)
+      target.attributes.durability = target.attributes.durability - (1 * amount)
     end,
   },
 
   blunting = {
     name = "blunting",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
-      local old = target.damage
-      target.damage = target.damage - (1 * amount)
+      local old = target.attributes.damage
+      target.attributes.damage = target.attributes.damage - (1 * amount)
       tick_timer.add_event(10, function(tick)
         if tick <= 0 then
-          target.damage = old
+          target.attributes.damage = old
           message.notify("sharpen wore off on " .. target.name)
           return true
         end
@@ -100,12 +118,15 @@ M.effects = {
   },
   sharpen = {
     name = "sharpen",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
-      local old = target.damage
-      target.damage = target.damage + (1 * amount)
+      local old = target.attributes.damage
+      target.attributes.damage = target.attributes.damage + (1 * amount)
       tick_timer.add_event(10, function(tick)
         if tick <= 0 then
-          target.damage = old
+          target.attributes.damage = old
           message.notify("sharpen wore off on " .. target.name)
           return true
         end
@@ -115,19 +136,25 @@ M.effects = {
 
   disruption = {
     name = "disruption",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
-      target.hit_rate = target.hit_rate - (1 * amount)
+      target.attributes.hit_rate = target.attributes.hit_rate - (1 * amount)
     end,
   },
 
   still = {
     name = "still",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
-      local old_moves = target.moves
-      target.moves = moves.still
+      local old_moves = target.movement.moves
+      target.movement.moves = moves.still
       tick_timer.add_event(10, function(tick)
         if tick <= 0 then
-          target.moves = old_moves
+          target.movement.moves = old_moves
           message.notify("still wore off on " .. target.name)
           return true
         end
@@ -137,13 +164,16 @@ M.effects = {
 
   confuse = {
     name = "confuse",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
-      local old_moves = target.moves
+      local old_moves = target.movement.moves
       local random_move_key = utils.random_key(moves)
-      target.moves = moves[random_move_key]
+      target.movement.moves = moves[random_move_key]
       tick_timer.add_event(10, function(tick)
         if tick <= 0 then
-          target.moves = old_moves
+          target.movement.moves = old_moves
           message.notify("confuse wore off on " .. target.name)
           return true
         end
@@ -153,32 +183,44 @@ M.effects = {
 
   chaos = {
     name = "chaos",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
-      target.randomness = target.randomness + (0.5 * amount)
+      target.attributes.randomness = target.attributes.randomness + (0.5 * amount)
     end,
   },
 
   blind = {
     name = "blind",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
-      target.vision = target.vision - (0.5 * amount)
+      target.attributes.vision = target.attributes.vision - (0.5 * amount)
     end,
   },
 
   fear = {
     name = "fear",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
-      target.scared = 0.2 * amount
+      target.attributes.scared = 0.2 * amount
     end,
   },
 
   wizard_eyes = {
     name = "wizard eyes",
+    ---comment
+    ---@param target Entity
+    ---@param amount number
     cast = function(target, amount)
       -- TODO: should be used for identifying magic or hidden
       -- if item and has spell, then rename to effect
-      target.block_vision = false
-      target.seen = true
+      target.attributes.block_vision = false
+      target.movement.seen = true
     end,
   },
 }

@@ -2,10 +2,6 @@ local match = require("luassert.match")
 local message = require("neohack.message")
 local chat = require("neohack.chat")
 
----@diagnostic disable-next-line: undefined-field
-local eq = assert.is.equal
-local not_nil = match.is_not_nil
-
 message.notify_func = print
 
 describe("parse_request", function()

@@ -46,7 +46,7 @@ M.create_new_buffer = function(lines, handlers)
   M.buffers[bufnr] = init_buffer(bufnr, handlers)
   table.insert(M.levels, bufnr)
   M.buffers[bufnr].level = #M.levels
-  M.read_buf(bufnr)
+  -- M.read_buf(bufnr)
   return bufnr, #M.levels
 end
 
@@ -98,12 +98,12 @@ M.add_handlers = function(bufnr)
   end
 end
 
---- Read buffer content and update the cells for a specific buffer
----@param bufnr integer
-M.read_buf = function(bufnr)
-  -- replace the old frame
-  M.buffers[bufnr].cells = view_buffer.read_a_buf(bufnr)
-end
+-- --- Read buffer content and update the cells for a specific buffer
+-- ---@param bufnr integer
+-- M.read_buf = function(bufnr)
+--   -- replace the old frame
+--   M.buffers[bufnr].cells = view_buffer.read_a_buf(bufnr)
+-- end
 
 --- Write the buffer content based on the cells for a specific buffer
 ---comment
@@ -140,10 +140,8 @@ M.get_entity_at_pos = function(row, col)
   end
   local entity = line[col]
   if entity then
-    if entity.row ~= row or entity.col ~= col then
-      message.notify(
-        "entity mismatch " .. entity.char .. " " .. entity.row .. " " .. entity.col .. " " .. row .. " " .. col
-      )
+    if entity.movement.row ~= row or entity.movement.col ~= col then
+      message.notify("entity mismatch", entity.movement.char, entity.movement.row, entity.movement.col, row, col)
     end
   else
     -- message.notify("nothing at " .. row .. " " .. col)
@@ -159,7 +157,7 @@ M.get_under_cursor = function()
   local row, col = unpack(vim.api.nvim_win_get_cursor(0))
   col = col + 1
   local entity = M.get_entity_at_pos(row, col)
-  -- message.notify("under cursor " .. row .. " " .. col .. " " .. entity.char)
+  -- message.notify("under cursor " .. row .. " " .. col .. " " .. entity.movement.char)
   return row, col, entity
 end
 
@@ -169,9 +167,16 @@ end
 ---@param entity Entity
 M.set_entity_at_cell = function(row, col, entity)
   local bufnr = state.current_bufnr
-  entity.row = row
-  entity.col = col
-  M.buffers[bufnr].cells[row][col] = entity
+  entity.movement.row = row
+  entity.movement.col = col
+  -- TODO: deal with nil
+  local buf = M.buffers[bufnr]
+  if not buf then
+    error("no buffer")
+  end
+  -- error("set entity at " .. row .. " " .. col)
+  -- message.notify(vim.inspect(buf.cells[row][col]))
+  buf.cells[row][col] = entity
 end
 
 --- Insert an entity at a specific position in a specific buffer
@@ -180,12 +185,12 @@ end
 ---@param entity Entity
 M.insert_entity_at_cell = function(row, col, entity)
   local bufnr = state.current_bufnr
-  entity.row = row
-  entity.col = col
+  entity.movement.row = row
+  entity.movement.col = col
   table.insert(M.buffers[bufnr].cells[row], col, entity)
   -- increment the remaining cols in the row
   for i = col + 1, #M.buffers[bufnr].cells[row] do
-    M.buffers[bufnr].cells[row][i].col = i
+    M.buffers[bufnr].cells[row][i].movement.col = i
   end
 end
 

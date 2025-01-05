@@ -1,60 +1,68 @@
 local chat = require("neohack.chat")
-local inventory = require("neohack.inventory")
+local state = require("neohack.state")
+local message = require("neohack.message")
+local utils = require("neohack.utils")
+
 local M = {
   leader_key = nil,
   tick = nil,
 }
 
-local player = require("neohack.player")
-local message = require("neohack.message")
-local event = require("neohack.event")
-local state = require("neohack.state")
-local utils = require("neohack.utils")
-
 M.actions = {
   ---comment
   inventory = function()
-    message.notify("You have " .. player.get_inventory())
+    message.notify("You have " .. state.player.inventory:get_inventory())
   end,
 
   ---comment
   kick = function(request)
-    event.kick(request.object)
+    state.player.movement:kick(request.object)
     M.tick()
   end,
 
   ---comment
   wear = function(request)
-    player.wear(request.object, request.target)
+    state.player.inventory:wear(request.object, request.target)
   end,
 
   ---comment
   fuse = function(request)
     --TODO: allow for multiple objects? or just keep to object and target
-    player.fuse({ request.object, request.target })
+    state.player.fuse:fuse({ request.object, request.target })
+    M.tick()
+  end,
+
+  ---comment
+  rename = function(request)
+    state.player.inventory:rename(request.object, request.target)
     M.tick()
   end,
 
   ---comment
   look = function(request)
-    player.look({ request.object })
+    state.player.inventory:look({ request.object })
+  end,
+
+  ---comment
+  pilfer = function(request)
+    state.player.inventory:pilfer(request.object)
   end,
 
   ---comment
   eat = function(request)
-    player.eat({ request.object })
+    state.player:eat_keys({ request.object })
     M.tick()
   end,
 
   ---comment
   drop = function(request)
-    player.drop({ request.object })
+    state.player.inventory:drop({ request.object })
     M.tick()
   end,
 
   ---comment
   say = function(request)
-    event.say({ request.object, request.target })
+    state.player.speak:say({ request.object, request.target })
     M.tick()
   end,
 
@@ -83,7 +91,7 @@ M.actions = {
         .. M.leader_key
         .. "'\n"
         .. "Actions: "
-        .. "i to show inventory, w to wear, k to kick, f to fuse, l to look, e to eat, s to say, d to drop, <space> to wait, ? for help"
+        .. "i to show inventory, w to wear, k to kick, f to fuse, r to rename, l to look, p to pilfer, e to eat, s to say, d to drop, <space> to wait, ? for help"
     )
   end,
 }
@@ -105,10 +113,17 @@ M.synonyms = {
   wield = "wear",
 
   f = "fuse",
+  r = "rename",
 
   l = "look",
   read = "look",
   examine = "look",
+
+  p = "pilfer",
+  steal = "pilfer",
+  pickpocket = "pilfer",
+  loot = "pilfer",
+  take = "pilfer",
 
   e = "eat",
 
@@ -141,7 +156,7 @@ end
 
 ---comment
 M.prompt_wear = function()
-  message.notify("You have:\n0:nothing\n" .. inventory.get_inventory_item_with_index())
+  message.notify("You have:\n0:nothing\n" .. state.player.inventory:get_inventory_item_with_index())
   vim.defer_fn(function()
     local object = M.prompt_one_word("Wear what?")
     if object then
@@ -156,7 +171,7 @@ end
 
 ---comment
 M.prompt_fuse = function()
-  message.notify("You have:\n" .. inventory.get_inventory_item_with_index())
+  message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
   vim.defer_fn(function()
     local index = M.prompt("Fuse what?")
     if index then
@@ -170,8 +185,22 @@ M.prompt_fuse = function()
 end
 
 ---comment
+M.prompt_rename = function()
+  message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt_one_word("Rename what?")
+    if index then
+      local name = M.prompt_one_word("New name?")
+      if name then
+        M.actions.rename({ object = index, target = name })
+      end
+    end
+  end, 50)
+end
+
+---comment
 M.prompt_look = function()
-  message.notify("You have:\n0:self\n" .. inventory.get_inventory_item_with_index())
+  message.notify("You have:\n0:self\n" .. state.player.inventory:get_inventory_item_with_index())
   vim.defer_fn(function()
     local index = M.prompt_one_word("Look at what?")
     if index then
@@ -182,8 +211,19 @@ M.prompt_look = function()
 end
 
 ---comment
+M.prompt_pilfer = function()
+  message.notify("You have:\n0:self\n" .. state.player.inventory:get_inventory_item_with_index())
+  vim.defer_fn(function()
+    local index = M.prompt_one_word("Pilfer from what?")
+    if index then
+      M.actions.pilfer({ object = index })
+    end
+  end, 50)
+end
+
+---comment
 M.prompt_eat = function()
-  message.notify("You have:\n" .. inventory.get_inventory_item_with_index())
+  message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
   vim.defer_fn(function()
     local index = M.prompt_one_word("Eat what?")
     if index then
@@ -195,7 +235,7 @@ end
 
 ---comment
 M.prompt_drop = function()
-  message.notify("You have:\n" .. inventory.get_inventory_item_with_index())
+  message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
   vim.defer_fn(function()
     local index = M.prompt_one_word("Drop what?")
     if index then
@@ -276,7 +316,9 @@ M.setup = function(bufnr, tick)
   map("w", M.prompt_wear, "wear")
   map("k", M.prompt_kick, "kick")
   map("f", M.prompt_fuse, "fuse")
+  map("r", M.prompt_rename, "rename")
   map("l", M.prompt_look, "look")
+  map("p", M.prompt_pilfer, "pilfer")
   map("e", M.prompt_eat, "eat")
   map("d", M.prompt_drop, "drop")
   map("s", M.prompt_say, "say")

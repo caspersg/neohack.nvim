@@ -43,7 +43,6 @@ Actions
     - [x] unknown letters are terrain
     - [x] health items
     - [x] collect your corpse
-        - [ ] drop full inventory chars
 - [x] copy to new buffer on game start
 - [x] highlight hurt
 - [x] miss hits and dodges
@@ -93,6 +92,33 @@ Actions
         - [ ] add more specific effects
     - [ ] build terrain, same but with terrain
       - [ ] pick up terrain, or only for in place
+    - [x] rename item
+- [ ] movement
+  - [ ] restrict teleport with an item
+- [ ] physics
+  - [ ] entity weight
+  - [ ] entity strength
+  - [ ] force
+  - [ ] knockdown
+  - [ ] kick acceleration
+  - [ ] bump acceleration
+  - [ ] pickup weight
+  - [ ] teleport acceleration?
+  - [ ] water and density?
+  - [ ] slippery floor?
+- [ ] entity component system
+  - [ ] refactor
+    - [ ] extract all features into components
+    - [ ] all player actions can be performed by entities
+    - [ ] ai for entities to choose action
+    - [ ] control player movement with a spell
+  - [x] enemies have inventory
+  - [x] player and enemies drop inventory the same way
+  - [ ] enemies have view_distance
+  - [ ] target for enemies and friends
+  - [ ] enemies pickup items
+  - [ ] enemies use weapons
+  - [ ] npcs
 - [ ] friends
     - [x] enchant enemies into friends
     - [x] friend follows player
@@ -108,7 +134,9 @@ Actions
     - [x] change/replace - both pickup and drop
     - [x] visual - move without attacking ie sneaking
         - [x] an entity stat for sneakability
+        - [ ] steal items
     - [x] yank - search, works in combination with sneaking
+    - [ ] paste - ???
     - [ ] jumplist - ???
     - [ ] use registers for inventory
     - [x] insert to run actions
@@ -125,6 +153,7 @@ Actions
 - [ ] performance
     - [x] write buffer once per tick
     - [x] store map as 2D array
+- [ ] vim tutor/tutorial map
 - [ ] easy run
     - [x] minimal neovim config with single command to run
     - [ ] slash screen

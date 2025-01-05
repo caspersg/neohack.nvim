@@ -6,23 +6,9 @@ local Entity = require("neohack.entity")
 local Def = require("neohack.def")
 local generated_defs = require("neohack.generated_defs")
 local utils = require("neohack.utils")
+local constant_defs = require("neohack.constant_defs")
 
 local M = {}
-
-M.player = "@"
-M.enemy_corpse = Entity.enemy_corpse
-M.player_corpse = "X"
-M.not_visible = "."
-
-M.slap = Def.new({
-  type = Def.DefType.item,
-  name = "slap",
-  char = "slap", -- TODO: is this needed?
-  damage = 1,
-  durability = 10,
-  hit_rate = 0.5,
-  block_vision = false,
-})
 
 ---@type table<string, Def>
 M.item_defs = {
@@ -99,9 +85,9 @@ M.item_defs = {
     randomness = 0.01,
   }),
 
-  [M.enemy_corpse] = Def.new({
+  [constant_defs.enemy_corpse] = Def.new({
     type = Def.DefType.item,
-    char = M.enemy_corpse,
+    char = constant_defs.enemy_corpse,
     name = "corpse",
     damage = 0,
     durability = 2,
@@ -110,18 +96,6 @@ M.item_defs = {
     block_vision = false,
     vision = 0.5,
     randomness = 0.8,
-  }),
-  [M.player_corpse] = Def.new({
-    type = Def.DefType.item,
-    name = "player_corpse",
-    char = "X",
-    damage = 0,
-    durability = 5,
-    hit_rate = 0.5,
-    health = 0.5,
-    block_vision = false,
-    vision = 0.5,
-    randomness = 0.01,
   }),
 }
 
@@ -176,7 +150,7 @@ M.terrain_defs = {
     char = "0",
     name = "snake_pit",
     damage = 3,
-    hit_rate = 0.5,
+    hit_rate = 0.9,
     block_vision = false,
     vision = 0.7,
   }),
@@ -320,7 +294,7 @@ M.enemy_defs = {
 M.floor = Def.new({
   type = Def.DefType.floor,
   name = "floor",
-  char = " ",
+  char = constant_defs.floor_char,
   block_vision = false,
   vision = -0.5,
 })
@@ -356,22 +330,11 @@ M.tome = Def.new({
   randomness = 0.99,
 })
 
-M.hidden_highlight = "LineNr"
-M.hit_by_highlight = "CurSearch"
-M.hitting_highlight = "Search"
-M.missing_highlight = "Question"
-M.cursor_hit_highlight = { bg = "#8f1122" }
-M.cursor_dodge_highlight = { bg = "#8f5d11" }
-
 ---comment
 ---@param defs Def
 ---@return Entity
 M.new_random_of_type = function(defs, row, col)
   local random_key = utils.random_key(defs)
-  if random_key == M.player_corpse then
-    -- don't randomly pick a player corpse
-    return M.new_floor(row, col)
-  end
   local entity = Entity.new(defs[random_key], row, col)
   return entity
 end
@@ -386,15 +349,17 @@ M.new_random_entity = function(row, col)
     entity = M.new_random_of_type(M.item_defs, row, col)
   elseif math.random() < 0.005 then
     entity = M.new_random_of_type(M.enemy_defs, row, col)
+    table.insert(entity.inventory.items, M.new_random_of_type(M.item_defs, 0, 0))
     -- elseif math.random() < 0.001 then
     --   entity = M.new_down(row, col)
   elseif math.random() < 0.1 then
     entity = Entity.new(M.tome, row, col)
-    entity.inscription = generated_defs.generate_spell()
+    entity.speak.spell = generated_defs.generate_spell()
   elseif math.random() < 0.02 then
     entity = Entity.new(generated_defs.generate_item(), row, col)
   elseif math.random() < 0.005 then
     entity = Entity.new(generated_defs.generate_enemy(), row, col)
+    table.insert(entity.inventory.items, M.new_random_of_type(M.item_defs, 0, 0))
   end
   return entity
 end
@@ -427,7 +392,9 @@ M.new_entity_from_char = function(char, row, col)
   end
   local enemy = M.enemy_defs[char]
   if enemy then
-    return Entity.new(enemy, row, col)
+    local entity = Entity.new(enemy, row, col)
+    table.insert(entity.inventory.items, M.new_random_of_type(M.item_defs, 0, 0))
+    return entity
   end
   local def = M.get_def_from_char(char)
   if def then
@@ -465,7 +432,7 @@ end
 ---@param col integer
 ---@return Entity
 M.new_player_corpse = function(row, col)
-  return Entity.new(M.item_defs[M.player_corpse], row, col)
+  return Entity.new(M.player_corpse, row, col)
 end
 
 ---comment

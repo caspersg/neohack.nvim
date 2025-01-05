@@ -1,5 +1,6 @@
 local tick_timer = require("neohack.tick_timer")
 local view_buffer = require("neohack.view_buffer")
+local defs = require("neohack.defs")
 --- the overall game
 ---
 
@@ -9,7 +10,7 @@ local M = {
 
 local message = require("neohack.message")
 local edits = require("neohack.edits")
-local player = require("neohack.player")
+local Player = require("neohack.player")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
@@ -22,9 +23,8 @@ local generated_defs = require("neohack.generated_defs")
 M.start_game = function()
   vim.cmd("silent! only")
   message.open()
-  state.init_state()
+  state.init_state(Player.new())
   generated_defs.init()
-  state.player.alive = true
   vim.fn.setreg('"', "")
 
   if #utils.keys(buffer.buffers) == 0 then
@@ -34,8 +34,11 @@ M.start_game = function()
     M.setup_buffer(buffer.buffers[bufnr].bufnr, 1)
   end
 
-  player.handle_down = M.handle_down
-  player.handle_up = M.handle_up
+  state.entity_generator.new_floor = defs.new_floor
+  state.entity_generator.new_entity_from_char = defs.new_entity_from_char
+  state.scan_area = map.scan_area
+  state.player.handle_down = M.handle_down
+  state.player.handle_up = M.handle_up
   message.notify("New game started.")
   actions.actions.help()
 end
@@ -92,7 +95,7 @@ end
 
 ---comment
 M.handle_moved = function()
-  if player.is_dead() then
+  if state.player.health:is_dead() then
     M.end_game()
   end
   M.tick()
@@ -100,7 +103,7 @@ end
 
 ---comment
 M.handle_insert = function()
-  if player.is_dead() then
+  if state.player.health:is_dead() then
     M.end_game()
   end
   edits.handle_insert()
@@ -114,7 +117,7 @@ end
 ---TODO: deprecated cursor moved also handles changed
 ---comment
 M.handle_changed = function()
-  if player.is_dead() then
+  if state.player.health:is_dead() then
     M.end_game()
   end
   -- message.notify("changed")
@@ -134,8 +137,7 @@ M.end_game = function()
   vim.schedule(function()
     for bufnr, _ in pairs(buffer.buffers) do
       local _, _, first_floor = map.scan_buf(bufnr)
-      vim.api.nvim_set_current_buf(bufnr)
-      view_buffer.set_cursor(first_floor.row, first_floor.col)
+      view_buffer.setup_buffer(bufnr, first_floor)
       map.all_visible(bufnr)
     end
     buffer.end_game()
@@ -167,12 +169,12 @@ M.tick = function()
 
     event.move_friends()
 
-    if player.is_dead() then
+    if state.player.health:is_dead() then
       M.end_game()
     end
 
     -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
-    map.show_visible_line_of_sight(state.current_bufnr, player.view_distance())
+    map.show_visible_line_of_sight(state.current_bufnr, state.player.vision:view_distance())
   end)
 end
 
@@ -193,7 +195,7 @@ M.status_line = function()
     game_mode[mode] or mode,
     state.current_floor,
     state.turn_counter,
-    state.player.health,
+    state.player.attributes.health,
     line,
     col
   )

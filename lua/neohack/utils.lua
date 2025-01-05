@@ -1,7 +1,5 @@
 local M = {}
 
-local message = require("neohack.message")
-
 M.table_deep_copy = function(orig)
   local orig_type = type(orig)
   local copy
@@ -115,6 +113,45 @@ end
 
 M.capitalize_first_letter = function(str)
   return str:gsub("^%l", string.upper)
+end
+
+---comment
+---@param t table<any,any>
+---@return function
+M.sorted_pairs = function(t)
+  local keys = {}
+  for k in pairs(t) do
+    table.insert(keys, k)
+  end
+  table.sort(keys)
+  local i = 0
+  return function()
+    i = i + 1
+    if keys[i] then
+      return keys[i], t[keys[i]]
+    end
+  end
+end
+
+--TODO: mixin components
+M.mixin = function(target, ...)
+  local args = { ... }
+  for _, source in ipairs(args) do
+    for key, value in pairs(source) do
+      if type(value) == "function" then
+        target[key] = value
+      end
+    end
+  end
+  return setmetatable(target, {
+    __index = function(t, k)
+      for _, source in ipairs(args) do
+        if source[k] then
+          return source[k]
+        end
+      end
+    end,
+  })
 end
 
 return M

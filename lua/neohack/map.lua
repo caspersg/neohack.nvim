@@ -6,9 +6,9 @@ local M = {}
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
-local message = require("neohack.message")
 local state = require("neohack.state")
 local view_buffer = require("neohack.view_buffer")
+local constant_defs = require("neohack.constant_defs")
 
 --- scan the buf, looking for points of interest
 ---@return Entity[] enemies
@@ -21,15 +21,15 @@ M.scan_buf = function(bufnr)
   local cells = buffer.buffers[bufnr].cells
   for row_index, line in ipairs(cells) do
     for col_index, col in ipairs(line) do
-      if col.char == defs.floor.char and not first_floor then
+      if col.movement.char == defs.floor.char and not first_floor then
         first_floor = { row = row_index, col = col_index }
       end
 
-      if col.type == Def.DefType.enemy and col.char ~= defs.enemy_corpse then
+      if col.type == Def.DefType.enemy and col.movement.char ~= constant_defs.enemy_corpse then
         table.insert(enemies, col)
       end
 
-      if col.type == Def.DefType.friend and col.char ~= defs.enemy_corpse then
+      if col.type == Def.DefType.friend and col.movement.char ~= constant_defs.enemy_corpse then
         table.insert(friends, col)
       end
     end
@@ -54,7 +54,7 @@ M.scan_area = function(bufnr, row, col, range)
     for col_index = col - range, col + range do
       if cells[row_index] and cells[row_index][col_index] then
         local cell = cells[row_index][col_index]
-        if cell.type == Def.DefType.enemy and cell.char ~= defs.enemy_corpse then
+        if cell.type == Def.DefType.enemy and cell.movement.char ~= constant_defs.enemy_corpse then
           table.insert(enemies, cell)
         elseif cell.type == Def.DefType.item then
           table.insert(items, cell)
@@ -93,9 +93,8 @@ M.is_visible_line_of_sight = function(row, col, target_row, target_col, cells)
     elseif
       cells[row]
       and cells[row][col]
-      -- TODO: add block_vision
-      and cells[row][col].block_vision
-      and cells[row][col].char ~= defs.floor.char
+      and cells[row][col].attributes.block_vision
+      and cells[row][col].movement.char ~= defs.floor.char
     then
       -- hidden
       return false
@@ -134,15 +133,15 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
         M.manhattan_distance(row_index, col_index, player_row, player_col) > view_distance
         or not M.is_visible_line_of_sight(player_row, player_col, row_index, col_index, cells)
       then
-        entity.visible = false
+        entity.movement.visible = false
         -- setting highlights individually for non visible chars hurts performance a lot
-        -- view_buffer.set_highlight(row_index, col_index, defs.hidden_highlight)
+        -- view_buffer.set_highlight(row_index, col_index, constant_defs.hidden_highlight)
       else
-        entity.visible = true
+        entity.movement.visible = true
         if entity.type == Def.DefType.terrain then
-          entity.seen = true
+          entity.movement.seen = true
         end
-        local hi = entity:get_highlight()
+        local hi = entity.highlight_group
         if hi then
           view_buffer.set_highlight(row_index, col_index, hi)
         end
@@ -156,7 +155,7 @@ M.all_visible = function(bufnr)
   local cells = buffer.buffers[bufnr].cells
   for _, line in ipairs(cells) do
     for _, cell in ipairs(line) do
-      cell.visible = true
+      cell.movement.visible = true
     end
   end
   buffer.write_buf(bufnr)
@@ -219,48 +218,49 @@ end
 ---comment
 ---@param bufnr integer
 ---@return Entity[][]
-M.find_deleted = function(bufnr)
-  local new_buffer = view_buffer.read_a_buf(bufnr)
-  local old_buffer = buffer.buffers[bufnr].cells
-  -- TODO: this doesn't work properly on the last line
-  while #new_buffer < #old_buffer do
-    -- there are deleted lines
-    local cursor_row = vim.api.nvim_win_get_cursor(0)[1]
-    if cursor_row == #new_buffer then
-      cursor_row = cursor_row + 1
-    end
-    -- message.notify("inserted empty row at " .. cursor_row)
-    table.insert(new_buffer, cursor_row, {})
-  end
-  return M.find_deleted_positions(old_buffer, new_buffer)
-end
--- Function to compare two states of the buffer and find deleted positions
----comment
----@param old_buffer Entity[][]
----@param new_buffer Entity[][]
----@return Entity[]
-M.find_deleted_positions = function(old_buffer, new_buffer)
-  local deleted_positions = {}
-
-  for row = 1, #old_buffer do
-    for col = 1, #old_buffer[row] do
-      if old_buffer[row][col].visible then
-        if not new_buffer[row] or not new_buffer[row][col] then
-          table.insert(deleted_positions, old_buffer[row][col])
-        elseif
-          new_buffer[row][col].char ~= defs.not_visible and new_buffer[row][col].char ~= old_buffer[row][col].char
-        then
-          -- message.notify(old_buffer[row][col].char .. " vs " .. new_buffer[row][col].char)
-          table.insert(deleted_positions, old_buffer[row][col])
-        end
-      else
-        -- message.notify("not visible " .. vim.inspect(old_buffer[row][col]))
-      end
-    end
-  end
-
-  return deleted_positions
-end
+-- M.find_deleted = function(bufnr)
+--   local new_buffer = view_buffer.read_a_buf(bufnr)
+--   local old_buffer = buffer.buffers[bufnr].cells
+--   -- TODO: this doesn't work properly on the last line
+--   while #new_buffer < #old_buffer do
+--     -- there are deleted lines
+--     local cursor_row = vim.api.nvim_win_get_cursor(0)[1]
+--     if cursor_row == #new_buffer then
+--       cursor_row = cursor_row + 1
+--     end
+--     -- message.notify("inserted empty row at " .. cursor_row)
+--     table.insert(new_buffer, cursor_row, {})
+--   end
+--   return M.find_deleted_positions(old_buffer, new_buffer)
+-- end
+-- -- Function to compare two states of the buffer and find deleted positions
+-- ---comment
+-- ---@param old_buffer Entity[][]
+-- ---@param new_buffer Entity[][]
+-- ---@return Entity[]
+-- M.find_deleted_positions = function(old_buffer, new_buffer)
+--   local deleted_positions = {}
+--
+--   for row = 1, #old_buffer do
+--     for col = 1, #old_buffer[row] do
+--       if old_buffer[row][col].movement.visible then
+--         if not new_buffer[row] or not new_buffer[row][col] then
+--           table.insert(deleted_positions, old_buffer[row][col])
+--         elseif
+--           new_buffer[row][col].movement.char ~= constant_defs.not_visible
+--           and new_buffer[row][col].movement.char ~= old_buffer[row][col].movement.char
+--         then
+--           -- message.notify(old_buffer[row][col].movement.char .. " vs " .. new_buffer[row][col].movement.char)
+--           table.insert(deleted_positions, old_buffer[row][col])
+--         end
+--       else
+--         -- message.notify("not visible " .. vim.inspect(old_buffer[row][col]))
+--       end
+--     end
+--   end
+--
+--   return deleted_positions
+-- end
 
 ---comment
 ---@param grid Entity[][]
@@ -276,10 +276,10 @@ M.find_patterns = function(grid, row_start, col_start, pattern_lines)
       local row = row_start + row_inner - 1
       local col = col_start + col_inner - 1
       local cell = grid[row][col]
-      -- message.notify("looking at " .. cell.char .. " " .. row .. " " .. col)
+      -- message.notify("looking at " .. cell.movement.char .. " " .. row .. " " .. col)
       -- not visible matches anything
-      if cell.char ~= sub_pattern and sub_pattern ~= defs.not_visible then
-        -- message.notify("no match " .. cell.char .. " " .. sub_pattern)
+      if cell.movement.char ~= sub_pattern and sub_pattern ~= constant_defs.not_visible then
+        -- message.notify("no match " .. cell.movement.char .. " " .. sub_pattern)
         return nil
       end
 
@@ -334,7 +334,7 @@ M.find_closest_match = function(bufnr, pattern_lines, player_row, player_col)
 
   for _, match in ipairs(matches) do
     local first_cell = match[1]
-    local distance = math.abs(player_row - first_cell.row) + math.abs(player_col - first_cell.col)
+    local distance = math.abs(player_row - first_cell.movement.row) + math.abs(player_col - first_cell.movement.col)
     if distance < min_distance then
       closest_match = match
       min_distance = distance
@@ -358,12 +358,12 @@ end
 M.present_in_buffer = function(entities)
   local cells = view_buffer.read_buf_chars(state.current_bufnr)
   for _, entity in ipairs(entities) do
-    local char = cells[entity.row][entity.col]
-    if char ~= entity.char then
-      -- message.notify("difference '" .. entity.char .. "'!='" .. char .. "' at " .. entity.row .. " " .. entity.col)
+    local char = cells[entity.movement.row][entity.movement.col]
+    if char ~= entity.movement.char then
+      -- message.notify("difference '" .. entity.movement.char .. "'!='" .. char .. "' at " .. entity.movement.row .. " " .. entity.movement.col)
       return false
     else
-      -- message.notify("no difference '" .. entity.char .. "'=='" .. char .. "' at " .. entity.row .. " " .. entity.col)
+      -- message.notify("no difference '" .. entity.movement.char .. "'=='" .. char .. "' at " .. entity.movement.row .. " " .. entity.movement.col)
     end
   end
   return true

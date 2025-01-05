@@ -1,5 +1,7 @@
 local M = {
+  ---@type table<string, string[]>
   enemy_list = nil,
+  ---@type table<string, string[]>
   item_list = nil,
 }
 
@@ -48,7 +50,7 @@ M.random_letter = function()
 end
 
 -- Helper function to allocate portions of total points to each stat
-local function allocate_portions(total_points)
+M.allocate_portions = function(total_points)
   local portions = {}
 
   local health = math.random()
@@ -83,7 +85,7 @@ M.generate_item = function()
   local name = M.random_word_starting_with(M.item_list, char)
   local total_points = state.current_floor * math.random() * 10
   -- local total_points = 10 * math.random() * 10
-  local portions = allocate_portions(total_points)
+  local portions = M.allocate_portions(total_points)
 
   local health = calculate_stat_integer(1, portions.health, 2)
   local durability = calculate_stat_integer(0, portions.durability, 5)
@@ -92,7 +94,7 @@ M.generate_item = function()
   local randomness = calculate_stat_float(0.2, portions.randomness, 0.5)
   local vision = calculate_stat_float(0.2, portions.vision, 0.1)
   local block_vision = math.random() > 0.9
-  local inscription = nil
+  local spell = nil
 
   local new_def = Def.new({
     type = Def.DefType.item,
@@ -105,7 +107,7 @@ M.generate_item = function()
     randomness = randomness,
     block_vision = block_vision,
     vision = vision,
-    inscription = inscription,
+    spell = spell,
     -- TODO: random moveset
     moves = moves.eight,
   })
@@ -136,7 +138,7 @@ M.generate_enemy = function()
   local name = M.random_word_starting_with(M.enemy_list, char)
   local total_points = state.current_floor * math.random() * 2
   -- local total_points = 10 * math.random() * 2
-  local portions = allocate_portions(total_points)
+  local portions = M.allocate_portions(total_points)
 
   local health = calculate_stat_integer(1, portions.health, 2)
   local durability = calculate_stat_integer(1, portions.durability, 2)
@@ -203,21 +205,26 @@ local function generate_spell()
 end
 
 ---comment
----@return table
-M.numeric_attributes = function()
-  local entity = Entity.new(M.generate_enemy(), 0, 0)
-  local numeric_attributes = {}
-  for key, value in pairs(entity) do
-    -- includes both float and integer
-    if type(value) == "number" then
-      numeric_attributes[key] = value
-    end
-  end
-  return numeric_attributes
+---@return Entity
+M.example_entity = function()
+  return Entity.new(M.generate_enemy(), 0, 0)
 end
 
 ---comment
----@return Spell
+---@return table
+M.numeric_attributes = function()
+  local attrs = {}
+  for key, value in utils.sorted_pairs(M.example_entity():get_attributes()) do
+    -- includes both float and integer
+    if type(value) == "number" then
+      attrs[key] = value
+    end
+  end
+  return attrs
+end
+
+---comment
+---@return Effect
 M.generate_effect = function()
   -- use an example enemy definition
   local attribute = utils.random_key(M.numeric_attributes())
@@ -236,9 +243,9 @@ M.generate_effect = function()
       local old = target[attribute]
       local change_value = 1 * amount
       if plus == 0 then
-        target[attribute] = target[attribute] + change_value
+        target.attributes[attribute] = target.attributes[attribute] + change_value
       else
-        target[attribute] = target[attribute] - change_value
+        target.attributes[attribute] = target.attributes[attribute] - change_value
       end
       tick_timer.add_event(time, function(tick)
         if tick <= 0 then

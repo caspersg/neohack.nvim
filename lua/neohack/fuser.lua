@@ -1,6 +1,5 @@
 local M = {}
 
-local Entity = require("neohack.entity")
 local message = require("neohack.message")
 local chance = require("neohack.chance")
 
@@ -11,13 +10,13 @@ local chance = require("neohack.chance")
 ---@param low_chance number
 ---@param high_chance number
 ---@return Entity | nil
-function M.fuse(one, two, skill, low_chance, high_chance)
-  local n = setmetatable({}, Entity)
-  n.type = one.type
-  n.block_vision = one.block_vision or two.block_vision
-  n.char = M.average_chars(one.char, two.char) or one.char
+function M.fuse_entities(one, two, skill, low_chance, high_chance)
+  local n = one
+  local a = n.attributes
+  a.block_vision = one.attributes.block_vision or two.attributes.block_vision
+  n.movement.char = M.average_chars(one.movement.char, two.movement.char) or one.movement.char
   n.name = M.combine_strings_exclusive_alternating(one.name, two.name)
-  n.moves = M.combine_arrays_exclusive_alternating(one.moves, two.moves)
+  n.movement.moves = M.combine_arrays_exclusive_alternating(one.movement.moves, two.movement.moves)
 
   local met = chance.action_success_bucket(skill, 0.1, 0, { 0, low_chance, high_chance })
   if met == nil then
@@ -26,22 +25,24 @@ function M.fuse(one, two, skill, low_chance, high_chance)
   end
 
   local function select_attribute(func)
-    return func(one.health, two.health),
-      func(one.durability, two.durability),
-      func(one.damage, two.damage),
-      func(one.hit_rate, two.hit_rate),
-      func(one.randomness, two.randomness),
-      func(one.vision, two.vision)
+    local o = one.attributes
+    local t = two.attributes
+    return func(o.health, t.health),
+      func(o.durability, t.durability),
+      func(o.damage, t.damage),
+      func(o.hit_rate, t.hit_rate),
+      func(o.randomness, t.randomness),
+      func(o.vision, t.vision)
   end
   if met == 0 then
     message.notify("Fuse of low quality for " .. two.name)
-    n.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision = select_attribute(M.min)
+    a.health, a.durability, a.damage, a.hit_rate, a.randomness, a.vision = select_attribute(M.min)
   elseif met == low_chance then
     message.notify("Fuse of mid quality for " .. two.name)
-    n.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision = select_attribute(M.average_numbers)
+    a.health, a.durability, a.damage, a.hit_rate, a.randomness, a.vision = select_attribute(M.average_numbers)
   else
     message.notify("Fuse of high quality for " .. two.name)
-    n.health, n.durability, n.damage, n.hit_rate, n.randomness, n.vision = select_attribute(M.max)
+    a.health, a.durability, a.damage, a.hit_rate, a.randomness, a.vision = select_attribute(M.max)
   end
 
   return n
@@ -84,7 +85,7 @@ end
 --- Combine two arrays by picking an alternating element from each, exclusively
 --- @param one table | nil
 --- @param two table | nil
---- @return table | nil
+--- @return Move[] | nil
 M.combine_arrays_exclusive_alternating = function(one, two)
   if one == nil or two == nil then
     return M.handle_nil(one, two)

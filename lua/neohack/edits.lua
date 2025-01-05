@@ -1,6 +1,5 @@
 local M = {}
 
-local player = require("neohack.player")
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
@@ -9,10 +8,7 @@ local map = require("neohack.map")
 local state = require("neohack.state")
 local utils = require("neohack.utils")
 local chance = require("neohack.chance")
-local event = require("neohack.event")
 local actions = require("neohack.actions")
-local view_buffer = require("neohack.view_buffer")
-local inventory = require("neohack.inventory")
 
 M.handle_insert_enter = function()
   state.insert_enter_start = vim.api.nvim_win_get_cursor(0)
@@ -74,7 +70,7 @@ M.handle_insert_exit = function()
   state.insert_enter_start = {}
   if #inserted > 0 then
     -- reset cursor position before performing any action
-    view_buffer.move_prev_cursor()
+    state.player:restore_previous_position()
 
     for _, line in ipairs(inserted) do
       actions.execute_action(line)
@@ -109,7 +105,7 @@ M.handle_changed = function()
     local deleted_e = ""
     for _, entity in ipairs(deleted_entities) do
       -- message.notify("Deleted entity: '" .. vim.inspect(entity) .. "'")
-      deleted_e = deleted_e .. entity.char
+      deleted_e = deleted_e .. entity.movement.char
     end
     -- message.notify("Deleted entities: '" .. deleted_e .. "'")
 
@@ -120,9 +116,9 @@ M.handle_changed = function()
       local char = deleted_chars:sub(i, i)
       local found = false
       for e_i, entity in ipairs(deleted_entities) do
-        if entity.char == char then
+        if entity.movement.char == char then
           found = true
-          if not inventory.can_pickup(entity) then
+          if not state.player.inventory:can_pickup(entity) then
             all_items = false
           else
             table.insert(entities, entity)
@@ -141,15 +137,19 @@ M.handle_changed = function()
       -- message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
       for _, entity in ipairs(entities) do
-        inventory.pickup(entity)
-        buffer.set_entity_at_cell(entity.row, entity.col, defs.new_floor(entity.row, entity.col))
+        state.player.inventory:pickup(entity)
+        buffer.set_entity_at_cell(
+          entity.movement.row,
+          entity.movement.col,
+          state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
+        )
 
         -- TODO: do this once for all entities
         -- in the real buffer too, otherwise it only updates on the next tick
         local line = vim.api.nvim_get_current_line()
-        local new_line = line:sub(1, entity.col)
+        local new_line = line:sub(1, entity.movement.col)
           .. string.rep(defs.floor.char, #deleted_chars)
-          .. line:sub(entity.col or #line)
+          .. line:sub(entity.movement.col or #line)
         vim.api.nvim_set_current_line(new_line)
       end
       -- -- deleted not always under cursor
@@ -192,8 +192,9 @@ M.handle_yanked = function()
   if entities then
     for _, entity in ipairs(entities) do
       if entity.type ~= Def.DefType.floor then
-        local search_success = chance.action_success(player.search_skill(), 0.3, 0.1, player.corpse_threshold)
-        if entity.visible or search_success then
+        local search_success =
+          chance.action_success(state.player.vision:search_skill(), 0.3, 0.1, state.player.vision.corpse_threshold)
+        if entity.movement.visible or search_success then
           table.insert(names, entity.name)
         else
           table.insert(names, "unknown")

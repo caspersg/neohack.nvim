@@ -1,3 +1,4 @@
+local constant_defs = require("neohack.constant_defs")
 --- all the interactions with the actual neovim buffer that is seen, ie the view
 ---
 
@@ -5,7 +6,6 @@ local M = {
   AutoCmdGroup = "NeoHackGameTick",
 }
 
-local defs = require("neohack.defs")
 local state = require("neohack.state")
 
 local namespace = vim.api.nvim_create_namespace("NeoHack")
@@ -50,24 +50,6 @@ M.add_handler = function(buffer, event, func)
   })
 end
 
---TODO: is this actually used now that maps are generated? it creates entities from the existing chars
---- Read buffer content and update the cells for a specific buffer
----@param bufnr integer
----@return Entity[][]
-M.read_a_buf = function(bufnr)
-  local new_cells = {} -- prepare a new frame
-  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-  for row, value in ipairs(lines) do
-    local result = {}
-    for col = 1, #value do
-      local char = value:sub(col, col)
-      result[col] = defs.new_entity_from_char(char, row, col)
-    end
-    new_cells[row] = result
-  end
-  return new_cells
-end
-
 --- Read buffer content as a grid of chars
 ---@param bufnr integer
 ---@return string[][]
@@ -94,12 +76,12 @@ M.write_buf = function(bufnr, cells)
   for row_index, row in ipairs(cells) do
     local value = {}
     for _, col in ipairs(row) do
-      if col.visible then
-        table.insert(value, col.char)
-      elseif col.seen then
-        table.insert(value, col.char)
+      if col.movement.visible then
+        table.insert(value, col.movement.char)
+      elseif col.movement.seen then
+        table.insert(value, col.movement.char)
       else
-        table.insert(value, defs.not_visible)
+        table.insert(value, constant_defs.not_visible)
       end
     end
     lines[row_index] = table.concat(value)

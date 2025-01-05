@@ -1,5 +1,5 @@
 --- @class Def
---- @field type string
+--- @field type "terrain" | "item" | "enemy" | "friend" | "floor" | "player"
 --- @field block_vision boolean
 --- @field char string
 --- @field name string
@@ -10,7 +10,7 @@
 --- @field moves nil | Move[] -- the moves this entity can make
 --- @field randomness nil | number -- how chaotic entity is
 --- @field vision nil | number -- how well entity can see movements and attacks
---- @field inscription nil | Spell -- a spell written on the item
+--- @field spell nil | Spell -- a spell written on the item
 local Def = {}
 Def.__index = Def
 
@@ -31,30 +31,8 @@ function Def.new(args)
   instance.moves = args.moves
   instance.randomness = args.randomness
   instance.vision = args.vision
-  instance.inscription = args.inscription
+  instance.spell = args.spell
   return instance
-end
-
----comment
----@return string description
-function Def:look()
-  return self.char
-    .. ":"
-    .. self.name
-    .. " health:"
-    .. (self.health or 0)
-    .. " durability:"
-    .. (self.durability or 0)
-    .. " damage:"
-    .. (self.damage or 0)
-    .. " hit_rate:"
-    .. (self.hit_rate or 0)
-    .. " randomness:"
-    .. (self.randomness or 0)
-    .. " vision:"
-    .. (self.vision or 0)
-    .. " inscription:"
-    .. (self.inscription and self.inscription.inscription or "")
 end
 
 -- enum of Def type values
@@ -64,6 +42,7 @@ Def.DefType = {
   enemy = "enemy",
   friend = "friend",
   floor = "floor",
+  player = "player",
 }
 
 return Def
