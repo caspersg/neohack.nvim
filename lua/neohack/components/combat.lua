@@ -92,8 +92,8 @@ end
 ---@return number
 function Combat:dodge_skill()
   return self.parent.attributes.dodge_attribute
-    + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.randomness, 0.3)
-    + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.hit_rate, 0.2)
+    + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.randomness, 0.15)
+    + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.hit_rate, 0.15)
 end
 
 function Combat:deflect_skill()
