@@ -2,6 +2,7 @@
 ---
 
 local view_buffer = require("neohack.view_buffer")
+local Def = require("neohack.def")
 
 ---@class Buffer
 --- @field bufnr integer
@@ -180,9 +181,12 @@ M.set_entity_at_cell = function(row, col, entity)
   if not buf then
     error("no buffer")
   end
-  -- error("set entity at " .. row .. " " .. col)
-  -- message.notify(vim.inspect(buf.cells[row][col]))
-  buf.cells[row][col] = entity
+  -- don't set the player char
+  if entity.type ~= Def.DefType.player then
+    -- error("set entity at " .. row .. " " .. col)
+    -- message.notify(vim.inspect(buf.cells[row][col]))
+    buf.cells[row][col] = entity
+  end
 end
 
 --- Insert an entity at a specific position in a specific buffer

@@ -20,8 +20,6 @@ end
 
 ---comment
 M.player_move = function()
-  state.player:set_position_from_cursor()
-
   if M.in_sneak_move() then
     state.player:player_sneak_move()
   else

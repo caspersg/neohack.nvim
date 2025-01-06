@@ -94,10 +94,15 @@ function Movement:make_move(move)
   local is_floor = entity and entity.movement.char == constant_defs.floor_char
   if is_floor and not on_player and new_row > 0 and new_col > 0 then
     -- message.notify("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
-    buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
-    view_buffer.set_highlight(self.row, self.col, nil)
-
+    -- don't delete item under player
+    if self.parent.type ~= Def.DefType.player then
+      buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
+      view_buffer.set_highlight(self.row, self.col, nil)
+    else
+      buffer.highlight_cursor(constant_defs.cursor_hit_highlight)
+    end
     buffer.set_entity_at_cell(new_row, new_col, self.parent)
+
     -- TODO: without this it leaves a hit to the enemy location
     if self.visible then
       view_buffer.set_highlight(new_row, new_col, constant_defs.enemy_highlight)

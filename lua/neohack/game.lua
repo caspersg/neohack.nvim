@@ -154,6 +154,8 @@ M.tick = function()
     state.turn_counter = state.turn_counter + 1
     message.notify("turn", state.turn_counter)
 
+    state.player:set_position_from_cursor()
+
     -- detect deleted on every turn
     -- state.deleted = map.find_deleted(state.current_bufnr)
 
@@ -169,6 +171,8 @@ M.tick = function()
     event.player_move()
 
     event.move_entities()
+
+    state.player:set_cursor_from_position()
 
     if state.player.health:is_dead() then
       M.end_game()

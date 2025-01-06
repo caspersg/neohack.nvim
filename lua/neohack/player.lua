@@ -100,13 +100,16 @@ function Player:restore_previous_position()
   self:set_position_from_cursor()
 end
 
---TODO: when does the cursor need to be moved based on the entity? ie in the other direction
----updates the entity position based on the cursor
 function Player:set_position_from_cursor()
   local cursor_row, cursor_col = buffer.get_under_cursor()
   self.movement.row = cursor_row
   self.movement.col = cursor_col
   -- message.notify("set position from cursor", cursor_row, cursor_col)
+end
+
+function Player:set_cursor_from_position()
+  -- message.notify("set cursor from position", cursor_row, cursor_col)
+  view_buffer.set_cursor(self.movement.row, self.movement.col)
 end
 
 --- bounce off enemies, unless you kill them
