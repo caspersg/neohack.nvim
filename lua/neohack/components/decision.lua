@@ -109,7 +109,7 @@ end
 Decision.actions = {
   attack_player = {
     name = "attack_player",
-    weight = 20,
+    weight = 50,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -133,7 +133,7 @@ Decision.actions = {
 
   wear = {
     name = "wear",
-    weight = 5,
+    weight = 10,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -143,7 +143,7 @@ Decision.actions = {
 
   attack_enemies = {
     name = "attack_enemies",
-    weight = 5,
+    weight = 8,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -167,7 +167,7 @@ Decision.actions = {
 
   pickup_items = {
     name = "pickup_items",
-    weight = 5,
+    weight = 2,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -188,7 +188,7 @@ Decision.actions = {
 
   cast_spell = {
     name = "cast_spell",
-    weight = 2,
+    weight = 4,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -218,7 +218,7 @@ Decision.actions = {
 
   move_towards_target = {
     name = "move_towards_target",
-    weight = 10,
+    weight = 30,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -230,7 +230,7 @@ Decision.actions = {
 
   kick = {
     name = "kick",
-    weight = 4,
+    weight = 8,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -241,7 +241,7 @@ Decision.actions = {
 
   rename = {
     name = "rename",
-    weight = 2,
+    weight = 6,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -261,7 +261,7 @@ Decision.actions = {
 
   drop = {
     name = "drop",
-    weight = 2,
+    weight = 4,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -299,7 +299,7 @@ function Decision:choose_action()
   end
   for i = 1, #list + 1, 1 do
     local action, index = utils.weighted_random(list)
-    if action then
+    if action and action ~= Decision.actions.wait then
       table.remove(list, index) -- don't try this again
       if action.act(self) then
         -- message.notify(self.parent.name, "chose", action.name)
