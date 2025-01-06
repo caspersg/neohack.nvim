@@ -39,7 +39,7 @@ function Vision:inspect()
     .. " search_skill="
     .. self:search_skill()
     .. " vision="
-    .. self.parent.attributes.vision
+    .. (self.parent.attributes.vision or "")
 end
 function Vision:attributes()
   return {

@@ -28,7 +28,7 @@ function Decision.new(parent, randomness)
 end
 
 function Decision:inspect()
-  return "randomness=" .. self.parent.attributes.randomness
+  return "randomness=" .. (self.parent.attributes.randomness or "")
 end
 function Decision:attributes()
   return {

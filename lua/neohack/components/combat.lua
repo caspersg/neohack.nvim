@@ -51,13 +51,13 @@ end
 
 function Combat:inspect()
   return "durability="
-    .. self.parent.attributes.durability
+    .. (self.parent.attributes.durability or "")
     .. " damage="
-    .. self.parent.attributes.damage
+    .. (self.parent.attributes.damage or "")
     .. " weapon_damage="
-    .. self:get_weapon().attributes.damage
+    .. (self:get_weapon().attributes.damage or "")
     .. " hit_rate="
-    .. self.parent.attributes.hit_rate
+    .. (self.parent.attributes.hit_rate or "")
     .. " dodge_skill="
     .. self:dodge_skill()
     .. " weapon_skill="
