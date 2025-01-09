@@ -68,6 +68,9 @@ function Decision:find_target(visible_targets)
   return nil
 end
 
+---comment
+---@param visible_targets Entity[]
+---@return boolean
 function Decision:choose_target(visible_targets)
   local targets = ""
   for _, entity in ipairs(visible_targets) do
@@ -77,7 +80,13 @@ function Decision:choose_target(visible_targets)
 
   local target = self:find_target(visible_targets)
   self.parent.attributes.target = target
-  message.debug(self.parent.name, "targeting", (target and target.name or "nothing"))
+  if target then
+    message.debug(self.parent.name, "targeting", target.name)
+    return true
+  else
+    message.debug(self.parent.name, "targeting", "nothing")
+    return false
+  end
 end
 
 ---what is the target relative to self? DefType are normally relative to the player
@@ -216,14 +225,24 @@ Decision.actions = {
     end,
   },
 
+  choose_new_target = {
+    name = "choose_new_target",
+    weight = 3,
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
+      self:choose_target(targets)
+      return true
+    end,
+  },
+
   move_towards_target = {
     name = "move_towards_target",
     weight = 30,
     ---@param self Decision
     ---@return boolean
     act = function(self)
-      local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
-      self:choose_target(targets)
       return self.parent.movement:move_closer_to_target()
     end,
   },
@@ -291,8 +310,17 @@ Decision.actions = {
   },
 }
 
+function Decision:ensure_has_target()
+  if not self.parent.attributes.target then
+    local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
+    self:choose_target(targets)
+  end
+end
+
 ---chose the action to perform and do it
 function Decision:choose_action()
+  self:ensure_has_target()
+
   local list = {}
   for _, action in pairs(Decision.actions) do
     table.insert(list, action)
@@ -302,7 +330,7 @@ function Decision:choose_action()
     if action and action ~= Decision.actions.wait then
       table.remove(list, index) -- don't try this again
       if action.act(self) then
-        -- message.notify(self.parent.name, "chose", action.name)
+        message.debug(self.parent.name, "chose", action.name)
         return
       else
         -- message.notify(self.parent.name, "failed at", action.name)
@@ -313,7 +341,7 @@ function Decision:choose_action()
   end
 
   Decision.actions.wait.act(self)
-  -- message.notify(self.parent.name, "fallback to wait")
+  message.debug(self.parent.name, "fallback to wait")
 end
 
 return Decision

@@ -224,6 +224,8 @@ end
 function Combat:attack(target)
   --the target will target the attacker
   target.parent.attributes.target = self.parent
+  -- if attacking, then it should be the target
+  self.parent.attributes.target = target.parent
   local weapon = self:get_weapon()
 
   local damage, dealt = self:try_damage_dealt(target, weapon)
