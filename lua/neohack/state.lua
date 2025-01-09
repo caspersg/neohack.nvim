@@ -39,6 +39,9 @@ local M = {
 
   ---@type function<Entity[],Entity[]>
   scan_area = nil,
+
+  -- show debug messages
+  debug = false,
 }
 
 M.slot_types = {

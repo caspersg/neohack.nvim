@@ -6,6 +6,7 @@ local M = {}
 local game = require("neohack.game")
 local message = require("neohack.message")
 local actions = require("neohack.actions")
+local state = require("neohack.state")
 
 ---comment
 M.start_game = function()
@@ -26,6 +27,8 @@ M.setup = function(opts)
 
   --- TODO: separate map generate seed from the rest
   math.randomseed(12345)
+
+  state.debug = true
 
   -- local leader could be an idea
   actions.leader_key = "<space>"
