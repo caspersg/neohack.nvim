@@ -3,6 +3,7 @@
 
 local view_buffer = require("neohack.view_buffer")
 local Def = require("neohack.def")
+local animate = require("neohack.animate")
 
 ---@class Buffer
 --- @field bufnr integer
@@ -124,6 +125,7 @@ end
 M.tick = function(callback)
   callback()
   M.write_buf(nil)
+  animate.show_animations()
 end
 
 --- Get the entity at a specific position in a specific buffer, including player

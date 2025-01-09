@@ -135,6 +135,10 @@ M.move_prev_cursor = function()
   -- end, 10)
 end
 
+M.show_char_at_pos = function(row, col, char)
+  vim.api.nvim_buf_set_text(state.current_bufnr, row - 1, col - 1, row - 1, col, { char })
+end
+
 -- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?
 ---comment
 ---@param bufnr integer

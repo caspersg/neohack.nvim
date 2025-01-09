@@ -6,6 +6,7 @@ local state = require("neohack.state")
 local chance = require("neohack.chance")
 local constant_defs = require("neohack.constant_defs")
 local attributes = require("neohack.attribute_getters")
+local animate = require("neohack.animate")
 
 ---@class Combat
 ---@field parent Entity
@@ -227,6 +228,8 @@ function Combat:attack(target)
   -- if attacking, then it should be the target
   self.parent.attributes.target = target.parent
   local weapon = self:get_weapon()
+
+  animate.attack(self.parent, target.parent)
 
   local damage, dealt = self:try_damage_dealt(target, weapon)
   if not dealt then
