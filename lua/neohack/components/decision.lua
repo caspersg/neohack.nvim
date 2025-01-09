@@ -77,7 +77,7 @@ function Decision:choose_target(visible_targets)
 
   local target = self:find_target(visible_targets)
   self.parent.attributes.target = target
-  -- message.notify(self.parent.name, "targeting", (target and target.name or "nothing"))
+  message.notify(self.parent.name, "targeting", (target and target.name or "nothing"))
 end
 
 ---what is the target relative to self? DefType are normally relative to the player
