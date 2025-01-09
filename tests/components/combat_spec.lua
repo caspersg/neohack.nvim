@@ -18,7 +18,7 @@ describe("combat", function()
     it("dodge_skill", function()
       local weapon = helpers.bad_weapon
       local combat = new_combat("one", weapon)
-      eq(0.5, combat:dodge_skill())
+      eq(0.1, combat:dodge_skill())
     end)
 
     it("deflect_skill", function()
@@ -30,7 +30,7 @@ describe("combat", function()
     it("weapon_skill", function()
       local weapon = helpers.bad_weapon
       local combat = new_combat("one", weapon)
-      eq(0.5, combat:weapon_skill())
+      eq(0.1, combat:weapon_skill())
     end)
   end)
 

@@ -27,7 +27,7 @@ end)
 
 describe("corpse", function()
   it("drop_corpse", function()
-    local player = Player.new()
+    local player = state.player
 
     local one = defs.new_entity_from_char("$", 1, 1)
     local two = defs.new_entity_from_char("!", 1, 1)
@@ -38,12 +38,12 @@ describe("corpse", function()
     player.inventory:wear("coin", "right_hand")
     eq(1, #player.inventory.items)
     eq("coin", player.inventory.slots["r"].name)
-    eq("body= feet= head= left_hand= right_hand=coin ", player.inventory:get_wearing())
+    eq("right_hand=coin ", player.inventory:get_wearing())
     eq(false, player.health:check_dead())
 
     player.attributes.health = 0
     eq(true, player.health:check_dead())
-    player:died(1, 1)
+    player:died()
 
     local player_corpse = buffer.buffers[1].cells[1][1]
     eq(constant_defs.enemy_corpse, player_corpse.movement.char)
@@ -58,7 +58,7 @@ end)
 describe("inventory", function()
   local player = Player.new()
   it("get_inventory", function()
-    eq("wearing: body= feet= head= left_hand= right_hand= \nitems:\n", player.inventory:get_inventory())
+    eq("wearing: \nitems:\n", player.inventory:get_inventory())
   end)
 
   it("get_weapon", function()
@@ -77,9 +77,9 @@ describe("inspect", function()
     eq(0.5, player.sneak:sneak_skill())
     eq(0.5, player.fuse:fuse_skill())
     eq(0.1, player.eat:eat_skill())
-    eq(0.01, player.combat:deflect_skill())
+    eq(0.05, player.combat:deflect_skill())
     eq(
-      "name=player char=@ row=0 col=0 health=10 durability=20 damage=1 hit_rate=0.5 dodge_skill=0.5 weapon_skill=0.5 deflect_skill=0.01 sneak_skill=0.5 fuse_skill=0.5 eat_skill=0.1 view_distance=10 search_skill=0.5 vision=0.5 inscription= randomness=0.01 wearing: body= feet= head= left_hand= right_hand= \nitems:\n   turns:0",
+      "name=player char=@ row=0 col=0 health=10 durability=20 damage=1 weapon_damage=1 hit_rate=0.5 dodge_skill=0.5 weapon_skill=0.5 deflect_skill=0.05 sneak_skill=0.5 fuse_skill=0.5 eat_skill=0.1 view_distance=10 search_skill=0.5 vision=0.5 inscription= randomness=0.01 wearing: \nitems:\n   turns:0",
       player:inspect()
     )
   end)

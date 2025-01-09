@@ -6,6 +6,7 @@ local Def = require("neohack.def")
 local state = require("neohack.state")
 local message = require("neohack.message")
 local buffer = require("neohack.buffer")
+local constant_defs = require("neohack.constant_defs")
 
 ---@class Inventory
 ---@field parent Entity
@@ -55,19 +56,40 @@ end
 
 ---comment
 ---@param entity Entity
-function Inventory:pickup(entity)
-  if entity.type == Def.DefType.item then
-    self:pickup_item(entity)
-  else
-    -- do nothing
+---@return boolean
+function Inventory:npc_pickup_off_floor(entity)
+  if entity.movement.char == constant_defs.enemy_corpse and entity.type == Def.DefType.player then
+    return false
   end
+  return self:pickup_off_floor(entity)
 end
 
---- pick up item
----@param item Entity
-function Inventory:pickup_item(item)
-  table.insert(self.items, 1, item)
-  message.notify("Got a " .. item.name)
+---comment
+---@param entity Entity
+---@return boolean
+function Inventory:pickup_off_floor(entity)
+  if self:pickup(entity) then
+    buffer.set_entity_at_cell(
+      entity.movement.row,
+      entity.movement.col,
+      state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
+    )
+    return true
+  end
+  return false
+end
+
+---comment
+---@param entity Entity
+function Inventory:pickup(entity)
+  if entity.type == Def.DefType.item then
+    table.insert(self.items, 1, entity)
+    message.notify(self.parent.name, "got a", entity.name)
+    return true
+  else
+    -- do nothing
+    return false
+  end
 end
 
 ---comment
@@ -101,11 +123,11 @@ function Inventory:retrieve_item_char(char)
     if self.items[i].movement.char == char then
       local entity = table.remove(self.items, i)
       -- TODO: deal with retrieve for action being too verbose
-      message.notify("Retrieved " .. entity.movement.char)
+      message.notify(self.parent.name, "retrieved", entity.movement.char)
       return entity
     end
   end
-  message.notify("No " .. char .. " to retrieve")
+  message.notify(self.parent.name("has no"), char, "to retrieve")
   return nil
 end
 
@@ -134,7 +156,7 @@ function Inventory:retrieve_items(keys)
       end
     end
     if not found then
-      message.notify("No " .. name .. " to retrieve")
+      message.notify(self.parent.name("has no"), name, "to retrieve")
       -- get all or nothing
       return nil
     end
@@ -147,7 +169,7 @@ function Inventory:retrieve_items(keys)
   for _, index in ipairs(indexes) do
     table.remove(self.items, index)
   end
-  -- message.notify("Retrieved " .. table.concat(indexes, " "))
+  -- message.notify(self.parent.name,"retrieved", table.concat(indexes, " "))
   return items
 end
 
@@ -171,7 +193,7 @@ function Inventory:_wield(key, slot)
   local items = self:retrieve_items({ key })
   if items and items[1] then
     self.slots[slot] = items[1]
-    message.notify("Wearing " .. items[1].name .. " on " .. state.slot_name(slot))
+    message.notify(self.parent.name, "wearing", items[1].name, "on", state.slot_name(slot))
   else
     return
   end
@@ -191,7 +213,7 @@ function Inventory:wear(key, slot)
   self:_wield(key, slot)
   -- pickup old after wielding new, to maintain order
   if previous then
-    self:pickup_item(previous)
+    self:pickup(previous)
   end
 end
 
@@ -218,8 +240,10 @@ function Inventory:get_wearing()
   local wearing = ""
   for name, char in utils.sorted_pairs(state.slot_types) do
     local item = self.slots[char]
-    local item_name = item and item.name or ""
-    wearing = wearing .. name .. "=" .. item_name .. " "
+    if item then
+      local item_name = item.name
+      wearing = wearing .. name .. "=" .. item_name .. " "
+    end
   end
   return wearing
 end
@@ -234,16 +258,18 @@ end
 ---comment
 ---@param key string
 ---@param new_name string
+---@return boolean
 function Inventory:rename(key, new_name)
   --TODO: don't pull out
   local items = self:retrieve_items({ key })
   if not items then
-    return
+    return false
   end
   local item = items[1]
-  message.notify("Renaming " .. item.name .. " to " .. new_name)
+  message.notify(self.parent.name, "renamed", item.name, "to", new_name)
   item.name = new_name
-  self:pickup_item(item)
+  self:pickup(item)
+  return true
 end
 
 ---comment
@@ -251,7 +277,7 @@ end
 function Inventory:look(keys)
   for i, key in ipairs(keys) do
     if key == "0" or key == "self" then
-      message.notify("Looked at self " .. self.parent:inspect())
+      message.notify(self.parent.name, "looked at self", self.parent:inspect())
       table.remove(keys, i)
     end
   end
@@ -261,8 +287,8 @@ function Inventory:look(keys)
   end
   for _, item in ipairs(items) do
     if item then
-      self:pickup_item(item)
-      message.notify("Looked at " .. item:inspect())
+      self:pickup(item)
+      message.notify(self.parent.name, "looked at", item:inspect())
     end
   end
 end
@@ -279,27 +305,58 @@ function Inventory:pilfer(key)
       local extracted = ""
       local loot = lootable.inventory:extract_all()
       for _, item in ipairs(loot) do
-        self:pickup_item(item)
+        self:pickup(item)
         extracted = extracted .. item.name .. " "
       end
-      self:pickup_item(lootable)
-      message.notify("Took", extracted, "from", lootable.name)
+      self:pickup(lootable)
+      if #loot > 0 then
+        message.notify(self.parent.name, "took", extracted, "from", lootable.name)
+      end
     end
   end
 end
 
 ---comment
----@param keys string[]
-function Inventory:drop(keys)
-  local items = self:retrieve_items(keys)
+---@param key string
+---@return boolean
+function Inventory:drop(key)
+  local items = self:retrieve_items({ key })
   if not items then
-    return
+    return false
   end
-  local row, col = self.parent.movement.row, self.parent.movement.col
+
   for _, item in ipairs(items) do
-    -- TODO: allow drop without overwrite
-    buffer.set_entity_at_cell(row, col, item)
+    local floor = self.parent.movement:find_floor()
+    if not floor then
+      message.notify(self.parent.name, "has no space to drop", item.name)
+      return false
+    end
+    buffer.set_entity_at_cell(floor.movement.row, floor.movement.col, item)
+    message.notify(self.parent.name, "dropped", item.name)
+    return true
   end
+  return false
+end
+
+function Inventory:fill_slots()
+  local priority = {
+    state.slot_types.right_hand,
+    state.slot_types.left_hand,
+    state.slot_types.body,
+    state.slot_types.head,
+    state.slot_types.feet,
+  }
+  for _, s in ipairs(priority) do
+    if self.slots[s] == nil then
+      -- empty slot
+      if #self.items > 0 then
+        -- so wear first item
+        self:wear("1", s)
+        return true
+      end
+    end
+  end
+  return false
 end
 
 return Inventory

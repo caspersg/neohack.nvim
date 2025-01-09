@@ -26,7 +26,7 @@ function Health.new(parent, health)
 end
 
 function Health:inspect()
-  return "health=" .. self.parent.attributes.health
+  return "health=" .. (self.parent.attributes.health or "")
 end
 function Health:attributes()
   return { health = self.parent.attributes.health }

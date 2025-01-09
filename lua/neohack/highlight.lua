@@ -31,17 +31,17 @@ M.generate_colour = function(entity)
   local greenOffset = 0
   local blueOffset = 0
   if entity.type == Def.DefType.item then
-    greenOffset = 60
+    greenOffset = 80
     blueOffset = 20
     redOffset = -10
   elseif entity.type == Def.DefType.enemy then
-    redOffset = 60
+    redOffset = 80
     blueOffset = 20
     greenOffset = -20
   elseif entity.type == Def.DefType.terrain then
-    blueOffset = 60
-    redOffset = 20
-    greenOffset = 10
+    blueOffset = 80
+    redOffset = 40
+    greenOffset = 30
   end
 
   -- Normalize attributes to create RGB values

@@ -137,12 +137,7 @@ M.handle_changed = function()
       -- message.notify("Can't pickup non items '" .. deleted_chars .. "'")
     else
       for _, entity in ipairs(entities) do
-        state.player.inventory:pickup(entity)
-        buffer.set_entity_at_cell(
-          entity.movement.row,
-          entity.movement.col,
-          state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
-        )
+        state.player.inventory:pickup_off_floor(entity)
 
         -- TODO: do this once for all entities
         -- in the real buffer too, otherwise it only updates on the next tick
@@ -195,7 +190,11 @@ M.handle_yanked = function()
         local search_success =
           chance.action_success(state.player.vision:search_skill(), 0.3, 0.1, state.player.vision.corpse_threshold)
         if entity.movement.visible or search_success then
-          table.insert(names, entity.name)
+          local entry = entity.name
+          if #entity.inventory:get_wearing() > 0 then
+            entry = entry .. " (" .. entity.inventory:get_wearing() .. ")"
+          end
+          table.insert(names, entry)
         else
           table.insert(names, "unknown")
         end

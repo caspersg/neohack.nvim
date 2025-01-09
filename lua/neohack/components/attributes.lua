@@ -12,6 +12,7 @@
 ---@field hit_highlight string
 ---Decision
 ---@field randomness number
+---@field target Entity?
 ---Eat
 ---@field eat_attribute number
 ---Fuse

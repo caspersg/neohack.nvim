@@ -37,6 +37,8 @@ M.start_game = function()
   state.entity_generator.new_floor = defs.new_floor
   state.entity_generator.new_entity_from_char = defs.new_entity_from_char
   state.scan_area = map.scan_area
+  state.get_visible_entities = map.get_visible_entities
+
   state.player.handle_down = M.handle_down
   state.player.handle_up = M.handle_up
   message.notify("New game started.")
@@ -148,8 +150,11 @@ end
 M.tick = function()
   -- vim.api.nvim_buf_add_highlight(M.bufnr, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
   buffer.tick(function()
+    --TODO: nvim crashes on long waits or after too many turns
     state.turn_counter = state.turn_counter + 1
-    -- message.notify("tick")
+    message.notify("turn", state.turn_counter)
+
+    state.player:set_position_from_cursor()
 
     -- detect deleted on every turn
     -- state.deleted = map.find_deleted(state.current_bufnr)
@@ -165,9 +170,9 @@ M.tick = function()
 
     event.player_move()
 
-    event.move_enemies()
+    event.move_entities()
 
-    event.move_friends()
+    state.player:set_cursor_from_position()
 
     if state.player.health:is_dead() then
       M.end_game()

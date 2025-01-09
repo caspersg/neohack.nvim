@@ -27,12 +27,15 @@ local function newE(name, row, col)
     type = Def.DefType.friend
   elseif name == " " then
     type = Def.DefType.floor
+  elseif name == "P" then
+    type = Def.DefType.player
   end
   ---@diagnostic disable-next-line: missing-fields
   return Entity.new({
     char = name,
     name = "entity " .. name,
     type = type,
+    block_vision = true,
   }, row, col)
 end
 
@@ -59,8 +62,10 @@ local function assertFound(expected, found)
   if found then
     eq(#expected, #found)
     for i, e in ipairs(expected) do
-      eq(e[1], found[i].movement.row, e[1] .. " " .. e[2])
-      eq(e[2], found[i].movement.col, e[1] .. " " .. e[2])
+      local row = found[i].movement.row
+      local col = found[i].movement.col
+      eq(e[1], row, "wrong row " .. row .. " expected " .. e[1] .. "," .. e[2])
+      eq(e[2], col, "wrong col " .. col .. " expected " .. e[1] .. "," .. e[2])
     end
   end
 end
@@ -375,5 +380,32 @@ describe("scan_area", function()
 
     assertFound({ { 2, 2 }, { 4, 2 } }, enemies)
     assertFound({ { 2, 4 }, { 3, 3 }, { 4, 4 } }, items)
+  end)
+end)
+
+describe("get_visible_entities", function()
+  it("finds things", function()
+    state.player = newE("P", 2, 3)
+    local cells = {
+      { "I", " ", " ", "x", "E" },
+      { " ", "E", " ", "I", "x" },
+      { "x", " ", "I", " ", " " },
+      { " ", "E", " ", "I", " " },
+      { "I", " ", " ", " ", "I" },
+    }
+    set_buffer(cells)
+    local entity = buffer.buffers[1].cells[3][3]
+
+    local found1 = map.get_visible_entities(bufnr, entity, 1)
+    eq(1, #found1)
+    assertFound({ { 2, 3 } }, found1)
+
+    local found2 = map.get_visible_entities(bufnr, entity, 2)
+    eq(6, #found2)
+    assertFound({ { 2, 2 }, { 2, 3 }, { 2, 4 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found2)
+
+    local found3 = map.get_visible_entities(bufnr, entity, 3)
+    eq(8, #found3)
+    assertFound({ { 1, 4 }, { 2, 2 }, { 2, 3 }, { 2, 4 }, { 2, 5 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found3)
   end)
 end)

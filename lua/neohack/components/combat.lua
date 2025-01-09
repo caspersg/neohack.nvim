@@ -32,13 +32,16 @@ function Combat.new(parent, damage, durability, hit_rate, default_weapon)
     --other
     default_weapon = default_weapon,
   }
-  --attributes
-  parent.attributes.dodge_attribute = 0.5
+  --as an attacker attributes
+  --TODO: generate these for enemies
+  parent.attributes.dodge_attribute = 0.1
   parent.attributes.deflect_attribute = 0.01
-  parent.attributes.weapon_attribute = 0.5
+  parent.attributes.weapon_attribute = 0.1
+  --as a weapon attribute
+  parent.attributes.hit_rate = hit_rate
   parent.attributes.damage = damage
   parent.attributes.durability = durability
-  parent.attributes.hit_rate = hit_rate
+
   --status
   parent.attributes.hit_highlight = nil
 
@@ -48,11 +51,13 @@ end
 
 function Combat:inspect()
   return "durability="
-    .. self.parent.attributes.durability
+    .. (self.parent.attributes.durability or "")
     .. " damage="
-    .. self.parent.attributes.damage
+    .. (self.parent.attributes.damage or "")
+    .. " weapon_damage="
+    .. (self:get_weapon().attributes.damage or "")
     .. " hit_rate="
-    .. self.parent.attributes.hit_rate
+    .. (self.parent.attributes.hit_rate or "")
     .. " dodge_skill="
     .. self:dodge_skill()
     .. " weapon_skill="
@@ -87,14 +92,14 @@ end
 ---@return number
 function Combat:dodge_skill()
   return self.parent.attributes.dodge_attribute
-    + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.randomness, 0.3)
-    + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.hit_rate, 0.2)
+    + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.randomness, 0.15)
+    + self.parent.inventory:wear_effect(state.slot_types.feet, attributes.hit_rate, 0.15)
 end
 
 function Combat:deflect_skill()
   return self.parent.attributes.deflect_attribute
-    + self.parent.inventory:wear_effect(state.slot_types.body, attributes.durability, 0.4)
-    + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.durability, 0.3)
+    + self.parent.inventory:wear_effect(state.slot_types.body, attributes.durability, 0.08)
+    + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.durability, 0.05)
 end
 
 function Combat:weapon_skill()
@@ -208,9 +213,18 @@ function Combat:apply_damage(damage, target, weapon)
 end
 
 ---comment
+---@return Entity
+function Combat:get_weapon()
+  return self.parent.inventory:get_weapon() or self.default_weapon()
+end
+
+---comment
 ---@param target Combat
+---@return boolean if damage was dealth
 function Combat:attack(target)
-  local weapon = self.parent.inventory:get_weapon() or self.default_weapon()
+  --the target will target the attacker
+  target.parent.attributes.target = self.parent
+  local weapon = self:get_weapon()
 
   local damage, dealt = self:try_damage_dealt(target, weapon)
   if not dealt then

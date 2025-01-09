@@ -108,16 +108,23 @@ Actions
   - [ ] slippery floor?
 - [ ] entity component system
   - [ ] refactor
-    - [ ] extract all features into components
-    - [ ] all player actions can be performed by entities
-    - [ ] ai for entities to choose action
-    - [ ] control player movement with a spell
+    - [x] extract all features into components
+    - [x] all player actions can be performed by entities
+    - [ ] enemy sneak makes them not visible
+    - [ ] use the same move logic for everything
+  - [x] ai for entities to choose action
+    - [x] choose target
+    - [x] choose other actions
+  - [x] kick player
+  - [ ] control player movement with a spell
   - [x] enemies have inventory
   - [x] player and enemies drop inventory the same way
-  - [ ] enemies have view_distance
-  - [ ] target for enemies and friends
-  - [ ] enemies pickup items
-  - [ ] enemies use weapons
+  - [x] enemies have view_distance
+  - [x] target for enemies
+  - [ ] target for friends
+  - [x] enemies pickup items
+    - [ ] but don't pickup everything
+  - [x] enemies use weapons
   - [ ] npcs
 - [ ] friends
     - [x] enchant enemies into friends
@@ -143,6 +150,8 @@ Actions
     - [ ] dot repeat
         - doesn't seem possible, as game loop sets the last change
     - [ ] macros
+    - [ ] marks not working
+    - [ ] undo?
 - [x] varied entities
     - [x] item and enemy generation from dictionary
     - [x] item and enemy variations with different colours
@@ -150,6 +159,8 @@ Actions
     - [x] generate random map progressively
     - [x] have some structure to generated maps
     - [x] new buffer for down
+    - [ ] add enemies and items in a later stage
+    - [ ] pick a selection, not fully random
 - [ ] performance
     - [x] write buffer once per tick
     - [x] store map as 2D array

@@ -31,10 +31,15 @@ function Player.new()
     randomness = 0.01,
     vision = 0.5,
     spell = nil,
+    view_distance = 10,
   }
   ---@class Player
   local instance = Entity.new(def, 0, 0)
   setmetatable(instance, Player)
+
+  instance.attributes.dodge_attribute = 0.5
+  instance.attributes.deflect_attribute = 0.05
+  instance.attributes.weapon_attribute = 0.5
 
   ---@type function
   instance.handle_down = nil
@@ -95,19 +100,23 @@ function Player:restore_previous_position()
   self:set_position_from_cursor()
 end
 
---TODO: when does the cursor need to be moved based on the entity? ie in the other direction
----updates the entity position based on the cursor
 function Player:set_position_from_cursor()
   local cursor_row, cursor_col = buffer.get_under_cursor()
   self.movement.row = cursor_row
   self.movement.col = cursor_col
+  -- message.notify("set position from cursor", cursor_row, cursor_col)
+end
+
+function Player:set_cursor_from_position()
+  -- message.notify("set cursor from position", cursor_row, cursor_col)
+  view_buffer.set_cursor(self.movement.row, self.movement.col)
 end
 
 --- bounce off enemies, unless you kill them
 ---@param row integer
 ---@param col integer
 function Player:hit_enemy(row, col)
-  local enemy = buffer.get_entity_at_pos(row, col)
+  local enemy = buffer.get_entity_at_pos(row, col, true)
   if enemy then
     -- if not self.combat:try_hit_enemy(enemy) then
     self.combat:attack(enemy.combat)
@@ -137,7 +146,7 @@ function Player:hit_terrain(row, col, terrain)
       message.notify("Up is blocked. On " .. state.current_floor)
     end
   elseif terrain.attributes.damage then
-    self:hit_by(terrain, state.prev_cursor.row, state.prev_cursor.col)
+    self:hit_by(terrain)
   else
     message.notify("Bumped a " .. terrain.name)
   end
@@ -146,16 +155,13 @@ end
 function Player:eat_keys(keys)
   local died = self.eat:eat(keys)
   if died then
-    local row, col = buffer.get_under_cursor()
-    self:died(row, col)
+    self:died()
   end
 end
 
 --- player was hit by something
 ---@param attacker Entity
----@param row integer
----@param col integer
-function Player:hit_by(attacker, row, col)
+function Player:hit_by(attacker)
   -- local cursor_highlight = self.combat:hit_by(attacker)
   local hit = attacker.combat:attack(self.combat)
   if hit then
@@ -165,7 +171,7 @@ function Player:hit_by(attacker, row, col)
   end
 
   if self.health:check_dead() then
-    self:died(row, col)
+    self:died()
   end
 end
 
@@ -173,7 +179,7 @@ function Player:inspect()
   return Entity.inspect(self) .. " turns:" .. state.turn_counter
 end
 
-function Player:died(row, col)
+function Player:died()
   local parts = {}
   for _, body in pairs(state.bodies) do
     table.insert(parts, body.name)
@@ -184,7 +190,7 @@ function Player:died(row, col)
   message.notify("YOU DIED")
 
   -- put the dead player's corpse at the current cursor location
-  buffer.set_entity_at_cell(row, col, self)
+  buffer.set_entity_at_cell(self.movement.row, self.movement.col, self)
 end
 
 return Player

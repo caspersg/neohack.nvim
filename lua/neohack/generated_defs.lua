@@ -146,11 +146,12 @@ M.generate_enemy = function()
   local hit_rate = calculate_stat_float(0.1, portions.hit_rate, 0.05)
   local randomness = calculate_stat_float(0.2, portions.randomness, 0.5)
   local vision = calculate_stat_float(0.2, portions.vision, 0.1)
+  local view_distance = math.random(3, 15)
   local block_vision = math.random() > 0.5
 
   local new_def = Def.new({
     type = Def.DefType.enemy,
-    char = char,
+    char = string.upper(char),
     name = name,
     health = health,
     damage = damage,
@@ -159,6 +160,7 @@ M.generate_enemy = function()
     randomness = randomness,
     block_vision = block_vision,
     vision = vision,
+    view_distance = view_distance,
     -- TODO: random moveset
     moves = moves.eight,
   })
@@ -242,10 +244,12 @@ M.generate_effect = function()
     cast = function(target, amount)
       local old = target[attribute]
       local change_value = 1 * amount
-      if plus == 0 then
-        target.attributes[attribute] = target.attributes[attribute] + change_value
-      else
-        target.attributes[attribute] = target.attributes[attribute] - change_value
+      if target.attributes[attribute] ~= nil then
+        if plus == 0 then
+          target.attributes[attribute] = target.attributes[attribute] + change_value
+        else
+          target.attributes[attribute] = target.attributes[attribute] - change_value
+        end
       end
       tick_timer.add_event(time, function(tick)
         if tick <= 0 then
