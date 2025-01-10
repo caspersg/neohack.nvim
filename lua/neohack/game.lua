@@ -100,6 +100,7 @@ end
 
 ---comment
 M.handle_moved = function()
+  message.debug("handle_moved")
   if state.player.health:is_dead() then
     M.end_game()
   end
@@ -108,6 +109,7 @@ end
 
 ---comment
 M.handle_insert = function()
+  message.debug("handle_insert")
   if state.player.health:is_dead() then
     M.end_game()
   end
@@ -122,9 +124,10 @@ end
 ---TODO: deprecated cursor moved also handles changed
 ---comment
 M.handle_changed = function()
-  if state.player.health:is_dead() then
-    M.end_game()
-  end
+  message.debug("handle_changed")
+  -- if state.player.health:is_dead() then
+  --   M.end_game()
+  -- end
   -- message.notify("changed")
   -- if not event.in_sneak_move() then
   --   edits.handle_changed()
@@ -133,7 +136,7 @@ end
 
 ---comment
 M.handle_yanked = function()
-  -- message.notify("yanked")
+  message.debug("handle_yanked")
   edits.handle_yanked()
 end
 

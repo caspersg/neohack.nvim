@@ -39,7 +39,6 @@ M.random_word_starting_with = function(words, letter)
     return matching_words[math.random(1, #matching_words)]
   else
     error("none found for " .. letter)
-    return nil
   end
 end
 
@@ -94,6 +93,7 @@ M.generate_item = function()
   local randomness = calculate_stat_float(0.2, portions.randomness, 0.5)
   local vision = calculate_stat_float(0.2, portions.vision, 0.1)
   local block_vision = math.random() > 0.9
+  local view_distance = math.random(2, 10)
   local spell = nil
 
   local new_def = Def.new({
@@ -110,6 +110,7 @@ M.generate_item = function()
     spell = spell,
     -- TODO: random moveset
     moves = moves.eight,
+    view_distance = view_distance,
   })
 
   -- print(

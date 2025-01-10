@@ -5,7 +5,7 @@ local Def = require("neohack.def")
 
 local M = {}
 
-M.player = "@"
+M.player = " "
 M.enemy_corpse = "x"
 M.not_visible = "."
 M.floor_char = " "
