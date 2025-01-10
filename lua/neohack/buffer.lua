@@ -123,9 +123,21 @@ end
 --- Apply the callback to move to the next frame for a specific buffer
 ---@param callback function()
 M.tick = function(callback)
+  if state.animating then
+    message.debug("animating so skip tick")
+    return
+  end
   callback()
   M.write_buf(nil)
-  animate.show_animations()
+  message.debug("animating true")
+  state.animating = true
+  animate.show_animations(function()
+    vim.defer_fn(function()
+      message.debug("animating false")
+      state.animating = false
+      --TODO: what should this timer be?
+    end, 10)
+  end)
 end
 
 --- Get the entity at a specific position in a specific buffer, including player
