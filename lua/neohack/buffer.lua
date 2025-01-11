@@ -129,6 +129,10 @@ M.tick = function(callback)
   end
   callback()
   M.write_buf(nil)
+  M.animations()
+end
+
+M.animations = function()
   message.debug("animating true")
   state.animating = true
   animate.show_animations(M.get_entity_at_pos, function()

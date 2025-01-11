@@ -1,6 +1,7 @@
 local view_buffer = require("neohack.view_buffer")
 local message = require("neohack.message")
 local Def = require("neohack.def")
+local constant_defs = require("neohack.constant_defs")
 local M = {
   animations = {},
 }
@@ -24,29 +25,52 @@ M.attack = function(attacker, target)
   })
 end
 
+M.show_time = 500
+
+M.attack_animation = function(ani, get_entity_at_pos, animation_completed)
+  local attacker = ani.attacker
+  local target = ani.target
+  local target_row = target.movement.row
+  local target_col = target.movement.col
+  local attacker_row = attacker.movement.row
+  local attacker_col = attacker.movement.col
+
+  view_buffer.show_char_at_pos(target_row, target_col, attacker.movement.char)
+  view_buffer.show_char_at_pos(attacker_row, attacker_col, " ")
+  if attacker.combat.hit_highlight then
+    view_buffer.highlight_hit(target_row, target_col, constant_defs.hitting_highlight, M.show_time)
+  end
+  attacker.combat.hit_highlight = nil
+
+  -- message.debug("anmiate", ani.attacker.name, "hitting", ani.target.name)
+  vim.defer_fn(function()
+    -- target could be player, so get the original entity
+    local original = get_entity_at_pos(target_row, target_col, true)
+
+    view_buffer.show_char_at_pos(target_row, target_col, original.movement.char)
+    view_buffer.show_char_at_pos(attacker_row, attacker_col, attacker.movement.char)
+    if target.combat.hit_highlight then
+      view_buffer.highlight_hit(target_row, target_col, target.combat.hit_highlight, M.show_time)
+    end
+    target.combat.hit_highlight = nil
+    animation_completed()
+  end, M.show_time)
+end
+
 M.show_animations = function(get_entity_at_pos, callback)
   local total_animations = #M.animations
   local completed_animations = 0
   local function animation_completed()
     completed_animations = completed_animations + 1
     if completed_animations >= total_animations then
-      message.debug("animations completed")
+      -- message.debug("animations completed")
       callback()
       M.animations = {}
     end
   end
 
   for _, ani in ipairs(M.animations) do
-    view_buffer.show_char_at_pos(ani.target.movement.row, ani.target.movement.col, ani.attacker.movement.char)
-    view_buffer.show_char_at_pos(ani.attacker.movement.row, ani.attacker.movement.col, " ")
-    -- message.debug("anmiate", ani.attacker.name, "hitting", ani.target.name)
-    vim.defer_fn(function()
-      -- target could be player, so get the original entity
-      local original = get_entity_at_pos(ani.target.movement.row, ani.target.movement.col, true)
-      view_buffer.show_char_at_pos(ani.target.movement.row, ani.target.movement.col, original.movement.char)
-      view_buffer.show_char_at_pos(ani.attacker.movement.row, ani.attacker.movement.col, ani.attacker.movement.char)
-      animation_completed()
-    end, 200)
+    M.attack_animation(ani, get_entity_at_pos, animation_completed)
   end
 
   if #M.animations == 0 then
