@@ -7,6 +7,7 @@ local chance = require("neohack.chance")
 local constant_defs = require("neohack.constant_defs")
 local attributes = require("neohack.attribute_getters")
 local animate = require("neohack.animate")
+local Def = require("neohack.def")
 
 ---@class Combat
 ---@field parent Entity
@@ -229,7 +230,9 @@ function Combat:attack(target)
   self.parent.attributes.target = target.parent
   local weapon = self:get_weapon()
 
-  animate.attack(self.parent, target.parent)
+  if self.parent.type ~= Def.DefType.terrain then
+    animate.attack(self.parent, target.parent)
+  end
 
   local damage, dealt = self:try_damage_dealt(target, weapon)
   if not dealt then
