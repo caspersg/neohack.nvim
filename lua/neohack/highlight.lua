@@ -1,5 +1,7 @@
 local Def = require("neohack.def")
 local constant_defs = require("neohack.constant_defs")
+local message = require("neohack.message")
+
 local M = {}
 
 ---comment
@@ -7,7 +9,10 @@ local M = {}
 ---@return string
 M.create_entity_highlight = function(instance)
   local colour = M.generate_colour(instance)
-  local highlight_group = instance.name:gsub("[^%w]", "_")
+  local highlight_group = instance.name:gsub("[^%w]", "_") .. colour:gsub("#", "_")
+  -- message.debug("highlight_group", highlight_group, colour)
+  --TODO: do we really want totally unique highlight group for every entity?
+  --TODO: memoize
   vim.api.nvim_command("highlight " .. highlight_group .. " guifg=" .. colour)
   return highlight_group
 end
@@ -17,7 +22,7 @@ end
 ---@param colour string
 ---@return string
 M.create_highlight_background = function(name, colour)
-  -- print("highlight_group", "'" .. name .. "'")
+  -- message.debug("highlight_group", name, colour)
   vim.api.nvim_command("highlight " .. name .. " guibg=" .. colour)
   return name
 end

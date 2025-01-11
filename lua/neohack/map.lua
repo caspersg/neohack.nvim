@@ -150,6 +150,7 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
         end
         local hi = entity.highlight_group
         if hi then
+          --TODO: highlights sometimes get cleared somehow
           view_buffer.set_highlight(row_index, col_index, hi)
         end
       end
