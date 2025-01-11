@@ -30,6 +30,7 @@ M.setup = function(opts)
   math.randomseed(12345)
 
   -- state.debug = true
+  -- state.animations_enabled = false
 
   -- local leader could be an idea
   actions.leader_key = "<space>"

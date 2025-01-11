@@ -41,7 +41,14 @@ local M = {
   scan_area = nil,
 
   -- show debug messages
+  ---@type boolean
   debug = false,
+
+  ---@type boolean if currently animating, don't do a tick
+  animating = false,
+
+  ---@type boolean if animations are enabled at all
+  animations_enabled = true,
 }
 
 M.slot_types = {

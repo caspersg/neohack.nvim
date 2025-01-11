@@ -1,5 +1,6 @@
 local view_buffer = require("neohack.view_buffer")
 local Def = require("neohack.def")
+local state = require("neohack.state")
 
 ---@class Animation
 ---@field attacker Entity
@@ -23,10 +24,12 @@ M.attack = function(attacker, target)
   -- end, 800)
   -- error("hittttt")
 
-  table.insert(M.animations, {
-    attacker = attacker,
-    target = target,
-  })
+  if state.animations_enabled then
+    table.insert(M.animations, {
+      attacker = attacker,
+      target = target,
+    })
+  end
 end
 
 M.show_time = 200
