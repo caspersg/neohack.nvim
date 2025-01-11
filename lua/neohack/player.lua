@@ -69,33 +69,41 @@ function Player:player_hit_move()
   if entity.type == Def.DefType.item then
     -- delete to pickup
     -- self:hit_item(row, col, defs.item_defs[curr])
+    self:store_previous_position()
   elseif entity.type == Def.DefType.floor then
     -- do nothing
+    self:store_previous_position()
   elseif entity.type == Def.DefType.friend then
     self:restore_previous_position()
     entity.attributes.health = entity.attributes.health + 0.5
-    message.notify("Hugged " .. entity.name)
+    message.notify(self.name, "hugged", entity.name)
   elseif entity.type == Def.DefType.enemy then
-    self:hit_enemy(row, col)
-  elseif entity.type == Def.DefType.terrain then
-    self:hit_terrain(row, col, entity)
+    self:hit_enemy(row, col, entity)
+  -- elseif entity.type == Def.DefType.terrain then
+  --   -- bounce off terrain
+  --   self:restore_previous_position()
+  --   self:hit_terrain(row, col, entity)
   else -- assume other characters are terrain
+    -- bounce off terrain
+    self:restore_previous_position()
+    --TODO: fix issue where cursor can keep skipping past terrain
     self:hit_terrain(row, col, entity)
   end
 
-  self:store_previous_position()
+  -- self:store_previous_position()
   -- TODO: do we need to mark the player?
   -- mark the player position
   -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, constant_defs.player)
 end
 
 function Player:store_previous_position()
-  -- message.notify("store prev position")
+  message.debug("store_previous_position")
   local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
   state.prev_cursor = { row = prevRow, col = prevCol + 1 }
 end
 
 function Player:restore_previous_position()
+  message.debug("restore_previous_position")
   view_buffer.move_prev_cursor()
   self:set_position_from_cursor()
 end
@@ -115,15 +123,9 @@ end
 --- bounce off enemies, unless you kill them
 ---@param row integer
 ---@param col integer
-function Player:hit_enemy(row, col)
-  local enemy = buffer.get_entity_at_pos(row, col, true)
+function Player:hit_enemy(row, col, enemy)
   if enemy then
-    -- if not self.combat:try_hit_enemy(enemy) then
     self.combat:attack(enemy.combat)
-    if not enemy.health:is_dead() then
-      -- bounce if enemy didn't die
-      self:restore_previous_position()
-    end
   end
 end
 
@@ -133,8 +135,6 @@ end
 ---@param terrain Entity
 function Player:hit_terrain(row, col, terrain)
   view_buffer.highlight_hit(row, col, constant_defs.hitting_highlight, 150)
-  -- bounce off terrain
-  self:restore_previous_position()
   if terrain.name == "down" then
     local level = self:handle_down()
     message.notify("Went down to " .. level)
