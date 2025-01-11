@@ -189,7 +189,11 @@ Decision.actions = {
       if #items > 0 then
         --TODO: they shouldn't pick everything up
         local item = items[1]
-        return self.parent.inventory:npc_pickup_off_floor(item)
+        local success = self.parent.inventory:npc_pickup_off_floor(item)
+        if success then
+          self.parent.movement:move_to(item.movement.row, item.movement.col)
+        end
+        return success
       end
       return false
     end,

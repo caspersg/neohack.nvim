@@ -93,21 +93,26 @@ function Movement:make_move(move)
   local on_player = entity and entity.type == Def.DefType.player
   local is_floor = entity and entity.movement.char == constant_defs.floor_char
   if is_floor and not on_player and new_row > 0 and new_col > 0 then
-    -- message.notify("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
-    -- don't delete item under player
-    if self.parent.type ~= Def.DefType.player then
-      buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
-      view_buffer.set_highlight(self.row, self.col, nil)
-    else
-      buffer.highlight_cursor(constant_defs.cursor_hit_highlight)
-    end
-    buffer.set_entity_at_cell(new_row, new_col, self.parent)
-
+    self:move_to(new_row, new_col)
     return true
   else
     -- message.notify("can't move to " .. char or "" .. " " .. vim.inspect(mover) .. " " .. vim.inspect(move))
     return false
   end
+end
+
+---@param row integer
+---@param col integer
+function Movement:move_to(row, col)
+  -- message.notify("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
+  -- don't delete item under player
+  if self.parent.type ~= Def.DefType.player then
+    buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
+    view_buffer.set_highlight(self.row, self.col, nil)
+  else
+    -- buffer.highlight_cursor(constant_defs.cursor_hit_highlight)
+  end
+  buffer.set_entity_at_cell(row, col, self.parent)
 end
 
 ---comment
