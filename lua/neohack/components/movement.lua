@@ -151,6 +151,16 @@ function Movement:move_closer_to_target()
   end
 end
 
+function Movement:sneak_move_closer_to_target()
+  if self.parent.attributes.target then
+    self.parent.sneak.sneaking = self.parent.sneak:try_sneak(self.parent.attributes.target.sneak)
+    if self.parent.sneak.sneaking then
+      message.debug(self.parent.name, "sneaking")
+    end
+  end
+  return self:move_closer_to_target()
+end
+
 ---comment
 ---@param move Move
 ---@param in_fear boolean

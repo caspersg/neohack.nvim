@@ -8,6 +8,7 @@ local attributes = require("neohack.attribute_getters")
 ---@class Sneak
 ---@field parent Entity
 ---@field sneak_threshold number
+---@field sneaking boolean
 local Sneak = {}
 Sneak.__index = Sneak
 Sneak.__name = "Sneak"
@@ -20,6 +21,8 @@ function Sneak.new(parent)
     parent = parent,
 
     sneak_threshold = 0.5,
+
+    sneaking = false,
   }
   parent.attributes.sneak_attribute = 0.5
   setmetatable(instance, Sneak)

@@ -251,6 +251,16 @@ Decision.actions = {
     end,
   },
 
+  sneak_move_towards_target = {
+    name = "sneak_move_towards_target",
+    weight = 10,
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      return self.parent.movement:sneak_move_closer_to_target()
+    end,
+  },
+
   kick = {
     name = "kick",
     weight = 8,
@@ -337,6 +347,7 @@ function Decision:choose_action()
         message.debug(self.parent.name, "chose", action.name)
         return
       else
+        -- that action isn't possible this turn
         -- message.notify(self.parent.name, "failed at", action.name)
       end
     else

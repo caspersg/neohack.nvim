@@ -77,7 +77,15 @@ M.write_buf = function(bufnr, cells)
     local value = {}
     for _, col in ipairs(row) do
       if col.movement.visible then
-        table.insert(value, col.movement.char)
+        if col.sneak.sneaking then
+          if state.debug then
+            table.insert(value, "^")
+          else
+            table.insert(value, " ")
+          end
+        else
+          table.insert(value, col.movement.char)
+        end
       elseif col.movement.seen then
         table.insert(value, col.movement.char)
       else

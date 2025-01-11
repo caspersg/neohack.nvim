@@ -144,7 +144,7 @@ Actions
     - [x] change/replace - both pickup and drop
     - [x] visual - move without attacking ie sneaking
         - [x] an entity stat for sneakability
-        - [ ] steal items
+        - [ ] steal items from entity inventory
     - [x] yank - search, works in combination with sneaking
     - [ ] paste - ???
     - [ ] jumplist - ???
