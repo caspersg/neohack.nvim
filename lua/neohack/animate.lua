@@ -55,12 +55,11 @@ M.attack_animation = function(animation, get_entity_at_pos, animation_completed)
   -- message.debug("anmiate", ani.attacker.name, "hitting", ani.target.name)
   vim.defer_fn(function()
     -- target could be player, so get the original entity
-    local original = get_entity_at_pos(target_row, target_col, true)
+    local original_target = get_entity_at_pos(target_row, target_col, true)
+    local original_attacker = get_entity_at_pos(attacker_row, attacker_col, true)
 
-    if attacker.type ~= Def.DefType.player then
-      view_buffer.show_char_at_pos(target_row, target_col, original.movement.char)
-      view_buffer.show_char_at_pos(attacker_row, attacker_col, attacker.movement.char)
-    end
+    view_buffer.show_char_at_pos(target_row, target_col, original_target.movement.char)
+    view_buffer.show_char_at_pos(attacker_row, attacker_col, original_attacker.movement.char)
     target.combat.hit_highlight = nil
     animation_completed()
   end, M.show_time)
