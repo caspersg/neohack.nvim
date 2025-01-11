@@ -54,7 +54,11 @@ M.create_new_buffer = function(lines)
     handle_yanked = M.handle_yanked,
   })
 
+  -- small map
+  -- buffer.buffers[bufnr].cells = map.generate_new_map(20, 20, 1000)
+  -- large map
   buffer.buffers[bufnr].cells = map.generate_new_map(30, 160, 10000)
+
   buffer.write_buf(bufnr)
   M.setup_buffer(bufnr, level)
 end
@@ -97,6 +101,7 @@ end
 
 ---comment
 M.handle_moved = function()
+  message.debug("handle_moved")
   if state.player.health:is_dead() then
     M.end_game()
   end
@@ -105,6 +110,7 @@ end
 
 ---comment
 M.handle_insert = function()
+  message.debug("handle_insert")
   if state.player.health:is_dead() then
     M.end_game()
   end
@@ -119,9 +125,10 @@ end
 ---TODO: deprecated cursor moved also handles changed
 ---comment
 M.handle_changed = function()
-  if state.player.health:is_dead() then
-    M.end_game()
-  end
+  message.debug("handle_changed")
+  -- if state.player.health:is_dead() then
+  --   M.end_game()
+  -- end
   -- message.notify("changed")
   -- if not event.in_sneak_move() then
   --   edits.handle_changed()
@@ -130,7 +137,7 @@ end
 
 ---comment
 M.handle_yanked = function()
-  -- message.notify("yanked")
+  message.debug("handle_yanked")
   edits.handle_yanked()
 end
 
@@ -156,6 +163,9 @@ M.tick = function()
 
     state.player:set_position_from_cursor()
 
+    -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
+    map.show_visible_line_of_sight(state.current_bufnr, state.player.vision:view_distance())
+
     -- detect deleted on every turn
     -- state.deleted = map.find_deleted(state.current_bufnr)
 
@@ -177,9 +187,6 @@ M.tick = function()
     if state.player.health:is_dead() then
       M.end_game()
     end
-
-    -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
-    map.show_visible_line_of_sight(state.current_bufnr, state.player.vision:view_distance())
   end)
 end
 

@@ -6,6 +6,8 @@ local M = {}
 local game = require("neohack.game")
 local message = require("neohack.message")
 local actions = require("neohack.actions")
+local state = require("neohack.state")
+local highlight = require("neohack.highlight")
 
 ---comment
 M.start_game = function()
@@ -27,6 +29,9 @@ M.setup = function(opts)
   --- TODO: separate map generate seed from the rest
   math.randomseed(12345)
 
+  -- state.debug = true
+  -- state.animations_enabled = false
+
   -- local leader could be an idea
   actions.leader_key = "<space>"
   -- message.notify_func = print
@@ -42,6 +47,8 @@ M.setup = function(opts)
   )
 
   vim.api.nvim_create_user_command("EndGame", M.end_game, { nargs = 0, desc = "End the current NeoHack game" })
+
+  highlight.setup_highlights()
 end
 
 M.status_line = function()

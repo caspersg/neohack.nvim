@@ -43,10 +43,6 @@ M.make_moves = function(movers)
       message.notify(string.gsub(mover.name, "_corpse", "") .. " died")
     else
       mover.decision:choose_action()
-      if mover.combat.hit_highlight then
-        view_buffer.highlight_hit(mover.movement.row, mover.movement.col, mover.combat.hit_highlight, 400)
-      end
-      mover.combat.hit_highlight = nil
     end
   end
 end

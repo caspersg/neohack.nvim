@@ -115,9 +115,10 @@ M.highlight_hit = function(row, col, highlight, timeout)
     error("no bufnr")
   end
   M.set_highlight(row, col, highlight)
-  vim.defer_fn(function()
-    vim.api.nvim_buf_clear_namespace(bufnr, namespace, row - 1, row)
-  end, timeout)
+  --TODO: fix clearing too many highlights, keeping hurt highlight is better
+  -- vim.defer_fn(function()
+  -- vim.api.nvim_buf_clear_namespace(bufnr, namespace, row - 1, row)
+  -- end, timeout)
 end
 
 ---comment
@@ -133,6 +134,10 @@ M.move_prev_cursor = function()
   -- vim.defer_fn(function()
   M.set_cursor(state.prev_cursor.row, state.prev_cursor.col)
   -- end, 10)
+end
+
+M.show_char_at_pos = function(row, col, char)
+  vim.api.nvim_buf_set_text(state.current_bufnr, row - 1, col - 1, row - 1, col, { char })
 end
 
 -- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?

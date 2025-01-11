@@ -326,7 +326,7 @@ function Inventory:drop(key)
   end
 
   for _, item in ipairs(items) do
-    local floor = self.parent.movement:find_floor()
+    local floor = self.parent.movement:find_floor(true)
     if not floor then
       message.notify(self.parent.name, "has no space to drop", item.name)
       return false

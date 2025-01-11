@@ -186,4 +186,10 @@ M.weighted_random = function(actions)
   return nil, nil
 end
 
+M.sleep = function(a)
+  local sec = tonumber(os.clock() + a)
+  while os.clock() < sec do
+  end
+end
+
 return M

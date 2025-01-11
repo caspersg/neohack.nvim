@@ -134,8 +134,11 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
   for row_index, line in ipairs(cells) do
     for col_index, entity in ipairs(line) do
       if
-        M.manhattan_distance(row_index, col_index, player_row, player_col) > view_distance
-        or not M.is_visible_line_of_sight(player_row, player_col, row_index, col_index, cells)
+        not state.debug
+        and (
+          M.manhattan_distance(row_index, col_index, player_row, player_col) > view_distance
+          or not M.is_visible_line_of_sight(player_row, player_col, row_index, col_index, cells)
+        )
       then
         entity.movement.visible = false
         -- setting highlights individually for non visible chars hurts performance a lot
@@ -147,6 +150,7 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
         end
         local hi = entity.highlight_group
         if hi then
+          --TODO: highlights sometimes get cleared somehow
           view_buffer.set_highlight(row_index, col_index, hi)
         end
       end

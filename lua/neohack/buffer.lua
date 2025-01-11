@@ -3,6 +3,7 @@
 
 local view_buffer = require("neohack.view_buffer")
 local Def = require("neohack.def")
+local animate = require("neohack.animate")
 
 ---@class Buffer
 --- @field bufnr integer
@@ -122,8 +123,35 @@ end
 --- Apply the callback to move to the next frame for a specific buffer
 ---@param callback function()
 M.tick = function(callback)
+  if state.animating then
+    message.debug("animating so skip tick")
+    return
+  end
   callback()
   M.write_buf(nil)
+  M.animations()
+end
+
+M.animations = function()
+  -- message.debug("animating true")
+  state.animating = true
+  animate.show_animations(M.get_entity_at_pos, function()
+    vim.defer_fn(function()
+      -- message.debug("animating false")
+      state.animating = false
+      --TODO: what should this timer be?
+
+      -- ensure player always bounces off after animations
+      local _, _, entity = M.get_under_cursor()
+      if entity.type ~= Def.DefType.floor and entity.type ~= Def.DefType.item then
+        -- vim.defer_fn(function()
+        state.player:restore_previous_position()
+      -- end, 50)
+      else
+        state.player:store_previous_position()
+      end
+    end, 10)
+  end)
 end
 
 --- Get the entity at a specific position in a specific buffer, including player

@@ -250,7 +250,7 @@ M.enemy_defs = {
     damage = 1,
     hit_rate = 0.5,
     block_vision = true,
-    vision = 0.01,
+    vision = 0.1,
     view_distance = 1,
     durability = 10,
   }),
