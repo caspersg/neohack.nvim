@@ -125,12 +125,12 @@ Decision.actions = {
       -- attack player from 1 space away regardless of entity's available moves
       local can = self.parent ~= state.player
         and Move.manhattan_distance(
-            self.parent.movement.row,
-            self.parent.movement.col,
-            state.player.movement.row,
-            state.player.movement.col
-          )
-          <= 1
+          self.parent.movement.row,
+          self.parent.movement.col,
+          state.player.movement.row,
+          state.player.movement.col
+        ) <= 1
+        and not state.player.sneak.sneaking
       if can then
         state.player:hit_by(self.parent)
         return true -- attack was attempted
@@ -164,7 +164,7 @@ Decision.actions = {
       )
       if #enemies > 0 then
         for _, enemy in ipairs(enemies) do
-          if enemy ~= self.parent then
+          if enemy ~= self.parent and not enemy.sneak.sneaking then
             self.parent.combat:attack(enemy.combat)
             return true -- attack was attempted
           end

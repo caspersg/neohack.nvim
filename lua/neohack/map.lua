@@ -181,9 +181,10 @@ M.get_visible_entities = function(bufnr, viewer_entity, view_distance)
         local is_enemy = entity.type == Def.DefType.enemy
         local is_item = entity.type == Def.DefType.item
         local is_self = entity == viewer_entity
-        if is_player then
+        local is_sneaking = entity.sneak.sneaking or (is_player and state.player.sneak.sneaking)
+        if is_player and not is_sneaking then
           table.insert(found, state.player)
-        elseif is_enemy or is_item and not is_self then
+        elseif is_enemy or is_item and not is_self and not is_sneaking then
           table.insert(found, entity)
         end
       end

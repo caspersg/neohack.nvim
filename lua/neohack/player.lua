@@ -53,6 +53,7 @@ end
 function Player:player_sneak_move()
   local _, _, entity = buffer.get_under_cursor()
   if self.sneak:try_sneak(entity.sneak) then
+    self.sneak.sneaking = true
     message.notify("Sneaked past a " .. entity.name)
   else
     self:restore_previous_position()
