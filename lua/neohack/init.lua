@@ -29,7 +29,7 @@ M.setup = function(opts)
   --- TODO: separate map generate seed from the rest
   math.randomseed(12345)
 
-  state.debug = true
+  -- state.debug = true
 
   -- local leader could be an idea
   actions.leader_key = "<space>"

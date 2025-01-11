@@ -55,9 +55,10 @@ M.create_new_buffer = function(lines)
   })
 
   -- small map
-  buffer.buffers[bufnr].cells = map.generate_new_map(10, 10, 1000)
+  -- buffer.buffers[bufnr].cells = map.generate_new_map(20, 20, 1000)
   -- large map
-  -- buffer.buffers[bufnr].cells = map.generate_new_map(30, 160, 10000)
+  buffer.buffers[bufnr].cells = map.generate_new_map(30, 160, 10000)
+
   buffer.write_buf(bufnr)
   M.setup_buffer(bufnr, level)
 end
