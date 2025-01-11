@@ -46,6 +46,7 @@ Actions
 - [x] copy to new buffer on game start
 - [x] highlight hurt
 - [x] miss hits and dodges
+    - [x] move to floor in order to dodge
 - [x] delete to pickup
     - [x] insert floor on delete
 - [x] enemies drop loot
@@ -56,6 +57,8 @@ Actions
     - [ ] figure out how to disable on change event listener
     - [x] stats in status line
     - [x] messages in split
+    - [x] animate attacks
+    - [x] highlight on attack animation
 - [ ] async enemy movements
 - [x] show visible map and hide unexplored sections
     - [x] distance
