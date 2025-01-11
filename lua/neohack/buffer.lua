@@ -133,11 +133,11 @@ M.tick = function(callback)
 end
 
 M.animations = function()
-  message.debug("animating true")
+  -- message.debug("animating true")
   state.animating = true
   animate.show_animations(M.get_entity_at_pos, function()
     vim.defer_fn(function()
-      message.debug("animating false")
+      -- message.debug("animating false")
       state.animating = false
       --TODO: what should this timer be?
 

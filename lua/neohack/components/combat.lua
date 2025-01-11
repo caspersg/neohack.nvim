@@ -8,6 +8,7 @@ local constant_defs = require("neohack.constant_defs")
 local attributes = require("neohack.attribute_getters")
 local animate = require("neohack.animate")
 local Def = require("neohack.def")
+local view_buffer = require("neohack.view_buffer")
 
 ---@class Combat
 ---@field parent Entity
@@ -123,15 +124,14 @@ function Combat:try_weapon(target, weapon)
 end
 
 ---comment
----@param target Combat
 ---@param weapon Entity
 ---@return boolean
-function Combat:try_dodge(target, weapon)
+function Combat:try_dodge(weapon)
   return chance.action_success(
-    target:dodge_skill(),
-    target.parent.attributes.vision,
+    self:dodge_skill(),
+    self.parent.attributes.vision,
     weapon.attributes.hit_rate or 0,
-    target.dodge_threshold
+    self.dodge_threshold
   )
 end
 
@@ -149,17 +149,17 @@ function Combat:try_damage_dealt(target, weapon)
     return 0, false
   end
 
-  local dodge_success = self:try_dodge(target, weapon)
+  local dodge_success = target:try_dodge(weapon)
   if dodge_success then
-    self:dodge(target)
-    -- return constant_defs.cursor_dodge_highlight
-    return 0, false
+    local dodged = target:dodge(self)
+    if dodged then
+      return 0, false
+    end
   end
 
   local damage = weapon.attributes.damage - target:deflect_skill()
   if damage <= 0 then
     message.notify(target.parent.name .. " deflected " .. self.parent.name)
-    -- return constant_defs.cursor_dodge_highlight
     return 0, false
   end
 
@@ -167,9 +167,19 @@ function Combat:try_damage_dealt(target, weapon)
 end
 
 ---comment
----@param target Combat
-function Combat:dodge(target)
-  message.notify(target.parent.name .. " dodged " .. self.parent.name .. ".")
+---@param attacker Combat
+function Combat:dodge(attacker)
+  local floor = self.parent.movement:find_floor(false)
+  if not floor then
+    message.debug(self.parent.name, "has no space to dodge")
+    return false
+  end
+  if self.parent.type ~= Def.DefType.player then
+    view_buffer.set_cursor(floor.movement.row, floor.movement.col)
+  end
+  self.parent.movement:move_to(floor.movement.row, floor.movement.col)
+  message.notify(self.parent.name .. " dodged " .. attacker.parent.name .. ".")
+  return true
 end
 
 ---comment

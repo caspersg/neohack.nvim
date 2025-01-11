@@ -238,11 +238,12 @@ local function local_cells(row, col, callback)
 end
 
 ---comment
+---@param skip_player boolean true if player counts as floor
 ---@return Entity?
-function Movement:find_floor()
+function Movement:find_floor(skip_player)
   local floor = nil
   local_cells(self.parent.movement.row, self.parent.movement.col, function(row, col)
-    local entity = buffer.get_entity_at_pos(row, col, true)
+    local entity = buffer.get_entity_at_pos(row, col, skip_player)
     if entity and entity.type == Def.DefType.floor then
       floor = entity
       return true
