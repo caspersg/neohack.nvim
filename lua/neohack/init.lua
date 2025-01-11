@@ -7,6 +7,7 @@ local game = require("neohack.game")
 local message = require("neohack.message")
 local actions = require("neohack.actions")
 local state = require("neohack.state")
+local highlight = require("neohack.highlight")
 
 ---comment
 M.start_game = function()
@@ -45,6 +46,8 @@ M.setup = function(opts)
   )
 
   vim.api.nvim_create_user_command("EndGame", M.end_game, { nargs = 0, desc = "End the current NeoHack game" })
+
+  highlight.setup_highlights()
 end
 
 M.status_line = function()

@@ -134,7 +134,8 @@ end
 ---@param col integer
 ---@param terrain Entity
 function Player:hit_terrain(row, col, terrain)
-  view_buffer.highlight_hit(row, col, constant_defs.hitting_highlight, 150)
+  -- TODO: no need to highlight the terrain that hit the player
+  -- view_buffer.highlight_hit(row, col, constant_defs.hitting_highlight, 150)
   if terrain.name == "down" then
     local level = self:handle_down()
     message.notify("Went down to " .. level)

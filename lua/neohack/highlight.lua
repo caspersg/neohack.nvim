@@ -1,15 +1,25 @@
 local Def = require("neohack.def")
+local constant_defs = require("neohack.constant_defs")
 local M = {}
 
 ---comment
 ---@param instance Entity
 ---@return string
-M.create_highlight = function(instance)
+M.create_entity_highlight = function(instance)
   local colour = M.generate_colour(instance)
   local highlight_group = instance.name:gsub("[^%w]", "_")
-  -- print("highlight_group", "'" .. highlight_group .. "'")
   vim.api.nvim_command("highlight " .. highlight_group .. " guifg=" .. colour)
   return highlight_group
+end
+
+---comment
+---@param name string
+---@param colour string
+---@return string
+M.create_highlight_background = function(name, colour)
+  -- print("highlight_group", "'" .. name .. "'")
+  vim.api.nvim_command("highlight " .. name .. " guibg=" .. colour)
+  return name
 end
 
 --- Convert a number to a value between 0 and 255 for color calculation
@@ -68,6 +78,13 @@ M.generate_colour = function(entity)
   -- Convert RGB to hex
   local color = string.format("#%02X%02X%02X", red, green, blue)
   return color
+end
+
+M.setup_highlights = function()
+  -- M.create_highlight_background(constant_defs.hitting_highlight, "#118f19")
+  -- M.create_highlight_background(constant_defs.hurt_highlight, "#8f1122")
+  M.create_highlight_background(constant_defs.hitting_highlight, "#8f1122") -- red bg
+  M.create_highlight_background(constant_defs.missing_highlight, "#8f6311") -- orange bg
 end
 
 return M

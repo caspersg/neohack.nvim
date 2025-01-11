@@ -145,7 +145,6 @@ function Combat:try_damage_dealt(target, weapon)
 
   local weapon_success = self:try_weapon(target, weapon)
   if not weapon_success then
-    target.hit_highlight = constant_defs.missing_highlight
     message.notify(self.parent.name .. " missed " .. target.parent.name)
     return 0, false
   end
@@ -179,7 +178,8 @@ function Combat:apply_highlights(target)
   -- TODO: hit player highlight not working
   -- highlight is set, but cursor overrides it
   -- view_buffer.highlight_hit(attacker.movement.row, attacker.movement.col, defs.hit_by_highlight, 200)
-  target.hit_highlight = constant_defs.hurt_highlight
+  -- TODO: simpler just show hitter
+  -- target.hit_highlight = constant_defs.hurt_highlight
   self.hit_highlight = constant_defs.hitting_highlight
 end
 
@@ -236,6 +236,7 @@ function Combat:attack(target)
 
   local damage, dealt = self:try_damage_dealt(target, weapon)
   if not dealt then
+    self.hit_highlight = constant_defs.missing_highlight
     return false
   end
 

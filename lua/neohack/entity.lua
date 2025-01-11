@@ -55,7 +55,7 @@ function Entity.new(def, row, col)
   instance.decision = Decision.new(instance, def.randomness)
 
   -- must come last to include above attributes
-  instance.highlight_group = highlight.create_highlight(instance)
+  instance.highlight_group = highlight.create_entity_highlight(instance)
   return instance
 end
 

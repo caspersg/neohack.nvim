@@ -115,9 +115,10 @@ M.highlight_hit = function(row, col, highlight, timeout)
     error("no bufnr")
   end
   M.set_highlight(row, col, highlight)
-  vim.defer_fn(function()
-    vim.api.nvim_buf_clear_namespace(bufnr, namespace, row - 1, row)
-  end, timeout)
+  --TODO: fix clearing too many highlights, keeping hurt highlight is better
+  -- vim.defer_fn(function()
+  -- vim.api.nvim_buf_clear_namespace(bufnr, namespace, row - 1, row)
+  -- end, timeout)
 end
 
 ---comment

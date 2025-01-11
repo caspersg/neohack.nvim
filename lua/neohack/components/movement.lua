@@ -104,9 +104,9 @@ function Movement:make_move(move)
     buffer.set_entity_at_cell(new_row, new_col, self.parent)
 
     -- TODO: without this it leaves a hit to the enemy location
-    if self.visible then
-      view_buffer.set_highlight(new_row, new_col, constant_defs.enemy_highlight)
-    end
+    -- if self.visible then
+    -- view_buffer.set_highlight(new_row, new_col, constant_defs.enemy_highlight)
+    -- end
     return true
   else
     -- message.notify("can't move to " .. char or "" .. " " .. vim.inspect(mover) .. " " .. vim.inspect(move))

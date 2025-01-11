@@ -25,7 +25,7 @@ M.attack = function(attacker, target)
   })
 end
 
-M.show_time = 500
+M.show_time = 200
 
 M.attack_animation = function(ani, get_entity_at_pos, animation_completed)
   local attacker = ani.attacker
@@ -35,10 +35,12 @@ M.attack_animation = function(ani, get_entity_at_pos, animation_completed)
   local attacker_row = attacker.movement.row
   local attacker_col = attacker.movement.col
 
-  view_buffer.show_char_at_pos(target_row, target_col, attacker.movement.char)
-  view_buffer.show_char_at_pos(attacker_row, attacker_col, " ")
+  if attacker.type ~= Def.DefType.player then
+    view_buffer.show_char_at_pos(target_row, target_col, attacker.movement.char)
+    view_buffer.show_char_at_pos(attacker_row, attacker_col, " ")
+  end
   if attacker.combat.hit_highlight then
-    view_buffer.highlight_hit(target_row, target_col, constant_defs.hitting_highlight, M.show_time)
+    view_buffer.highlight_hit(target_row, target_col, attacker.combat.hit_highlight, M.show_time)
   end
   attacker.combat.hit_highlight = nil
 
@@ -47,11 +49,14 @@ M.attack_animation = function(ani, get_entity_at_pos, animation_completed)
     -- target could be player, so get the original entity
     local original = get_entity_at_pos(target_row, target_col, true)
 
-    view_buffer.show_char_at_pos(target_row, target_col, original.movement.char)
-    view_buffer.show_char_at_pos(attacker_row, attacker_col, attacker.movement.char)
-    if target.combat.hit_highlight then
-      view_buffer.highlight_hit(target_row, target_col, target.combat.hit_highlight, M.show_time)
+    if attacker.type ~= Def.DefType.player then
+      view_buffer.show_char_at_pos(target_row, target_col, original.movement.char)
+      view_buffer.show_char_at_pos(attacker_row, attacker_col, attacker.movement.char)
     end
+    -- TODO: just show the one doing the hitting
+    -- if target.combat.hit_highlight then
+    --   view_buffer.highlight_hit(target_row, target_col, target.combat.hit_highlight, M.show_time)
+    -- end
     target.combat.hit_highlight = nil
     animation_completed()
   end, M.show_time)
