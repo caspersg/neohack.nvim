@@ -131,7 +131,7 @@ M.tick = function(callback)
   M.write_buf(nil)
   message.debug("animating true")
   state.animating = true
-  animate.show_animations(function()
+  animate.show_animations(M.get_entity_at_pos, function()
     vim.defer_fn(function()
       message.debug("animating false")
       state.animating = false

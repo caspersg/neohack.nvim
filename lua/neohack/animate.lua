@@ -1,6 +1,6 @@
 local view_buffer = require("neohack.view_buffer")
 local message = require("neohack.message")
-local utils = require("neohack.utils")
+local Def = require("neohack.def")
 local M = {
   animations = {},
 }
@@ -24,7 +24,7 @@ M.attack = function(attacker, target)
   })
 end
 
-M.show_animations = function(callback)
+M.show_animations = function(get_entity_at_pos, callback)
   local total_animations = #M.animations
   local completed_animations = 0
   local function animation_completed()
@@ -37,15 +37,15 @@ M.show_animations = function(callback)
   end
 
   for _, ani in ipairs(M.animations) do
+    view_buffer.show_char_at_pos(ani.target.movement.row, ani.target.movement.col, ani.attacker.movement.char)
+    view_buffer.show_char_at_pos(ani.attacker.movement.row, ani.attacker.movement.col, " ")
+    -- message.debug("anmiate", ani.attacker.name, "hitting", ani.target.name)
     vim.defer_fn(function()
-      view_buffer.show_char_at_pos(ani.target.movement.row, ani.target.movement.col, ani.attacker.movement.char)
-      view_buffer.show_char_at_pos(ani.attacker.movement.row, ani.attacker.movement.col, " ")
-      message.debug("anmiate", ani.attacker.name, "hitting", ani.target.name)
-      vim.defer_fn(function()
-        view_buffer.show_char_at_pos(ani.target.movement.row, ani.target.movement.col, ani.target.movement.char)
-        view_buffer.show_char_at_pos(ani.attacker.movement.row, ani.attacker.movement.col, ani.attacker.movement.char)
-        animation_completed()
-      end, 200)
+      -- target could be player, so get the original entity
+      local original = get_entity_at_pos(ani.target.movement.row, ani.target.movement.col, true)
+      view_buffer.show_char_at_pos(ani.target.movement.row, ani.target.movement.col, original.movement.char)
+      view_buffer.show_char_at_pos(ani.attacker.movement.row, ani.attacker.movement.col, ani.attacker.movement.char)
+      animation_completed()
     end, 200)
   end
 
