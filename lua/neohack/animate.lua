@@ -1,8 +1,12 @@
 local view_buffer = require("neohack.view_buffer")
-local message = require("neohack.message")
 local Def = require("neohack.def")
-local constant_defs = require("neohack.constant_defs")
+
+---@class Animation
+---@field attacker Entity
+---@field target Entity
+
 local M = {
+  ---@type Animation[]
   animations = {},
 }
 
@@ -75,7 +79,11 @@ M.show_animations = function(get_entity_at_pos, callback)
   end
 
   for _, ani in ipairs(M.animations) do
-    M.attack_animation(ani, get_entity_at_pos, animation_completed)
+    if ani.attacker.movement.visible then
+      M.attack_animation(ani, get_entity_at_pos, animation_completed)
+    else
+      animation_completed()
+    end
   end
 
   if #M.animations == 0 then
