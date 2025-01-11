@@ -31,9 +31,13 @@ end
 
 M.show_time = 200
 
-M.attack_animation = function(ani, get_entity_at_pos, animation_completed)
-  local attacker = ani.attacker
-  local target = ani.target
+---comment
+---@param animation Animation
+---@param get_entity_at_pos function
+---@param animation_completed function
+M.attack_animation = function(animation, get_entity_at_pos, animation_completed)
+  local attacker = animation.attacker
+  local target = animation.target
   local target_row = target.movement.row
   local target_col = target.movement.col
   local attacker_row = attacker.movement.row
@@ -57,15 +61,14 @@ M.attack_animation = function(ani, get_entity_at_pos, animation_completed)
       view_buffer.show_char_at_pos(target_row, target_col, original.movement.char)
       view_buffer.show_char_at_pos(attacker_row, attacker_col, attacker.movement.char)
     end
-    -- TODO: just show the one doing the hitting
-    -- if target.combat.hit_highlight then
-    --   view_buffer.highlight_hit(target_row, target_col, target.combat.hit_highlight, M.show_time)
-    -- end
     target.combat.hit_highlight = nil
     animation_completed()
   end, M.show_time)
 end
 
+---comment
+---@param get_entity_at_pos function
+---@param callback function
 M.show_animations = function(get_entity_at_pos, callback)
   local total_animations = #M.animations
   local completed_animations = 0

@@ -175,11 +175,6 @@ end
 ---comment
 ---@param target Combat
 function Combat:apply_highlights(target)
-  -- TODO: hit player highlight not working
-  -- highlight is set, but cursor overrides it
-  -- view_buffer.highlight_hit(attacker.movement.row, attacker.movement.col, defs.hit_by_highlight, 200)
-  -- TODO: simpler just show hitter
-  -- target.hit_highlight = constant_defs.hurt_highlight
   self.hit_highlight = constant_defs.hitting_highlight
 end
 

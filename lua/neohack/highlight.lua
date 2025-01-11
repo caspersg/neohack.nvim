@@ -81,8 +81,6 @@ M.generate_colour = function(entity)
 end
 
 M.setup_highlights = function()
-  -- M.create_highlight_background(constant_defs.hitting_highlight, "#118f19")
-  -- M.create_highlight_background(constant_defs.hurt_highlight, "#8f1122")
   M.create_highlight_background(constant_defs.hitting_highlight, "#8f1122") -- red bg
   M.create_highlight_background(constant_defs.missing_highlight, "#8f6311") -- orange bg
 end

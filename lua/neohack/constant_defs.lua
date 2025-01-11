@@ -11,11 +11,8 @@ M.not_visible = "."
 M.floor_char = " "
 
 -- M.hidden_highlight = "LineNr" -- gray fg
--- M.item_highlight = "Directory" -- green fg
--- M.enemy_highlight = "ErrorMsg" -- red fg
 
 M.missing_highlight = "NeoHack_missing" -- yellow bg
--- M.hurt_highlight = "NeoHack_hurt" -- red bg
 M.hitting_highlight = "NeoHack_hitting" -- red bg
 
 M.cursor_hit_highlight = { bg = "#8f1122" } -- dark red bg
