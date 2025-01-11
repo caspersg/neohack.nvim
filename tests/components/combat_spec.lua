@@ -53,18 +53,16 @@ describe("combat", function()
 
     it("try_dodge success", function()
       local weapon = helpers.bad_weapon
-      local one = new_combat("one", weapon)
       local two = new_combat("two", weapon)
 
-      eq(true, one:try_dodge(two, weapon()))
+      eq(true, two:try_dodge(weapon()))
     end)
 
     it("try_dodge failure", function()
       local weapon = helpers.good_weapon
-      local one = new_combat("one", weapon)
       local two = new_combat("two", weapon)
 
-      eq(false, one:try_dodge(two, weapon()))
+      eq(false, two:try_dodge(weapon()))
     end)
 
     it("try_damage_dealt success", function()
