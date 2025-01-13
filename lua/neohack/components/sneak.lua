@@ -70,10 +70,10 @@ function Sneak:pick(direction)
   local pick_row, pick_col = row + move.row, col + move.col
   local target = buffer.get_entity_at_pos(pick_row, pick_col)
   if target and target.type ~= Def.DefType.floor then
-    local success = chance.action_success(self:sneak_skill(), 0.2, target.attributes.vision, self.sneak_threshold)
+    local success = chance.action_success(self:sneak_skill(), 0.3, target.attributes.vision, self.sneak_threshold)
     if not success then
-      message.notify(self.parent.name, "pick failed")
-      return false
+      message.notify(self.parent.name, "pick failed on", target.name)
+      return true
     end
     local index = math.random(#target.inventory.items)
     local items = target.inventory:retrieve_items({ tostring(index) })
@@ -84,9 +84,9 @@ function Sneak:pick(direction)
     else
       message.notify(self.parent.name, "picked nothing from", target.name)
     end
-    return success
+    return true
   else
-    message.notify(self.parent.name, "picked nothing from", target.name)
+    message.notify(self.parent.name, "picked nothing")
     return false
   end
 end

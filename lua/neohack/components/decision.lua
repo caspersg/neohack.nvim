@@ -253,7 +253,7 @@ Decision.actions = {
 
   sneak_move_towards_target = {
     name = "sneak_move_towards_target",
-    weight = 10,
+    weight = 20,
     ---@param self Decision
     ---@return boolean
     act = function(self)
@@ -263,12 +263,23 @@ Decision.actions = {
 
   kick = {
     name = "kick",
-    weight = 8,
+    weight = 10,
     ---@param self Decision
     ---@return boolean
     act = function(self)
       local dir = utils.random_key(Move.directions)
       return self.parent.movement:kick(dir)
+    end,
+  },
+
+  pick = {
+    name = "pick",
+    weight = 8,
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      local dir = utils.random_key(Move.directions)
+      return self.parent.sneak:pick(dir)
     end,
   },
 
