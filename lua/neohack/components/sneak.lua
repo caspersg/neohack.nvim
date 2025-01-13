@@ -4,6 +4,10 @@
 local state = require("neohack.state")
 local chance = require("neohack.chance")
 local attributes = require("neohack.attribute_getters")
+local buffer = require("neohack.buffer")
+local Def = require("neohack.def")
+local Move = require("neohack.move")
+local message = require("neohack.message")
 
 ---@class Sneak
 ---@field parent Entity
@@ -51,6 +55,40 @@ end
 ---@return boolean
 function Sneak:try_sneak(target)
   return chance.action_success(self:sneak_skill(), 0, target.parent.attributes.vision, self.sneak_threshold)
+end
+
+---pick pocket
+---@param direction string
+---@return boolean
+function Sneak:pick(direction)
+  local move = Move.directions[direction]
+  if move == nil then
+    message.debug(self.parent.name, "pick failed without direction")
+    return false
+  end
+  local row, col = self.parent.movement.row, self.parent.movement.col
+  local pick_row, pick_col = row + move.row, col + move.col
+  local target = buffer.get_entity_at_pos(pick_row, pick_col)
+  if target and target.type ~= Def.DefType.floor then
+    local success = chance.action_success(self:sneak_skill(), 0.2, target.attributes.vision, self.sneak_threshold)
+    if not success then
+      message.notify(self.parent.name, "pick failed")
+      return false
+    end
+    local index = math.random(#target.inventory.items)
+    local items = target.inventory:retrieve_items({ tostring(index) })
+    if items and #items > 0 then
+      local item = items[1]
+      self.parent.inventory:pickup(item)
+      message.notify(self.parent.name, "picked", item.name, "from", target.name)
+    else
+      message.notify(self.parent.name, "picked nothing from", target.name)
+    end
+    return success
+  else
+    message.notify(self.parent.name, "picked nothing from", target.name)
+    return false
+  end
 end
 
 return Sneak

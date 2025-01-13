@@ -21,6 +21,12 @@ M.actions = {
   end,
 
   ---comment
+  pick = function(request)
+    state.player.sneak:pick(request.object)
+    M.tick()
+  end,
+
+  ---comment
   wear = function(request)
     state.player.inventory:wear(request.object, request.target)
   end,
@@ -124,9 +130,12 @@ M.synonyms = {
 
   p = "pilfer",
   steal = "pilfer",
-  pickpocket = "pilfer",
   loot = "pilfer",
   take = "pilfer",
+
+  P = "pick",
+  pick = "pick",
+  pickpocket = "pick",
 
   e = "eat",
 
@@ -300,6 +309,13 @@ M.execute_action = function(inserted_chars)
   end
 end
 
+local directions = {
+  { key = "h", desc = "left" },
+  { key = "j", desc = "down" },
+  { key = "k", desc = "up" },
+  { key = "l", desc = "right" },
+}
+
 ---comment
 ---@param bufnr number
 ---@param tick function
@@ -312,6 +328,14 @@ M.setup = function(bufnr, tick)
     vim.keymap.set("n", M.leader_key .. key, func, { buffer = bufnr, desc = desc })
   end
 
+  local function direction_keymaps(key, func, name)
+    for _, map_info in ipairs(directions) do
+      map(key .. map_info.key, function()
+        func({ object = map_info.key })
+      end, name .. " " .. map_info.desc)
+    end
+  end
+
   map("?", M.actions.help, "help")
   -- map("?", function() M.insert_action("help") end, "help")
   map("i", M.actions.inventory, "inventory")
@@ -322,6 +346,8 @@ M.setup = function(bufnr, tick)
   map("r", M.prompt_rename, "rename")
   map("l", M.prompt_look, "look")
   map("p", M.prompt_pilfer, "pilfer")
+  --TODO:make it operator pending
+  direction_keymaps("P", M.actions.pick, "Pick")
   map("e", M.prompt_eat, "eat")
   map("d", M.prompt_drop, "drop")
   map("s", M.prompt_say, "say")
