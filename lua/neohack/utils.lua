@@ -162,6 +162,14 @@ M.starts_with = function(str, prefix)
   return string.sub(str, 1, string.len(prefix)) == prefix
 end
 
+---comment
+---@param str string
+---@param suffix string
+---@return boolean
+M.ends_with = function(str, suffix)
+  return str:sub(-#suffix) == suffix
+end
+
 -- Define the decisions and their weights
 -- Function to select a decision based on weights
 ---comment

@@ -74,6 +74,9 @@ M.effects = {
     end,
   },
 
+  --TODO: stop sneaking?
+  --TODO: pickpocket
+
   -- TODO: change char spell?
 
   -- TODO: change name spell?

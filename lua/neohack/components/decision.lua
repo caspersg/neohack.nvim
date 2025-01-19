@@ -41,27 +41,32 @@ end
 function Decision:find_target(visible_targets)
   --keep existing target, until not visible
   --TODO: or on a timer?
+
   local old_target = self.parent.attributes.target
   if old_target then
     for _, entity in ipairs(visible_targets) do
       if entity == old_target then
-        return old_target
+        if self.parent.vision:can_see(entity) then
+          return old_target
+        else
+          message.debug(self.parent.name, "cannot see old target", old_target.name)
+        end
       end
     end
   end
 
   for _, entity in ipairs(visible_targets) do
-    if entity.type == Def.DefType.player and entity ~= self.parent then
+    if entity.type == Def.DefType.player and entity ~= self.parent and self.parent.vision:can_see(entity) then
       return entity
     end
   end
   for _, entity in ipairs(visible_targets) do
-    if entity.type == Def.DefType.friend and entity ~= self.parent then
+    if entity.type == Def.DefType.friend and entity ~= self.parent and self.parent.vision:can_see(entity) then
       return entity
     end
   end
   for _, entity in ipairs(visible_targets) do
-    if entity.type == Def.DefType.item and entity ~= self.parent then
+    if entity.type == Def.DefType.item and entity ~= self.parent and self.parent.vision:can_see(entity) then
       return entity
     end
   end
@@ -125,12 +130,12 @@ Decision.actions = {
       -- attack player from 1 space away regardless of entity's available moves
       local can = self.parent ~= state.player
         and Move.manhattan_distance(
-            self.parent.movement.row,
-            self.parent.movement.col,
-            state.player.movement.row,
-            state.player.movement.col
-          )
-          <= 1
+          self.parent.movement.row,
+          self.parent.movement.col,
+          state.player.movement.row,
+          state.player.movement.col
+        ) <= 1
+        and self.parent.vision:can_see(state.player)
       if can then
         state.player:hit_by(self.parent)
         return true -- attack was attempted
@@ -162,12 +167,10 @@ Decision.actions = {
         self.parent.movement.col,
         1 -- only right next to
       )
-      if #enemies > 0 then
-        for _, enemy in ipairs(enemies) do
-          if enemy ~= self.parent then
-            self.parent.combat:attack(enemy.combat)
-            return true -- attack was attempted
-          end
+      for _, enemy in ipairs(enemies) do
+        if enemy ~= self.parent and self.parent.vision:can_see(enemy) then
+          self.parent.combat:attack(enemy.combat)
+          return true -- attack was attempted
         end
       end
       return false
@@ -251,14 +254,60 @@ Decision.actions = {
     end,
   },
 
+  sneak_on = {
+    name = "sneak_on",
+    weight = 18,
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      return self.parent.sneak:sneak_on()
+    end,
+  },
+
+  sneak_off = {
+    name = "sneak_off",
+    weight = 12,
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      return self.parent.sneak:sneak_off()
+    end,
+  },
+
   kick = {
     name = "kick",
-    weight = 8,
+    weight = 10,
     ---@param self Decision
     ---@return boolean
     act = function(self)
       local dir = utils.random_key(Move.directions)
       return self.parent.movement:kick(dir)
+    end,
+  },
+
+  pick = {
+    name = "pick",
+    weight = 8,
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      if self.parent.sneak.sneaking then
+        local enemies, _ = state.scan_area(
+          state.current_bufnr,
+          self.parent.movement.row,
+          self.parent.movement.col,
+          1 -- only right next to
+        )
+        for _, enemy in ipairs(enemies) do
+          if enemy ~= self.parent and self.parent.vision:can_see(enemy) then
+            return self.parent.sneak:pick_entity(enemy)
+          end
+        end
+        return false
+      else
+        -- don't bother picking if not sneaking
+        return false
+      end
     end,
   },
 
@@ -337,6 +386,7 @@ function Decision:choose_action()
         message.debug(self.parent.name, "chose", action.name)
         return
       else
+        -- that action isn't possible this turn
         -- message.notify(self.parent.name, "failed at", action.name)
       end
     else

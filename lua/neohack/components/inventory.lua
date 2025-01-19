@@ -156,7 +156,7 @@ function Inventory:retrieve_items(keys)
       end
     end
     if not found then
-      message.notify(self.parent.name("has no"), name, "to retrieve")
+      message.notify(self.parent.name, "has no", name, "to retrieve")
       -- get all or nothing
       return nil
     end

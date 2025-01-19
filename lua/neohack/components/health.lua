@@ -3,6 +3,7 @@
 
 local constant_defs = require("neohack.constant_defs")
 local Def = require("neohack.def")
+local utils = require("neohack.utils")
 
 ---@class Health
 ---@field parent Entity
@@ -41,6 +42,7 @@ end
 function Health:check_dead()
   if self:is_dead() then
     self.alive = false
+    self.parent.sneak.sneaking = false
     self:drop_corpse()
     return true
   end
@@ -49,7 +51,9 @@ end
 
 function Health:drop_corpse()
   self.parent.movement.char = constant_defs.enemy_corpse
-  self.parent.name = self.parent.name .. "_corpse"
+  if not utils.ends_with(self.parent.name, constant_defs.corpse_suffix) then
+    self.parent.name = self.parent.name .. constant_defs.corpse_suffix
+  end
   self.parent.type = Def.DefType.item
   self.parent.attributes.block_vision = false
 

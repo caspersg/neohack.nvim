@@ -37,6 +37,7 @@ local M = {
     new_entity_from_char = nil,
   },
 
+  ---returns enemies, items
   ---@type function<Entity[],Entity[]>
   scan_area = nil,
 

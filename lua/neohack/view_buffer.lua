@@ -75,11 +75,19 @@ M.write_buf = function(bufnr, cells)
   local lines = {}
   for row_index, row in ipairs(cells) do
     local value = {}
-    for _, col in ipairs(row) do
-      if col.movement.visible then
-        table.insert(value, col.movement.char)
-      elseif col.movement.seen then
-        table.insert(value, col.movement.char)
+    for _, entity in ipairs(row) do
+      if entity.movement.visible then
+        if not state.player.vision:can_see(entity) then
+          if state.debug then
+            table.insert(value, "^")
+          else
+            table.insert(value, " ")
+          end
+        else
+          table.insert(value, entity.movement.char)
+        end
+      elseif entity.movement.seen then
+        table.insert(value, entity.movement.char)
       else
         table.insert(value, constant_defs.not_visible)
       end

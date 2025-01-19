@@ -139,17 +139,9 @@ M.animations = function()
     vim.defer_fn(function()
       -- message.debug("animating false")
       state.animating = false
-      --TODO: what should this timer be?
 
-      -- ensure player always bounces off after animations
-      local _, _, entity = M.get_under_cursor()
-      if entity.type ~= Def.DefType.floor and entity.type ~= Def.DefType.item then
-        -- vim.defer_fn(function()
-        state.player:restore_previous_position()
-      -- end, 50)
-      else
-        state.player:store_previous_position()
-      end
+      state.player:handle_bounce()
+      --TODO: what should this timer be?
     end, 10)
   end)
 end

@@ -10,6 +10,8 @@ M.enemy_corpse = "x"
 M.not_visible = "."
 M.floor_char = " "
 
+M.corpse_suffix = "_corpse"
+
 -- M.hidden_highlight = "LineNr" -- gray fg
 
 M.missing_highlight = "NeoHack_missing" -- yellow bg
