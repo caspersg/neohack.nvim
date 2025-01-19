@@ -386,12 +386,12 @@ M.new_random_entity = function(row, col)
     entity = M.new_random_of_type(M.terrain_defs, row, col)
   elseif math.random() < 0.03 then
     entity = M.new_random_of_type(M.item_defs, row, col)
-  elseif math.random() < 0.005 then
+  elseif math.random() < 0.05 then
     entity = M.new_random_of_type(M.enemy_defs, row, col)
     table.insert(entity.inventory.items, M.new_random_of_type(M.item_defs, 0, 0))
     -- elseif math.random() < 0.001 then
     --   entity = M.new_down(row, col)
-  elseif math.random() < 0.1 then
+  elseif math.random() < 0.005 then
     entity = Entity.new(M.tome, row, col)
     entity.speak.spell = generated_defs.generate_spell()
   elseif math.random() < 0.02 then
