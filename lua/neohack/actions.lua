@@ -343,17 +343,18 @@ M.dynamic_keymaps = function(bufnr)
   M.remove_keymaps(bufnr)
 
   local wk = require("which-key")
+  local add_group = function(key, desc)
+    wk.add({ mode = { "n", "v" }, { M.leader_key .. key, desc = desc } })
+  end
   local function map(key, func, desc)
     vim.keymap.set({ "n", "v" }, M.leader_key .. key, func, { buffer = bufnr, desc = desc })
 
-    wk.add({
-      { M.leader_key .. key, desc = desc },
-    })
+    add_group(key, desc)
   end
 
   --TODO: configure which-key group
   local function direction_keymaps(key, func, name)
-    wk.add({ { M.leader_key .. key, group = name } })
+    add_group(key, name)
     for _, map_info in ipairs(directions) do
       map(key .. map_info.key, function()
         func({ object = map_info.key })
@@ -363,7 +364,10 @@ M.dynamic_keymaps = function(bufnr)
 
   local inventory = state.player.inventory.items
   local function inv_maps(key, func, name)
-    wk.add({ { M.leader_key .. key, group = name } })
+    if #inventory == 0 then
+      return
+    end
+    add_group(key, name)
     for index, item in ipairs(inventory) do
       map(key .. tostring(index), function()
         func({ object = index })
@@ -372,17 +376,17 @@ M.dynamic_keymaps = function(bufnr)
   end
 
   local function wear_maps(key, func, name)
-    wk.add({ { M.leader_key .. key, group = name } })
+    add_group(key, name)
 
     for slot_name, slot_key in pairs(state.slot_types) do
       local nothing_key = "0"
-      wk.add({ { M.leader_key .. key .. nothing_key, group = name .. " nothing" } })
+      add_group(key .. nothing_key, name .. " nothing")
       map(key .. nothing_key .. slot_key, function()
         func({ object = nothing_key, target = slot_key })
       end, name .. " nothing " .. slot_name)
 
       for index, item in ipairs(inventory) do
-        wk.add({ { M.leader_key .. key .. tostring(index), group = name .. " " .. item.name } })
+        add_group(key .. tostring(index), name .. " " .. item.name)
         map(key .. tostring(index) .. slot_key, function()
           func({ object = index, target = slot_key })
         end, name .. " " .. item.name .. " " .. slot_name)
@@ -391,9 +395,12 @@ M.dynamic_keymaps = function(bufnr)
   end
 
   local function inv_inv_maps(key, func, name)
-    wk.add({ { M.leader_key .. key, group = name } })
+    if #inventory < 2 then
+      return
+    end
+    add_group(key, name)
     for index1, item1 in ipairs(inventory) do
-      wk.add({ { M.leader_key .. key .. tostring(index1), group = name .. " " .. item1.name } })
+      add_group(key .. tostring(index1), name .. " " .. item1.name)
       for index2, item2 in ipairs(inventory) do
         if index1 ~= index2 then
           map(key .. tostring(index1) .. tostring(index2), function()
@@ -426,6 +433,7 @@ M.dynamic_keymaps = function(bufnr)
     M.actions.look({ object = "0" })
   end, "look self")
   inv_maps("l", M.actions.look, "look")
+  add_group("l", "look")
 
   -- map("p", M.prompt_pilfer, "pilfer")
   inv_maps("p", M.actions.pilfer, "pilfer")
