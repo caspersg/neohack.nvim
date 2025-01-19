@@ -57,6 +57,7 @@ require("lazy").setup({
         },
       },
       config = function()
+        -- this must be call after every keymap cleanup
         require("which-key").setup({
           triggers = {
             { "<leader>", mode = { "n", "v" } },

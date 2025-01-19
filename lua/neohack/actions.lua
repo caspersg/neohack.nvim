@@ -32,6 +32,7 @@ M.actions = {
   ---comment
   wear = function(request)
     state.player.inventory:wear(request.object, request.target)
+    M.tick()
   end,
 
   ---comment
@@ -333,9 +334,6 @@ local directions = {
 ---@param bufnr number
 ---@param tick function
 M.setup = function(bufnr, tick)
-  -- TODO: this doesn't work well do something to clean up other keymaps
-  -- M.remove_keymaps(bufnr)
-
   M.tick = tick
   M.dynamic_keymaps(bufnr)
 end
@@ -347,15 +345,23 @@ M.dynamic_keymaps = function(bufnr)
   M.remove_keymaps(bufnr)
 
   local wk = require("which-key")
+  -- require("which-key").setup({
+  --   triggers = {
+  --     { "<leader>", mode = { "n", "v" } },
+  --   },
+  -- })
+
   local letters = utils.split_to_chars(constant_defs.letters)
   local add_group = function(key, desc)
     wk.add({ mode = { "n", "v" }, { M.leader_key .. key, desc = desc } })
+  end
+  local hide_group = function(key, desc)
+    wk.add({ mode = { "n", "v" }, { M.leader_key .. key, desc = desc, hidden = true } })
   end
   local function map(key, func, desc)
     vim.keymap.set({ "n", "v" }, M.leader_key .. key, func, { buffer = bufnr, desc = desc })
   end
 
-  --TODO: configure which-key group
   local function direction_keymaps(key, func, name)
     add_group(key, name)
     for _, map_info in ipairs(directions) do
@@ -368,6 +374,7 @@ M.dynamic_keymaps = function(bufnr)
   local inventory = state.player.inventory.items
   local function inv_maps(key, func, name)
     if #inventory == 0 then
+      hide_group(key, name)
       return
     end
     add_group(key, name)
@@ -381,24 +388,28 @@ M.dynamic_keymaps = function(bufnr)
   local function wear_maps(key, func, name)
     add_group(key, name)
 
+    for index, item in ipairs(inventory) do
+      for slot_name, slot_key in pairs(state.slot_types) do
+        add_group(key .. letters[index], name .. " " .. item.name)
+        map(key .. letters[index] .. slot_key, function()
+          func({ object = index, target = slot_key })
+        end, name .. " " .. item.name .. " " .. slot_name)
+        -- print("add keymap", key .. letters[index] .. slot_key, name .. " " .. item.name .. " " .. slot_name)
+      end
+    end
+
     for slot_name, slot_key in pairs(state.slot_types) do
       local nothing_key = "0"
       add_group(key .. nothing_key, name .. " nothing")
       map(key .. nothing_key .. slot_key, function()
         func({ object = nothing_key, target = slot_key })
       end, name .. " nothing " .. slot_name)
-
-      for index, item in ipairs(inventory) do
-        add_group(key .. letters[index], name .. " " .. item.name)
-        map(key .. letters[index] .. slot_key, function()
-          func({ object = index, target = slot_key })
-        end, name .. " " .. item.name .. " " .. slot_name)
-      end
     end
   end
 
   local function inv_inv_maps(key, func, name)
     if #inventory < 2 then
+      hide_group(key, name)
       return
     end
     add_group(key, name)
@@ -453,7 +464,9 @@ M.dynamic_keymaps = function(bufnr)
   -- map("s", M.prompt_say, "say")
   local player = state.player
   local spells = player.inventory:get_spell_items()
-  if #spells > 0 then
+  if #spells == 0 then
+    hide_group("s", "say")
+  else
     add_group("s", "say")
     for index, spell_item in ipairs(spells) do
       local word = spell_item.speak.spell.inscription
@@ -482,12 +495,20 @@ M.dynamic_keymaps = function(bufnr)
       M.actions.rest({ action = "rest", object = tostring(i) })
     end, "Rest " .. tostring(i))
   end
+
+  -- refresh to get new keymaps
+  -- wk.setup({
+  --   triggers = {
+  --     { "<leader>", mode = { "n", "v" } },
+  --   },
+  -- })
 end
 
 ---remove all existing buffer keymaps
 ---@param bufnr number
 M.remove_keymaps = function(bufnr)
   -- local modes = { "n", "i", "v", "x", "s", "o" }  -- common modes
+  local wk = require("which-key")
   local modes = { "n", "v" }
   for _, mode in ipairs(modes) do
     local keymaps = vim.api.nvim_buf_get_keymap(bufnr, mode)
@@ -495,6 +516,12 @@ M.remove_keymaps = function(bufnr)
       vim.api.nvim_buf_del_keymap(bufnr, mode, keymap.lhs)
       -- print("removed keymap", keymap.lhs)
     end
+  end
+
+  -- special case for wear, otherwise the old keymaps stay around
+  for _, letter in ipairs(utils.split_to_chars(constant_defs.letters)) do
+    wk.add({ mode = { "n", "v" }, { "<leader>w" .. letter, hidden = true } })
+    wk.add({ mode = { "n", "v" }, { "<leader>s" .. letter, hidden = true } })
   end
 end
 
