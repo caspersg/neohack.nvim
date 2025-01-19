@@ -75,7 +75,7 @@ M.actions = {
   end,
 
   ---comment
-  wait = function(request)
+  rest = function(request)
     local count = utils.string_to_int(request.object)
     if count then
       message.notify(utils.capitalize_first_letter(request.action) .. "ing " .. count .. " turns")
@@ -102,7 +102,7 @@ M.actions = {
         .. M.leader_key
         .. "'\n"
         .. "Actions: "
-        .. "i to show inventory, w to wear, k to kick, f to fuse, r to rename, l to look, p to pilfer, e to eat, s to say, d to drop, <space> to wait, ? for help"
+        .. "i to show inventory, w to wear, k to kick, f to fuse, r to rename, l to look, p to pilfer, e to eat, s to say, d to drop, R to rest, ? for help"
     )
   end,
 }
@@ -136,6 +136,7 @@ M.synonyms = {
   take = "pilfer",
 
   P = "pick",
+  Pick = "pick",
   pick = "pick",
   pickpocket = "pick",
 
@@ -148,9 +149,11 @@ M.synonyms = {
   yell = "say",
   intone = "say",
 
-  sleep = "wait",
-  sit = "wait",
-  rest = "wait",
+  sleep = "rest",
+  sit = "rest",
+  wait = "rest",
+  R = "rest",
+  Rest = "rest",
 }
 
 -- ---Insert the action command
@@ -281,15 +284,15 @@ M.prompt_say = function()
 end
 
 ---comment
-M.prompt_wait = function()
-  vim.defer_fn(function()
-    local str = M.prompt_one_word("Wait how long?")
-    if str then
-      -- M.insert_action("wait " .. str)
-      M.actions.wait({ action = "wait", object = str })
-    end
-  end, 50)
-end
+-- M.prompt_rest = function()
+--   vim.defer_fn(function()
+--     local str = M.prompt_one_word("Rest how long?")
+--     if str then
+--       -- M.insert_action("rest " .. str)
+--       M.actions.rest({ action = "rest", object = str })
+--     end
+--   end, 50)
+-- end
 
 ---parse a string into an action and the request
 ---@param inserted_chars string
@@ -446,8 +449,15 @@ M.dynamic_keymaps = function(bufnr)
   -- map("d", M.prompt_drop, "drop")
   inv_maps("d", M.actions.drop, "drop")
 
+  --TODO: could use keymaps / which-key menu to select spell and target
   map("s", M.prompt_say, "say")
-  map(" ", M.prompt_wait, "wait")
+
+  add_group("R", "rest")
+  for i = 1, 9, 1 do
+    map("R" .. i, function()
+      M.actions.rest({ action = "rest", object = tostring(i) })
+    end, "Rest " .. tostring(i))
+  end
 end
 
 ---remove all existing buffer keymaps

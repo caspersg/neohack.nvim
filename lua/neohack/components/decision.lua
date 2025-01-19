@@ -351,8 +351,8 @@ Decision.actions = {
   --TODO: fuse?
   --TODO eat?
 
-  wait = {
-    name = "wait",
+  rest = {
+    name = "rest",
     weight = 1,
     ---@param self Decision
     ---@return boolean
@@ -380,7 +380,7 @@ function Decision:choose_action()
   end
   for i = 1, #list + 1, 1 do
     local action, index = utils.weighted_random(list)
-    if action and action ~= Decision.actions.wait then
+    if action and action ~= Decision.actions.rest then
       table.remove(list, index) -- don't try this again
       if action.act(self) then
         message.debug(self.parent.name, "chose", action.name)
@@ -394,8 +394,8 @@ function Decision:choose_action()
     end
   end
 
-  Decision.actions.wait.act(self)
-  message.debug(self.parent.name, "fallback to wait")
+  Decision.actions.rest.act(self)
+  message.debug(self.parent.name, "fallback to rest")
 end
 
 return Decision
