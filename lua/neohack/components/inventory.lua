@@ -293,22 +293,16 @@ end
 ---pilfer/loot items out of the inventory of another item
 ---@param key string
 function Inventory:pilfer(key)
-  local lootables = self:retrieve_items({ key })
-  if not lootables then
-    return
-  end
-  for _, lootable in ipairs(lootables) do
-    if lootable then
-      local extracted = ""
-      local loot = lootable.inventory:extract_all()
-      for _, item in ipairs(loot) do
-        self:pickup(item)
-        extracted = extracted .. item.name .. " "
-      end
-      self:pickup(lootable)
-      if #loot > 0 then
-        message.notify(self.parent.name, "took", extracted, "from", lootable.name)
-      end
+  local lootable = self:get_item(key)
+  if lootable then
+    local extracted = ""
+    local loot = lootable.inventory:extract_all()
+    for _, item in ipairs(loot) do
+      self:pickup(item)
+      extracted = extracted .. item.name .. " "
+    end
+    if #loot > 0 then
+      message.notify(self.parent.name, "took", extracted, "from", lootable.name)
     end
   end
 end
