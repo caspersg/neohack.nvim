@@ -54,47 +54,36 @@ function Player:player_sneak_move()
   local _, _, entity = buffer.get_under_cursor()
   if self.sneak:try_sneak(entity.sneak) then
     self.sneak.sneaking = true
-    message.notify("Sneaked past a " .. entity.name)
+    message.notify(self.name, "sneaked past a", entity.name)
   else
     self:restore_previous_position()
-    message.notify("Sneaked failed")
+    message.notify(self.name, "sneaked failed on", entity.name)
   end
 
+  -- ensure we stay on this position
   self:store_previous_position()
 end
 
 ---comment
 function Player:player_hit_move()
+  -- player moves cursor, then bounces off. Other entities can check before the moves.
+  -- So this is always different to other entities
+  -- bounce is handled in during animations with handle_bounce
+
   local row, col, entity = buffer.get_under_cursor()
-  -- TODO: refactor to put hit logic inside the entity
   if entity.type == Def.DefType.item then
-    -- delete to pickup
-    -- self:hit_item(row, col, defs.item_defs[curr])
-    self:store_previous_position()
+    -- do nothing
   elseif entity.type == Def.DefType.floor then
     -- do nothing
-    self:store_previous_position()
   elseif entity.type == Def.DefType.friend then
-    self:restore_previous_position()
     entity.attributes.health = entity.attributes.health + 0.5
     message.notify(self.name, "hugged", entity.name)
   elseif entity.type == Def.DefType.enemy then
     self:hit_enemy(row, col, entity)
-  -- elseif entity.type == Def.DefType.terrain then
-  --   -- bounce off terrain
-  --   self:restore_previous_position()
-  --   self:hit_terrain(row, col, entity)
   else -- assume other characters are terrain
-    -- bounce off terrain
-    self:restore_previous_position()
     --TODO: fix issue where cursor can keep skipping past terrain
     self:hit_terrain(row, col, entity)
   end
-
-  -- self:store_previous_position()
-  -- TODO: do we need to mark the player?
-  -- mark the player position
-  -- buffer.replace_char_at(state.prev_cursor.row, state.prev_cursor.col, constant_defs.player)
 end
 
 function Player:store_previous_position()
@@ -119,6 +108,18 @@ end
 function Player:set_cursor_from_position()
   -- message.notify("set cursor from position", cursor_row, cursor_col)
   view_buffer.set_cursor(self.movement.row, self.movement.col)
+end
+
+function Player:handle_bounce()
+  -- ensure player always bounces off after animations
+  local _, _, entity = buffer.get_under_cursor()
+  if entity.type ~= Def.DefType.floor and entity.type ~= Def.DefType.item then
+    -- vim.defer_fn(function()
+    state.player:restore_previous_position()
+    -- end, 50)
+  else
+    state.player:store_previous_position()
+  end
 end
 
 --- bounce off enemies, unless you kill them
