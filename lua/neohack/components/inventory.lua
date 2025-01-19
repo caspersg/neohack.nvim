@@ -131,32 +131,37 @@ function Inventory:retrieve_item_char(char)
   return nil
 end
 
----get the named item out of inventory
+---get an item from inventory, not removed
+---@param key any
+function Inventory:get_item(key)
+  local index = utils.string_to_int(key)
+  if index then
+    local item = self.items[index]
+    return item, index
+  else
+    for i, item in ipairs(self.items) do
+      if item.name == key then
+        -- matches first found with that name
+        return item, i
+      end
+    end
+  end
+  message.notify(self.parent.name, "has no", key)
+  return nil, nil
+end
+
+---get the named item out of inventory, removes from inventory
 ---@param keys string[] names or indexes
 ---@return Entity[]?
 function Inventory:retrieve_items(keys)
   local items = {}
   local indexes = {}
   for _, name in ipairs(keys) do
-    local found = false
-    local index = utils.string_to_int(name)
+    local item, index = self:get_item(name)
     if index then
-      table.insert(items, self.items[index])
+      table.insert(items, item)
       table.insert(indexes, index)
-      found = true
     else
-      for i, v in ipairs(self.items) do
-        if v.name == name then
-          -- matches first found
-          table.insert(items, v)
-          table.insert(indexes, i)
-          found = true
-          break
-        end
-      end
-    end
-    if not found then
-      message.notify(self.parent.name, "has no", name, "to retrieve")
       -- get all or nothing
       return nil
     end
@@ -273,23 +278,15 @@ function Inventory:rename(key, new_name)
 end
 
 ---comment
----@param keys string[]
-function Inventory:look(keys)
-  for i, key in ipairs(keys) do
-    if key == "0" or key == "self" then
-      message.notify(self.parent.name, "looked at self", self.parent:inspect())
-      table.remove(keys, i)
-    end
-  end
-  local items = self:retrieve_items(keys)
-  if not items then
+---@param key string
+function Inventory:look(key)
+  if key == "0" or key == "self" then
+    message.notify(self.parent.name, "looked at self", self.parent:inspect())
     return
   end
-  for _, item in ipairs(items) do
-    if item then
-      self:pickup(item)
-      message.notify(self.parent.name, "looked at", item:inspect())
-    end
+  local item = self:get_item(key)
+  if item then
+    message.notify(self.parent.name, "looked at", item:inspect())
   end
 end
 

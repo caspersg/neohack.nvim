@@ -46,7 +46,7 @@ M.actions = {
 
   ---comment
   look = function(request)
-    state.player.inventory:look({ request.object })
+    state.player.inventory:look(request.object)
   end,
 
   ---comment
