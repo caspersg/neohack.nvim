@@ -52,6 +52,17 @@ M.split_words = function(str)
 end
 
 ---comment
+---@param input string
+---@return string[]
+M.split_to_chars = function(input)
+  local chars = {}
+  for i = 1, #input do
+    chars[i] = input:sub(i, i)
+  end
+  return chars
+end
+
+---comment
 ---@param strings string[]
 ---@return string[]
 M.strings_to_ints = function(strings)

@@ -31,4 +31,8 @@ M.slap = Def.new({
   view_distance = 1,
 })
 
+M.letters_lower = "abcdefghijklmnopqrstuvwxyz"
+
+M.letters = M.letters_lower .. "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
 return M

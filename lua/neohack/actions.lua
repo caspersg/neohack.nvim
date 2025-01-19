@@ -2,6 +2,7 @@ local chat = require("neohack.chat")
 local state = require("neohack.state")
 local message = require("neohack.message")
 local utils = require("neohack.utils")
+local constant_defs = require("neohack.constant_defs")
 
 local M = {
   leader_key = nil,
@@ -346,13 +347,12 @@ M.dynamic_keymaps = function(bufnr)
   M.remove_keymaps(bufnr)
 
   local wk = require("which-key")
+  local letters = utils.split_to_chars(constant_defs.letters)
   local add_group = function(key, desc)
     wk.add({ mode = { "n", "v" }, { M.leader_key .. key, desc = desc } })
   end
   local function map(key, func, desc)
     vim.keymap.set({ "n", "v" }, M.leader_key .. key, func, { buffer = bufnr, desc = desc })
-
-    add_group(key, desc)
   end
 
   --TODO: configure which-key group
@@ -372,7 +372,7 @@ M.dynamic_keymaps = function(bufnr)
     end
     add_group(key, name)
     for index, item in ipairs(inventory) do
-      map(key .. tostring(index), function()
+      map(key .. letters[index], function()
         func({ object = index })
       end, name .. " " .. item.name)
     end
@@ -389,8 +389,8 @@ M.dynamic_keymaps = function(bufnr)
       end, name .. " nothing " .. slot_name)
 
       for index, item in ipairs(inventory) do
-        add_group(key .. tostring(index), name .. " " .. item.name)
-        map(key .. tostring(index) .. slot_key, function()
+        add_group(key .. letters[index], name .. " " .. item.name)
+        map(key .. letters[index] .. slot_key, function()
           func({ object = index, target = slot_key })
         end, name .. " " .. item.name .. " " .. slot_name)
       end
@@ -403,10 +403,10 @@ M.dynamic_keymaps = function(bufnr)
     end
     add_group(key, name)
     for index1, item1 in ipairs(inventory) do
-      add_group(key .. tostring(index1), name .. " " .. item1.name)
+      add_group(key .. letters[index1], name .. " " .. item1.name)
       for index2, item2 in ipairs(inventory) do
         if index1 ~= index2 then
-          map(key .. tostring(index1) .. tostring(index2), function()
+          map(key .. letters[index1] .. letters[index2], function()
             func({ object = index1, target = index2 })
           end, name .. " " .. item1.name .. " " .. item2.name)
         end
@@ -455,9 +455,9 @@ M.dynamic_keymaps = function(bufnr)
   local spells = player.inventory:get_spell_items()
   if #spells > 0 then
     add_group("s", "say")
-    for index, spell_item in pairs(spells) do
+    for index, spell_item in ipairs(spells) do
       local word = spell_item.speak.spell.inscription
-      add_group("s" .. tostring(index), "say " .. word)
+      add_group("s" .. letters[index], "say " .. word)
       local enemies, items =
         state.scan_area(state.current_bufnr, player.movement.row, player.movement.col, player.vision:view_distance())
       local names = {}
@@ -469,7 +469,7 @@ M.dynamic_keymaps = function(bufnr)
       end
 
       for i, name in ipairs(utils.unique(names)) do
-        map("s" .. tostring(index) .. tostring(i), function()
+        map("s" .. letters[index] .. letters[i], function()
           M.actions.say({ object = word, target = name })
         end, "say " .. word .. " " .. name)
       end

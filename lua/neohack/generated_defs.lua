@@ -1,3 +1,4 @@
+local constant_defs = require("neohack.constant_defs")
 local M = {
   ---@type table<string, string[]>
   enemy_list = nil,
@@ -43,9 +44,8 @@ M.random_word_starting_with = function(words, letter)
 end
 
 M.random_letter = function()
-  local letters = "abcdefghijklmnopqrstuvwxyz"
-  local index = math.random(1, #letters)
-  return letters:sub(index, index)
+  local index = math.random(1, #constant_defs.letters_lower)
+  return constant_defs.letters_lower:sub(index, index)
 end
 
 -- Helper function to allocate portions of total points to each stat
