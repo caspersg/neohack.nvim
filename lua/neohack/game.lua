@@ -161,6 +161,7 @@ M.tick = function()
     state.turn_counter = state.turn_counter + 1
     message.notify("turn", state.turn_counter)
 
+    edits.handle_insert_exit() -- do this before setting player pos
     state.player:set_position_from_cursor()
 
     -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
@@ -175,8 +176,6 @@ M.tick = function()
     end
 
     tick_timer.on_tick()
-
-    edits.handle_insert_exit()
 
     event.player_move()
 
