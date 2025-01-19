@@ -117,6 +117,7 @@ end
 
 ---comment
 function Movement:move_closer_to_target()
+  local my_moves = self.moves or moves.eight
   if self.parent.attributes.target then
     local target_row = self.parent.attributes.target.movement.row
     local target_col = self.parent.attributes.target.movement.col
@@ -136,7 +137,7 @@ function Movement:move_closer_to_target()
     if (math.random() * 0.2) < self.parent.attributes.randomness then
       -- randomly do a random move
       -- message.notify("random move")
-      return self:make_move(self.moves[math.random(#self.moves)])
+      return self:make_move(my_moves[math.random(#my_moves)])
     else
       -- message.notify("move " .. mover.name .. vim.inspect(move_list))
       for _, move in ipairs(move_list) do
@@ -147,7 +148,7 @@ function Movement:move_closer_to_target()
     end
   else
     -- move randomly if no target
-    return self:make_move(self.moves[math.random(#self.moves)])
+    return self:make_move(my_moves[math.random(#my_moves)])
   end
 end
 
