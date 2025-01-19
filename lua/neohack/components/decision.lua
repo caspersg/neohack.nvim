@@ -167,12 +167,10 @@ Decision.actions = {
         self.parent.movement.col,
         1 -- only right next to
       )
-      if #enemies > 0 then
-        for _, enemy in ipairs(enemies) do
-          if enemy ~= self.parent and self.parent.vision:can_see(enemy) then
-            self.parent.combat:attack(enemy.combat)
-            return true -- attack was attempted
-          end
+      for _, enemy in ipairs(enemies) do
+        if enemy ~= self.parent and self.parent.vision:can_see(enemy) then
+          self.parent.combat:attack(enemy.combat)
+          return true -- attack was attempted
         end
       end
       return false
@@ -293,8 +291,23 @@ Decision.actions = {
     ---@param self Decision
     ---@return boolean
     act = function(self)
-      local dir = utils.random_key(Move.directions)
-      return self.parent.sneak:pick(dir)
+      if self.parent.sneak.sneaking then
+        local enemies, _ = state.scan_area(
+          state.current_bufnr,
+          self.parent.movement.row,
+          self.parent.movement.col,
+          1 -- only right next to
+        )
+        for _, enemy in ipairs(enemies) do
+          if enemy ~= self.parent and self.parent.vision:can_see(enemy) then
+            return self.parent.sneak:pick_entity(enemy)
+          end
+        end
+        return false
+      else
+        -- don't bother picking if not sneaking
+        return false
+      end
     end,
   },
 

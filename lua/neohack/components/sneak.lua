@@ -69,13 +69,22 @@ function Sneak:pick(direction)
   local row, col = self.parent.movement.row, self.parent.movement.col
   local pick_row, pick_col = row + move.row, col + move.col
   local target = buffer.get_entity_at_pos(pick_row, pick_col)
+  return self:pick_entity(target)
+end
+
+---comment
+---@param target Entity
+---@return boolean
+function Sneak:pick_entity(target)
   if
     target
     and target.type ~= Def.DefType.floor
     and target.type ~= Def.DefType.terrain
     and target.type ~= Def.DefType.item
   then
-    local success = chance.action_success(self:sneak_skill(), 0.3, target.attributes.vision, self.sneak_threshold)
+    local sneak_bonus = self.sneaking and 0.4 or 0.0
+    local success =
+      chance.action_success(self:sneak_skill(), sneak_bonus, target.attributes.vision, self.sneak_threshold)
     if not success then
       message.notify(self.parent.name, "pick failed on", target.name)
       return true
