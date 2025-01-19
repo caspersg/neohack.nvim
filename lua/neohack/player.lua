@@ -29,7 +29,7 @@ function Player.new()
     hit_rate = 0.5,
     moves = nil,
     randomness = 0.01,
-    vision = 0.5,
+    vision = 0.3,
     spell = nil,
     view_distance = 10,
   }
@@ -52,8 +52,7 @@ end
 ---comment
 function Player:player_sneak_move()
   local _, _, entity = buffer.get_under_cursor()
-  if self.sneak:try_sneak(entity.sneak) then
-    self.sneak.sneaking = true
+  if not entity.vision:can_see(self) then
     message.notify(self.name, "sneaked past a", entity.name)
   else
     self:restore_previous_position()

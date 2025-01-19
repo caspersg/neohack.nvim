@@ -21,6 +21,7 @@ end
 ---comment
 M.player_move = function()
   if M.in_sneak_move() then
+    state.player.sneak:sneak_on()
     state.player:player_sneak_move()
   else
     state.player:player_hit_move()

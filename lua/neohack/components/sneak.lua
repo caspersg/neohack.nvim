@@ -96,4 +96,16 @@ function Sneak:pick(direction)
   end
 end
 
+function Sneak:sneak_on()
+  self.sneaking = true
+  message.debug(self.parent.name, "sneaking")
+  return true
+end
+
+function Sneak:sneak_off()
+  self.sneaking = false
+  message.debug(self.parent.name, "not sneaking")
+  return true
+end
+
 return Sneak

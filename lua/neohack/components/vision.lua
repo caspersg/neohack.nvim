@@ -66,4 +66,15 @@ function Vision:view_distance()
     + self.parent.inventory:wear_effect(state.slot_types.left_hand, attributes.vision, 4)
 end
 
+---comment
+---@param entity Entity
+function Vision:can_see(entity)
+  -- assumes within view distance, map.is_entity_visible determines that
+  local is_sneaking = entity.sneak.sneaking
+  if is_sneaking and entity.sneak:try_sneak(self.parent.sneak) then
+    return false
+  end
+  return true
+end
+
 return Vision

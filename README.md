@@ -113,7 +113,7 @@ Actions
   - [ ] refactor
     - [x] extract all features into components
     - [x] all player actions can be performed by entities
-    - [ ] enemy sneak makes them not visible
+    - [x] enemy sneak makes them not visible
     - [ ] use the same move logic for everything
   - [x] ai for entities to choose action
     - [x] choose target
@@ -144,7 +144,7 @@ Actions
     - [x] change/replace - both pickup and drop
     - [x] visual - move without attacking ie sneaking
         - [x] an entity stat for sneakability
-        - [ ] steal items from entity inventory
+        - [x] steal items from entity inventory
     - [x] yank - search, works in combination with sneaking
     - [ ] paste - ???
     - [ ] jumplist - ???

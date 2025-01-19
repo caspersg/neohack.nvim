@@ -41,27 +41,32 @@ end
 function Decision:find_target(visible_targets)
   --keep existing target, until not visible
   --TODO: or on a timer?
+
   local old_target = self.parent.attributes.target
   if old_target then
     for _, entity in ipairs(visible_targets) do
       if entity == old_target then
-        return old_target
+        if self.parent.vision:can_see(entity) then
+          return old_target
+        else
+          message.debug(self.parent.name, "cannot see old target", old_target.name)
+        end
       end
     end
   end
 
   for _, entity in ipairs(visible_targets) do
-    if entity.type == Def.DefType.player and entity ~= self.parent then
+    if entity.type == Def.DefType.player and entity ~= self.parent and self.parent.vision:can_see(entity) then
       return entity
     end
   end
   for _, entity in ipairs(visible_targets) do
-    if entity.type == Def.DefType.friend and entity ~= self.parent then
+    if entity.type == Def.DefType.friend and entity ~= self.parent and self.parent.vision:can_see(entity) then
       return entity
     end
   end
   for _, entity in ipairs(visible_targets) do
-    if entity.type == Def.DefType.item and entity ~= self.parent then
+    if entity.type == Def.DefType.item and entity ~= self.parent and self.parent.vision:can_see(entity) then
       return entity
     end
   end
@@ -130,7 +135,7 @@ Decision.actions = {
           state.player.movement.row,
           state.player.movement.col
         ) <= 1
-        and not state.player.sneak.sneaking
+        and self.parent.vision:can_see(state.player)
       if can then
         state.player:hit_by(self.parent)
         return true -- attack was attempted
@@ -164,7 +169,7 @@ Decision.actions = {
       )
       if #enemies > 0 then
         for _, enemy in ipairs(enemies) do
-          if enemy ~= self.parent and not enemy.sneak.sneaking then
+          if enemy ~= self.parent and self.parent.vision:can_see(enemy) then
             self.parent.combat:attack(enemy.combat)
             return true -- attack was attempted
           end
@@ -251,13 +256,23 @@ Decision.actions = {
     end,
   },
 
-  sneak_move_towards_target = {
-    name = "sneak_move_towards_target",
-    weight = 20,
+  sneak_on = {
+    name = "sneak_on",
+    weight = 18,
     ---@param self Decision
     ---@return boolean
     act = function(self)
-      return self.parent.movement:sneak_move_closer_to_target()
+      return self.parent.sneak:sneak_on()
+    end,
+  },
+
+  sneak_off = {
+    name = "sneak_off",
+    weight = 12,
+    ---@param self Decision
+    ---@return boolean
+    act = function(self)
+      return self.parent.sneak:sneak_off()
     end,
   },
 

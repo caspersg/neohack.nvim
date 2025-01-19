@@ -158,39 +158,51 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
   end
 end
 
---- find entities that are visible by an entity
+--- find entities that are visible by an entity, doesn't apply sneak
 ---@param bufnr integer
 ---@param viewer_entity Entity
 ---@param view_distance integer
 ---@return Entity[]
 M.get_visible_entities = function(bufnr, viewer_entity, view_distance)
   local found = {}
-  local start_row, start_col = viewer_entity.movement.row, viewer_entity.movement.col
-  local player_row, player_col = state.player.movement.row, state.player.movement.col
   local cells = buffer.buffers[bufnr].cells
-  for row_index, line in ipairs(cells) do
-    for col_index, entity in ipairs(line) do
-      if
-        M.manhattan_distance(row_index, col_index, start_row, start_col) > view_distance
-        or not M.is_visible_line_of_sight(start_row, start_col, row_index, col_index, cells)
-      then
-        -- not visible
-      else
-        --visible
-        local is_player = row_index == player_row and col_index == player_col
-        local is_enemy = entity.type == Def.DefType.enemy
-        local is_item = entity.type == Def.DefType.item
-        local is_self = entity == viewer_entity
-        local is_sneaking = entity.sneak.sneaking or (is_player and state.player.sneak.sneaking)
-        if is_player and not is_sneaking then
-          table.insert(found, state.player)
-        elseif is_enemy or is_item and not is_self and not is_sneaking then
-          table.insert(found, entity)
-        end
+  for _, line in ipairs(cells) do
+    for _, entity in ipairs(line) do
+      local result = M.is_entity_visible(cells, viewer_entity, entity, view_distance)
+      if result then
+        table.insert(found, result)
       end
     end
   end
   return found
+end
+
+---comment
+---@param cells Entity[][]
+---@param viewer_entity Entity
+---@param entity Entity
+---@param view_distance integer
+---@return Entity?
+M.is_entity_visible = function(cells, viewer_entity, entity, view_distance)
+  local start_row, start_col = viewer_entity.movement.row, viewer_entity.movement.col
+  local player_row, player_col = state.player.movement.row, state.player.movement.col
+  local row_index, col_index = entity.movement.row, entity.movement.col
+  if
+    M.manhattan_distance(row_index, col_index, start_row, start_col) <= view_distance
+    and M.is_visible_line_of_sight(start_row, start_col, row_index, col_index, cells)
+  then
+    --visible
+    local is_player = row_index == player_row and col_index == player_col
+    local is_enemy = entity.type == Def.DefType.enemy
+    local is_item = entity.type == Def.DefType.item
+    local is_self = entity == viewer_entity
+    if is_player then
+      return state.player
+    elseif not is_self and (is_enemy or is_item) then
+      return entity
+    end
+  end
+  return nil
 end
 
 ---comment
