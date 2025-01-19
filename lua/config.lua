@@ -59,8 +59,7 @@ require("lazy").setup({
       config = function()
         require("which-key").setup({
           triggers = {
-            { "<auto>", mode = "n" },
-            { "a", mode = { "n" } },
+            { "<leader>", mode = { "n", "v" } },
           },
         })
       end,

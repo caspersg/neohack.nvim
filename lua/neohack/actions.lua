@@ -325,7 +325,7 @@ M.setup = function(bufnr, tick)
 
   M.tick = tick
   local function map(key, func, desc)
-    vim.keymap.set("n", M.leader_key .. key, func, { buffer = bufnr, desc = desc })
+    vim.keymap.set({ "n", "v" }, M.leader_key .. key, func, { buffer = bufnr, desc = desc })
   end
 
   local function direction_keymaps(key, func, name)
