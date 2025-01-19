@@ -8,6 +8,7 @@ local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local view_buffer = require("neohack.view_buffer")
+local constant_defs = require("neohack.constant_defs")
 
 ---comment
 ---@return boolean
@@ -41,7 +42,7 @@ end
 M.make_moves = function(movers)
   for _, mover in ipairs(movers) do
     if mover.health:check_dead() then
-      message.notify(string.gsub(mover.name, "_corpse", "") .. " died")
+      message.notify(string.gsub(mover.name, constant_defs.corpse_suffix, "") .. " died")
     else
       mover.decision:choose_action()
     end
