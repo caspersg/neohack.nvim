@@ -186,6 +186,8 @@ M.tick = function()
     if state.player.health:is_dead() then
       M.end_game()
     end
+
+    actions.dynamic_keymaps(state.current_bufnr)
   end)
 end
 

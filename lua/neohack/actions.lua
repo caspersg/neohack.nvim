@@ -153,111 +153,118 @@ M.synonyms = {
   rest = "wait",
 }
 
----Insert the action command
----@param action_string string
-M.insert_action = function(action_string)
-  vim.cmd("normal! i" .. action_string)
-end
+-- ---Insert the action command
+-- ---@param action_string string
+-- M.insert_action = function(action_string)
+--   vim.cmd("normal! i" .. action_string)
+-- end
 
 ---comment
-M.prompt_kick = function()
-  local direction = M.prompt_one_char("Kick direction? hjkl")
-  if direction then
-    -- M.insert_action("kick " .. direction)
-    M.actions.kick({ object = direction })
+-- M.prompt_kick = function()
+--   local direction = M.prompt_one_char("Kick direction? hjkl")
+--   if direction then
+--     -- M.insert_action("kick " .. direction)
+--     M.actions.kick({ object = direction })
+--   end
+-- end
+
+---comment
+-- M.prompt_wear = function()
+--   message.notify("You have:\n0:nothing\n" .. state.player.inventory:get_inventory_item_with_index())
+--   vim.defer_fn(function()
+--     local object = M.prompt_one_word("Wear what?")
+--     if object then
+--       local slot = M.prompt_one_word("Wear on? h:head r:right_hand l:left_hand b:body f:feet")
+--       if slot then
+--         -- M.insert_action("wear " .. object .. " " .. slot)
+--         M.actions.wear({ object = object, target = slot })
+--       end
+--     end
+--   end, 50)
+-- end
+
+---comment
+-- M.prompt_fuse = function()
+--   message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
+--   vim.defer_fn(function()
+--     local index = M.prompt("Fuse what?")
+--     if index then
+--       -- M.insert_action("fuse " .. index)
+--       local words = utils.split_words(index)
+--       if words then
+--         M.actions.fuse({ object = words[1], target = words[2] })
+--       end
+--     end
+--   end, 50)
+-- end
+
+---comment
+-- M.prompt_rename = function()
+--   message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
+--   vim.defer_fn(function()
+--     local index = M.prompt_one_word("Rename what?")
+--     if index then
+--       local name = M.prompt_one_word("New name?")
+--       if name then
+--         M.actions.rename({ object = index, target = name })
+--       end
+--     end
+--   end, 50)
+-- end
+
+M.prompt_rename_to = function(request)
+  local name = M.prompt_one_word("New name?")
+  if name then
+    M.actions.rename({ object = request.object, target = name })
   end
 end
 
 ---comment
-M.prompt_wear = function()
-  message.notify("You have:\n0:nothing\n" .. state.player.inventory:get_inventory_item_with_index())
-  vim.defer_fn(function()
-    local object = M.prompt_one_word("Wear what?")
-    if object then
-      local slot = M.prompt_one_word("Wear on? h:head r:right_hand l:left_hand b:body f:feet")
-      if slot then
-        -- M.insert_action("wear " .. object .. " " .. slot)
-        M.actions.wear({ object = object, target = slot })
-      end
-    end
-  end, 50)
-end
+-- M.prompt_look = function()
+--   message.notify("You have:\n0:self\n" .. state.player.inventory:get_inventory_item_with_index())
+--   vim.defer_fn(function()
+--     local index = M.prompt_one_word("Look at what?")
+--     if index then
+--       -- M.insert_action("look " .. index)
+--       M.actions.look({ object = index })
+--     end
+--   end, 50)
+-- end
 
 ---comment
-M.prompt_fuse = function()
-  message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
-  vim.defer_fn(function()
-    local index = M.prompt("Fuse what?")
-    if index then
-      -- M.insert_action("fuse " .. index)
-      local words = utils.split_words(index)
-      if words then
-        M.actions.fuse({ object = words[1], target = words[2] })
-      end
-    end
-  end, 50)
-end
+-- M.prompt_pilfer = function()
+--   message.notify("You have:\n0:self\n" .. state.player.inventory:get_inventory_item_with_index())
+--   vim.defer_fn(function()
+--     local index = M.prompt_one_word("Pilfer from what?")
+--     if index then
+--       M.actions.pilfer({ object = index })
+--     end
+--   end, 50)
+-- end
 
 ---comment
-M.prompt_rename = function()
-  message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
-  vim.defer_fn(function()
-    local index = M.prompt_one_word("Rename what?")
-    if index then
-      local name = M.prompt_one_word("New name?")
-      if name then
-        M.actions.rename({ object = index, target = name })
-      end
-    end
-  end, 50)
-end
+-- M.prompt_eat = function()
+--   message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
+--   vim.defer_fn(function()
+--     local index = M.prompt_one_word("Eat what?")
+--     if index then
+--       -- M.insert_action("eat " .. index)
+--       M.actions.eat({ object = index })
+--     end
+--   end, 50)
+-- end
 
 ---comment
-M.prompt_look = function()
-  message.notify("You have:\n0:self\n" .. state.player.inventory:get_inventory_item_with_index())
-  vim.defer_fn(function()
-    local index = M.prompt_one_word("Look at what?")
-    if index then
-      -- M.insert_action("look " .. index)
-      M.actions.look({ object = index })
-    end
-  end, 50)
-end
-
----comment
-M.prompt_pilfer = function()
-  message.notify("You have:\n0:self\n" .. state.player.inventory:get_inventory_item_with_index())
-  vim.defer_fn(function()
-    local index = M.prompt_one_word("Pilfer from what?")
-    if index then
-      M.actions.pilfer({ object = index })
-    end
-  end, 50)
-end
-
----comment
-M.prompt_eat = function()
-  message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
-  vim.defer_fn(function()
-    local index = M.prompt_one_word("Eat what?")
-    if index then
-      -- M.insert_action("eat " .. index)
-      M.actions.eat({ object = index })
-    end
-  end, 50)
-end
-
----comment
-M.prompt_drop = function()
-  message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
-  vim.defer_fn(function()
-    local index = M.prompt_one_word("Drop what?")
-    if index then
-      -- M.insert_action("drop " .. index)
-      M.actions.drop({ object = index })
-    end
-  end, 50)
-end
+-- M.prompt_drop = function()
+--   message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
+--   vim.defer_fn(function()
+--     local index = M.prompt_one_word("Drop what?")
+--     if index then
+--       -- M.insert_action("drop " .. index)
+--       M.actions.drop({ object = index })
+--     end
+--   end, 50)
+-- end
 
 ---comment
 M.prompt_say = function()
@@ -312,10 +319,10 @@ M.execute_action = function(inserted_chars)
 end
 
 local directions = {
-  { key = "h", desc = "left" },
-  { key = "j", desc = "down" },
-  { key = "k", desc = "up" },
-  { key = "l", desc = "right" },
+  { key = "h", name = "left" },
+  { key = "j", name = "down" },
+  { key = "k", name = "up" },
+  { key = "l", name = "right" },
 }
 
 ---comment
@@ -326,15 +333,74 @@ M.setup = function(bufnr, tick)
   -- M.remove_keymaps(bufnr)
 
   M.tick = tick
+  M.dynamic_keymaps(bufnr)
+end
+
+---create buffer local keymaps for every possible action, including containing inventory
+---The name of the keymap should be a valid command to insert
+---@param bufnr any
+M.dynamic_keymaps = function(bufnr)
+  M.remove_keymaps(bufnr)
+
+  local wk = require("which-key")
   local function map(key, func, desc)
     vim.keymap.set({ "n", "v" }, M.leader_key .. key, func, { buffer = bufnr, desc = desc })
+
+    wk.add({
+      { M.leader_key .. key, desc = desc },
+    })
   end
 
+  --TODO: configure which-key group
   local function direction_keymaps(key, func, name)
+    wk.add({ { M.leader_key .. key, group = name } })
     for _, map_info in ipairs(directions) do
       map(key .. map_info.key, function()
         func({ object = map_info.key })
-      end, name .. " " .. map_info.desc)
+      end, name .. " " .. map_info.name)
+    end
+  end
+
+  local inventory = state.player.inventory.items
+  local function inv_maps(key, func, name)
+    wk.add({ { M.leader_key .. key, group = name } })
+    for index, item in ipairs(inventory) do
+      map(key .. tostring(index), function()
+        func({ object = index })
+      end, name .. " " .. item.name)
+    end
+  end
+
+  local function wear_maps(key, func, name)
+    wk.add({ { M.leader_key .. key, group = name } })
+
+    for slot_name, slot_key in pairs(state.slot_types) do
+      local nothing_key = "0"
+      wk.add({ { M.leader_key .. key .. nothing_key, group = name .. " nothing" } })
+      map(key .. nothing_key .. slot_key, function()
+        func({ object = nothing_key, target = slot_key })
+      end, name .. " nothing " .. slot_name)
+
+      for index, item in ipairs(inventory) do
+        wk.add({ { M.leader_key .. key .. tostring(index), group = name .. " " .. item.name } })
+        map(key .. tostring(index) .. slot_key, function()
+          func({ object = index, target = slot_key })
+        end, name .. " " .. item.name .. " " .. slot_name)
+      end
+    end
+  end
+
+  local function inv_inv_maps(key, func, name)
+    wk.add({ { M.leader_key .. key, group = name } })
+    for index1, item1 in ipairs(inventory) do
+      wk.add({ { M.leader_key .. key .. tostring(index1), group = name .. " " .. item1.name } })
+      for index2, item2 in ipairs(inventory) do
+        if index1 ~= index2 then
+          map(key .. tostring(index1) .. tostring(index2), function()
+            func({ object = index1, target = index2 })
+          end, name .. " " .. item1.name .. " " .. item2.name)
+        end
+      end
     end
   end
 
@@ -342,34 +408,50 @@ M.setup = function(bufnr, tick)
   -- map("?", function() M.insert_action("help") end, "help")
   map("i", M.actions.inventory, "inventory")
   -- map("i", function() M.insert_action("inventory") end, "inventory")
-  map("w", M.prompt_wear, "wear")
-  map("k", M.prompt_kick, "kick")
-  map("f", M.prompt_fuse, "fuse")
-  map("r", M.prompt_rename, "rename")
-  map("l", M.prompt_look, "look")
-  map("p", M.prompt_pilfer, "pilfer")
-  --TODO:make it operator pending
+
+  -- map("w", M.prompt_wear, "wear")
+  wear_maps("w", M.actions.wear, "wear")
+
+  -- map("k", M.prompt_kick, "kick")
+  direction_keymaps("k", M.actions.kick, "kick")
+
+  -- map("f", M.prompt_fuse, "fuse")
+  inv_inv_maps("f", M.actions.fuse, "fuse")
+
+  -- map("r", M.prompt_rename, "rename")
+  inv_maps("r", M.prompt_rename_to, "rename")
+
+  -- map("l", M.prompt_look, "look")
+  map("l0", function()
+    M.actions.look({ object = "0" })
+  end, "look self")
+  inv_maps("l", M.actions.look, "look")
+
+  -- map("p", M.prompt_pilfer, "pilfer")
+  inv_maps("p", M.actions.pilfer, "pilfer")
+
   direction_keymaps("P", M.actions.pick, "Pick")
-  map("e", M.prompt_eat, "eat")
-  map("d", M.prompt_drop, "drop")
+
+  -- map("e", M.prompt_eat, "eat")
+  inv_maps("e", M.actions.eat, "eat")
+
+  -- map("d", M.prompt_drop, "drop")
+  inv_maps("d", M.actions.drop, "drop")
+
   map("s", M.prompt_say, "say")
   map(" ", M.prompt_wait, "wait")
 end
 
----remove all existing keymaps for the leader
+---remove all existing buffer keymaps
 ---@param bufnr number
 M.remove_keymaps = function(bufnr)
-  local global_keymaps = vim.api.nvim_get_keymap("n")
-  for _, keymap in ipairs(global_keymaps) do
-    if keymap.lhs:sub(1, 1) == M.leader_key then
-      --      vim.api.nvim_del_keymap("n", keymap.lhs)
-      vim.api.nvim_buf_set_keymap(bufnr, "n", keymap.lhs, "<Nop>", { noremap = true, silent = true })
-    end
-  end
-  local buffer_keymaps = vim.api.nvim_buf_get_keymap(bufnr, "n")
-  for _, keymap in ipairs(buffer_keymaps) do
-    if keymap.lhs:sub(1, 1) == M.leader_key then
-      vim.api.nvim_del_keymap("n", keymap.lhs)
+  -- local modes = { "n", "i", "v", "x", "s", "o" }  -- common modes
+  local modes = { "n", "v" }
+  for _, mode in ipairs(modes) do
+    local keymaps = vim.api.nvim_buf_get_keymap(bufnr, mode)
+    for _, keymap in ipairs(keymaps) do
+      vim.api.nvim_buf_del_keymap(bufnr, mode, keymap.lhs)
+      -- print("removed keymap", keymap.lhs)
     end
   end
 end
