@@ -41,6 +41,7 @@ end
 function Health:check_dead()
   if self:is_dead() then
     self.alive = false
+    self.parent.sneak.sneaking = false
     self:drop_corpse()
     return true
   end
