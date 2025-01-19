@@ -200,4 +200,19 @@ M.sleep = function(a)
   end
 end
 
+---comment
+---@param array any
+---@return table
+M.unique = function(array)
+  local seen = {}
+  local unique_array = {}
+  for _, item in ipairs(array) do
+    if not seen[item] then
+      table.insert(unique_array, item)
+      seen[item] = true
+    end
+  end
+  return unique_array
+end
+
 return M

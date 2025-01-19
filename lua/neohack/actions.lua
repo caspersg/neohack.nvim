@@ -270,18 +270,18 @@ end
 -- end
 
 ---comment
-M.prompt_say = function()
-  vim.defer_fn(function()
-    local words = M.prompt("Say what?")
-    if words then
-      -- M.insert_action("say " .. words)
-      local w = utils.split_words(words)
-      if w then
-        M.actions.say({ object = w[1], target = w[2] })
-      end
-    end
-  end, 50)
-end
+-- M.prompt_say = function()
+--   vim.defer_fn(function()
+--     local words = M.prompt("Say what?")
+--     if words then
+--       -- M.insert_action("say " .. words)
+--       local w = utils.split_words(words)
+--       if w then
+--         M.actions.say({ object = w[1], target = w[2] })
+--       end
+--     end
+--   end, 50)
+-- end
 
 ---comment
 -- M.prompt_rest = function()
@@ -449,8 +449,32 @@ M.dynamic_keymaps = function(bufnr)
   -- map("d", M.prompt_drop, "drop")
   inv_maps("d", M.actions.drop, "drop")
 
-  --TODO: could use keymaps / which-key menu to select spell and target
-  map("s", M.prompt_say, "say")
+  --TODO: could limit which spells you can say to the ones you've read?
+  -- map("s", M.prompt_say, "say")
+  local player = state.player
+  local spells = player.inventory:get_spell_items()
+  if #spells > 0 then
+    add_group("s", "say")
+    for index, spell_item in pairs(spells) do
+      local word = spell_item.speak.spell.inscription
+      add_group("s" .. tostring(index), "say " .. word)
+      local enemies, items =
+        state.scan_area(state.current_bufnr, player.movement.row, player.movement.col, player.vision:view_distance())
+      local names = {}
+      for _, enemy in ipairs(enemies) do
+        table.insert(names, enemy.name)
+      end
+      for _, item in ipairs(items) do
+        table.insert(names, item.name)
+      end
+
+      for i, name in ipairs(utils.unique(names)) do
+        map("s" .. tostring(index) .. tostring(i), function()
+          M.actions.say({ object = word, target = name })
+        end, "say " .. word .. " " .. name)
+      end
+    end
+  end
 
   add_group("R", "rest")
   for i = 1, 9, 1 do
