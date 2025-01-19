@@ -347,7 +347,7 @@ Decision.actions = {
     end,
   },
 
-  -- this actions cause there to be fewer total items
+  -- these actions cause there to be fewer total items
   --TODO: fuse?
   --TODO eat?
 

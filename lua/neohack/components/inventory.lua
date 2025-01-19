@@ -81,10 +81,13 @@ end
 
 ---comment
 ---@param entity Entity
-function Inventory:pickup(entity)
+---@param silent boolean | nil
+function Inventory:pickup(entity, silent)
   if entity.type == Def.DefType.item then
     table.insert(self.items, 1, entity)
-    message.notify(self.parent.name, "got a", entity.name)
+    if not silent then
+      message.notify(self.parent.name, "got a", entity.name)
+    end
     return true
   else
     -- do nothing
@@ -265,16 +268,13 @@ end
 ---@param new_name string
 ---@return boolean
 function Inventory:rename(key, new_name)
-  --TODO: don't pull out
-  local items = self:retrieve_items({ key })
-  if not items then
-    return false
+  local item = self:get_item(key)
+  if item then
+    message.notify(self.parent.name, "renamed", item.name, "to", new_name)
+    item.name = new_name
+    return true
   end
-  local item = items[1]
-  message.notify(self.parent.name, "renamed", item.name, "to", new_name)
-  item.name = new_name
-  self:pickup(item)
-  return true
+  return false
 end
 
 ---comment
@@ -298,7 +298,7 @@ function Inventory:pilfer(key)
     local extracted = ""
     local loot = lootable.inventory:extract_all()
     for _, item in ipairs(loot) do
-      self:pickup(item)
+      self:pickup(item, true)
       extracted = extracted .. item.name .. " "
     end
     if #loot > 0 then

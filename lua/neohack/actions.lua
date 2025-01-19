@@ -26,6 +26,8 @@ M.actions = {
     M.tick()
   end,
 
+  --TODO: disarm
+
   ---comment
   wear = function(request)
     state.player.inventory:wear(request.object, request.target)

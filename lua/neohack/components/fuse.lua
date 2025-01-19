@@ -50,7 +50,7 @@ function Fuse:fuse(keys)
   if not items then
     return
   end
-  message.notify("Fusing " .. vim.inspect(items))
+  message.debug("Fusing " .. vim.inspect(items))
 
   -- got all items, fuse them
   ---@type Entity
@@ -64,7 +64,7 @@ function Fuse:fuse(keys)
   end
   message.notify("Fused " .. table.concat(keys, " ") .. " into " .. new_item.name)
   -- all other items disappear as part of fusing
-  self.parent.inventory:pickup(new_item)
+  self.parent.inventory:pickup(new_item, true)
 end
 
 return Fuse

@@ -93,7 +93,7 @@ function Sneak:pick_entity(target)
     local items = target.inventory:retrieve_items({ tostring(index) })
     if items and #items > 0 then
       local item = items[1]
-      self.parent.inventory:pickup(item)
+      self.parent.inventory:pickup(item, true)
       message.notify(self.parent.name, "picked", item.name, "from", target.name)
     else
       message.notify(self.parent.name, "picked nothing from", target.name)
