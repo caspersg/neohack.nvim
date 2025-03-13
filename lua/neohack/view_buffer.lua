@@ -107,9 +107,9 @@ M.set_highlight = function(row, col, highlight)
     error("no bufnr")
   end
   if highlight then
-    vim.defer_fn(function()
+    vim.schedule(function()
       vim.api.nvim_buf_add_highlight(bufnr, namespace, highlight, row - 1, col - 1, col)
-    end, 1)
+    end)
   end
 end
 --- Highlight hit at a specific position in a specific buffer

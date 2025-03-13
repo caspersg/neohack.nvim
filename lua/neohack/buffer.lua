@@ -136,13 +136,13 @@ M.animations = function()
   -- message.debug("animating true")
   state.animating = true
   animate.show_animations(M.get_entity_at_pos, function()
-    vim.defer_fn(function()
+    vim.schedule(function()
       -- message.debug("animating false")
       state.animating = false
 
       state.player:handle_bounce()
       --TODO: what should this timer be?
-    end, 10)
+    end)
   end)
 end
 
@@ -231,10 +231,10 @@ M.highlight_cursor = function(highlight)
   vim.api.nvim_set_hl(0, "CursorLine", highlight)
   vim.api.nvim_set_hl(0, "CursorColumn", highlight)
 
-  vim.defer_fn(function()
+  vim.schedule(function()
     vim.api.nvim_set_hl(0, "CursorLine", M.buffers[bufnr].buf_settings.cursorline_hl)
     vim.api.nvim_set_hl(0, "CursorColumn", M.buffers[bufnr].buf_settings.cursorcolumn_hl)
-  end, 50)
+  end)
 end
 
 return M
