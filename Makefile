@@ -24,6 +24,7 @@ $(BUILD):
 
 $(DIST):
 	mkdir $(DIST)
+	cp $(DEPS)/* $(DIST)
 
 $(TARGET): $(BUILD) $(SRC)
 	cd $(SRC) && zip -9 -r ../$(TARGET) *
@@ -34,10 +35,7 @@ run_love: $(TARGET)
 $(EXE): $(TARGET) $(DIST)
 	cat love/love.exe $(TARGET) > $(EXE)
 
-deps: $(DIST) $(DEPS)
-	cp $(DEPS)/* $(DIST)
-
-$(ZIP): $(EXE) deps
+$(ZIP): $(EXE)
 	cd $(DIST) && zip -9 -r ../$(ZIP) *
 
 dist: $(ZIP)
