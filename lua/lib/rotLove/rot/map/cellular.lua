@@ -1,7 +1,7 @@
 --- Cellular Automaton Map Generator
 -- @module ROT.Map.Cellular
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Cellular
+---@class Cellular
 local Cellular = ROT.Map:extend("Cellular")
 --- Constructor.
 -- Called with ROT.Map.Cellular:new()

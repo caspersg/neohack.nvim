@@ -1,7 +1,7 @@
 --- The Scheduler Prototype
 -- @module ROT.Scheduler
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class Scheduler
+---@class Scheduler
 local Scheduler = ROT.Class:extend("Scheduler")
 
 function Scheduler:init()

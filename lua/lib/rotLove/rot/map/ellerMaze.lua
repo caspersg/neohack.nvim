@@ -2,7 +2,7 @@
 -- See http://homepages.cwi.nl/~tromp/maze.html for explanation
 -- @module ROT.Map.EllerMaze
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class EllerMaze
+---@class EllerMaze
 local EllerMaze = ROT.Map:extend("EllerMaze")
 
 --- Constructor.

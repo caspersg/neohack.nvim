@@ -2,7 +2,7 @@
 -- Learns from provided strings, and generates similar strings.
 -- @module ROT.StringGenerator
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class StringGenerator
+---@class StringGenerator
 local StringGenerator = ROT.Class:extend("StringGenerator")
 
 --- Constructor.

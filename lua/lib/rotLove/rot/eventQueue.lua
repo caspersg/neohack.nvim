@@ -1,7 +1,7 @@
 --- Stores and retrieves events based on time.
 -- @module ROT.EventQueue
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class EventQueue
+---@class EventQueue
 local EventQueue = ROT.Class:extend("EventQueue")
 
 function EventQueue:init()

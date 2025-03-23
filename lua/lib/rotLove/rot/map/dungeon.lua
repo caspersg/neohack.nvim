@@ -2,7 +2,7 @@
 -- This class is extended by ROT.Map.Digger and ROT.Map.Uniform
 -- @module ROT.Map.Dungeon
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Dungeon
+---@class Dungeon
 local Dungeon = ROT.Map:extend("Dungeon")
 --- Constructor.
 -- Called with ROT.Map.Cellular:new()

@@ -2,7 +2,7 @@
 -- Used by ROT.Map.Uniform and ROT.Map.Digger to create maps
 -- @module ROT.Map.Room
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Room
+---@class Room
 local Room = ROT.Map.Feature:extend("Room")
 
 local PointSet = ROT.Type.PointSet

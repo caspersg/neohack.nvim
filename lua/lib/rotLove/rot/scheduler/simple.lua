@@ -1,7 +1,7 @@
 --- The simple scheduler.
 -- @module ROT.Scheduler.Simple
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Simple
+---@class Simple
 local Simple = ROT.Scheduler:extend("Simple")
 
 --- Add.

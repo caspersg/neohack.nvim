@@ -3,7 +3,7 @@
 -- @module ROT.Dice
 
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class Dice
+---@class Dice
 local Dice = ROT.Class:extend("Dice", { minimum = 1 }) -- class default lowest possible roll is 1  (can set to nil to allow negative rolls)
 
 --- Constructor that creates a new dice instance

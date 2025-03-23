@@ -2,7 +2,7 @@
 -- See http://www.roguebasin.roguelikedevelopment.org/index.php?title=Dungeon-Building_Algorithm.
 -- @module ROT.Map.Digger
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Digger
+---@class Digger
 local Digger = ROT.Map.Dungeon:extend("Digger")
 --- Constructor.
 -- Called with ROT.Map.Digger:new()

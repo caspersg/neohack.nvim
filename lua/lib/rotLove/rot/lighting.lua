@@ -2,7 +2,7 @@
 -- based on a traditional FOV for multiple light sources and multiple passes.
 -- @module ROT.Lighting
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class Lighting
+---@class Lighting
 local Lighting = ROT.Class:extend("Lighting")
 
 local PointSet = ROT.Type.PointSet

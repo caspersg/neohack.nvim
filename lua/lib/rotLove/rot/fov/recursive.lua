@@ -3,7 +3,7 @@
 -- See http://roguebasin.roguelikedevelopment.org/index.php?title=Recursive_Shadowcasting_in_JavaScript
 -- @module ROT.FOV.Recursive
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Recursive
+---@class Recursive
 local Recursive = ROT.FOV:extend("Recursive")
 --- Constructor.
 -- Called with ROT.FOV.Recursive:new()

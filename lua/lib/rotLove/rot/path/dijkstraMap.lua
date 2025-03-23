@@ -2,7 +2,7 @@
 -- Based on the DijkstraMap Article on RogueBasin, http://roguebasin.roguelikedevelopment.org/index.php?title=The_Incredible_Power_of_Dijkstra_Maps
 -- @module ROT.DijkstraMap
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class DijkstraMap
+---@class DijkstraMap
 local DijkstraMap = ROT.Path:extend("DijkstraMap")
 
 local PointSet = ROT.Type.PointSet

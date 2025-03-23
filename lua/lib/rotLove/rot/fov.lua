@@ -1,5 +1,5 @@
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class FOV
+---@class FOV
 local FOV = ROT.Class:extend("FOV")
 
 function FOV:init(lightPassesCallback, options)

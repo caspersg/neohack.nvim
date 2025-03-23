@@ -6,7 +6,7 @@
 -- Better rank ordering method by Stefan Gustavson in 2012.
 -- @module ROT.Noise.Simplex
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Simplex
+---@class Simplex
 local Simplex = ROT.Noise:extend("Simplex")
 --- Constructor.
 -- 2D simplex noise generator.

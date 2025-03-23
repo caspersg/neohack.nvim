@@ -2,7 +2,7 @@
 -- Used by ROT.Map.Brogue to create maps with 'cross rooms'
 -- @module ROT.Map.BrogueRoom
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class BrogueRoom
+---@class BrogueRoom
 local BrogueRoom = ROT.Map.Room:extend("BrogueRoom")
 
 local PointSet = ROT.Type.PointSet

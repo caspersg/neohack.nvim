@@ -3,7 +3,7 @@
 -- See http://kuoi.com/~kamikaze/GameDesign/art07_rogue_dungeon.php
 -- @module ROT.Map.Rogue
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
----@class Rogue
+---@class Rogue:Map
 local Rogue = ROT.Map:extend("Rogue")
 
 local function calculateRoomSize(size, cell)

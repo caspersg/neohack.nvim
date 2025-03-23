@@ -2,7 +2,7 @@
 -- Simplified Dijkstra's algorithm: all edges have a value of 1
 -- @module ROT.Path.Dijkstra
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Dijkstra
+---@class Dijkstra
 local Dijkstra = ROT.Path:extend("Dijkstra")
 
 local Grid = ROT.Type.Grid

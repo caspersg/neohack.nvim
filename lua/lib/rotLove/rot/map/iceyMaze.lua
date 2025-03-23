@@ -2,7 +2,7 @@
 -- See http://www.roguebasin.roguelikedevelopment.org/index.php?title=Simple_maze for explanation
 -- @module ROT.Map.IceyMaze
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class IceyMaze
+---@class IceyMaze
 local IceyMaze = ROT.Map:extend("IceyMaze")
 --- Constructor.
 -- Called with ROT.Map.IceyMaze:new(width, height, regularity)

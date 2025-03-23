@@ -5,7 +5,7 @@
 -- @module ROT.Color
 
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class Color
+---@class Color
 local Color = ROT.Class:extend("Color")
 
 function Color:init(r, g, b, a)

@@ -1,5 +1,5 @@
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class Path
+---@class Path
 local Path = ROT.Class:extend("Path")
 
 function Path:init(toX, toY, passableCallback, options)

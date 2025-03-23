@@ -1,10 +1,14 @@
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class Map
+
+---@class Map:Class
 local Map = ROT.Class:extend("Map")
 
+Map.DEFAULT_WIDTH = 80
+Map.DEFAULT_HEIGHT = 24
+
 function Map:init(width, height)
-    self._width = width or ROT.DEFAULT_WIDTH
-    self._height = height or ROT.DEFAULT_HEIGHT
+    self._width = width or Map.DEFAULT_WIDTH
+    self._height = height or Map.DEFAULT_HEIGHT
 end
 
 function Map:create() end

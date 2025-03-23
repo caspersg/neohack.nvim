@@ -1,5 +1,5 @@
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Feature
+---@class Feature
 local Feature = ROT.Class:extend("Feature")
 
 function Feature:isValid() end

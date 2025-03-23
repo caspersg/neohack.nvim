@@ -1,7 +1,7 @@
 --- Grid.
 -- @module ROT.Type.Grid
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Grid
+---@class Grid
 local Grid = ROT.Class:extend("Grid")
 
 -- Grid class

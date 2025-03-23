@@ -1,5 +1,5 @@
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class Engine
+---@class Engine
 local Engine = ROT.Class:extend("Engine")
 
 function Engine:init(scheduler)

@@ -2,8 +2,6 @@ local ROTLOVE_PATH = (...) .. "."
 local Class = require(ROTLOVE_PATH .. "class")
 
 local ROT = Class:extend("ROT", {
-    DEFAULT_WIDTH = 80,
-    DEFAULT_HEIGHT = 24,
 
     DIRS = {
         FOUR = {

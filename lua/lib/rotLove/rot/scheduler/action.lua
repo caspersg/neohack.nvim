@@ -1,7 +1,7 @@
 --- Action based turn scheduler.
 -- @module ROT.Scheduler.Action
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Action
+---@class Action
 local Action = ROT.Scheduler:extend("Action")
 function Action:init()
     Action.super.init(self)

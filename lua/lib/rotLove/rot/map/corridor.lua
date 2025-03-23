@@ -2,7 +2,7 @@
 -- Used by ROT.Map.Uniform and ROT.Map.Digger to create maps
 -- @module ROT.Map.Corridor
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Corridor
+---@class Corridor
 local Corridor = ROT.Map.Feature:extend("Corridor")
 --- Constructor.
 -- Called with ROT.Map.Corridor:new()

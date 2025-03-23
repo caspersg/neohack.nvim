@@ -2,7 +2,7 @@
 -- A UTF-8 based text display.
 -- @module ROT.TextDisplay
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class TextDisplay
+---@class TextDisplay
 local TextDisplay = ROT.Class:extend("TextDisplay")
 
 --- Constructor.

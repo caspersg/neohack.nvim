@@ -2,7 +2,7 @@
 -- Generates an arena style map. All cells except for the extreme borders are floors. The borders are walls.
 -- @module ROT.Map.Arena
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Arena
+---@class Arena
 local Arena = ROT.Map:extend("Arena")
 --- Constructor.
 -- Called with ROT.Map.Arena:new(width, height)

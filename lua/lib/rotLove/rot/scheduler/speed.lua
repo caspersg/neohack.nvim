@@ -1,7 +1,7 @@
 --- The Speed based scheduler
 -- @module ROT.Scheduler.Speed
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Speed
+---@class Speed
 local Speed = ROT.Scheduler:extend("Speed")
 --- Add.
 -- Add an item to the schedule

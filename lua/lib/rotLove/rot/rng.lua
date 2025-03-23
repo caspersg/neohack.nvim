@@ -6,7 +6,7 @@
 -- https://github.com/nquinlan/better-random-numbers-for-javascript-mirror
 -- @module ROT.RNG
 local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
---@class RNG
+---@class RNG
 local RNG = ROT.Class:extend("RNG")
 
 local function Mash()

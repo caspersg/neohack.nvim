@@ -3,7 +3,7 @@
 -- See http://roguebasin.roguelikedevelopment.org/index.php?title=Precise_Shadowcasting_in_JavaScript
 -- @module ROT.FOV.Precise
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class  Precise
+---@class  Precise
 local Precise = ROT.FOV:extend("Precise")
 --- Constructor.
 -- Called with ROT.FOV.Precise:new()

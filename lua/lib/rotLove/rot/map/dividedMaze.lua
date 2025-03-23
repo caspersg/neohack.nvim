@@ -2,7 +2,7 @@
 -- Recursively divided maze, http://en.wikipedia.org/wiki/Maze_generation_algorithm#Recursive_division_method
 -- @module ROT.Map.DividedMaze
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class DividedMaze
+---@class DividedMaze
 local DividedMaze = ROT.Map:extend("DividedMaze")
 --- Constructor.
 -- Called with ROT.Map.DividedMaze:new(width, height)

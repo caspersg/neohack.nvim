@@ -3,7 +3,7 @@
 -- Included for sake of having options. Provides three functions for computing FOV
 -- @module ROT.FOV.Bresenham
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Bresenham
+---@class Bresenham
 local Bresenham = ROT.FOV:extend("Bresenham")
 
 -- internal Point class

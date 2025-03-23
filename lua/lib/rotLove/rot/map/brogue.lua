@@ -2,7 +2,7 @@
 -- Based on the description of Brogues level generation at http://brogue.wikia.com/wiki/Level_Generation
 -- @module ROT.Map.Brogue
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class Brogue
+---@class Brogue
 local Brogue = ROT.Map.Dungeon:extend("Brogue")
 
 local PointSet = ROT.Type.PointSet

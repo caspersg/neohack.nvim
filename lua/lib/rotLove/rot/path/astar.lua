@@ -2,7 +2,7 @@
 -- Simplified A* algorithm: all edges have a value of 1
 -- @module ROT.Path.AStar
 local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
---@class AStar
+---@class AStar
 local AStar = ROT.Path:extend("AStar")
 --- Constructor.
 -- @tparam int toX x-position of destination cell
