@@ -1,7 +1,8 @@
 --- Pair set.
 -- An unordered collection of unique value-pairs.
 -- @module ROT.Type.PointSet
-local ROT = require((...):gsub(('.[^./\\]*'):rep(2) .. '$', ''))
+local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
+---@class PointSet
 local PointSet = ROT.Class:extend("PointSet")
 
 function PointSet:init()
@@ -31,7 +32,9 @@ end
 function PointSet:push(x, y)
     local key = hash(x, y)
     local i = self._index[key]
-    if i then return nil, i end
+    if i then
+        return nil, i
+    end
     i = #self + 1
     self:poke(i, x, y)
     self._index[key] = i
@@ -70,4 +73,3 @@ function PointSet:getRandom()
 end
 
 return PointSet
-

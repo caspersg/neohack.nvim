@@ -1,7 +1,8 @@
 --- The simple scheduler.
 -- @module ROT.Scheduler.Simple
-local ROT = require((...):gsub(('.[^./\\]*'):rep(2) .. '$', ''))
-local Simple= ROT.Scheduler:extend("Simple")
+local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
+--@class Simple
+local Simple = ROT.Scheduler:extend("Simple")
 
 --- Add.
 -- Add an item to the schedule
@@ -17,7 +18,7 @@ end
 -- Get the next item from the scheduler and advance the appropriate amount time
 -- @treturn item|nil The item previously added by .add() or nil if none are queued
 function Simple:next()
-    if self._current and table.indexOf(self._repeat, self._current)~=0 then
+    if self._current and table.indexOf(self._repeat, self._current) ~= 0 then
         self._queue:add(self._current, 0)
     end
     return Simple.super.next(self)

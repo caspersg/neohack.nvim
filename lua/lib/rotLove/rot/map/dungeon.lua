@@ -1,7 +1,8 @@
 --- The Dungeon-style map Prototype.
 -- This class is extended by ROT.Map.Digger and ROT.Map.Uniform
 -- @module ROT.Map.Dungeon
-local ROT = require((...):gsub(('.[^./\\]*'):rep(2) .. '$', ''))
+local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
+--@class Dungeon
 local Dungeon = ROT.Map:extend("Dungeon")
 --- Constructor.
 -- Called with ROT.Map.Cellular:new()
@@ -9,14 +10,16 @@ local Dungeon = ROT.Map:extend("Dungeon")
 -- @tparam int height Height in cells of the map
 function Dungeon:init(width, height)
     Dungeon.super.init(self, width, height)
-    self._rooms    ={}
-    self._corridors={}
+    self._rooms = {}
+    self._corridors = {}
 end
 
 --- Get rooms
 -- Get a table of rooms on the map
 -- @treturn table A table containing objects of the type ROT.Map.Room
-function Dungeon:getRooms() return self._rooms end
+function Dungeon:getRooms()
+    return self._rooms
+end
 
 --- Get doors
 -- Get a table of doors on the map
@@ -27,7 +30,7 @@ function Dungeon:getRooms() return self._rooms end
 -- Should probably take a callback instead like Room:getDoors().
 
 function Dungeon:getDoors()
-    local result={}
+    local result = {}
     for _, room in ipairs(self._rooms) do
         for _, x, y in room._doors:each() do
             result[#result + 1] = { x = x, y = y }
@@ -39,12 +42,16 @@ end
 --- Get corridors
 -- Get a table of corridors on the map
 -- @treturn table A table containing objects of the type ROT.Map.Corridor
-function Dungeon:getCorridors() return self._corridors end
+function Dungeon:getCorridors()
+    return self._corridors
+end
 
 function Dungeon:_getDetail(name, x, y)
     local t = self[name]
     for i = 1, #t do
-        if t[i].x == x and t[i].y == y then return t[i], i end
+        if t[i].x == x and t[i].y == y then
+            return t[i], i
+        end
     end
 end
 
@@ -65,11 +72,11 @@ function Dungeon:_setDetail(name, x, y, value)
 end
 
 function Dungeon:getWall(x, y)
-    return self:_getDetail('_walls', x, y)
+    return self:_getDetail("_walls", x, y)
 end
 
 function Dungeon:setWall(x, y, value)
-    return self:_setDetail('_walls', x, y, value)
+    return self:_setDetail("_walls", x, y, value)
 end
 
 return Dungeon

@@ -1,8 +1,9 @@
 --- Dijkstra Pathfinding.
 -- Simplified Dijkstra's algorithm: all edges have a value of 1
 -- @module ROT.Path.Dijkstra
-local ROT = require((...):gsub(('.[^./\\]*'):rep(2) .. '$', ''))
-local Dijkstra=ROT.Path:extend("Dijkstra")
+local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
+--@class Dijkstra
+local Dijkstra = ROT.Path:extend("Dijkstra")
 
 local Grid = ROT.Type.Grid
 
@@ -11,13 +12,13 @@ local Grid = ROT.Type.Grid
 -- @tparam int toY y-position of destination cell
 -- @tparam function passableCallback Function with two parameters (x, y) that returns true if the cell at x,y is able to be crossed
 -- @tparam table options Options
-  -- @tparam[opt=8] int options.topology Directions for movement Accepted values (4 or 8)
+-- @tparam[opt=8] int options.topology Directions for movement Accepted values (4 or 8)
 function Dijkstra:init(toX, toY, passableCallback, options)
     toX, toY = tonumber(toX), tonumber(toY)
     Dijkstra.super.init(self, toX, toY, passableCallback, options)
 
-    self._computed=Grid()
-    self._todo    ={}
+    self._computed = Grid()
+    self._todo = {}
 
     self:_add(toX, toY)
 end
@@ -28,26 +29,27 @@ end
 -- @tparam function callback Will be called for every path item with arguments "x" and "y"
 function Dijkstra:compute(fromX, fromY, callback)
     fromX, fromY = tonumber(fromX), tonumber(fromY)
-    
-    local item = self._computed:getCell(fromX, fromY)
-        or self:_compute(fromX, fromY)
-    
+
+    local item = self._computed:getCell(fromX, fromY) or self:_compute(fromX, fromY)
+
     while item do
         callback(item.x, item.y)
-        item=item.prev
+        item = item.prev
     end
 end
 
 function Dijkstra:_compute(fromX, fromY)
-    while #self._todo>0 do
-        local item=table.remove(self._todo, 1)
-        if item.x == fromX and item.y == fromY then return item end
+    while #self._todo > 0 do
+        local item = table.remove(self._todo, 1)
+        if item.x == fromX and item.y == fromY then
+            return item
+        end
 
-        local neighbors=self:_getNeighbors(item.x, item.y)
+        local neighbors = self:_getNeighbors(item.x, item.y)
 
-        for i=1,#neighbors do
-            local x=neighbors[i][1]
-            local y=neighbors[i][2]
+        for i = 1, #neighbors do
+            local x = neighbors[i][1]
+            local y = neighbors[i][2]
             if not self._computed:getCell(x, y) then
                 self:_add(x, y, item)
             end
@@ -63,4 +65,3 @@ function Dijkstra:_add(x, y, prev)
 end
 
 return Dijkstra
-

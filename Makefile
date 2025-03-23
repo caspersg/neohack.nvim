@@ -20,6 +20,9 @@ clean:
 	rm -rf $(BUILD)
 	rm $(ZIP)
 
+updateRotLove:
+	cp -r ../rotLove/src/* lua/lib/rotLove/
+
 $(BUILD):
 	mkdir $(BUILD)
 

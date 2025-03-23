@@ -1,6 +1,7 @@
 --- Grid.
 -- @module ROT.Type.Grid
-local ROT = require((...):gsub(('.[^./\\]*'):rep(2) .. '$', ''))
+local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
+--@class Grid
 local Grid = ROT.Class:extend("Grid")
 
 -- Grid class
@@ -16,7 +17,9 @@ end
 
 function Grid:removeCell(x, y)
     local i = self._points:find(x, y)
-    if not i then return end
+    if not i then
+        return
+    end
     local n = #self._points - 1
     local oldValue = self._values[i]
     self._points:pluck(i)
@@ -26,7 +29,9 @@ function Grid:removeCell(x, y)
 end
 
 function Grid:setCell(x, y, value)
-    if value == nil then return self:removeCell(x, y) end
+    if value == nil then
+        return self:removeCell(x, y)
+    end
     local i, j = self._points:push(x, y)
     local oldValue = j and self._values[j]
     self._values[i or j] = value
@@ -56,4 +61,3 @@ function Grid:getRandom()
 end
 
 return Grid
-

@@ -1,12 +1,13 @@
 --- The Scheduler Prototype
 -- @module ROT.Scheduler
-local ROT = require((...):gsub(('.[^./\\]*'):rep(1) .. '$', ''))
+local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
+--@class Scheduler
 local Scheduler = ROT.Class:extend("Scheduler")
 
 function Scheduler:init()
-    self._queue=ROT.EventQueue:new()
-    self._repeat ={}
-    self._current=nil
+    self._queue = ROT.EventQueue:new()
+    self._repeat = {}
+    self._current = nil
 end
 
 --- Get Time.
@@ -22,7 +23,9 @@ end
 -- @tparam boolean repeating If true, this item will be rescheduled once it is returned by .next()
 -- @treturn ROT.Scheduler self
 function Scheduler:add(item, repeating)
-    if repeating then table.insert(self._repeat, item) end
+    if repeating then
+        table.insert(self._repeat, item)
+    end
     return self
 end
 
@@ -39,8 +42,8 @@ end
 -- @treturn ROT.Scheduler self
 function Scheduler:clear()
     self._queue:clear()
-    self._repeat={}
-    self._current=nil
+    self._repeat = {}
+    self._current = nil
     return self
 end
 
@@ -49,10 +52,14 @@ end
 -- @tparam any item The previously added item to be removed
 -- @treturn boolean true if an item was removed from the scheduler
 function Scheduler:remove(item)
-    local result=self._queue:remove(item)
-    local index=table.indexOf(self._repeat, item)
-    if index~=0 then table.remove(self._repeat, index) end
-    if self._current==item then self._current=nil end
+    local result = self._queue:remove(item)
+    local index = table.indexOf(self._repeat, item)
+    if index ~= 0 then
+        table.remove(self._repeat, index)
+    end
+    if self._current == item then
+        self._current = nil
+    end
     return result
 end
 
@@ -60,7 +67,7 @@ end
 -- Get the next event from the scheduler and advance the appropriate amount time
 -- @treturn event|nil The event previously added by .add() or nil if none are queued
 function Scheduler:next()
-    self._current=self._queue:get()
+    self._current = self._queue:get()
     return self._current
 end
 

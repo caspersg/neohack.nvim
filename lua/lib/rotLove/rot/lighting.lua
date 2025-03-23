@@ -1,7 +1,8 @@
 --- Lighting Calculator.
 -- based on a traditional FOV for multiple light sources and multiple passes.
 -- @module ROT.Lighting
-local ROT = require((...):gsub(('.[^./\\]*'):rep(1) .. '$', ''))
+local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
+--@class Lighting
 local Lighting = ROT.Class:extend("Lighting")
 
 local PointSet = ROT.Type.PointSet
@@ -9,21 +10,25 @@ local Grid = ROT.Type.Grid
 
 --- Constructor.
 -- @tparam function reflectivityCallback Callback to retrieve cell reflectivity must return float(0..1)
-  -- @tparam int reflectivityCallback.x x-position of cell
-  -- @tparam int reflectivityCallback.y y-position of cell
+-- @tparam int reflectivityCallback.x x-position of cell
+-- @tparam int reflectivityCallback.y y-position of cell
 -- @tparam table options Options
-  -- @tparam[opt=1] int options.passes Number of passes. 1 equals to simple FOV of all light sources, >1 means a *highly simplified* radiosity-like algorithm.
-  -- @tparam[opt=100] int options.emissionThreshold Cells with emissivity > threshold will be treated as light source in the next pass.
-  -- @tparam[opt=10] int options.range Max light range
+-- @tparam[opt=1] int options.passes Number of passes. 1 equals to simple FOV of all light sources, >1 means a *highly simplified* radiosity-like algorithm.
+-- @tparam[opt=100] int options.emissionThreshold Cells with emissivity > threshold will be treated as light source in the next pass.
+-- @tparam[opt=10] int options.range Max light range
 function Lighting:init(reflectivityCallback, options)
-    self._reflectivityCallback=reflectivityCallback
-    self._options={passes=1, emissionThreshold=100, range=10}
-    self._fov=nil
+    self._reflectivityCallback = reflectivityCallback
+    self._options = { passes = 1, emissionThreshold = 100, range = 10 }
+    self._fov = nil
     self._lights = Grid()
     self._reflectivityCache = Grid()
     self._fovCache = Grid()
 
-    if options then for k,_ in pairs(options) do self._options[k]=options[k] end end
+    if options then
+        for k, _ in pairs(options) do
+            self._options[k] = options[k]
+        end
+    end
 end
 
 --- Set FOV
@@ -33,7 +38,7 @@ end
 -- @see ROT.FOV.Precise
 -- @see ROT.FOV.Bresenham
 function Lighting:setFOV(fov)
-    self._fov=fov
+    self._fov = fov
     self._fovCache = Grid()
     return self
 end
@@ -45,8 +50,7 @@ end
 -- @treturn ROT.Lighting self
 -- @see ROT.Color
 function Lighting:setLight(x, y, color)
-    self._lights:setCell(x, y,
-        type(color)=='string' and ROT.Color.fromString(color) or color or nil)
+    self._lights:setCell(x, y, type(color) == "string" and ROT.Color.fromString(color) or color or nil)
     return self
 end
 
@@ -68,10 +72,10 @@ function Lighting:compute(lightingCallback)
         ROT.Color.add_(emitted, light)
     end
 
-    for i=1,self._options.passes do
+    for i = 1, self._options.passes do
         self:_emitLight(emittingCells, litCells, doneCells)
-        if i<self._options.passes then
-            emittingCells=self:_computeEmitters(litCells, doneCells)
+        if i < self._options.passes then
+            emittingCells = self:_computeEmitters(litCells, doneCells)
         end
     end
 
@@ -80,7 +84,6 @@ function Lighting:compute(lightingCallback)
     end
 
     return self
-
 end
 
 function Lighting:_emitLight(emittingCells, litCells, doneCells)
@@ -92,28 +95,29 @@ function Lighting:_emitLight(emittingCells, litCells, doneCells)
 end
 
 function Lighting:_computeEmitters(litCells, doneCells)
-    local result=Grid()
-    if not litCells then return nil end
+    local result = Grid()
+    if not litCells then
+        return nil
+    end
     for _, x, y, color in litCells:each() do
         if not doneCells:find(x, y) then
-
             local reflectivity = self._reflectivityCache:getCell(x, y)
             if not reflectivity then
                 reflectivity = self:_reflectivityCallback(x, y)
                 self._reflectivityCache:setCell(x, y, reflectivity)
             end
 
-            if reflectivity>0 then
-                local emission ={}
-                local intensity=0
+            if reflectivity > 0 then
+                local emission = {}
+                local intensity = 0
                 for l, c in ipairs(color) do
                     if l < 4 then
-                        local part=c*reflectivity
-                        emission[l]=part
-                        intensity=intensity+part
+                        local part = c * reflectivity
+                        emission[l] = part
+                        intensity = intensity + part
                     end
                 end
-                if intensity>self._options.emissionThreshold then
+                if intensity > self._options.emissionThreshold then
                     result:setCell(x, y, emission)
                 end
             end
@@ -132,7 +136,7 @@ function Lighting:_emitLightFromCell(x, y, color, litCells)
             litCells:setCell(x, y, cellColor)
         end
         for l = 1, 3 do
-            cellColor[l] = cellColor[l] + (color[l]*formFactor)
+            cellColor[l] = cellColor[l] + (color[l] * formFactor)
         end
     end
     return self
@@ -141,10 +145,12 @@ end
 function Lighting:_updateFOV(x, y)
     local cache = Grid()
     self._fovCache:setCell(x, y, cache)
-    local range=self._options.range
+    local range = self._options.range
     local function cb(x, y, r, vis)
-        local formFactor=vis*(1-r/range)
-        if formFactor==0 then return end
+        local formFactor = vis * (1 - r / range)
+        if formFactor == 0 then
+            return
+        end
         cache:setCell(x, y, formFactor)
     end
     self._fov:compute(x, y, range, cb)
@@ -153,4 +159,3 @@ function Lighting:_updateFOV(x, y)
 end
 
 return Lighting
-

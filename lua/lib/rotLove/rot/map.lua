@@ -1,4 +1,5 @@
-local ROT = require((...):gsub(('.[^./\\]*'):rep(1) .. '$', ''))
+local ROT = require((...):gsub((".[^./\\]*"):rep(1) .. "$", ""))
+--@class Map
 local Map = ROT.Class:extend("Map")
 
 function Map:init(width, height)
@@ -20,4 +21,3 @@ function Map:_fillMap(value)
 end
 
 return Map
-

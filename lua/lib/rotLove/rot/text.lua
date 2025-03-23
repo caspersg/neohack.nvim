@@ -1,5 +1,6 @@
 --- Text tokenization and breaking routines.
 -- @module ROT.Text
+---@class Text
 local Text = {}
 
 Text.RE_COLORS = "()(%%([bc]){([^}]*)})"
@@ -43,14 +44,14 @@ function Text.tokenize(str, maxWidth)
         if #part then
             result[#result + 1] = {
                 type = Text.TYPE_TEXT,
-                value = part
+                value = part,
             }
         end
 
         -- color command
         result[#result + 1] = {
             type = type == "c" and Text.TYPE_FG or Text.TYPE_BG,
-            value = name:gsub("^ +", ""):gsub(" +$", "")
+            value = name:gsub("^ +", ""):gsub(" +$", ""),
         }
 
         offset = index + #match
@@ -62,7 +63,7 @@ function Text.tokenize(str, maxWidth)
     if #part > 0 then
         result[#result + 1] = {
             type = Text.TYPE_TEXT,
-            value = part
+            value = part,
         }
     end
 
@@ -79,72 +80,77 @@ function Text._breakLines(tokens, maxWidth)
 
     -- This contraption makes `break` work like `continue`.
     -- A `break` in the `repeat` loop will continue the outer loop.
-    while i <= #tokens do repeat
-        -- take all text tokens, remove space, apply linebreaks
-        local token = tokens[i]
-        if token.type == Text.TYPE_NEWLINE then -- reset
-            lineLength = 0
-            lastTokenWithSpace = nil
-        end
-        if token.type ~= Text.TYPE_TEXT then -- skip non-text tokens
-            i = i + 1
-            break -- continue
-        end
-
-        -- remove spaces at the beginning of line
-        if lineLength == 0 then
-            token.value = token.value:gsub("^ +", "")
-        end
-
-        -- forced newline? insert two new tokens after this one
-        local index = token.value:find("\n")
-        if index then
-            token.value = Text._breakInsideToken(tokens, i, index, true)
-
-            -- if there are spaces at the end, we must remove them
-            -- (we do not want the line too long)
-            token.value = token.value:gsub(" +$", "")
-        end
-
-        -- token degenerated?
-        if token.value == "" then
-            table.remove(tokens, i)
-            break -- continue
-        end
-
-        if lineLength + #token.value > maxWidth then
-        -- line too long, find a suitable breaking spot
-
-            -- is it possible to break within this token?
-            local index = 0
-            while 1 do
-                local nextIndex = token.value:find(" ", index+1)
-                if not nextIndex then break end
-                if lineLength + nextIndex > maxWidth then break end
-                index = nextIndex
+    while i <= #tokens do
+        repeat
+            -- take all text tokens, remove space, apply linebreaks
+            local token = tokens[i]
+            if token.type == Text.TYPE_NEWLINE then -- reset
+                lineLength = 0
+                lastTokenWithSpace = nil
+            end
+            if token.type ~= Text.TYPE_TEXT then -- skip non-text tokens
+                i = i + 1
+                break -- continue
             end
 
-            if index > 0 then -- break at space within this one
+            -- remove spaces at the beginning of line
+            if lineLength == 0 then
+                token.value = token.value:gsub("^ +", "")
+            end
+
+            -- forced newline? insert two new tokens after this one
+            local index = token.value:find("\n")
+            if index then
                 token.value = Text._breakInsideToken(tokens, i, index, true)
-            elseif lastTokenWithSpace then
-                -- is there a previous token where a break can occur?
-                local token = tokens[lastTokenWithSpace]
-                local breakIndex = token.value:find(" [^ ]-$")
-                token.value = Text._breakInsideToken(
-                    tokens, lastTokenWithSpace, breakIndex, true)
-                i = lastTokenWithSpace
-            else -- force break in this token
-                token.value = Text._breakInsideToken(
-                    tokens, i, maxWidth-lineLength+1, false)
+
+                -- if there are spaces at the end, we must remove them
+                -- (we do not want the line too long)
+                token.value = token.value:gsub(" +$", "")
             end
 
-        else -- line not long, continue
-            lineLength = lineLength + #token.value
-            if token.value:find(" ") then lastTokenWithSpace = i end
-        end
+            -- token degenerated?
+            if token.value == "" then
+                table.remove(tokens, i)
+                break -- continue
+            end
 
-        i = i + 1 -- advance to next token
-    until true end
+            if lineLength + #token.value > maxWidth then
+                -- line too long, find a suitable breaking spot
+
+                -- is it possible to break within this token?
+                local index = 0
+                while 1 do
+                    local nextIndex = token.value:find(" ", index + 1)
+                    if not nextIndex then
+                        break
+                    end
+                    if lineLength + nextIndex > maxWidth then
+                        break
+                    end
+                    index = nextIndex
+                end
+
+                if index > 0 then -- break at space within this one
+                    token.value = Text._breakInsideToken(tokens, i, index, true)
+                elseif lastTokenWithSpace then
+                    -- is there a previous token where a break can occur?
+                    local token = tokens[lastTokenWithSpace]
+                    local breakIndex = token.value:find(" [^ ]-$")
+                    token.value = Text._breakInsideToken(tokens, lastTokenWithSpace, breakIndex, true)
+                    i = lastTokenWithSpace
+                else -- force break in this token
+                    token.value = Text._breakInsideToken(tokens, i, maxWidth - lineLength + 1, false)
+                end
+            else -- line not long, continue
+                lineLength = lineLength + #token.value
+                if token.value:find(" ") then
+                    lastTokenWithSpace = i
+                end
+            end
+
+            i = i + 1 -- advance to next token
+        until true
+    end
     -- end of "continue contraption"
 
     -- insert fake newline to fix the last text line
@@ -181,8 +187,7 @@ function Text._breakInsideToken(tokens, tokenIndex, breakIndex, removeBreakChar)
     }
     local newTextToken = {
         type = Text.TYPE_TEXT,
-        value = tokens[tokenIndex].value:sub(
-            breakIndex + (removeBreakChar and 1 or 0))
+        value = tokens[tokenIndex].value:sub(breakIndex + (removeBreakChar and 1 or 0)),
     }
 
     table.insert(tokens, tokenIndex + 1, newTextToken)
@@ -192,4 +197,3 @@ function Text._breakInsideToken(tokens, tokenIndex, breakIndex, removeBreakChar)
 end
 
 return Text
-

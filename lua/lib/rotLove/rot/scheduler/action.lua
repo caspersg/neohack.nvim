@@ -1,11 +1,12 @@
 --- Action based turn scheduler.
 -- @module ROT.Scheduler.Action
-local ROT = require((...):gsub(('.[^./\\]*'):rep(2) .. '$', ''))
-local Action= ROT.Scheduler:extend("Action")
+local ROT = require((...):gsub((".[^./\\]*"):rep(2) .. "$", ""))
+--@class Action
+local Action = ROT.Scheduler:extend("Action")
 function Action:init()
     Action.super.init(self)
-    self._defaultDuration=1
-    self._duration=self._defaultDuration
+    self._defaultDuration = 1
+    self._duration = self._defaultDuration
 end
 
 --- Add.
@@ -31,7 +32,9 @@ end
 -- Looks for the next instance of item in the event queue
 -- @treturn ROT.Scheduler.Action self
 function Action:remove(item)
-    if item==self._current then self._duration=self._defaultDuration end
+    if item == self._current then
+        self._duration = self._defaultDuration
+    end
     return Action.super.remove(self, item)
 end
 
@@ -39,9 +42,9 @@ end
 -- returns the next item based on that item's last action's duration
 -- @return item
 function Action:next()
-    if self._current and table.indexOf(self._repeat, self._current)~=0 then
+    if self._current and table.indexOf(self._repeat, self._current) ~= 0 then
         self._queue:add(self._current, self._duration and self._duration or self._defaultDuration)
-        self._duration=self._defaultDuration
+        self._duration = self._defaultDuration
     end
     return Action.super.next(self)
 end
@@ -51,7 +54,9 @@ end
 -- @tparam int time The amount of time that the current item's action should last.
 -- @treturn ROT.Scheduler.Action self
 function Action:setDuration(time)
-    if self._current then self._duration=time end
+    if self._current then
+        self._duration = time
+    end
     return self
 end
 
