@@ -1,7 +1,11 @@
 local ROT = require("lib.rotLove.rot")
-local utils = require("neohack.utils")
+local Rogue = require("lib.rotLove.rot.map.rogue")
+local Display = require("lib.rotLove.rot.display")
+-- local utils = require("neohack.utils")
 
+---@type Display
 local f = nil
+---@type Rogue
 local rog = nil
 
 -- function love.draw()
@@ -18,8 +22,9 @@ local function calbak(x, y, val)
 end
 
 function love.load()
-  f = ROT.Display(80, 24)
-  rog = ROT.Map.Rogue(f:getWidth(), f:getHeight())
+  f = Display(80, 24)
+  -- rog = ROT.Map.Rogue(f:getWidth(), f:getHeight())
+  rog = Rogue(f:getWidth(), f:getHeight())
   rog:create(calbak)
 end
 
