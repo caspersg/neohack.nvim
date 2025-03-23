@@ -18,6 +18,7 @@ clean:
 	rm -rf $(TARGET)
 	rm -rf $(DIST)
 	rm -rf $(BUILD)
+	rm $(ZIP)
 
 $(BUILD):
 	mkdir $(BUILD)
