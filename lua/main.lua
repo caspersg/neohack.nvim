@@ -18,7 +18,8 @@ local generated_defs = require("neohack.generated_defs")
 local render = require("neohack.love2d.render")
 local game = require("neohack.game")
 local message = require("neohack.message")
-local buffer = require("neohack.buffer")
+local defs = require("neohack.defs")
+local actions = require("neohack.actions")
 
 local generated_map
 
@@ -41,23 +42,41 @@ end
 --   f:write(val == 1 and "#" or ".", x, y)
 -- end
 
-function love.load()
+local function init()
   -- equivalent to lua/neohack/init.lua
   -- rog = ROT.Map.Rogue(f:getWidth(), f:getHeight())
   -- rog:create(calbak)
 
+  render.init(viewY, viewX)
   -- TODO: setup love2d equivalent
   game.open_ui = function() end
-  message.notify_func = function(...)
-    print({ ... })
-  end
+  message.notify_func = render.notify
 
+  actions.leader_key = "<space>"
+  state.debug = true
+end
+
+local function start_game()
   -- equivalent to lua/neohack/game.lua:22
   state.init_state(Player.new())
   generated_defs.init()
   generated_map = map.generate_new_map(viewY, viewX, generations)
-  render.init(viewY, viewX)
   render.write_buf(generated_map)
+
+  state.entity_generator.new_floor = defs.new_floor
+  state.entity_generator.new_entity_from_char = defs.new_entity_from_char
+  state.scan_area = map.scan_area
+  state.get_visible_entities = map.get_visible_entities
+
+  state.player.handle_down = game.handle_down
+  state.player.handle_up = game.handle_up
+  message.notify("New game started.")
+  actions.actions.help()
+end
+
+function love.load()
+  init()
+  start_game()
 end
 
 local update = false
@@ -66,7 +85,8 @@ function love.update()
   if update then
     update = false
     -- rog:create(calbak)
-    generated_map = map.generate_new_map(viewY, viewX, generations)
+    -- generated_map = map.generate_new_map(viewY, viewX, generations)
+    game.handle_moved()
   end
 end
 

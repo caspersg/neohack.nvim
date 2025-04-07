@@ -29,10 +29,42 @@ M.new_buffer = function(lines)
   return new_bufnr
 end
 
-M.setup_buffer = function(bufnr, first_floor)
+--- Set up the buffer with the given handlers
+---@param bufnr integer
+---@param buffer Buffer
+---@param first_floor table|nil
+---@param handlers table|nil
+M.setup_buffer = function(bufnr, buffer, first_floor, handlers)
   vim.api.nvim_set_current_buf(bufnr)
   if first_floor then
     M.set_cursor(first_floor.row, first_floor.col)
+  end
+
+  M.remove_handlers(bufnr)
+  if handlers ~= nil then
+    M.add_handlers(bufnr, handlers)
+  end
+  M.setup_game_buffer(bufnr, buffer)
+end
+
+--- Add handlers for a specific buffer
+---@param bufnr integer
+M.add_handlers = function(bufnr, handlers)
+  if
+    handlers.handle_moved
+    and handlers.handle_insert
+    and handlers.handle_insert_enter
+    and handlers.handle_changed
+    and handlers.handle_yanked
+  then
+    M.add_handler(bufnr, "CursorMoved", handlers.handle_moved)
+    M.add_handler(bufnr, "TextChangedI", handlers.handle_insert)
+    M.add_handler(bufnr, "InsertEnter", handlers.handle_insert_enter)
+    -- changed is part of CursorMoved now
+    -- M.add_handler(bufnr, "TextChanged", handlers.handle_changed)
+    M.add_handler(bufnr, "TextYankPost", handlers.handle_yanked)
+  else
+    error("missing handlers")
   end
 end
 
@@ -42,10 +74,10 @@ M.remove_handlers = function(bufnr)
   vim.api.nvim_clear_autocmds({ group = M.AutoCmdGroup, buffer = bufnr })
 end
 
-M.add_handler = function(buffer, event, func)
+M.add_handler = function(bufnr, event, func)
   vim.api.nvim_create_autocmd(event, {
     group = group,
-    buffer = buffer.bufnr,
+    buffer = bufnr,
     callback = func,
   })
 end

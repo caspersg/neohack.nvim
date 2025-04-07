@@ -10,11 +10,6 @@ local animate = require("neohack.animate")
 --- @field level integer
 --- @field cells Entity[][]
 --- @field buf_settings table
---- @field handle_moved function
---- @field handle_insert function
---- @field handle_insert_enter function
---- @field handle_changed function
---- @field handle_yanked function
 
 local M = {
   --- bufnr to buffer
@@ -29,37 +24,22 @@ local state = require("neohack.state")
 local message = require("neohack.message")
 
 --- Initialize buffer-specific data
-local function init_buffer(bufnr, handlers)
+local function init_buffer(bufnr)
   return {
     bufnr = bufnr,
     level = 0,
     cells = {},
     buf_settings = nil,
-    handle_moved = handlers.handle_moved,
-    handle_insert = handlers.handle_insert,
-    handle_insert_enter = handlers.handle_insert_enter,
-    handle_changed = handlers.handle_changed,
-    handle_yanked = handlers.handle_yanked,
   }
 end
 
-M.create_new_buffer = function(lines, handlers)
+M.create_new_buffer = function(lines)
   local bufnr = lines and view_buffer.new_buffer(lines) or view_buffer.copy_buffer()
-  M.buffers[bufnr] = init_buffer(bufnr, handlers)
+  M.buffers[bufnr] = init_buffer(bufnr)
   table.insert(M.levels, bufnr)
   M.buffers[bufnr].level = #M.levels
   -- M.read_buf(bufnr)
   return bufnr, #M.levels
-end
-
-M.setup_buffer = function(bufnr, first_floor)
-  view_buffer.setup_buffer(bufnr, first_floor)
-  M.add_handlers(bufnr)
-  M.setup_game_buffer(bufnr)
-end
-
-M.setup_game_buffer = function(bufnr)
-  view_buffer.setup_game_buffer(bufnr, M.buffers[bufnr])
 end
 
 M.restore_original_settings = function(bufnr)
@@ -75,28 +55,6 @@ M.end_game = function()
     -- M.handle_yanked = nil
     view_buffer.remove_handlers(bufnr)
     M.restore_original_settings(bufnr)
-  end
-end
-
---- Add handlers for a specific buffer
----@param bufnr integer
-M.add_handlers = function(bufnr)
-  local buf_data = M.buffers[bufnr]
-  if
-    buf_data.handle_moved
-    and buf_data.handle_insert
-    and buf_data.handle_insert_enter
-    and buf_data.handle_changed
-    and buf_data.handle_yanked
-  then
-    view_buffer.add_handler(buf_data, "CursorMoved", buf_data.handle_moved)
-    view_buffer.add_handler(buf_data, "TextChangedI", buf_data.handle_insert)
-    view_buffer.add_handler(buf_data, "InsertEnter", buf_data.handle_insert_enter)
-    -- changed is part of CursorMoved now
-    -- view_buffer.add_handler(buf_data, "TextChanged", buf_data.handle_changed)
-    view_buffer.add_handler(buf_data, "TextYankPost", buf_data.handle_yanked)
-  else
-    error("missing handlers")
   end
 end
 

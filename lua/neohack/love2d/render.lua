@@ -38,4 +38,11 @@ M.write_buf = function(cells)
   -- vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
 end
 
+M.notify = function(...)
+  local msg = table.concat(..., " ")
+  -- print({ ... })
+  -- TODO: make a message view
+  M.f:write(string.sub(msg, 1, 100), 1, 1)
+end
+
 return M
