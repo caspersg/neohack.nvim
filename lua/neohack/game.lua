@@ -19,6 +19,7 @@ local actions = require("neohack.actions")
 local event = require("neohack.event")
 local generated_defs = require("neohack.generated_defs")
 local utils = require("neohack.utils")
+local api = require("neohack.api")
 
 ---comment
 M.start_game = function()
@@ -198,7 +199,7 @@ M.tick = function()
 end
 
 M.status_line = function()
-  local line, col = unpack(vim.api.nvim_win_get_cursor(0))
+  local line, col = api.cursor.get()
   col = col + 1
 
   local mode = vim.fn.mode()

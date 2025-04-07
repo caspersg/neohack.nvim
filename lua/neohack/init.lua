@@ -9,7 +9,8 @@ local vim_message = require("neohack.vim.vim_message")
 local actions = require("neohack.actions")
 local highlight = require("neohack.highlight")
 local render = require("neohack.vim.render")
-local buffer = require("neohack.buffer")
+local vim_cursor = require("neohack.vim.cursor")
+local api = require("neohack.api")
 
 ---comment
 M.start_game = function()
@@ -41,6 +42,7 @@ M.setup = function(opts)
   -- message.notify_func = function(s)
   --   vim.notify(s, vim.log.levels.INFO)
   -- end
+  api.cursor = vim_cursor
 
   vim.api.nvim_create_user_command(
     "StartGame",

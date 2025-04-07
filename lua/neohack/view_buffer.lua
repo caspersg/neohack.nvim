@@ -10,6 +10,7 @@ local state = require("neohack.state")
 
 local namespace = vim.api.nvim_create_namespace("NeoHack")
 local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
+local api = require("neohack.api")
 
 --- Copy the current buffer and return the new buffer number
 ---@return integer bufnr
@@ -165,7 +166,7 @@ end
 ---@param row integer
 ---@param col integer
 M.set_cursor = function(row, col)
-  vim.api.nvim_win_set_cursor(0, { row, col - 1 })
+  api.cursor.set(row, col)
 end
 
 ---comment

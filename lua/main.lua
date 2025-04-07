@@ -20,6 +20,8 @@ local game = require("neohack.game")
 local message = require("neohack.message")
 local defs = require("neohack.defs")
 local actions = require("neohack.actions")
+local api = require("neohack.api")
+local love_cursor = require("neohack.love2d.cursor")
 
 local generated_map
 
@@ -52,6 +54,7 @@ local function init()
   -- TODO: setup love2d equivalent
   game.open_ui = function() end
   message.notify_func = render.notify
+  api.cursor = love_cursor
 
   actions.leader_key = "<space>"
   state.debug = true

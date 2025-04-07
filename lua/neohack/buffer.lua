@@ -22,6 +22,7 @@ local M = {
 
 local state = require("neohack.state")
 local message = require("neohack.message")
+local api = require("neohack.api")
 
 --- Initialize buffer-specific data
 local function init_buffer(bufnr)
@@ -139,7 +140,7 @@ end
 ---@return integer -- col 1 indexed
 ---@return Entity
 M.get_under_cursor = function()
-  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  local row, col = api.cursor.get()
   col = col + 1
   local entity = M.get_entity_at_pos(row, col, true)
   -- message.notify("under cursor " .. row .. " " .. col .. " " .. entity.movement.char)

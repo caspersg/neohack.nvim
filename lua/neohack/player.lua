@@ -8,6 +8,7 @@ local message = require("neohack.message")
 local Entity = require("neohack.entity")
 local view_buffer = require("neohack.view_buffer")
 local constant_defs = require("neohack.constant_defs")
+local api = require("neohack.api")
 
 ---@class Player: Entity
 ---@field handle_down function
@@ -87,7 +88,7 @@ end
 
 function Player:store_previous_position()
   message.debug("store_previous_position")
-  local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
+  local prevRow, prevCol = api.cursor.get()
   state.prev_cursor = { row = prevRow, col = prevCol + 1 }
 end
 
