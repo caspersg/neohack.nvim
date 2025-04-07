@@ -1,8 +1,9 @@
-.PHONY: test ci clean
+.PHONY: test ci clean dist
 
 BUILD = build
 TARGET = $(BUILD)/Neohack.love
-SRC = lua
+SRC_DIR = lua
+SRC = $(shell find $(SRC_DIR) -type f)
 EXE = $(DIST)/Neohack.exe
 DIST = Neohack
 ZIP = Neohack.zip
@@ -34,8 +35,8 @@ $(DIST): $(DATA) $(DEPS)
 	mkdir $(DIST)/$(DATA)
 	cp $(DATA)/* $(DIST)/$(DATA)
 
-$(TARGET): $(BUILD) $(SRC)
-	cd $(SRC) && zip -9 -r ../$(TARGET) *
+$(TARGET): $(SRC) $(BUILD)
+	cd $(SRC_DIR) && zip -9 -r ../$(TARGET) *
 
 run_love: $(TARGET)
 	love $(TARGET)
