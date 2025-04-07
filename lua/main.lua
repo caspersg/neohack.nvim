@@ -16,6 +16,9 @@ local state = require("neohack.state")
 local map = require("neohack.map")
 local generated_defs = require("neohack.generated_defs")
 local render = require("neohack.love2d.render")
+local game = require("neohack.game")
+local message = require("neohack.message")
+local buffer = require("neohack.buffer")
 
 local generated_map
 
@@ -39,9 +42,17 @@ end
 -- end
 
 function love.load()
+  -- equivalent to lua/neohack/init.lua
   -- rog = ROT.Map.Rogue(f:getWidth(), f:getHeight())
   -- rog:create(calbak)
 
+  -- TODO: setup love2d equivalent
+  game.open_ui = function() end
+  message.notify_func = function(...)
+    print({ ... })
+  end
+
+  -- equivalent to lua/neohack/game.lua:22
   state.init_state(Player.new())
   generated_defs.init()
   generated_map = map.generate_new_map(viewY, viewX, generations)

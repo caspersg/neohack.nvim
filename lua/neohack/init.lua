@@ -5,9 +5,11 @@ local M = {}
 
 local game = require("neohack.game")
 local message = require("neohack.message")
+local vim_message = require("neohack.vim.vim_message")
 local actions = require("neohack.actions")
-local state = require("neohack.state")
 local highlight = require("neohack.highlight")
+local render = require("neohack.vim.render")
+local buffer = require("neohack.buffer")
 
 ---comment
 M.start_game = function()
@@ -35,7 +37,7 @@ M.setup = function(opts)
   -- local leader could be an idea
   actions.leader_key = "<space>"
   -- message.notify_func = print
-  message.notify_func = message.send_to_message_buf
+  message.notify_func = vim_message.send_to_message_buf
   -- message.notify_func = function(s)
   --   vim.notify(s, vim.log.levels.INFO)
   -- end
@@ -49,6 +51,7 @@ M.setup = function(opts)
   vim.api.nvim_create_user_command("EndGame", M.end_game, { nargs = 0, desc = "End the current NeoHack game" })
 
   highlight.setup_highlights()
+  game.open_ui = render.open_ui
 end
 
 M.status_line = function()

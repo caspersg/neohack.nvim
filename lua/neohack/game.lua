@@ -6,6 +6,7 @@ local defs = require("neohack.defs")
 
 local M = {
   game_levels = {},
+  open_ui = nil,
 }
 
 local message = require("neohack.message")
@@ -16,16 +17,15 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local actions = require("neohack.actions")
 local event = require("neohack.event")
-local utils = require("neohack.utils")
 local generated_defs = require("neohack.generated_defs")
+local utils = require("neohack.utils")
 
 ---comment
 M.start_game = function()
-  vim.cmd("silent! only")
-  message.open()
   state.init_state(Player.new())
   generated_defs.init()
-  vim.fn.setreg('"', "")
+
+  M.open_ui()
 
   if #utils.keys(buffer.buffers) == 0 then
     M.create_new_buffer(nil)
