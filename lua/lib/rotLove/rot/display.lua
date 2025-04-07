@@ -327,7 +327,7 @@ function Display:drawText(x, y, text, maxWidth)
         maxWidth = self.widthInChars - x
     end
 
-    local tokens = ROT.Text.toktokenize(text, maxWidth)
+    local tokens = ROT.Text.tokenize(text, maxWidth)
 
     while #tokens > 0 do -- interpret tokenized opcode stream
         local token = table.remove(tokens, 1)
