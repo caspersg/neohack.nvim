@@ -26,8 +26,9 @@ local generated_map
 ---@type Rogue
 local rog = nil
 
-local viewX = 60
+local viewX = 50
 local viewY = 100
+local messageX = 10
 
 -- function love.draw()
 --   local key = utils.random_key({ a = 1, b = 2 })
@@ -47,7 +48,7 @@ local function init()
   -- rog = ROT.Map.Rogue(f:getWidth(), f:getHeight())
   -- rog:create(calbak)
 
-  render.init(viewY, viewX)
+  render.init(viewY, viewX, messageX)
   -- TODO: setup love2d equivalent
   game.open_ui = function() end
   message.notify_func = render.notify

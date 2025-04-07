@@ -1,12 +1,14 @@
 local M = {
   ---@type Display
   f = nil,
+  viewX = 0,
 }
 local ROT = require("lib.rotLove.rot")
 local constant_defs = require("neohack.constant_defs")
 
-M.init = function(viewY, viewX)
-  M.f = ROT.Display(viewY, viewX)
+M.init = function(viewY, viewX, messageX)
+  M.f = ROT.Display(viewY, viewX + messageX)
+  M.viewX = viewX
 end
 
 M.write_buf = function(cells)
@@ -42,7 +44,7 @@ M.notify = function(...)
   local msg = table.concat(..., " ")
   -- print({ ... })
   -- TODO: make a message view
-  M.f:write(string.sub(msg, 1, 100), 1, 1)
+  M.f:write(string.sub(msg, 1, 100), 1, M.viewX)
 end
 
 return M
