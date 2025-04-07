@@ -1,6 +1,7 @@
 local M = {
   ---@type Display
   f = nil,
+  viewY = 0,
   viewX = 0,
 }
 local ROT = require("lib.rotLove.rot")
@@ -8,6 +9,7 @@ local constant_defs = require("neohack.constant_defs")
 
 M.init = function(viewY, viewX, messageX)
   M.f = ROT.Display(viewY, viewX + messageX)
+  M.viewY = viewY
   M.viewX = viewX
 end
 
@@ -42,9 +44,7 @@ end
 
 M.notify = function(...)
   local msg = table.concat(..., " ")
-  -- print({ ... })
-  -- TODO: make a message view
-  M.f:write(string.sub(msg, 1, 100), 1, M.viewX)
+  M.f:drawText(1, M.viewX + 1, msg, M.viewY)
 end
 
 return M
