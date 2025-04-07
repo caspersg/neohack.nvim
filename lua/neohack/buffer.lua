@@ -34,13 +34,12 @@ local function init_buffer(bufnr)
   }
 end
 
-M.create_new_buffer = function(lines)
-  local bufnr = lines and view_buffer.new_buffer(lines) or view_buffer.copy_buffer()
+M.create_new_buffer = function(bufnr)
   M.buffers[bufnr] = init_buffer(bufnr)
   table.insert(M.levels, bufnr)
   M.buffers[bufnr].level = #M.levels
   -- M.read_buf(bufnr)
-  return bufnr, #M.levels
+  return #M.levels
 end
 
 M.restore_original_settings = function(bufnr)

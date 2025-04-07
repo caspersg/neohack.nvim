@@ -47,7 +47,8 @@ M.start_game = function()
 end
 
 M.create_new_buffer = function(lines)
-  local bufnr, level = buffer.create_new_buffer(lines)
+  local bufnr = lines and view_buffer.new_buffer(lines) or view_buffer.copy_buffer()
+  local level = buffer.create_new_buffer(bufnr)
 
   -- small map
   -- buffer.buffers[bufnr].cells = map.generate_new_map(20, 20, 1000)
@@ -61,17 +62,24 @@ end
 M.setup_buffer = function(bufnr, level)
   state.current_bufnr = bufnr
   state.current_floor = level
+  M.setup_view_buffer(bufnr)
   local _, _, first_floor = map.scan_buf(bufnr)
-  view_buffer.setup_buffer(bufnr, buffer.buffers[bufnr], first_floor, {
+  if first_floor then
+    api.cursor.set(first_floor.row, first_floor.col)
+  end
+  actions.setup(bufnr, M.tick)
+  -- write to hide full map
+  buffer.write_buf(bufnr)
+end
+
+M.setup_view_buffer = function(bufnr)
+  view_buffer.setup_buffer(bufnr, buffer.buffers[bufnr], {
     handle_moved = M.handle_moved,
     handle_insert = M.handle_insert,
     handle_insert_enter = M.handle_insert_enter,
     handle_changed = M.handle_changed,
     handle_yanked = M.handle_yanked,
   })
-  actions.setup(bufnr, M.tick)
-  -- write to hide full map
-  buffer.write_buf(bufnr)
 end
 
 M.handle_down = function()
@@ -82,13 +90,8 @@ M.handle_down = function()
   else
     state.current_floor = new_level
     state.current_bufnr = bufnr
-    view_buffer.setup_buffer(bufnr, buffer.buffers[bufnr], nil, {
-      handle_moved = M.handle_moved,
-      handle_insert = M.handle_insert,
-      handle_insert_enter = M.handle_insert_enter,
-      handle_changed = M.handle_changed,
-      handle_yanked = M.handle_yanked,
-    })
+
+    M.setup_view_buffer(bufnr)
   end
   return state.current_floor
 end
@@ -152,8 +155,7 @@ end
 M.end_game = function()
   vim.schedule(function()
     for bufnr, _ in pairs(buffer.buffers) do
-      local _, _, first_floor = map.scan_buf(bufnr)
-      view_buffer.setup_buffer(bufnr, buffer.buffers[bufnr], first_floor, nil)
+      M.setup_view_buffer(bufnr)
       map.all_visible(bufnr)
     end
     buffer.end_game()

@@ -33,13 +33,9 @@ end
 --- Set up the buffer with the given handlers
 ---@param bufnr integer
 ---@param buffer Buffer
----@param first_floor table|nil
 ---@param handlers table|nil
-M.setup_buffer = function(bufnr, buffer, first_floor, handlers)
+M.setup_buffer = function(bufnr, buffer, handlers)
   vim.api.nvim_set_current_buf(bufnr)
-  if first_floor then
-    M.set_cursor(first_floor.row, first_floor.col)
-  end
 
   M.remove_handlers(bufnr)
   if handlers ~= nil then
