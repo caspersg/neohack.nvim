@@ -71,20 +71,21 @@ end
 
 local function start_game()
   -- equivalent to lua/neohack/game.lua:22
-  state.init_state(Player.new())
-  generated_defs.init()
-  generated_map = map.generate_new_map(rows, cols, generations)
-  api.render.write_buf(1, buffer.cells_to_render(generated_map))
-
-  state.entity_generator.new_floor = defs.new_floor
-  state.entity_generator.new_entity_from_char = defs.new_entity_from_char
-  state.scan_area = map.scan_area
-  state.get_visible_entities = map.get_visible_entities
-
-  state.player.handle_down = game.handle_down
-  state.player.handle_up = game.handle_up
-  message.notify("New game started.")
-  actions.actions.help()
+  game.start_game()
+  -- state.init_state(Player.new())
+  -- generated_defs.init()
+  -- generated_map = map.generate_new_map(rows, cols, generations)
+  -- api.render.write_buf(buffer.cells_to_render(generated_map))
+  --
+  -- state.entity_generator.new_floor = defs.new_floor
+  -- state.entity_generator.new_entity_from_char = defs.new_entity_from_char
+  -- state.scan_area = map.scan_area
+  -- state.get_visible_entities = map.get_visible_entities
+  --
+  -- state.player.handle_down = game.handle_down
+  -- state.player.handle_up = game.handle_up
+  -- message.notify("New game started.")
+  -- actions.actions.help()
 end
 
 function love.load()
