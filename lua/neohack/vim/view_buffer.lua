@@ -16,26 +16,6 @@ local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
 --   return M.new_buffer(lines)
 -- end
 
---- Set up the buffer with the given handlers
----@param buffer Buffer
----@param handlers table|nil
-M.setup_buffer = function(buffer, handlers)
-  vim.api.nvim_set_current_buf(0)
-
-  M._remove_handlers(0)
-  if handlers ~= nil then
-    M._add_handlers(0, handlers)
-  end
-  M._set_buffer_settings(buffer)
-end
-
---- Unset the buffer and restore original settings
----@param buffer Buffer
-M.unsetup_buffer = function(buffer)
-  M._remove_handlers(0)
-  M._restore_original_settings(buffer)
-end
-
 --- Add handlers for a specific buffer
 ---@param bufnr integer
 M._add_handlers = function(bufnr, handlers)
@@ -121,22 +101,21 @@ M.show_char_at_pos = function(row, col, char)
   vim.api.nvim_buf_set_text(0, row - 1, col - 1, row - 1, col, { char })
 end
 
--- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?
----comment
----@param buffer Buffer
+--- customize the per buffer settings
 ---@return integer bufnr
-M._set_buffer_settings = function(buffer)
-  local winnr = 0
-  local bufnr = 0
-  buffer.buf_settings = {
-    spell = vim.wo[winnr].spell,
-    hlsearch = vim.api.nvim_get_option("hlsearch"),
-    wrap = vim.wo[winnr].wrap,
-    listchars = vim.o.listchars,
-    statusline = vim.o.statusline,
-    laststatus = vim.o.laststatus,
-  }
+M._set_buffer_settings = function()
+  -- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?
+  -- local winnr = 0
+  -- buffer.buf_settings = {
+  --   spell = vim.wo[winnr].spell,
+  --   hlsearch = vim.api.nvim_get_option("hlsearch"),
+  --   wrap = vim.wo[winnr].wrap,
+  --   listchars = vim.o.listchars,
+  --   statusline = vim.o.statusline,
+  --   laststatus = vim.o.laststatus,
+  -- }
 
+  local bufnr = 0
   vim.api.nvim_buf_clear_namespace(bufnr, -1, 0, -1)
 
   vim.api.nvim_buf_set_option(bufnr, "cursorline", true)
@@ -156,33 +135,33 @@ M._set_buffer_settings = function(buffer)
   return bufnr
 end
 
----comment
----comment
----@param buffer Buffer
-M._restore_original_settings = function(buffer)
-  local bufnr = 0
-  vim.api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
-
-  if buffer.buf_settings then
-    ---@diagnostic disable-next-line: undefined-field
-    vim.api.nvim_buf_set_option(bufnr, "spell", buffer.buf_settings.spell)
-    ---@diagnostic disable-next-line: undefined-field
-    if buffer.buf_settings.spell then
-      vim.cmd("set spell")
-    end
-    ---@diagnostic disable-next-line: undefined-field
-    if buffer.buf_settings.hlsearch then
-      vim.cmd("set hlsearch")
-    end
-    ---@diagnostic disable-next-line: undefined-field
-    if buffer.buf_settings.wrap then
-      vim.cmd("set wrap")
-    end
-    ---@diagnostic disable-next-line: undefined-field
-    vim.o.listchars = buffer.buf_settings.listchars
-    vim.o.statusline = buffer.buf_settings.status_line
-    vim.o.laststatus = buffer.buf_settings.laststatus
-  end
-end
-
+-- ---comment
+-- ---comment
+-- ---@param buffer Buffer
+-- M._restore_original_settings = function(buffer)
+--   local bufnr = 0
+--   vim.api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
+--
+--   if buffer.buf_settings then
+--     ---@diagnostic disable-next-line: undefined-field
+--     vim.api.nvim_buf_set_option(bufnr, "spell", buffer.buf_settings.spell)
+--     ---@diagnostic disable-next-line: undefined-field
+--     if buffer.buf_settings.spell then
+--       vim.cmd("set spell")
+--     end
+--     ---@diagnostic disable-next-line: undefined-field
+--     if buffer.buf_settings.hlsearch then
+--       vim.cmd("set hlsearch")
+--     end
+--     ---@diagnostic disable-next-line: undefined-field
+--     if buffer.buf_settings.wrap then
+--       vim.cmd("set wrap")
+--     end
+--     ---@diagnostic disable-next-line: undefined-field
+--     vim.o.listchars = buffer.buf_settings.listchars
+--     vim.o.statusline = buffer.buf_settings.status_line
+--     vim.o.laststatus = buffer.buf_settings.laststatus
+--   end
+-- end
+--
 return M

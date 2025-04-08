@@ -65,7 +65,7 @@ end
 
 M.setup_buffer = function(level)
   state.current_level = level
-  M.setup_view_buffer(level)
+  M.setup_view_buffer()
   local _, _, first_floor = map.scan_buf(level)
   if first_floor then
     api.cursor.set(first_floor.row, first_floor.col)
@@ -73,9 +73,9 @@ M.setup_buffer = function(level)
   actions.setup(M.tick)
 end
 
-M.setup_view_buffer = function(level)
+M.setup_view_buffer = function()
   buffer.write_buf()
-  view_buffer.setup_buffer(buffer.buffers[level], {
+  api.render.setup_view({
     handle_moved = M.handle_moved,
     handle_insert = M.handle_insert,
     handle_insert_enter = M.handle_insert_enter,
@@ -93,7 +93,7 @@ M.handle_down = function()
   else
     state.current_level = new_level
 
-    M.setup_view_buffer(new_level)
+    M.setup_view_buffer()
   end
   return state.current_level
 end
@@ -105,7 +105,7 @@ M.handle_up = function()
     return nil
   else
     state.current_level = new_level
-    M.setup_view_buffer(new_level)
+    M.setup_view_buffer()
     return state.current_level
   end
 end
@@ -159,7 +159,7 @@ M.end_game = function()
       map.all_visible(level)
       -- TODO: do we need to write to the other buffers?
       -- buffer.write_buf()
-      view_buffer.unsetup_buffer(buffer.buffers[level])
+      api.render.unsetup_view()
     end
     -- just write the current buffer
     buffer.write_buf()

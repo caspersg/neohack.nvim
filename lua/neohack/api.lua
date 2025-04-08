@@ -8,6 +8,8 @@
 --- @class Render
 --- @field write_buf fun(lines:string[]) write the full buffer
 --- @field new_view fun(level:integer) create a new view for a level
+--- @field setup_view fun(opts:table) setup the buffer with event handlers
+--- @field unsetup_view fun() tear down the buffer and event handlers
 
 local M = {
   ---@type Cursor

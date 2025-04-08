@@ -31,4 +31,8 @@ M.notify = function(...)
   M.f:drawText(1, M.rows + 1, msg, M.cols)
 end
 
+M.setup_view = function(handlers) end
+
+M.unsetup_view = function() end
+
 return M

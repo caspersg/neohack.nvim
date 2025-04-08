@@ -1,3 +1,4 @@
+local view_buffer = require("neohack.vim.view_buffer")
 local M = {
   ---@type table<number, integer> level to bufnr
   levels = {},
@@ -25,6 +26,24 @@ M.new_view = function(level)
   local new_bufnr = vim.api.nvim_create_buf(true, false)
   vim.api.nvim_set_current_buf(new_bufnr)
   M.levels[level] = new_bufnr
+end
+
+--- Set up the buffer with the given handlers
+---@param handlers table|nil
+M.setup_view = function(handlers)
+  vim.api.nvim_set_current_buf(0)
+
+  view_buffer._remove_handlers(0)
+  if handlers ~= nil then
+    view_buffer._add_handlers(0, handlers)
+  end
+  view_buffer._set_buffer_settings()
+end
+
+--- Unset the buffer and restore original settings
+M.unsetup_view = function()
+  view_buffer._remove_handlers(0)
+  -- M._restore_original_settings(buffer)
 end
 
 return M
