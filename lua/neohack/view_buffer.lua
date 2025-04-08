@@ -41,7 +41,15 @@ M.setup_buffer = function(bufnr, buffer, handlers)
   if handlers ~= nil then
     M.add_handlers(bufnr, handlers)
   end
-  M.setup_game_buffer(bufnr, buffer)
+  M.set_buffer_settings(bufnr, buffer)
+end
+
+--- Unset the buffer and restore original settings
+---@param bufnr integer
+---@param buffer Buffer
+M.unsetup_buffer = function(bufnr, buffer)
+  M.remove_handlers(bufnr)
+  M.restore_original_settings(bufnr, buffer)
 end
 
 --- Add handlers for a specific buffer
@@ -182,7 +190,7 @@ end
 ---@param bufnr integer
 ---@param buffer Buffer
 ---@return integer bufnr
-M.setup_game_buffer = function(bufnr, buffer)
+M.set_buffer_settings = function(bufnr, buffer)
   local winnr = 0
   if not bufnr then
     error("No buffer found")

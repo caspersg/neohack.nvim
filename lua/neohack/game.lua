@@ -87,6 +87,7 @@ M.handle_down = function()
   local bufnr = buffer.levels[new_level]
   if not bufnr then
     M.create_new_buffer({ " " })
+    -- TODO:Not finding blank space for some reason
   else
     state.current_floor = new_level
     state.current_bufnr = bufnr
@@ -155,10 +156,9 @@ end
 M.end_game = function()
   vim.schedule(function()
     for bufnr, _ in pairs(buffer.buffers) do
-      M.setup_view_buffer(bufnr)
       map.all_visible(bufnr)
+      view_buffer.unsetup_buffer(bufnr, buffer.buffers[bufnr])
     end
-    buffer.end_game()
   end)
 end
 

@@ -25,6 +25,8 @@ local message = require("neohack.message")
 local api = require("neohack.api")
 
 --- Initialize buffer-specific data
+---@param bufnr integer
+---@return Buffer
 local function init_buffer(bufnr)
   return {
     bufnr = bufnr,
@@ -40,22 +42,6 @@ M.create_new_buffer = function(bufnr)
   M.buffers[bufnr].level = #M.levels
   -- M.read_buf(bufnr)
   return #M.levels
-end
-
-M.restore_original_settings = function(bufnr)
-  view_buffer.restore_original_settings(bufnr, M.buffers[bufnr])
-end
-
-M.end_game = function()
-  for bufnr, _ in pairs(M.buffers) do
-    print("end game " .. bufnr)
-    -- M.handle_moved = nil
-    -- M.handle_insert = nil
-    -- M.handle_changed = nil
-    -- M.handle_yanked = nil
-    view_buffer.remove_handlers(bufnr)
-    M.restore_original_settings(bufnr)
-  end
 end
 
 -- --- Read buffer content and update the cells for a specific buffer
