@@ -43,6 +43,10 @@ M.setup = function(opts)
   api.cursor = vim_cursor
   api.render = vim_render
 
+  game.rows = 30
+  game.cols = 160
+  game.generations = 10000
+
   vim.api.nvim_create_user_command(
     "StartGame",
     M.start_game,

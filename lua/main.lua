@@ -9,8 +9,6 @@ vim = {
   },
 }
 
-local generations = 10000
-
 local Player = require("neohack.player")
 local state = require("neohack.state")
 local map = require("neohack.map")
@@ -31,6 +29,7 @@ local rog = nil
 
 local rows = 50
 local cols = 100
+local generations = 10000
 local messageX = 10
 
 -- function love.draw()
@@ -58,6 +57,9 @@ local function init()
   api.notify = love_render.notify
   api.cursor = love_cursor
   api.render = love_render
+  game.rows = rows
+  game.cols = cols
+  game.generations = generations
 
   actions.leader_key = "<space>"
   state.debug = true

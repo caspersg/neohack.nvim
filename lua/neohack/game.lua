@@ -7,6 +7,9 @@ local defs = require("neohack.defs")
 local M = {
   game_levels = {},
   open_ui = nil,
+  rows = 0,
+  cols = 0,
+  generations = 0,
 }
 
 local message = require("neohack.message")
@@ -55,7 +58,7 @@ M.create_new_buffer = function(level)
   -- small map
   -- buffer.buffers[bufnr].cells = map.generate_new_map(20, 20, 1000)
   -- large map
-  buffer.buffers[level].cells = map.generate_new_map(30, 160, 10000)
+  buffer.buffers[level].cells = map.generate_new_map(M.rows, M.cols, M.generations)
 
   M.setup_buffer(level)
 end
