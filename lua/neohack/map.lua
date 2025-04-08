@@ -411,7 +411,7 @@ end
 ---@param entities Entity[]
 ---@return boolean if entities are all the same in the real view buffer
 M.present_in_buffer = function(entities)
-  local cells = view_buffer.read_buf_chars(state.current_bufnr)
+  local cells = view_buffer.read_buf_chars()
   for _, entity in ipairs(entities) do
     local char = cells[entity.movement.row][entity.movement.col]
     if char ~= entity.movement.char then

@@ -4,7 +4,6 @@
 local Def = require("neohack.def")
 local message = require("neohack.message")
 local state = require("neohack.state")
-local constant_defs = require("neohack.constant_defs")
 local Move = require("neohack.move")
 local utils = require("neohack.utils")
 
@@ -113,13 +112,13 @@ function Decision:target_type(target)
   return target.type
 end
 
----@class Action
+---@class EntityAction
 ---@field name string
 ---@field weight number
 ---@field act fun(self: Decision): boolean
 
 --- available actions
----@type table<string,Action>
+---@type table<string,EntityAction>
 Decision.actions = {
   attack_player = {
     name = "attack_player",

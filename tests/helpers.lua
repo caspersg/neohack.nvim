@@ -48,7 +48,6 @@ M.word_list = {
 M.setup_game = function()
   api.notify = print
   state.current_level = 1
-  state.current_bufnr = 1
   ---@diagnostic disable-next-line: missing-fields
   buffer.buffers[1] = {
     cells = { {

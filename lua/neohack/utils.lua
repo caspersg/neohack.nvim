@@ -184,8 +184,8 @@ end
 -- Define the decisions and their weights
 -- Function to select a decision based on weights
 ---comment
----@param actions Action[]
----@return Action?
+---@param actions EntityAction[]
+---@return EntityAction?
 ---@return number?
 M.weighted_random = function(actions)
   local totalWeight = 0

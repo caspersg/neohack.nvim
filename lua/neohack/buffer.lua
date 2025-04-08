@@ -6,7 +6,6 @@ local animate = require("neohack.animate")
 local constant_defs = require("neohack.constant_defs")
 
 ---@class Buffer
---- @field bufnr integer
 --- @field level integer
 --- @field cells Entity[][]
 --- @field buf_settings table
@@ -23,11 +22,9 @@ local api = require("neohack.api")
 
 --- Initialize buffer-specific data
 ---@param level integer
----@param bufnr integer
 ---@return Buffer
-local function init_buffer(level, bufnr)
+local function init_buffer(level)
   return {
-    bufnr = bufnr,
     level = level,
     cells = {},
     buf_settings = nil,
@@ -36,17 +33,9 @@ end
 
 --- Setup the view buffer for a specific buffer
 ---@param level integer
----@param bufnr integer
-M.setup_new_buffer = function(level, bufnr)
-  M.buffers[level] = init_buffer(level, bufnr)
+M.setup_new_buffer = function(level)
+  M.buffers[level] = init_buffer(level)
 end
-
--- --- Read buffer content and update the cells for a specific buffer
--- ---@param bufnr integer
--- M.read_buf = function(bufnr)
---   -- replace the old frame
---   M.buffers[level].cells = view_buffer.read_a_buf(bufnr)
--- end
 
 --- Write the current level to the current view
 M.write_buf = function()

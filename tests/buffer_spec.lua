@@ -15,7 +15,6 @@ local function newE(name)
 end
 
 local function set_buffer(cells)
-  state.current_bufnr = 1
   state.current_level = 1
   ---@diagnostic disable-next-line: missing-fields
   buffer.buffers[1] = {

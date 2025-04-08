@@ -7,6 +7,7 @@
 --- Render
 --- @class Render
 --- @field write_buf fun(lines:string[]) write the full buffer
+--- @field new_view fun(level:integer) create a new view for a level
 
 local M = {
   ---@type Cursor

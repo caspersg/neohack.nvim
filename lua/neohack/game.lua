@@ -32,7 +32,7 @@ M.start_game = function()
   if buff == nil then
     M.create_new_buffer(level)
   else
-    M.setup_buffer(buff.bufnr, level)
+    M.setup_buffer(level)
   end
 
   state.entity_generator.new_floor = defs.new_floor
@@ -49,26 +49,25 @@ end
 ---
 ---@param level integer
 M.create_new_buffer = function(level)
-  local bufnr = view_buffer.new_buffer()
-  buffer.setup_new_buffer(level, bufnr)
+  api.render.new_view(level)
+  buffer.setup_new_buffer(level)
 
   -- small map
   -- buffer.buffers[bufnr].cells = map.generate_new_map(20, 20, 1000)
   -- large map
   buffer.buffers[level].cells = map.generate_new_map(30, 160, 10000)
 
-  M.setup_buffer(bufnr, level)
+  M.setup_buffer(level)
 end
 
-M.setup_buffer = function(bufnr, level)
-  state.current_bufnr = bufnr
+M.setup_buffer = function(level)
   state.current_level = level
   M.setup_view_buffer(level)
   local _, _, first_floor = map.scan_buf(level)
   if first_floor then
     api.cursor.set(first_floor.row, first_floor.col)
   end
-  actions.setup(bufnr, M.tick)
+  actions.setup(M.tick)
 end
 
 M.setup_view_buffer = function(level)
@@ -90,7 +89,6 @@ M.handle_down = function()
     -- TODO:Not finding blank space for some reason
   else
     state.current_level = new_level
-    state.current_bufnr = buff.bufnr
 
     M.setup_view_buffer(new_level)
   end
@@ -104,8 +102,7 @@ M.handle_up = function()
     return nil
   else
     state.current_level = new_level
-    state.current_bufnr = buff.bufnr
-    vim.api.nvim_set_current_buf(buff.bufnr)
+    M.setup_view_buffer(new_level)
     return state.current_level
   end
 end
@@ -177,11 +174,10 @@ M.tick = function()
     edits.handle_insert_exit() -- do this before setting player pos
     state.player:set_position_from_cursor()
 
-    -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
     map.show_visible_line_of_sight(state.current_level, state.player.vision:view_distance())
 
     -- detect deleted on every turn
-    -- state.deleted = map.find_deleted(state.current_bufnr)
+    -- state.deleted = map.find_deleted()
 
     -- cursor moved also triggered on change
     if not event.in_sneak_move() then
@@ -200,7 +196,7 @@ M.tick = function()
       M.end_game()
     end
 
-    actions.dynamic_keymaps(state.current_bufnr)
+    actions.dynamic_keymaps()
   end)
 end
 

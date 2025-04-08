@@ -22,6 +22,8 @@ M.write_buf = function(lines)
   end
 end
 
+M.new_view = function(level) end
+
 ---@param ... any
 M.notify = function(...)
   local msg = table.concat(..., " ")

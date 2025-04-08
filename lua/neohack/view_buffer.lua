@@ -1,12 +1,9 @@
-local constant_defs = require("neohack.constant_defs")
 --- all the interactions with the actual neovim buffer that is seen, ie the view
 ---
 
 local M = {
   AutoCmdGroup = "NeoHackGameTick",
 }
-
-local state = require("neohack.state")
 
 local namespace = vim.api.nvim_create_namespace("NeoHack")
 local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
@@ -19,23 +16,15 @@ local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
 --   return M.new_buffer(lines)
 -- end
 
----comment
----@return integer
-M.new_buffer = function()
-  local new_bufnr = vim.api.nvim_create_buf(true, false)
-  vim.api.nvim_set_current_buf(new_bufnr)
-  return new_bufnr
-end
-
 --- Set up the buffer with the given handlers
 ---@param buffer Buffer
 ---@param handlers table|nil
 M.setup_buffer = function(buffer, handlers)
-  vim.api.nvim_set_current_buf(buffer.bufnr)
+  vim.api.nvim_set_current_buf(0)
 
-  M._remove_handlers(buffer.bufnr)
+  M._remove_handlers(0)
   if handlers ~= nil then
-    M._add_handlers(buffer.bufnr, handlers)
+    M._add_handlers(0, handlers)
   end
   M._set_buffer_settings(buffer)
 end
@@ -43,7 +32,7 @@ end
 --- Unset the buffer and restore original settings
 ---@param buffer Buffer
 M.unsetup_buffer = function(buffer)
-  M._remove_handlers(buffer.bufnr)
+  M._remove_handlers(0)
   M._restore_original_settings(buffer)
 end
 
@@ -83,9 +72,9 @@ M._add_handler = function(bufnr, event, func)
 end
 
 --- Read buffer content as a grid of chars
----@param bufnr integer
 ---@return string[][]
-M.read_buf_chars = function(bufnr)
+M.read_buf_chars = function()
+  local bufnr = 0
   local new_cells = {} -- prepare a new frame
   local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
   for row, value in ipairs(lines) do
@@ -104,7 +93,7 @@ end
 ---@param col integer
 ---@param highlight string?
 M.set_highlight = function(row, col, highlight)
-  local bufnr = state.current_bufnr
+  local bufnr = 0
   if not bufnr then
     error("no bufnr")
   end
@@ -129,7 +118,7 @@ M.highlight_hit = function(row, col, highlight, timeout)
 end
 
 M.show_char_at_pos = function(row, col, char)
-  vim.api.nvim_buf_set_text(state.current_bufnr, row - 1, col - 1, row - 1, col, { char })
+  vim.api.nvim_buf_set_text(0, row - 1, col - 1, row - 1, col, { char })
 end
 
 -- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?
@@ -138,10 +127,7 @@ end
 ---@return integer bufnr
 M._set_buffer_settings = function(buffer)
   local winnr = 0
-  local bufnr = buffer.bufnr
-  if not bufnr then
-    error("No buffer found")
-  end
+  local bufnr = 0
   buffer.buf_settings = {
     spell = vim.wo[winnr].spell,
     hlsearch = vim.api.nvim_get_option("hlsearch"),
@@ -174,10 +160,7 @@ end
 ---comment
 ---@param buffer Buffer
 M._restore_original_settings = function(buffer)
-  local bufnr = buffer.bufnr
-  if not bufnr then
-    error("No buffer found")
-  end
+  local bufnr = 0
   vim.api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
 
   if buffer.buf_settings then

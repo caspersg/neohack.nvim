@@ -2,7 +2,6 @@ local M = {}
 
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
-local buffer = require("neohack.buffer")
 local message = require("neohack.message")
 local map = require("neohack.map")
 local state = require("neohack.state")
@@ -32,7 +31,7 @@ M.handle_insert = function()
   local cursor_row, cursor_col = api.cursor.get()
 
   local lines = vim.api.nvim_buf_get_text(
-    state.current_bufnr,
+    0,
     state.insert_enter_start[1] - 1,
     state.insert_enter_start[2],
     cursor_row - 1,

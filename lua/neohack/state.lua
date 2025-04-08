@@ -13,8 +13,6 @@ local M = {
   turn_counter = 0,
 
   ---@type integer
-  current_bufnr = nil,
-  ---@type integer
   current_level = nil,
 
   -- ---@type Entity[]

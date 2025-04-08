@@ -331,17 +331,16 @@ local directions = {
 }
 
 ---comment
----@param bufnr number
 ---@param tick function
-M.setup = function(bufnr, tick)
+M.setup = function(tick)
   M.tick = tick
-  M.dynamic_keymaps(bufnr)
+  M.dynamic_keymaps()
 end
 
 ---create buffer local keymaps for every possible action, including containing inventory
 ---The name of the keymap should be a valid command to insert
----@param bufnr any
-M.dynamic_keymaps = function(bufnr)
+M.dynamic_keymaps = function()
+  local bufnr = 0
   M.remove_keymaps(bufnr)
 
   local wk = require("which-key")
