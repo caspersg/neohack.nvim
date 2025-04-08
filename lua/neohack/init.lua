@@ -10,6 +10,7 @@ local actions = require("neohack.actions")
 local highlight = require("neohack.highlight")
 local render = require("neohack.vim.render")
 local vim_cursor = require("neohack.vim.cursor")
+local vim_render = require("neohack.vim.render")
 local api = require("neohack.api")
 
 ---comment
@@ -37,12 +38,10 @@ M.setup = function(opts)
 
   -- local leader could be an idea
   actions.leader_key = "<space>"
-  -- message.notify_func = print
-  message.notify_func = vim_message.send_to_message_buf
-  -- message.notify_func = function(s)
-  --   vim.notify(s, vim.log.levels.INFO)
-  -- end
+
+  api.notify = vim_message.send_to_message_buf
   api.cursor = vim_cursor
+  api.render = vim_render
 
   vim.api.nvim_create_user_command(
     "StartGame",

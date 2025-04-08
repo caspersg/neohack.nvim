@@ -1,21 +1,20 @@
 local state = require("neohack.state")
+local api = require("neohack.api")
 
-local M = {
-  notify_func = nil,
-}
+local M = {}
 
 ---comment
 ---comment
 ---@param ... any
 M.notify = function(...)
-  M.notify_func({ ... })
+  api.notify({ ... })
 end
 
 M.debug = function(...)
   if state.debug then
     local args = { ... }
     table.insert(args, 1, "DEBUG:")
-    M.notify_func(args)
+    api.notify(args)
   end
 end
 

@@ -28,17 +28,16 @@ M.new_buffer = function()
 end
 
 --- Set up the buffer with the given handlers
----@param bufnr integer
 ---@param buffer Buffer
 ---@param handlers table|nil
-M.setup_buffer = function(bufnr, buffer, handlers)
-  vim.api.nvim_set_current_buf(bufnr)
+M.setup_buffer = function(buffer, handlers)
+  vim.api.nvim_set_current_buf(buffer.bufnr)
 
-  M._remove_handlers(bufnr)
+  M._remove_handlers(buffer.bufnr)
   if handlers ~= nil then
-    M._add_handlers(bufnr, handlers)
+    M._add_handlers(buffer.bufnr, handlers)
   end
-  M._set_buffer_settings(bufnr, buffer)
+  M._set_buffer_settings(buffer)
 end
 
 --- Unset the buffer and restore original settings
@@ -100,36 +99,6 @@ M.read_buf_chars = function(bufnr)
   return new_cells
 end
 
---- Write the buffer content based on the cells for a specific buffer
----comment
----@param bufnr integer
----@param cells Entity[][]
-M.write_buf = function(bufnr, cells)
-  local lines = {}
-  for row_index, row in ipairs(cells) do
-    local value = {}
-    for _, entity in ipairs(row) do
-      if entity.movement.visible then
-        if not state.player.vision:can_see(entity) then
-          if state.debug then
-            table.insert(value, "^")
-          else
-            table.insert(value, " ")
-          end
-        else
-          table.insert(value, entity.movement.char)
-        end
-      elseif entity.movement.seen then
-        table.insert(value, entity.movement.char)
-      else
-        table.insert(value, constant_defs.not_visible)
-      end
-    end
-    lines[row_index] = table.concat(value)
-  end
-  vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
-end
-
 --- Set highlight for a specific position in a specific buffer
 ---@param row integer
 ---@param col integer
@@ -169,11 +138,11 @@ end
 
 -- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?
 ---comment
----@param bufnr integer
 ---@param buffer Buffer
 ---@return integer bufnr
-M._set_buffer_settings = function(bufnr, buffer)
+M._set_buffer_settings = function(buffer)
   local winnr = 0
+  local bufnr = buffer.bufnr
   if not bufnr then
     error("No buffer found")
   end

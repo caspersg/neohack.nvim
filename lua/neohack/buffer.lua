@@ -4,6 +4,7 @@
 local view_buffer = require("neohack.view_buffer")
 local Def = require("neohack.def")
 local animate = require("neohack.animate")
+local constant_defs = require("neohack.constant_defs")
 
 ---@class Buffer
 --- @field bufnr integer
@@ -61,7 +62,37 @@ M.write_buf = function(bufnr)
       error("no bufnr")
     end
   end
-  view_buffer.write_buf(bufnr, M.buffers[bufnr].cells)
+  api.render.write_buf(bufnr, M.cells_to_render(M.buffers[bufnr].cells))
+end
+
+--- Write the buffer content based on the cells for a specific buffer
+---comment
+---@param cells Entity[][]
+---@return string[]
+M.cells_to_render = function(cells)
+  local lines = {}
+  for row_index, row in ipairs(cells) do
+    local value = {}
+    for _, entity in ipairs(row) do
+      if entity.movement.visible then
+        if not state.player.vision:can_see(entity) then
+          if state.debug then
+            table.insert(value, "^")
+          else
+            table.insert(value, " ")
+          end
+        else
+          table.insert(value, entity.movement.char)
+        end
+      elseif entity.movement.seen then
+        table.insert(value, entity.movement.char)
+      else
+        table.insert(value, constant_defs.not_visible)
+      end
+    end
+    lines[row_index] = table.concat(value)
+  end
+  return lines
 end
 
 --- Apply the callback to move to the next frame for a specific buffer

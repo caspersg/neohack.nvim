@@ -71,7 +71,7 @@ end
 
 M.setup_view_buffer = function(bufnr)
   buffer.write_buf(bufnr)
-  view_buffer.setup_buffer(bufnr, buffer.buffers[bufnr], {
+  view_buffer.setup_buffer(buffer.buffers[bufnr], {
     handle_moved = M.handle_moved,
     handle_insert = M.handle_insert,
     handle_insert_enter = M.handle_insert_enter,

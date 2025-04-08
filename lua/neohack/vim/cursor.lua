@@ -23,4 +23,5 @@ M.highlight_cursor = function(highlight)
   end)
 end
 
+---@type Cursor
 return M
