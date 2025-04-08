@@ -7,7 +7,7 @@ local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local view_buffer = require("neohack.view_buffer")
+local view_buffer = require("neohack.vim.view_buffer")
 local constant_defs = require("neohack.constant_defs")
 
 --- scan the buf, looking for points of interest

@@ -1,4 +1,4 @@
-local view_buffer = require("neohack.view_buffer")
+local view_buffer = require("neohack.vim.view_buffer")
 local Def = require("neohack.def")
 local state = require("neohack.state")
 

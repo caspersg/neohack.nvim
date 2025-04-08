@@ -7,7 +7,7 @@ local message = require("neohack.message")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local view_buffer = require("neohack.view_buffer")
+local view_buffer = require("neohack.vim.view_buffer")
 local constant_defs = require("neohack.constant_defs")
 
 ---comment

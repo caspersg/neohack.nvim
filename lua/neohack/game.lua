@@ -1,5 +1,5 @@
 local tick_timer = require("neohack.tick_timer")
-local view_buffer = require("neohack.view_buffer")
+local view_buffer = require("neohack.vim.view_buffer")
 local defs = require("neohack.defs")
 --- the overall game
 ---
