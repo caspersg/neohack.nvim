@@ -4,13 +4,13 @@
 local M = {}
 
 local game = require("neohack.game")
-local message = require("neohack.message")
 local vim_message = require("neohack.vim.vim_message")
 local actions = require("neohack.actions")
 local highlight = require("neohack.highlight")
 local render = require("neohack.vim.render")
 local vim_cursor = require("neohack.vim.cursor")
 local vim_render = require("neohack.vim.render")
+local vim_keymaps = require("neohack.vim.keymaps")
 local api = require("neohack.api")
 
 ---comment
@@ -42,6 +42,7 @@ M.setup = function(opts)
   api.notify = vim_message.send_to_message_buf
   api.cursor = vim_cursor
   api.render = vim_render
+  api.keymaps = vim_keymaps
 
   game.rows = 30
   game.cols = 160

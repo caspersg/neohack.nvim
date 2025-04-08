@@ -57,6 +57,10 @@ local function init()
   api.notify = love_render.notify
   api.cursor = love_cursor
   api.render = love_render
+  api.keymaps = {
+    dynamic_keymaps = function() end,
+  }
+
   game.rows = rows
   game.cols = cols
   game.generations = generations

@@ -35,4 +35,11 @@ M.letters_lower = "abcdefghijklmnopqrstuvwxyz"
 
 M.letters = M.letters_lower .. "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
+M.directions = {
+  { key = "h", name = "left" },
+  { key = "j", name = "down" },
+  { key = "k", name = "up" },
+  { key = "l", name = "right" },
+}
+
 return M

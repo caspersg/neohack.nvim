@@ -199,7 +199,7 @@ M.tick = function()
       M.end_game()
     end
 
-    actions.dynamic_keymaps()
+    api.keymaps.dynamic_keymaps()
   end)
 end
 

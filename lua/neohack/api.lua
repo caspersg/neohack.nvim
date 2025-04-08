@@ -11,6 +11,10 @@
 --- @field setup_view fun(opts:table) setup the buffer with event handlers
 --- @field unsetup_view fun() tear down the buffer and event handlers
 
+--- Keymaps
+---@class Keymaps
+---@field dynamic_keymaps fun() set the keymaps
+
 local M = {
   ---@type Cursor
   cursor = nil,
@@ -18,6 +22,8 @@ local M = {
   render = nil,
   ---@type fun(...)
   notify = nil,
+  ---@type Keymaps
+  keymaps = nil,
 }
 
 return M
