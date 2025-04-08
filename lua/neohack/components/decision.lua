@@ -162,7 +162,7 @@ Decision.actions = {
     ---@return boolean
     act = function(self)
       local enemies, _ = state.scan_area(
-        state.current_bufnr,
+        state.current_level,
         self.parent.movement.row,
         self.parent.movement.col,
         1 -- only right next to
@@ -184,7 +184,7 @@ Decision.actions = {
     ---@return boolean
     act = function(self)
       local _, items = state.scan_area(
-        state.current_bufnr,
+        state.current_level,
         self.parent.movement.row,
         self.parent.movement.col,
         1 -- only right next to
@@ -213,7 +213,7 @@ Decision.actions = {
         -- random spell
         local spell = spells[math.random(#spells)]
         local enemies, items = state.scan_area(
-          state.current_bufnr,
+          state.current_level,
           self.parent.movement.row,
           self.parent.movement.col,
           self.parent.vision:view_distance()
@@ -238,7 +238,7 @@ Decision.actions = {
     ---@param self Decision
     ---@return boolean
     act = function(self)
-      local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
+      local targets = state.get_visible_entities(state.current_level, self.parent, self.parent.vision:view_distance())
       self:choose_target(targets)
       return true
     end,
@@ -293,7 +293,7 @@ Decision.actions = {
     act = function(self)
       if self.parent.sneak.sneaking then
         local enemies, _ = state.scan_area(
-          state.current_bufnr,
+          state.current_level,
           self.parent.movement.row,
           self.parent.movement.col,
           1 -- only right next to
@@ -365,7 +365,7 @@ Decision.actions = {
 
 function Decision:ensure_has_target()
   if not self.parent.attributes.target then
-    local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
+    local targets = state.get_visible_entities(state.current_level, self.parent, self.parent.vision:view_distance())
     self:choose_target(targets)
   end
 end

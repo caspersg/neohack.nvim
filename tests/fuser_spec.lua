@@ -1,13 +1,13 @@
 local match = require("luassert.match")
-local message = require("neohack.message")
 local fuse = require("neohack.fuser")
 local defs = require("neohack.defs")
+local api = require("neohack.api")
 
 ---@diagnostic disable-next-line: undefined-field
 local eq = assert.is.equal
 local not_nil = match.is_not_nil
 
-message.notify_func = print
+api.notify = print
 
 describe("fuse", function()
   it("fails", function()

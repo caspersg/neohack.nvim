@@ -1,8 +1,7 @@
 local match = require("luassert.match")
-local message = require("neohack.message")
 local chat = require("neohack.chat")
-
-message.notify_func = print
+local api = require("neohack.api")
+api.notify = print
 
 describe("parse_request", function()
   it("handles nil", function()

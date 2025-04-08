@@ -10,10 +10,10 @@ M.open_ui = function()
 end
 
 --- write the full set of lines to the buffer
----@param bufnr integer
 ---@param lines string[]
-M.write_buf = function(bufnr, lines)
-  vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, lines)
+M.write_buf = function(lines)
+  local current_bufnr = 0
+  vim.api.nvim_buf_set_lines(current_bufnr, 0, -1, false, lines)
 end
 
 return M

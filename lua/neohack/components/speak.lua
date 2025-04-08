@@ -60,7 +60,7 @@ end
 ---@return Entity[] entities that heard the word
 function Speak:entities_that_heard(target)
   local enemies, items = state.scan_area(
-    state.current_bufnr,
+    state.current_level,
     self.parent.movement.row,
     self.parent.movement.col,
     self.parent.vision:view_distance()

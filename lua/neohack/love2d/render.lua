@@ -13,9 +13,8 @@ M.init = function(rows, cols, messageRows)
 end
 
 --- write the full set of lines to the buffer
----@param bufnr integer
 ---@param lines string[]
-M.write_buf = function(bufnr, lines)
+M.write_buf = function(lines)
   for row_index, row in ipairs(lines) do
     M.f:write(row, 1, row_index)
     -- do not wrap

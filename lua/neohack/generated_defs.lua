@@ -82,7 +82,7 @@ end
 M.generate_item = function()
   local char = M.random_letter()
   local name = M.random_word_starting_with(M.item_list, char)
-  local total_points = state.current_floor * math.random() * 10
+  local total_points = state.current_level * math.random() * 10
   -- local total_points = 10 * math.random() * 10
   local portions = M.allocate_portions(total_points)
 
@@ -137,7 +137,7 @@ end
 M.generate_enemy = function()
   local char = M.random_letter()
   local name = M.random_word_starting_with(M.enemy_list, char)
-  local total_points = state.current_floor * math.random() * 2
+  local total_points = state.current_level * math.random() * 2
   -- local total_points = 10 * math.random() * 2
   local portions = M.allocate_portions(total_points)
 

@@ -18,7 +18,6 @@ local state = require("neohack.state")
 local actions = require("neohack.actions")
 local event = require("neohack.event")
 local generated_defs = require("neohack.generated_defs")
-local utils = require("neohack.utils")
 local api = require("neohack.api")
 
 ---comment
@@ -28,11 +27,12 @@ M.start_game = function()
 
   M.open_ui()
 
-  if #utils.keys(buffer.buffers) == 0 then
-    M.create_new_buffer()
+  local level = 1
+  local buff = buffer.buffers[level]
+  if buff == nil then
+    M.create_new_buffer(level)
   else
-    local bufnr = buffer.levels[1]
-    M.setup_buffer(buffer.buffers[bufnr].bufnr, 1)
+    M.setup_buffer(buff.bufnr, level)
   end
 
   state.entity_generator.new_floor = defs.new_floor
@@ -46,32 +46,34 @@ M.start_game = function()
   actions.actions.help()
 end
 
-M.create_new_buffer = function()
+---
+---@param level integer
+M.create_new_buffer = function(level)
   local bufnr = view_buffer.new_buffer()
-  local level = buffer.setup_new_buffer(bufnr)
+  buffer.setup_new_buffer(level, bufnr)
 
   -- small map
   -- buffer.buffers[bufnr].cells = map.generate_new_map(20, 20, 1000)
   -- large map
-  buffer.buffers[bufnr].cells = map.generate_new_map(30, 160, 10000)
+  buffer.buffers[level].cells = map.generate_new_map(30, 160, 10000)
 
   M.setup_buffer(bufnr, level)
 end
 
 M.setup_buffer = function(bufnr, level)
   state.current_bufnr = bufnr
-  state.current_floor = level
-  M.setup_view_buffer(bufnr)
-  local _, _, first_floor = map.scan_buf(bufnr)
+  state.current_level = level
+  M.setup_view_buffer(level)
+  local _, _, first_floor = map.scan_buf(level)
   if first_floor then
     api.cursor.set(first_floor.row, first_floor.col)
   end
   actions.setup(bufnr, M.tick)
 end
 
-M.setup_view_buffer = function(bufnr)
-  buffer.write_buf(bufnr)
-  view_buffer.setup_buffer(buffer.buffers[bufnr], {
+M.setup_view_buffer = function(level)
+  buffer.write_buf()
+  view_buffer.setup_buffer(buffer.buffers[level], {
     handle_moved = M.handle_moved,
     handle_insert = M.handle_insert,
     handle_insert_enter = M.handle_insert_enter,
@@ -81,30 +83,30 @@ M.setup_view_buffer = function(bufnr)
 end
 
 M.handle_down = function()
-  local new_level = state.current_floor + 1
-  local bufnr = buffer.levels[new_level]
-  if not bufnr then
-    M.create_new_buffer()
+  local new_level = state.current_level + 1
+  local buff = buffer.buffers[new_level]
+  if not buff then
+    M.create_new_buffer(new_level)
     -- TODO:Not finding blank space for some reason
   else
-    state.current_floor = new_level
-    state.current_bufnr = bufnr
+    state.current_level = new_level
+    state.current_bufnr = buff.bufnr
 
-    M.setup_view_buffer(bufnr)
+    M.setup_view_buffer(new_level)
   end
-  return state.current_floor
+  return state.current_level
 end
 
 M.handle_up = function()
-  local new_level = state.current_floor - 1
-  local bufnr = buffer.levels[new_level]
-  if not bufnr then
+  local new_level = state.current_level - 1
+  local buff = buffer.buffers[new_level]
+  if not buff then
     return nil
   else
-    state.current_floor = new_level
-    state.current_bufnr = bufnr
-    vim.api.nvim_set_current_buf(bufnr)
-    return state.current_floor
+    state.current_level = new_level
+    state.current_bufnr = buff.bufnr
+    vim.api.nvim_set_current_buf(buff.bufnr)
+    return state.current_level
   end
 end
 
@@ -153,11 +155,14 @@ end
 ---comment
 M.end_game = function()
   vim.schedule(function()
-    for bufnr, _ in pairs(buffer.buffers) do
-      map.all_visible(bufnr)
-      buffer.write_buf(bufnr)
-      view_buffer.unsetup_buffer(buffer.buffers[bufnr])
+    for level, _ in pairs(buffer.buffers) do
+      map.all_visible(level)
+      -- TODO: do we need to write to the other buffers?
+      -- buffer.write_buf()
+      view_buffer.unsetup_buffer(buffer.buffers[level])
     end
+    -- just write the current buffer
+    buffer.write_buf()
   end)
 end
 
@@ -173,7 +178,7 @@ M.tick = function()
     state.player:set_position_from_cursor()
 
     -- map.generate_new_map_sections(state.current_bufnr, state.player.attributes.view_distance)
-    map.show_visible_line_of_sight(state.current_bufnr, state.player.vision:view_distance())
+    map.show_visible_line_of_sight(state.current_level, state.player.vision:view_distance())
 
     -- detect deleted on every turn
     -- state.deleted = map.find_deleted(state.current_bufnr)
@@ -214,7 +219,7 @@ M.status_line = function()
   return string.format(
     " %s | floor %s | turn %s | health %s | position %d,%d ",
     game_mode[mode] or mode,
-    state.current_floor,
+    state.current_level,
     state.turn_counter,
     state.player.attributes.health,
     line,

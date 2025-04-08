@@ -6,7 +6,7 @@
 
 --- Render
 --- @class Render
---- @field write_buf fun(bufnr:integer, lines:string[]) write the full buffer
+--- @field write_buf fun(lines:string[]) write the full buffer
 
 local M = {
   ---@type Cursor

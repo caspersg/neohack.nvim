@@ -1,7 +1,6 @@
 --- all the interactions with the buffer that backs the map
 ---
 
-local view_buffer = require("neohack.view_buffer")
 local Def = require("neohack.def")
 local animate = require("neohack.animate")
 local constant_defs = require("neohack.constant_defs")
@@ -13,12 +12,9 @@ local constant_defs = require("neohack.constant_defs")
 --- @field buf_settings table
 
 local M = {
-  --- bufnr to buffer
+  --- level to buffer
   ---@type table<integer, Buffer>
   buffers = {},
-  --- level to bufnr
-  ---@type table<integer, integer>
-  levels = {},
 }
 
 local state = require("neohack.state")
@@ -26,43 +22,36 @@ local message = require("neohack.message")
 local api = require("neohack.api")
 
 --- Initialize buffer-specific data
+---@param level integer
 ---@param bufnr integer
 ---@return Buffer
-local function init_buffer(bufnr)
+local function init_buffer(level, bufnr)
   return {
     bufnr = bufnr,
-    level = 0,
+    level = level,
     cells = {},
     buf_settings = nil,
   }
 end
 
-M.setup_new_buffer = function(bufnr)
-  M.buffers[bufnr] = init_buffer(bufnr)
-  table.insert(M.levels, bufnr)
-  M.buffers[bufnr].level = #M.levels
-  -- M.read_buf(bufnr)
-  return #M.levels
+--- Setup the view buffer for a specific buffer
+---@param level integer
+---@param bufnr integer
+M.setup_new_buffer = function(level, bufnr)
+  M.buffers[level] = init_buffer(level, bufnr)
 end
 
 -- --- Read buffer content and update the cells for a specific buffer
 -- ---@param bufnr integer
 -- M.read_buf = function(bufnr)
 --   -- replace the old frame
---   M.buffers[bufnr].cells = view_buffer.read_a_buf(bufnr)
+--   M.buffers[level].cells = view_buffer.read_a_buf(bufnr)
 -- end
 
---- Write the buffer content based on the cells for a specific buffer
----comment
----@param bufnr integer | nil
-M.write_buf = function(bufnr)
-  if not bufnr then
-    bufnr = state.current_bufnr
-    if not bufnr then
-      error("no bufnr")
-    end
-  end
-  api.render.write_buf(bufnr, M.cells_to_render(M.buffers[bufnr].cells))
+--- Write the current level to the current view
+M.write_buf = function()
+  local level = state.current_level
+  api.render.write_buf(M.cells_to_render(M.buffers[level].cells))
 end
 
 --- Write the buffer content based on the cells for a specific buffer
@@ -103,7 +92,7 @@ M.tick = function(callback)
     return
   end
   callback()
-  M.write_buf(nil)
+  M.write_buf()
   M.animations()
 end
 
@@ -132,8 +121,8 @@ M.get_entity_at_pos = function(row, col, skip_player)
       return state.player
     end
   end
-  local bufnr = state.current_bufnr
-  local line = M.buffers[bufnr].cells[row]
+  local level = state.current_level
+  local line = M.buffers[level].cells[row]
   if not line then
     -- TODO: is this an actual error?
     -- message.notify("no line at " .. row)
@@ -168,11 +157,11 @@ end
 ---@param col integer 1 indexed
 ---@param entity Entity
 M.set_entity_at_cell = function(row, col, entity)
-  local bufnr = state.current_bufnr
+  local level = state.current_level
   entity.movement.row = row
   entity.movement.col = col
   -- TODO: deal with nil
-  local buf = M.buffers[bufnr]
+  local buf = M.buffers[level]
   if not buf then
     error("no buffer")
   end
@@ -189,13 +178,13 @@ end
 ---@param col integer
 ---@param entity Entity
 M.insert_entity_at_cell = function(row, col, entity)
-  local bufnr = state.current_bufnr
+  local level = state.current_level
   entity.movement.row = row
   entity.movement.col = col
-  table.insert(M.buffers[bufnr].cells[row], col, entity)
+  table.insert(M.buffers[level].cells[row], col, entity)
   -- increment the remaining cols in the row
-  for i = col + 1, #M.buffers[bufnr].cells[row] do
-    M.buffers[bufnr].cells[row][i].movement.col = i
+  for i = col + 1, #M.buffers[level].cells[row] do
+    M.buffers[level].cells[row][i].movement.col = i
   end
 end
 

@@ -36,7 +36,7 @@ describe("pickup", function()
 
   it("get_spell_items", function()
     local inventory = Inventory.new(helpers.new_entity("one"))
-    state.current_floor = 1
+    state.current_level = 1
     generated_defs.init()
 
     local item = Entity.new(defs.tome, 1, 1)

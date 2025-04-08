@@ -121,10 +121,6 @@ end
 ---@param highlight string
 ---@param timeout integer
 M.highlight_hit = function(row, col, highlight, timeout)
-  local bufnr = state.current_bufnr
-  if not bufnr then
-    error("no bufnr")
-  end
   M.set_highlight(row, col, highlight)
   --TODO: fix clearing too many highlights, keeping hurt highlight is better
   -- vim.defer_fn(function()

@@ -1,6 +1,6 @@
 local actions = require("neohack.actions")
 local match = require("luassert.match")
-local message = require("neohack.message")
+local api = require("neohack.api")
 
 ---@diagnostic disable-next-line: undefined-field
 local eq = assert.is.equal
@@ -9,7 +9,7 @@ actions.leader_key = " "
 actions.tick = function()
   print("tick called")
 end
-message.notify_func = print
+api.notify = print
 
 describe("parse_action", function()
   it("handles nil", function()

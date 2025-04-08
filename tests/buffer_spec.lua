@@ -2,8 +2,6 @@
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local Entity = require("neohack.entity")
-local message = require("neohack.message")
-local Player = require("neohack.player")
 local helpers = require("tests.helpers")
 
 local match = require("luassert.match")
@@ -18,6 +16,7 @@ end
 
 local function set_buffer(cells)
   state.current_bufnr = 1
+  state.current_level = 1
   ---@diagnostic disable-next-line: missing-fields
   buffer.buffers[1] = {
     cells = cells,

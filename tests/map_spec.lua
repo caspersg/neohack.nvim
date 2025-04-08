@@ -1,17 +1,17 @@
 -- lsp action, mark describe as defined global
 local map = require("neohack.map")
 local Entity = require("neohack.entity")
-local message = require("neohack.message")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local Def = require("neohack.def")
+local api = require("neohack.api")
 
 local match = require("luassert.match")
 ---@diagnostic disable-next-line: undefined-field
 local eq = assert.is.equal
 local not_nil = match.is_not_nil
 
-message.notify_func = print
+api.notify = print
 
 local enemy = "E"
 local friend = "F"
@@ -70,13 +70,13 @@ local function assertFound(expected, found)
   end
 end
 
-local bufnr = 1
+local level = 1
 ---comment
 ---@param chars string[][]
 local function set_buffer(chars)
-  state.current_bufnr = bufnr
+  state.current_level = level
   ---@diagnostic disable-next-line: missing-fields
-  buffer.buffers[bufnr] = {
+  buffer.buffers[level] = {
     cells = toEntities(chars),
   }
 end
@@ -290,11 +290,11 @@ describe("find_closest_match", function()
     local row = 1
     local col = 1
 
-    local found = map.find_closest_match(bufnr, { "a" }, row, col)
+    local found = map.find_closest_match(level, { "a" }, row, col)
 
     assertFound({ { 1, 1 } }, found)
 
-    local found_last = map.find_closest_match(bufnr, { "p" }, row, col)
+    local found_last = map.find_closest_match(level, { "p" }, row, col)
     assertFound({ { 6, 1 } }, found_last)
   end)
 
@@ -310,10 +310,10 @@ describe("find_closest_match", function()
 
     set_buffer(cells)
 
-    local found = map.find_closest_match(bufnr, { "aa" }, 1, 1)
+    local found = map.find_closest_match(level, { "aa" }, 1, 1)
     assertFound({ { 1, 1 }, { 1, 2 } }, found)
 
-    local found_last = map.find_closest_match(bufnr, { "aa" }, 6, 3)
+    local found_last = map.find_closest_match(level, { "aa" }, 6, 3)
     assertFound({ { 5, 2 }, { 5, 3 } }, found_last)
   end)
 
@@ -329,14 +329,14 @@ describe("find_closest_match", function()
 
     set_buffer(cells)
 
-    local found = map.find_closest_match(bufnr, { "aa", "a" }, 1, 1)
+    local found = map.find_closest_match(level, { "aa", "a" }, 1, 1)
     assertFound({
       { 2, 2 },
       { 2, 3 },
       { 3, 1 },
     }, found)
 
-    local found_last = map.find_closest_match(bufnr, { "aa", "a" }, 6, 3)
+    local found_last = map.find_closest_match(level, { "aa", "a" }, 6, 3)
     assertFound({
       { 5, 2 },
       { 5, 3 },
@@ -356,7 +356,7 @@ describe("scan_buf", function()
     }
     set_buffer(cells)
 
-    local enemies, friends, first_floor = map.scan_buf(bufnr)
+    local enemies, friends, first_floor = map.scan_buf(level)
     match.equal({ row = 1, col = 3 }, first_floor)
     assertFound({ { 1, 5 }, { 2, 2 }, { 4, 2 } }, enemies)
     assertFound({ { 1, 1 }, { 2, 4 }, { 3, 3 }, { 4, 4 }, { 5, 1 }, { 5, 5 } }, friends)
@@ -376,7 +376,7 @@ describe("scan_area", function()
     local row = 3
     local col = 3
 
-    local enemies, items = map.scan_area(bufnr, row, col, 1)
+    local enemies, items = map.scan_area(level, row, col, 1)
 
     assertFound({ { 2, 2 }, { 4, 2 } }, enemies)
     assertFound({ { 2, 4 }, { 3, 3 }, { 4, 4 } }, items)
@@ -396,15 +396,15 @@ describe("get_visible_entities", function()
     set_buffer(cells)
     local entity = buffer.buffers[1].cells[3][3]
 
-    local found1 = map.get_visible_entities(bufnr, entity, 1)
+    local found1 = map.get_visible_entities(level, entity, 1)
     eq(1, #found1)
     assertFound({ { 2, 3 } }, found1)
 
-    local found2 = map.get_visible_entities(bufnr, entity, 2)
+    local found2 = map.get_visible_entities(level, entity, 2)
     eq(6, #found2)
     assertFound({ { 2, 2 }, { 2, 3 }, { 2, 4 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found2)
 
-    local found3 = map.get_visible_entities(bufnr, entity, 3)
+    local found3 = map.get_visible_entities(level, entity, 3)
     eq(8, #found3)
     assertFound({ { 1, 4 }, { 2, 2 }, { 2, 3 }, { 2, 4 }, { 2, 5 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found3)
   end)

@@ -1,18 +1,18 @@
-local message = require("neohack.message")
 local state = require("neohack.state")
 local buffer = require("neohack.buffer")
-local Health = require("neohack.components.health")
-local Inventory = require("neohack.components.inventory")
-local Combat = require("neohack.components.combat")
-local Sneak = require("neohack.components.sneak")
-local Fuse = require("neohack.components.fuse")
-local Vision = require("neohack.components.vision")
-local Eat = require("neohack.components.eat")
-local Movement = require("neohack.components.movement")
-local moves = require("neohack.moves")
+-- local Health = require("neohack.components.health")
+-- local Inventory = require("neohack.components.inventory")
+-- local Combat = require("neohack.components.combat")
+-- local Sneak = require("neohack.components.sneak")
+-- local Fuse = require("neohack.components.fuse")
+-- local Vision = require("neohack.components.vision")
+-- local Eat = require("neohack.components.eat")
+-- local Movement = require("neohack.components.movement")
+-- local moves = require("neohack.moves")
 local generated_defs = require("neohack.generated_defs")
 local Entity = require("neohack.entity")
 local Player = require("neohack.player")
+local api = require("neohack.api")
 
 local M = {}
 
@@ -46,8 +46,8 @@ M.word_list = {
 }
 
 M.setup_game = function()
-  message.notify_func = print
-  state.current_floor = 1
+  api.notify = print
+  state.current_level = 1
   state.current_bufnr = 1
   ---@diagnostic disable-next-line: missing-fields
   buffer.buffers[1] = {

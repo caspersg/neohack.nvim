@@ -32,7 +32,7 @@ end
 ---comment
 M.move_entities = function()
   -- move enemies
-  local enemies, friends = map.scan_buf(state.current_bufnr)
+  local enemies, friends = map.scan_buf(state.current_level)
   M.make_moves(enemies)
   M.make_moves(friends)
 end

@@ -146,7 +146,7 @@ function Player:hit_terrain(row, col, terrain)
     if level then
       message.notify("Went up to " .. level)
     else
-      message.notify("Up is blocked. On " .. state.current_floor)
+      message.notify("Up is blocked. On " .. state.current_level)
     end
   elseif terrain.attributes.damage then
     self:hit_by(terrain)

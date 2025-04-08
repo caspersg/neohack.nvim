@@ -472,7 +472,7 @@ M.dynamic_keymaps = function(bufnr)
       local word = spell_item.speak.spell.inscription
       add_group("s" .. letters[index], "say " .. word)
       local enemies, items =
-        state.scan_area(state.current_bufnr, player.movement.row, player.movement.col, player.vision:view_distance())
+        state.scan_area(state.current_level, player.movement.row, player.movement.col, player.vision:view_distance())
       local names = {}
       for _, enemy in ipairs(enemies) do
         table.insert(names, enemy.name)
