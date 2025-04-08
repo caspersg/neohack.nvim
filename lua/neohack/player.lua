@@ -168,9 +168,9 @@ function Player:hit_by(attacker)
   -- local cursor_highlight = self.combat:hit_by(attacker)
   local hit = attacker.combat:attack(self.combat)
   if hit then
-    buffer.highlight_cursor(constant_defs.cursor_hit_highlight)
+    api.cursor.highlight_cursor(constant_defs.cursor_hit_highlight)
   else
-    buffer.highlight_cursor(constant_defs.cursor_dodge_highlight)
+    api.cursor.highlight_cursor(constant_defs.cursor_dodge_highlight)
   end
 
   if self.health:check_dead() then

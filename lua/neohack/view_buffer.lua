@@ -182,8 +182,6 @@ M._set_buffer_settings = function(bufnr, buffer)
     hlsearch = vim.api.nvim_get_option("hlsearch"),
     wrap = vim.wo[winnr].wrap,
     listchars = vim.o.listchars,
-    cursorline_hl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false }),
-    cursorcolumn_hl = vim.api.nvim_get_hl(0, { name = "CursorColumn", link = false }),
     statusline = vim.o.statusline,
     laststatus = vim.o.laststatus,
   }

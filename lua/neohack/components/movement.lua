@@ -110,7 +110,7 @@ function Movement:move_to(row, col)
     buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
     view_buffer.set_highlight(self.row, self.col, nil)
   else
-    -- buffer.highlight_cursor(constant_defs.cursor_hit_highlight)
+    -- api.cursor.highlight_cursor(constant_defs.cursor_hit_highlight)
   end
   buffer.set_entity_at_cell(row, col, self.parent)
 end

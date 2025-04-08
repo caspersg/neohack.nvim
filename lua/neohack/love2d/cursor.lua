@@ -12,4 +12,6 @@ M.set = function(row, col)
   M.col = col
 end
 
+M.highlight_cursor = function(highlight) end
+
 return M

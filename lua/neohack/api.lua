@@ -2,6 +2,7 @@
 --- @class Cursor
 --- @field get fun(): integer, integer get the current cursor
 --- @field set fun(row:integer, col:integer) set the cursor
+--- @field highlight_cursor fun(highlight:table) highlight the cursor
 
 local M = {
   ---@type Cursor

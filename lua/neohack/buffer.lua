@@ -168,17 +168,4 @@ M.insert_entity_at_cell = function(row, col, entity)
   end
 end
 
---- Highlight cursor line and column with specific settings
----@param highlight table
-M.highlight_cursor = function(highlight)
-  local bufnr = state.current_bufnr
-  vim.api.nvim_set_hl(0, "CursorLine", highlight)
-  vim.api.nvim_set_hl(0, "CursorColumn", highlight)
-
-  vim.schedule(function()
-    vim.api.nvim_set_hl(0, "CursorLine", M.buffers[bufnr].buf_settings.cursorline_hl)
-    vim.api.nvim_set_hl(0, "CursorColumn", M.buffers[bufnr].buf_settings.cursorcolumn_hl)
-  end)
-end
-
 return M

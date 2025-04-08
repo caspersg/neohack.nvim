@@ -1,11 +1,26 @@
 local M = {}
 
+local cursorline_hl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false })
+local cursorcolumn_hl = vim.api.nvim_get_hl(0, { name = "CursorColumn", link = false })
+
 M.get = function()
   return unpack(vim.api.nvim_win_get_cursor(0))
 end
 
 M.set = function(row, col)
   vim.api.nvim_win_set_cursor(0, { row, col - 1 })
+end
+
+--- Highlight cursor line and column with specific settings
+---@param highlight table
+M.highlight_cursor = function(highlight)
+  vim.api.nvim_set_hl(0, "CursorLine", highlight)
+  vim.api.nvim_set_hl(0, "CursorColumn", highlight)
+
+  vim.schedule(function()
+    vim.api.nvim_set_hl(0, "CursorLine", cursorline_hl)
+    vim.api.nvim_set_hl(0, "CursorColumn", cursorcolumn_hl)
+  end)
 end
 
 return M
