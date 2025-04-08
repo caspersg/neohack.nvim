@@ -8,7 +8,7 @@ local constant_defs = require("neohack.constant_defs")
 local attributes = require("neohack.attribute_getters")
 local animate = require("neohack.animate")
 local Def = require("neohack.def")
-local view_buffer = require("neohack.view_buffer")
+local api = require("neohack.api")
 
 ---@class Combat
 ---@field parent Entity
@@ -175,7 +175,7 @@ function Combat:dodge(attacker)
     return false
   end
   if self.parent.type ~= Def.DefType.player then
-    view_buffer.set_cursor(floor.movement.row, floor.movement.col)
+    api.cursor.set(floor.movement.row, floor.movement.col)
   end
   self.parent.movement:move_to(floor.movement.row, floor.movement.col)
   message.notify(self.parent.name .. " dodged " .. attacker.parent.name .. ".")

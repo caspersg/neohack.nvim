@@ -213,7 +213,6 @@ M.all_visible = function(bufnr)
       cell.movement.visible = true
     end
   end
-  buffer.write_buf(bufnr)
 end
 
 ---comment

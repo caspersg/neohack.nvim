@@ -29,7 +29,7 @@ M.start_game = function()
   M.open_ui()
 
   if #utils.keys(buffer.buffers) == 0 then
-    M.create_new_buffer(nil)
+    M.create_new_buffer()
   else
     local bufnr = buffer.levels[1]
     M.setup_buffer(buffer.buffers[bufnr].bufnr, 1)
@@ -46,16 +46,15 @@ M.start_game = function()
   actions.actions.help()
 end
 
-M.create_new_buffer = function(lines)
-  local bufnr = lines and view_buffer.new_buffer(lines) or view_buffer.copy_buffer()
-  local level = buffer.create_new_buffer(bufnr)
+M.create_new_buffer = function()
+  local bufnr = view_buffer.new_buffer()
+  local level = buffer.setup_new_buffer(bufnr)
 
   -- small map
   -- buffer.buffers[bufnr].cells = map.generate_new_map(20, 20, 1000)
   -- large map
   buffer.buffers[bufnr].cells = map.generate_new_map(30, 160, 10000)
 
-  buffer.write_buf(bufnr)
   M.setup_buffer(bufnr, level)
 end
 
@@ -68,11 +67,10 @@ M.setup_buffer = function(bufnr, level)
     api.cursor.set(first_floor.row, first_floor.col)
   end
   actions.setup(bufnr, M.tick)
-  -- write to hide full map
-  buffer.write_buf(bufnr)
 end
 
 M.setup_view_buffer = function(bufnr)
+  buffer.write_buf(bufnr)
   view_buffer.setup_buffer(bufnr, buffer.buffers[bufnr], {
     handle_moved = M.handle_moved,
     handle_insert = M.handle_insert,
@@ -86,7 +84,7 @@ M.handle_down = function()
   local new_level = state.current_floor + 1
   local bufnr = buffer.levels[new_level]
   if not bufnr then
-    M.create_new_buffer({ " " })
+    M.create_new_buffer()
     -- TODO:Not finding blank space for some reason
   else
     state.current_floor = new_level
@@ -157,7 +155,8 @@ M.end_game = function()
   vim.schedule(function()
     for bufnr, _ in pairs(buffer.buffers) do
       map.all_visible(bufnr)
-      view_buffer.unsetup_buffer(bufnr, buffer.buffers[bufnr])
+      buffer.write_buf(bufnr)
+      view_buffer.unsetup_buffer(buffer.buffers[bufnr])
     end
   end)
 end

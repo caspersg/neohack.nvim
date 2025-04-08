@@ -10,22 +10,19 @@ local state = require("neohack.state")
 
 local namespace = vim.api.nvim_create_namespace("NeoHack")
 local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
-local api = require("neohack.api")
 
---- Copy the current buffer and return the new buffer number
----@return integer bufnr
-M.copy_buffer = function()
-  local current_bufnr = vim.api.nvim_get_current_buf()
-  local lines = vim.api.nvim_buf_get_lines(current_bufnr, 0, -1, false)
-  return M.new_buffer(lines)
-end
+-- --- Copy the current buffer and return the new buffer number
+-- ---@return integer bufnr
+-- M.copy_buffer = function()
+--   local current_bufnr = vim.api.nvim_get_current_buf()
+--   local lines = vim.api.nvim_buf_get_lines(current_bufnr, 0, -1, false)
+--   return M.new_buffer(lines)
+-- end
 
 ---comment
----@param lines string[]
 ---@return integer
-M.new_buffer = function(lines)
+M.new_buffer = function()
   local new_bufnr = vim.api.nvim_create_buf(true, false)
-  vim.api.nvim_buf_set_lines(new_bufnr, 0, -1, false, lines)
   vim.api.nvim_set_current_buf(new_bufnr)
   return new_bufnr
 end
@@ -37,24 +34,23 @@ end
 M.setup_buffer = function(bufnr, buffer, handlers)
   vim.api.nvim_set_current_buf(bufnr)
 
-  M.remove_handlers(bufnr)
+  M._remove_handlers(bufnr)
   if handlers ~= nil then
-    M.add_handlers(bufnr, handlers)
+    M._add_handlers(bufnr, handlers)
   end
-  M.set_buffer_settings(bufnr, buffer)
+  M._set_buffer_settings(bufnr, buffer)
 end
 
 --- Unset the buffer and restore original settings
----@param bufnr integer
 ---@param buffer Buffer
-M.unsetup_buffer = function(bufnr, buffer)
-  M.remove_handlers(bufnr)
-  M.restore_original_settings(bufnr, buffer)
+M.unsetup_buffer = function(buffer)
+  M._remove_handlers(buffer.bufnr)
+  M._restore_original_settings(buffer)
 end
 
 --- Add handlers for a specific buffer
 ---@param bufnr integer
-M.add_handlers = function(bufnr, handlers)
+M._add_handlers = function(bufnr, handlers)
   if
     handlers.handle_moved
     and handlers.handle_insert
@@ -62,12 +58,12 @@ M.add_handlers = function(bufnr, handlers)
     and handlers.handle_changed
     and handlers.handle_yanked
   then
-    M.add_handler(bufnr, "CursorMoved", handlers.handle_moved)
-    M.add_handler(bufnr, "TextChangedI", handlers.handle_insert)
-    M.add_handler(bufnr, "InsertEnter", handlers.handle_insert_enter)
+    M._add_handler(bufnr, "CursorMoved", handlers.handle_moved)
+    M._add_handler(bufnr, "TextChangedI", handlers.handle_insert)
+    M._add_handler(bufnr, "InsertEnter", handlers.handle_insert_enter)
     -- changed is part of CursorMoved now
     -- M.add_handler(bufnr, "TextChanged", handlers.handle_changed)
-    M.add_handler(bufnr, "TextYankPost", handlers.handle_yanked)
+    M._add_handler(bufnr, "TextYankPost", handlers.handle_yanked)
   else
     error("missing handlers")
   end
@@ -75,11 +71,11 @@ end
 
 --- Remove handlers for a specific buffer
 ---@param bufnr integer
-M.remove_handlers = function(bufnr)
+M._remove_handlers = function(bufnr)
   vim.api.nvim_clear_autocmds({ group = M.AutoCmdGroup, buffer = bufnr })
 end
 
-M.add_handler = function(bufnr, event, func)
+M._add_handler = function(bufnr, event, func)
   vim.api.nvim_create_autocmd(event, {
     group = group,
     buffer = bufnr,
@@ -149,6 +145,7 @@ M.set_highlight = function(row, col, highlight)
     end)
   end
 end
+
 --- Highlight hit at a specific position in a specific buffer
 ---@param row integer
 ---@param col integer
@@ -166,21 +163,6 @@ M.highlight_hit = function(row, col, highlight, timeout)
   -- end, timeout)
 end
 
----comment
----@param row integer
----@param col integer
-M.set_cursor = function(row, col)
-  api.cursor.set(row, col)
-end
-
----comment
-M.move_prev_cursor = function()
-  -- TODO: show the bouncing effect using smear-cursor
-  -- vim.defer_fn(function()
-  M.set_cursor(state.prev_cursor.row, state.prev_cursor.col)
-  -- end, 10)
-end
-
 M.show_char_at_pos = function(row, col, char)
   vim.api.nvim_buf_set_text(state.current_bufnr, row - 1, col - 1, row - 1, col, { char })
 end
@@ -190,7 +172,7 @@ end
 ---@param bufnr integer
 ---@param buffer Buffer
 ---@return integer bufnr
-M.set_buffer_settings = function(bufnr, buffer)
+M._set_buffer_settings = function(bufnr, buffer)
   local winnr = 0
   if not bufnr then
     error("No buffer found")
@@ -227,9 +209,9 @@ end
 
 ---comment
 ---comment
----@param bufnr integer
 ---@param buffer Buffer
-M.restore_original_settings = function(bufnr, buffer)
+M._restore_original_settings = function(buffer)
+  local bufnr = buffer.bufnr
   if not bufnr then
     error("No buffer found")
   end

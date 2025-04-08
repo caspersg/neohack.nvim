@@ -94,7 +94,7 @@ end
 
 function Player:restore_previous_position()
   message.debug("restore_previous_position")
-  view_buffer.move_prev_cursor()
+  api.cursor.set(state.prev_cursor.row, state.prev_cursor.col)
   self:set_position_from_cursor()
 end
 
@@ -107,7 +107,7 @@ end
 
 function Player:set_cursor_from_position()
   -- message.notify("set cursor from position", cursor_row, cursor_col)
-  view_buffer.set_cursor(self.movement.row, self.movement.col)
+  api.cursor.set(self.movement.row, self.movement.col)
 end
 
 function Player:handle_bounce()

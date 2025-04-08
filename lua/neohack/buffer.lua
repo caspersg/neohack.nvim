@@ -36,7 +36,7 @@ local function init_buffer(bufnr)
   }
 end
 
-M.create_new_buffer = function(bufnr)
+M.setup_new_buffer = function(bufnr)
   M.buffers[bufnr] = init_buffer(bufnr)
   table.insert(M.levels, bufnr)
   M.buffers[bufnr].level = #M.levels
