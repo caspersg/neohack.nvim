@@ -82,7 +82,8 @@ M.tick = function(callback)
   end
   callback()
   M.write_buf()
-  M.animations()
+  -- TODO: how to do animations in love2d?
+  -- M.animations()
 end
 
 M.animations = function()
