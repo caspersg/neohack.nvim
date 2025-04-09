@@ -183,9 +183,10 @@ M.tick = function()
     -- state.deleted = map.find_deleted()
 
     -- cursor moved also triggered on change
-    if not api.keymaps.in_sneak_move() then
-      edits.handle_changed()
-    end
+    -- TODO: figure out what to do with buffer change events in love2d
+    -- if not api.keymaps.in_sneak_move() then
+    --   edits.handle_changed()
+    -- end
 
     tick_timer.on_tick()
 
