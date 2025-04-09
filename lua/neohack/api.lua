@@ -15,6 +15,7 @@
 --- Keymaps
 ---@class Keymaps
 ---@field dynamic_keymaps fun() set the keymaps
+---@field in_sneak_move fun(): boolean
 
 local M = {
   ---@type Cursor

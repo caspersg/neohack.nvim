@@ -5,23 +5,13 @@ local M = {}
 
 local message = require("neohack.message")
 local map = require("neohack.map")
-local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local view_buffer = require("neohack.vim.view_buffer")
 local constant_defs = require("neohack.constant_defs")
-
----comment
----@return boolean
-M.in_sneak_move = function()
-  local mode = vim.api.nvim_get_mode().mode
-  local block_visual = "\22"
-  --- TODO: should line or block mode be different?
-  return mode == "v" or mode == "V" or mode == block_visual
-end
+local api = require("neohack.api")
 
 ---comment
 M.player_move = function()
-  if M.in_sneak_move() then
+  if api.keymaps.in_sneak_move() then
     state.player.sneak:sneak_on()
     state.player:player_sneak_move()
   else

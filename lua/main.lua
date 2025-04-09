@@ -21,6 +21,7 @@ local actions = require("neohack.actions")
 local api = require("neohack.api")
 local love_cursor = require("neohack.love2d.cursor")
 local buffer = require("neohack.buffer")
+local love_keymaps = require("neohack.love2d.keymaps")
 
 local generated_map
 
@@ -57,9 +58,7 @@ local function init()
   api.notify = love_render.notify
   api.cursor = love_cursor
   api.render = love_render
-  api.keymaps = {
-    dynamic_keymaps = function() end,
-  }
+  api.keymaps = love_keymaps
 
   game.rows = rows
   game.cols = cols

@@ -192,4 +192,13 @@ M._remove_keymaps = function(bufnr)
   end
 end
 
+---comment
+---@return boolean
+M.in_sneak_move = function()
+  local mode = vim.api.nvim_get_mode().mode
+  local block_visual = "\22"
+  --- TODO: should line or block mode be different?
+  return mode == "v" or mode == "V" or mode == block_visual
+end
+
 return M

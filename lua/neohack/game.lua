@@ -141,7 +141,7 @@ M.handle_changed = function()
   --   M.end_game()
   -- end
   -- message.notify("changed")
-  -- if not event.in_sneak_move() then
+  -- if not api.keymaps.in_sneak_move() then
   --   edits.handle_changed()
   -- end
 end
@@ -183,7 +183,7 @@ M.tick = function()
     -- state.deleted = map.find_deleted()
 
     -- cursor moved also triggered on change
-    if not event.in_sneak_move() then
+    if not api.keymaps.in_sneak_move() then
       edits.handle_changed()
     end
 
