@@ -35,4 +35,6 @@ M.setup_view = function(handlers) end
 
 M.unsetup_view = function() end
 
+M.set_highlight = function(row, col, highlight) end
+
 return M

@@ -5,7 +5,6 @@ local M = {
   AutoCmdGroup = "NeoHackGameTick",
 }
 
-local namespace = vim.api.nvim_create_namespace("NeoHack")
 local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
 
 -- --- Copy the current buffer and return the new buffer number
@@ -66,35 +65,6 @@ M.read_buf_chars = function()
     new_cells[row] = result
   end
   return new_cells
-end
-
---- Set highlight for a specific position in a specific buffer
----@param row integer
----@param col integer
----@param highlight string?
-M.set_highlight = function(row, col, highlight)
-  local bufnr = 0
-  if not bufnr then
-    error("no bufnr")
-  end
-  if highlight then
-    vim.schedule(function()
-      vim.api.nvim_buf_add_highlight(bufnr, namespace, highlight, row - 1, col - 1, col)
-    end)
-  end
-end
-
---- Highlight hit at a specific position in a specific buffer
----@param row integer
----@param col integer
----@param highlight string
----@param timeout integer
-M.highlight_hit = function(row, col, highlight, timeout)
-  M.set_highlight(row, col, highlight)
-  --TODO: fix clearing too many highlights, keeping hurt highlight is better
-  -- vim.defer_fn(function()
-  -- vim.api.nvim_buf_clear_namespace(bufnr, namespace, row - 1, row)
-  -- end, timeout)
 end
 
 M.show_char_at_pos = function(row, col, char)

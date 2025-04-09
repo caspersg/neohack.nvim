@@ -5,10 +5,10 @@ local moves = require("neohack.moves")
 local Move = require("neohack.move")
 local buffer = require("neohack.buffer")
 local constant_defs = require("neohack.constant_defs")
-local view_buffer = require("neohack.vim.view_buffer")
 local state = require("neohack.state")
 local Def = require("neohack.def")
 local message = require("neohack.message")
+local api = require("neohack.api")
 
 ---@class Movement
 ---@field parent Entity
@@ -108,7 +108,7 @@ function Movement:move_to(row, col)
   -- don't delete item under player
   if self.parent.type ~= Def.DefType.player then
     buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
-    view_buffer.set_highlight(self.row, self.col, nil)
+    api.render.set_highlight(self.row, self.col, nil)
   else
     -- api.cursor.highlight_cursor(constant_defs.cursor_hit_highlight)
   end

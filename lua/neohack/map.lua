@@ -9,6 +9,7 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local view_buffer = require("neohack.vim.view_buffer")
 local constant_defs = require("neohack.constant_defs")
+local api = require("neohack.api")
 
 --- scan the buf, looking for points of interest
 ---@param level integer
@@ -152,7 +153,7 @@ M.show_visible_line_of_sight = function(level, view_distance)
         local hi = entity.highlight_group
         if hi then
           --TODO: highlights sometimes get cleared somehow
-          view_buffer.set_highlight(row_index, col_index, hi)
+          api.render.set_highlight(row_index, col_index, hi)
         end
       end
     end

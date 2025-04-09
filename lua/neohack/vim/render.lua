@@ -46,4 +46,35 @@ M.unsetup_view = function()
   -- M._restore_original_settings(buffer)
 end
 
+local namespace = vim.api.nvim_create_namespace("NeoHack")
+
+--- Set highlight for a specific position in a specific buffer
+---@param row integer
+---@param col integer
+---@param highlight string? highlight group
+M.set_highlight = function(row, col, highlight)
+  local bufnr = 0
+  if not bufnr then
+    error("no bufnr")
+  end
+  if highlight then
+    vim.schedule(function()
+      vim.api.nvim_buf_add_highlight(bufnr, namespace, highlight, row - 1, col - 1, col)
+    end)
+  end
+end
+
+-- --- Highlight hit at a specific position in a specific buffer
+-- ---@param row integer
+-- ---@param col integer
+-- ---@param highlight string
+-- ---@param timeout integer
+-- M.highlight_hit = function(row, col, highlight, timeout)
+--   M.set_highlight(row, col, highlight)
+--   --TODO: fix clearing too many highlights, keeping hurt highlight is better
+--   -- vim.defer_fn(function()
+--   -- vim.api.nvim_buf_clear_namespace(bufnr, namespace, row - 1, row)
+--   -- end, timeout)
+-- end
+
 return M

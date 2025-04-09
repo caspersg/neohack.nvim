@@ -1,6 +1,7 @@
 local view_buffer = require("neohack.vim.view_buffer")
 local Def = require("neohack.def")
 local state = require("neohack.state")
+local api = require("neohack.api")
 
 ---@class Animation
 ---@field attacker Entity
@@ -51,7 +52,8 @@ M.attack_animation = function(animation, get_entity_at_pos, animation_completed)
     view_buffer.show_char_at_pos(attacker_row, attacker_col, " ")
   end
   if attacker.combat.hit_highlight then
-    view_buffer.highlight_hit(target_row, target_col, attacker.combat.hit_highlight, M.show_time)
+    -- view_buffer.highlight_hit(target_row, target_col, attacker.combat.hit_highlight, M.show_time)
+    api.render.set_highlight(target_row, target_col, attacker.combat.hit_highlight)
   end
   attacker.combat.hit_highlight = nil
 
