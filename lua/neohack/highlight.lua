@@ -1,6 +1,6 @@
 local Def = require("neohack.def")
 local constant_defs = require("neohack.constant_defs")
-local message = require("neohack.message")
+local api = require("neohack.api")
 
 local M = {}
 
@@ -8,23 +8,17 @@ local M = {}
 ---@param instance Entity
 ---@return string
 M.create_entity_highlight = function(instance)
-  local colour = M.generate_colour(instance)
-  local highlight_group = instance.name:gsub("[^%w]", "_") .. colour:gsub("#", "_")
-  -- message.debug("highlight_group", highlight_group, colour)
-  --TODO: do we really want totally unique highlight group for every entity?
-  --TODO: memoize
-  vim.api.nvim_command("highlight " .. highlight_group .. " guifg=" .. colour)
-  return highlight_group
+  local rgb = M.generate_rgb(instance)
+  return api.render.create_color(instance.name, rgb)
 end
 
 ---comment
 ---@param name string
----@param colour string
+---@param rgb table
 ---@return string
-M.create_highlight_background = function(name, colour)
-  -- message.debug("highlight_group", name, colour)
-  vim.api.nvim_command("highlight " .. name .. " guibg=" .. colour)
-  return name
+M.create_highlight_background = function(name, rgb)
+  -- message.debug("highlight_group", name, color)
+  return api.render.create_background_color(name, rgb)
 end
 
 --- Convert a number to a value between 0 and 255 for color calculation
@@ -39,8 +33,8 @@ end
 
 --- Generate a color based on the values of a Def
 --- @param entity Entity
---- @return string
-M.generate_colour = function(entity)
+--- @return table RGB values
+M.generate_rgb = function(entity)
   -- add type offsets
   local redOffset = 0
   local greenOffset = 0
@@ -80,14 +74,24 @@ M.generate_colour = function(entity)
   local green = math.min(255, greenAmount)
   local blue = math.min(255, blueAmount)
 
-  -- Convert RGB to hex
-  local color = string.format("#%02X%02X%02X", red, green, blue)
-  return color
+  return {
+    red = red,
+    green = green,
+    blue = blue,
+  }
 end
 
 M.setup_highlights = function()
-  M.create_highlight_background(constant_defs.hitting_highlight, "#8f1122") -- red bg
-  M.create_highlight_background(constant_defs.missing_highlight, "#8f6311") -- orange bg
+  M.create_highlight_background(constant_defs.hitting_highlight, {
+    red = 143,
+    green = 17,
+    blue = 34,
+  }) -- red bg
+  M.create_highlight_background(constant_defs.missing_highlight, {
+    red = 143,
+    green = 99,
+    blue = 17,
+  }) -- orange bg
 end
 
 return M

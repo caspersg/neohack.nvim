@@ -43,6 +43,28 @@ M.setup_view = function(handlers) end
 
 M.unsetup_view = function() end
 
-M.set_highlight = function(row, col, highlight) end
+--- Create a color
+--- @param name string name of color
+--- @param rgb table
+--- @return table
+M.create_color = function(name, rgb)
+  return rgb -- noop
+end
+
+--- Create a background color
+--- @param name string name to base the color on
+--- @param rgb table
+--- @return table
+M.create_background_color = function(name, rgb)
+  return rgb -- noop
+end
+
+--- Set highlight for a specific position
+--- @param row integer
+--- @param col integer
+--- @param rgb table
+M.set_highlight = function(row, col, rgb)
+  -- M.f:setDefaultForegroundColor(rgb)
+end
 
 return M

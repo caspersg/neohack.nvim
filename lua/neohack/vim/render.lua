@@ -54,6 +54,33 @@ M.unsetup_view = function()
   -- M._restore_original_settings(buffer)
 end
 
+local function create_highlight(name, rgb, fgbg)
+  -- Convert RGB to hex
+  local color = string.format("#%02X%02X%02X", rgb.red, rgb.green, rgb.blue)
+  local highlight_group = name:gsub("[^%w]", "_") .. color:gsub("#", "_")
+  -- message.debug("highlight_group", highlight_group, color)
+  --TODO: do we really want totally unique highlight group for every entity?
+  --TODO: memoize
+  vim.api.nvim_command("highlight " .. highlight_group .. fgbg .. color)
+  return highlight_group
+end
+
+--- Create a color
+--- @param name string name to base the color on
+--- @param rgb table
+--- @return string highlight group for the color
+M.create_color = function(name, rgb)
+  return create_highlight(name, rgb, " guifg=")
+end
+
+--- Create a background color
+--- @param name string name to base the color on
+--- @param rgb table
+--- @return string highlight group for the color
+M.create_background_color = function(name, rgb)
+  return create_highlight(name, rgb, " guibg=")
+end
+
 local namespace = vim.api.nvim_create_namespace("NeoHack")
 
 --- Set highlight for a specific position in a specific buffer

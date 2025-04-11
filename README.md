@@ -157,7 +157,7 @@ Actions
     - [ ] undo?
 - [x] varied entities
     - [x] item and enemy generation from dictionary
-    - [x] item and enemy variations with different colours
+    - [x] item and enemy variations with different colors
 - [ ] map generation
     - [x] generate random map progressively
     - [x] have some structure to generated maps
