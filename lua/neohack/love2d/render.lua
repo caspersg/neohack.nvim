@@ -19,6 +19,15 @@ M.init = function(rows, cols, messageRows)
   M.messageRows = messageRows
 end
 
+local function to_love_color(rgb)
+  return {
+    rgb.red / 255,
+    rgb.green / 255,
+    rgb.blue / 255,
+    1,
+  }
+end
+
 --- write the full set of lines to the buffer
 ---@param lines string[]
 M.write_buf = function(lines)
@@ -30,7 +39,7 @@ M.write_buf = function(lines)
         fg_rgb = M.highlights[row_index][col_index]
       end
       if fg_rgb then
-        M.f:write(char, col_index, row_index, { fg_rgb.red, fg_rgb.green, fg_rgb.blue })
+        M.f:write(char, col_index, row_index, to_love_color(fg_rgb))
       else
         M.f:write(char, col_index, row_index)
       end
