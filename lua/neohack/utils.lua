@@ -15,6 +15,36 @@ M.table_deep_copy = function(orig)
   return copy
 end
 
+---
+---@param ... any
+---@return string
+M.concatenate_strings = function(...)
+  local result = ""
+  for _, str in ipairs({ ... }) do
+    result = result .. M.to_string(str) .. " "
+  end
+  return result
+end
+
+--- convert anything to a string
+---@param x any
+---@return string
+M.to_string = function(x)
+  local result = ""
+  if type(x) ~= "table" then
+    return tostring(x)
+  end
+
+  result = result .. "{"
+  for key, value in pairs(x) do
+    local formattedKey = "[" .. tostring(key) .. "]"
+    result = result .. formattedKey .. "=" .. M.to_string(value) .. ","
+  end
+  result = result .. "}"
+
+  return result
+end
+
 ---comment
 ---@param map table
 ---@return any[] the keys in an array

@@ -13,6 +13,7 @@ local vim_render = require("neohack.vim.render")
 local vim_keymaps = require("neohack.vim.keymaps")
 local vim_async = require("neohack.vim.async")
 local api = require("neohack.api")
+local state = require("neohack.state")
 
 ---comment
 M.start_game = function()
@@ -34,7 +35,6 @@ M.setup = function(opts)
   --- TODO: separate map generate seed from the rest
   math.randomseed(12345)
 
-  -- state.debug = true
   -- state.animations_enabled = false
 
   -- local leader could be an idea
@@ -45,6 +45,8 @@ M.setup = function(opts)
   api.render = vim_render
   api.keymaps = vim_keymaps
   api.async = vim_async
+
+  state.debug = true
 
   game.rows = 30
   game.cols = 160

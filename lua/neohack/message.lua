@@ -7,14 +7,12 @@ local M = {}
 ---comment
 ---@param ... any
 M.notify = function(...)
-  api.notify({ ... })
+  api.notify(...)
 end
 
 M.debug = function(...)
   if state.debug then
-    local args = { ... }
-    table.insert(args, 1, "DEBUG:")
-    api.notify(args)
+    api.notify("DEBUG:", ...)
   end
 end
 

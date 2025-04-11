@@ -1,3 +1,4 @@
+local utils = require("neohack.utils")
 local M = {
   message_buf = nil,
 }
@@ -27,7 +28,7 @@ end
 ---comment
 ---@param ... any
 M.send_to_message_buf = function(...)
-  local message = table.concat(..., " ")
+  local message = utils.concatenate_strings(...)
   vim.schedule(function()
     vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, split_string_into_lines(message))
     local win_ids = vim.fn.win_findbuf(M.message_buf)

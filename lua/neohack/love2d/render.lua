@@ -47,9 +47,8 @@ M.new_view = function(level) end
 
 ---@param ... any
 M.notify = function(...)
-  local msg = table.concat(..., " ")
-  -- wrap
-  M.f:drawText(1, M.rows + 1, msg, M.cols)
+  -- with wrap
+  M.f:drawText(1, M.rows + 1, utils.concatenate_strings(...), M.cols)
 end
 
 M.setup_view = function(handlers) end
