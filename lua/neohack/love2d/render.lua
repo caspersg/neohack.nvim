@@ -3,6 +3,8 @@ local M = {
   f = nil,
   cols = 0, -- x / width
   rows = 0, -- y / height
+  ---@type table<integer, table<integer, RGB>> row,col to RGB
+  highlights = {},
 }
 local ROT = require("lib.rotLove.rot")
 
@@ -16,10 +18,21 @@ end
 ---@param lines string[]
 M.write_buf = function(lines)
   for row_index, row in ipairs(lines) do
-    M.f:write(row, 1, row_index)
-    -- do not wrap
-    -- M.f:drawText(1, row_index, row)
+    for col_index = 1, #row do
+      local char = string.sub(row, col_index, col_index)
+      local fg_rgb = nil
+      if M.highlights[row_index] then
+        fg_rgb = M.highlights[row_index][col_index]
+      end
+      if fg_rgb then
+        M.f:write(char, col_index, row_index, { fg_rgb.red, fg_rgb.green, fg_rgb.blue })
+      else
+        M.f:write(char, col_index, row_index)
+      end
+    end
   end
+
+  M.highlights = {} -- clear color for next frame
 end
 
 --- Write a single character to the buffer at the specified position
@@ -62,9 +75,14 @@ end
 --- Set highlight for a specific position
 --- @param row integer
 --- @param col integer
---- @param rgb table
+--- @param rgb RGB
 M.set_highlight = function(row, col, rgb)
   -- M.f:setDefaultForegroundColor(rgb)
+  local highlight_row = M.highlights[row]
+  if not highlight_row then
+    M.highlights[row] = {}
+  end
+  M.highlights[row][col] = rgb
 end
 
 return M
