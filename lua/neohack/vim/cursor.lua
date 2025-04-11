@@ -4,7 +4,9 @@ local cursorline_hl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false
 local cursorcolumn_hl = vim.api.nvim_get_hl(0, { name = "CursorColumn", link = false })
 
 M.get = function()
-  return unpack(vim.api.nvim_win_get_cursor(0))
+  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+  col = col + 1
+  return row, col
 end
 
 M.set = function(row, col)

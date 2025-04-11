@@ -135,7 +135,6 @@ end
 ---@return Entity
 M.get_under_cursor = function()
   local row, col = api.cursor.get()
-  col = col + 1
   local entity = M.get_entity_at_pos(row, col, true)
   -- message.notify("under cursor " .. row .. " " .. col .. " " .. entity.movement.char)
   return row, col, entity

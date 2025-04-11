@@ -89,7 +89,7 @@ end
 function Player:store_previous_position()
   message.debug("store_previous_position")
   local prevRow, prevCol = api.cursor.get()
-  state.prev_cursor = { row = prevRow, col = prevCol + 1 }
+  state.prev_cursor = { row = prevRow, col = prevCol }
 end
 
 function Player:restore_previous_position()

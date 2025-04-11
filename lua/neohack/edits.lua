@@ -33,9 +33,9 @@ M.handle_insert = function()
   local lines = vim.api.nvim_buf_get_text(
     0,
     state.insert_enter_start[1] - 1,
-    state.insert_enter_start[2],
+    state.insert_enter_start[2] - 1,
     cursor_row - 1,
-    cursor_col,
+    cursor_col - 1,
     {}
   )
   state.inserted = lines

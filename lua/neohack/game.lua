@@ -207,7 +207,6 @@ end
 
 M.status_line = function()
   local line, col = api.cursor.get()
-  col = col + 1
 
   local mode = vim.fn.mode()
   local game_mode = {
