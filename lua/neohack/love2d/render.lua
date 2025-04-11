@@ -3,8 +3,10 @@ local M = {
   f = nil,
   cols = 0, -- x / width
   rows = 0, -- y / height
+  messageRows = 0,
   ---@type table<integer, table<integer, RGB>> row,col to RGB
   highlights = {},
+  messages = {},
 }
 
 local utils = require("neohack.utils")
@@ -14,6 +16,7 @@ M.init = function(rows, cols, messageRows)
   M.f = ROT.Display(cols, rows + messageRows)
   M.cols = cols
   M.rows = rows
+  M.messageRows = messageRows
 end
 
 --- write the full set of lines to the buffer
@@ -37,6 +40,15 @@ M.write_buf = function(lines)
   M.highlights = {} -- clear color for next frame
 end
 
+M.write_messages = function()
+  M.f:clear(" ", 1, M.rows + 1, M.cols, M.messageRows)
+  for row, msg in ipairs(M.messages) do
+    -- TODO: wrap?
+    -- M.f:drawText(1, M.rows + 1 + row, utils.concatenate_strings(msg), M.cols)
+    M.f:drawText(1, M.rows + row, utils.concatenate_strings(msg))
+  end
+end
+
 --- Write a single character to the buffer at the specified position
 ---@param row integer
 ---@param col integer
@@ -50,7 +62,9 @@ M.new_view = function(level) end
 ---@param ... any
 M.notify = function(...)
   -- with wrap
-  M.f:drawText(1, M.rows + 1, utils.concatenate_strings(...), M.cols)
+  table.insert(M.messages, 1, utils.concatenate_strings(...))
+  table.remove(M.messages, M.messageRows + 1)
+  M.write_messages()
 end
 
 M.setup_view = function(handlers) end
