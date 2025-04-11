@@ -154,16 +154,17 @@ end
 
 ---comment
 M.end_game = function()
-  vim.schedule(function()
-    for level, _ in pairs(buffer.buffers) do
-      map.all_visible(level)
-      -- TODO: do we need to write to the other buffers?
-      -- buffer.write_buf()
-      api.render.unsetup_view()
-    end
-    -- just write the current buffer
-    buffer.write_buf()
-  end)
+  -- TODO: is this schedule needed?
+  -- api.async.later(function()
+  for level, _ in pairs(buffer.buffers) do
+    map.all_visible(level)
+    -- TODO: do we need to write to the other buffers?
+    -- buffer.write_buf()
+    api.render.unsetup_view()
+  end
+  -- just write the current buffer
+  buffer.write_buf()
+  -- end)
 end
 
 ---comment

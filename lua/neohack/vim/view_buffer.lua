@@ -67,10 +67,6 @@ M.read_buf_chars = function()
   return new_cells
 end
 
-M.show_char_at_pos = function(row, col, char)
-  vim.api.nvim_buf_set_text(0, row - 1, col - 1, row - 1, col, { char })
-end
-
 --- customize the per buffer settings
 ---@return integer bufnr
 M._set_buffer_settings = function()

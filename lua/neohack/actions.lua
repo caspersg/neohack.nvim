@@ -176,7 +176,7 @@ M.synonyms = {
 ---comment
 -- M.prompt_wear = function()
 --   message.notify("You have:\n0:nothing\n" .. state.player.inventory:get_inventory_item_with_index())
---   vim.defer_fn(function()
+--   api.async.defer(function()
 --     local object = M.prompt_one_word("Wear what?")
 --     if object then
 --       local slot = M.prompt_one_word("Wear on? h:head r:right_hand l:left_hand b:body f:feet")
@@ -191,7 +191,7 @@ M.synonyms = {
 ---comment
 -- M.prompt_fuse = function()
 --   message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
---   vim.defer_fn(function()
+--   api.async.defer(function()
 --     local index = M.prompt("Fuse what?")
 --     if index then
 --       -- M.insert_action("fuse " .. index)
@@ -206,7 +206,7 @@ M.synonyms = {
 ---comment
 -- M.prompt_rename = function()
 --   message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
---   vim.defer_fn(function()
+--   api.async.defer(function()
 --     local index = M.prompt_one_word("Rename what?")
 --     if index then
 --       local name = M.prompt_one_word("New name?")
@@ -227,7 +227,7 @@ end
 ---comment
 -- M.prompt_look = function()
 --   message.notify("You have:\n0:self\n" .. state.player.inventory:get_inventory_item_with_index())
---   vim.defer_fn(function()
+--   api.async.defer(function()
 --     local index = M.prompt_one_word("Look at what?")
 --     if index then
 --       -- M.insert_action("look " .. index)
@@ -239,7 +239,7 @@ end
 ---comment
 -- M.prompt_pilfer = function()
 --   message.notify("You have:\n0:self\n" .. state.player.inventory:get_inventory_item_with_index())
---   vim.defer_fn(function()
+--   api.async.defer(function()
 --     local index = M.prompt_one_word("Pilfer from what?")
 --     if index then
 --       M.actions.pilfer({ object = index })
@@ -250,7 +250,7 @@ end
 ---comment
 -- M.prompt_eat = function()
 --   message.notify("You have:\n" .. state.player.inventory:get_inventory_item_with_index())
---   vim.defer_fn(function()
+--   api.async.defer(function()
 --     local index = M.prompt_one_word("Eat what?")
 --     if index then
 --       -- M.insert_action("eat " .. index)
@@ -273,7 +273,7 @@ end
 
 ---comment
 -- M.prompt_say = function()
---   vim.defer_fn(function()
+--   api.async.defer(function()
 --     local words = M.prompt("Say what?")
 --     if words then
 --       -- M.insert_action("say " .. words)
@@ -287,7 +287,7 @@ end
 
 ---comment
 -- M.prompt_rest = function()
---   vim.defer_fn(function()
+--   api.async.defer(function()
 --     local str = M.prompt_one_word("Rest how long?")
 --     if str then
 --       -- M.insert_action("rest " .. str)

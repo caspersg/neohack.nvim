@@ -82,15 +82,14 @@ M.tick = function(callback)
   end
   callback()
   M.write_buf()
-  -- TODO: how to do animations in love2d?
-  -- M.animations()
+  M.animations()
 end
 
 M.animations = function()
   -- message.debug("animating true")
   state.animating = true
   animate.show_animations(M.get_entity_at_pos, function()
-    vim.schedule(function()
+    api.async.later(function()
       -- message.debug("animating false")
       state.animating = false
 

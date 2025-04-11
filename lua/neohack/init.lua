@@ -11,6 +11,7 @@ local render = require("neohack.vim.render")
 local vim_cursor = require("neohack.vim.cursor")
 local vim_render = require("neohack.vim.render")
 local vim_keymaps = require("neohack.vim.keymaps")
+local vim_async = require("neohack.vim.async")
 local api = require("neohack.api")
 
 ---comment
@@ -43,6 +44,7 @@ M.setup = function(opts)
   api.cursor = vim_cursor
   api.render = vim_render
   api.keymaps = vim_keymaps
+  api.async = vim_async
 
   game.rows = 30
   game.cols = 160

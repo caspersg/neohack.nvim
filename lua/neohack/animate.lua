@@ -16,12 +16,12 @@ local M = {
 ---@param attacker Entity
 ---@param target Entity
 M.attack = function(attacker, target)
-  -- view_buffer.show_char_at_pos(target.movement.row, target.movement.col, attacker.movement.char)
+  -- api.render.write_pos(target.movement.row, target.movement.col, attacker.movement.char)
   -- message.notify(attacker.name, "hitting", target.name)
   --
   -- utils.sleep(0.5)
-  -- vim.defer_fn(function()
-  --   view_buffer.show_char_at_pos(target.movement.row, target.movement.col, target.movement.char)
+  -- api.async.defer(function()
+  --   api.render.write_pos(target.movement.row, target.movement.col, target.movement.char)
   -- end, 800)
   -- error("hittttt")
 
@@ -48,8 +48,8 @@ M.attack_animation = function(animation, get_entity_at_pos, animation_completed)
   local attacker_col = attacker.movement.col
 
   if attacker.type ~= Def.DefType.player then
-    view_buffer.show_char_at_pos(target_row, target_col, attacker.movement.char)
-    view_buffer.show_char_at_pos(attacker_row, attacker_col, " ")
+    api.render.write_pos(target_row, target_col, attacker.movement.char)
+    api.render.write_pos(attacker_row, attacker_col, " ")
   end
   if attacker.combat.hit_highlight then
     -- view_buffer.highlight_hit(target_row, target_col, attacker.combat.hit_highlight, M.show_time)
@@ -58,13 +58,13 @@ M.attack_animation = function(animation, get_entity_at_pos, animation_completed)
   attacker.combat.hit_highlight = nil
 
   -- message.debug("anmiate", ani.attacker.name, "hitting", ani.target.name)
-  vim.defer_fn(function()
+  api.async.defer(function()
     -- target could be player, so get the original entity
     local original_target = get_entity_at_pos(target_row, target_col, true)
     local original_attacker = get_entity_at_pos(attacker_row, attacker_col, true)
 
-    view_buffer.show_char_at_pos(target_row, target_col, original_target.movement.char)
-    view_buffer.show_char_at_pos(attacker_row, attacker_col, original_attacker.movement.char)
+    api.render.write_pos(target_row, target_col, original_target.movement.char)
+    api.render.write_pos(attacker_row, attacker_col, original_attacker.movement.char)
     target.combat.hit_highlight = nil
     animation_completed()
   end, M.show_time)

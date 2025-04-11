@@ -20,6 +20,14 @@ M.write_buf = function(lines)
   vim.api.nvim_buf_set_lines(current_bufnr, 0, -1, false, lines)
 end
 
+--- Write a single character to the buffer at the specified position
+---@param row integer
+---@param col integer
+---@param char string a single char
+M.write_pos = function(row, col, char)
+  vim.api.nvim_buf_set_text(0, row - 1, col - 1, row - 1, col, { char })
+end
+
 ---comment
 ---@param level integer
 M.new_view = function(level)
@@ -72,7 +80,7 @@ end
 -- M.highlight_hit = function(row, col, highlight, timeout)
 --   M.set_highlight(row, col, highlight)
 --   --TODO: fix clearing too many highlights, keeping hurt highlight is better
---   -- vim.defer_fn(function()
+--   -- api.async.defer(function()
 --   -- vim.api.nvim_buf_clear_namespace(bufnr, namespace, row - 1, row)
 --   -- end, timeout)
 -- end

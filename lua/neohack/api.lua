@@ -7,6 +7,7 @@
 --- Render
 --- @class Render
 --- @field write_buf fun(lines:string[]) write the full buffer
+--- @field write_pos fun(row:integer, col:integer, char:string) write a single character to the buffer
 --- @field new_view fun(level:integer) create a new view for a level
 --- @field setup_view fun(opts:table) setup the buffer with event handlers
 --- @field unsetup_view fun() tear down the buffer and event handlers
@@ -17,6 +18,11 @@
 ---@field dynamic_keymaps fun() set the keymaps
 ---@field in_sneak_move fun(): boolean
 
+--- Async
+---@class Async
+---@field later fun(callback:fun()) defer a callback to be called later
+---@field defer fun(callback:fun(), timeout:integer) defer a callback to be called after timeout
+
 local M = {
   ---@type Cursor
   cursor = nil,
@@ -26,6 +32,8 @@ local M = {
   notify = nil,
   ---@type Keymaps
   keymaps = nil,
+  ---@type Async
+  async = nil,
 }
 
 return M

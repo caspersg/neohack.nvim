@@ -22,6 +22,14 @@ M.write_buf = function(lines)
   end
 end
 
+--- Write a single character to the buffer at the specified position
+---@param row integer
+---@param col integer
+---@param char string a single char
+M.write_pos = function(row, col, char)
+  M.f:write(char, col, row)
+end
+
 M.new_view = function(level) end
 
 ---@param ... any

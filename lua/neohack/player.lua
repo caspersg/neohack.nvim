@@ -114,7 +114,7 @@ function Player:handle_bounce()
   -- ensure player always bounces off after animations
   local _, _, entity = buffer.get_under_cursor()
   if entity.type ~= Def.DefType.floor and entity.type ~= Def.DefType.item then
-    -- vim.defer_fn(function()
+    -- api.async.defer(function()
     state.player:restore_previous_position()
     -- end, 50)
   else
