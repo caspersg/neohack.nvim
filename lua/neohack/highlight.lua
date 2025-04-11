@@ -33,7 +33,7 @@ local function normalize(num, max_value)
   if not num then
     return 0
   end
-  return math.floor((num / max_value) * 255)
+  return math.max(0, math.floor((num / max_value) * 255))
 end
 
 --- Generate a color based on the values of a Def
