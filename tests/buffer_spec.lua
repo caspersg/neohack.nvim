@@ -3,11 +3,8 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local Entity = require("neohack.entity")
 local helpers = require("tests.helpers")
-
-local match = require("luassert.match")
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
-local not_nil = match.is_not_nil
 
 local function newE(name)
   ---@diagnostic disable-next-line: missing-fields
@@ -44,7 +41,7 @@ describe("get_entity_at_pos", function()
     })
 
     local result = buffer.get_entity_at_pos(2, 2)
-    not_nil(result)
+    assert.is_not.equal(nil, result)
     ---@diagnostic disable-next-line: need-check-nil
     eq("entity e", result.name)
   end)
@@ -60,7 +57,7 @@ describe("get_entity_at_pos", function()
     state.player.movement.col = 2
 
     local result = buffer.get_entity_at_pos(2, 2)
-    not_nil(result)
+    assert.is_not.equal(nil, result)
     ---@diagnostic disable-next-line: need-check-nil
     eq("player", result.name)
 

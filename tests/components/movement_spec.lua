@@ -1,8 +1,7 @@
 local helpers = require("tests.helpers")
 local Movement = require("neohack.components.movement")
 local moves = require("neohack.moves")
-
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
 
 describe("movement", function()

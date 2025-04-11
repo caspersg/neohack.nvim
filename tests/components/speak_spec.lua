@@ -3,8 +3,7 @@ local Speak = require("neohack.components.speak")
 local state = require("neohack.state")
 local Def = require("neohack.def")
 local Spell = require("neohack.spells")
-
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
 
 describe("speak", function()

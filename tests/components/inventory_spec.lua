@@ -6,9 +6,7 @@ local generated_defs = require("neohack.generated_defs")
 local attributes = require("neohack.attribute_getters")
 local helpers = require("tests.helpers")
 local Player = require("neohack.player")
-
-local match = require("luassert.match")
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
 
 helpers.setup_game()
@@ -43,7 +41,7 @@ describe("pickup", function()
     item.speak.spell = generated_defs.generate_spell()
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
-    match.equal({}, inventory:get_spell_items())
+    assert.are.same({ item }, inventory:get_spell_items())
   end)
 
   it("retrieve_item_char", function()
@@ -51,7 +49,7 @@ describe("pickup", function()
     local item = defs.new_entity_from_char("!", 1, 1)
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
-    match.equal(item, inventory:retrieve_item_char("!"))
+    assert.are.same(item, inventory:retrieve_item_char("!"))
   end)
 
   it("retrieve_items", function()
@@ -59,7 +57,7 @@ describe("pickup", function()
     local item = defs.new_entity_from_char("!", 1, 1)
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
-    match.equal(item, inventory:retrieve_items({ "long_sword" })[1])
+    assert.are.same(item, inventory:retrieve_items({ "long_sword" })[1])
   end)
 end)
 

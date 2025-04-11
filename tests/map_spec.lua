@@ -4,14 +4,10 @@ local Entity = require("neohack.entity")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local Def = require("neohack.def")
-local api = require("neohack.api")
+local helpers = require("tests.helpers")
 
-local match = require("luassert.match")
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
-local not_nil = match.is_not_nil
-
-api.notify = print
 
 local enemy = "E"
 local friend = "F"
@@ -58,7 +54,7 @@ end
 ---@param expected table[]
 ---@param found table[]?
 local function assertFound(expected, found)
-  not_nil(found)
+  assert.is_not.equal(nil, found)
   if found then
     eq(#expected, #found)
     for i, e in ipairs(expected) do
@@ -139,6 +135,8 @@ local function as_chars(result)
 end
 
 describe("find_all_matches", function()
+  helpers.setup_game()
+
   it("finds single char", function()
     local cells = {
       { "a", "b", "c" },
@@ -208,7 +206,7 @@ describe("find_all_matches", function()
     local found_3 = map.find_all_matches(toEntities(cells), { "lm" })
     eq("", as_chars(found_3))
     eq(0, #found_3)
-    assertFound({}, found_3[1])
+    eq(nil, found_3[1])
   end)
 
   it("finds over line single", function()
@@ -357,7 +355,7 @@ describe("scan_buf", function()
     set_buffer(cells)
 
     local enemies, friends, first_floor = map.scan_buf(level)
-    match.equal({ row = 1, col = 3 }, first_floor)
+    assert.are.same({ row = 1, col = 3 }, first_floor)
     assertFound({ { 1, 5 }, { 2, 2 }, { 4, 2 } }, enemies)
     assertFound({ { 1, 1 }, { 2, 4 }, { 3, 3 }, { 4, 4 }, { 5, 1 }, { 5, 5 } }, friends)
   end)

@@ -1,7 +1,7 @@
 local Health = require("neohack.components.health")
 local helpers = require("tests.helpers")
 
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
 
 describe("health", function()

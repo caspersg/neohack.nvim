@@ -13,6 +13,7 @@ local generated_defs = require("neohack.generated_defs")
 local Entity = require("neohack.entity")
 local Player = require("neohack.player")
 local api = require("neohack.api")
+local vim_render = require("neohack.vim.render")
 
 local M = {}
 
@@ -47,6 +48,7 @@ M.word_list = {
 
 M.setup_game = function()
   api.notify = print
+  api.render = vim_render
   state.current_level = 1
   ---@diagnostic disable-next-line: missing-fields
   buffer.buffers[1] = {

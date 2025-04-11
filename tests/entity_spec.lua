@@ -1,7 +1,6 @@
 local helpers = require("tests.helpers")
 local utils = require("neohack.utils")
-
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
 
 describe("entity", function()
