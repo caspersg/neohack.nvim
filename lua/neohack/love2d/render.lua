@@ -6,6 +6,8 @@ local M = {
   ---@type table<integer, table<integer, RGB>> row,col to RGB
   highlights = {},
 }
+
+local utils = require("neohack.utils")
 local ROT = require("lib.rotLove.rot")
 
 M.init = function(rows, cols, messageRows)
