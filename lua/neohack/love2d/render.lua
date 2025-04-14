@@ -21,7 +21,7 @@ end
 
 ---@param rgb RGB
 ---@return float[]|nil
-local function to_love_color(rgb)
+M.to_love_color = function(rgb)
   if rgb == nil then
     return nil
   end
@@ -39,7 +39,9 @@ M.write_buf = function(lines)
   for row_index, row in ipairs(lines) do
     for col_index = 1, #row do
       local char = string.sub(row, col_index, col_index)
+      -- TODO: setting highlights is slow
       M.f:write(char, col_index, row_index, M.get_fg(row_index, col_index), M.get_bg(row_index, col_index))
+      -- M.f:write(char, col_index, row_index)
     end
   end
 
@@ -69,7 +71,7 @@ end
 ---@param col integer
 ---@param highlight Highlight
 M.highlight_pos = function(row, col, highlight)
-  M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), to_love_color(highlight.bg))
+  M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), M.to_love_color(highlight.bg))
 end
 
 M.new_view = function(level) end
@@ -92,7 +94,7 @@ M.unsetup_view = function() end
 --- @return Highlight
 M.create_color = function(name, rgb)
   return {
-    fg = rgb,
+    fg = M.to_love_color(rgb),
   }
 end
 
@@ -102,7 +104,7 @@ end
 --- @return Highlight
 M.create_background_color = function(name, rgb)
   return {
-    bg = rgb,
+    bg = M.to_love_color(rgb),
   }
 end
 
@@ -124,7 +126,7 @@ end
 ---@return float[]|nil
 M.get_fg = function(row, col)
   if M.highlights[row] and M.highlights[row][col] then
-    return to_love_color(M.highlights[row][col].fg)
+    return M.highlights[row][col].fg
   end
   return nil
 end
@@ -135,7 +137,7 @@ end
 ---@return float[]|nil
 M.get_bg = function(row, col)
   if M.highlights[row] and M.highlights[row][col] then
-    return to_love_color(M.highlights[row][col].bg)
+    return M.highlights[row][col].bg
   end
   return nil
 end

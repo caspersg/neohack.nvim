@@ -1,3 +1,7 @@
+---@class Highlight
+---@field fg RGB
+---@field bg RGB
+
 --- Cursor
 --- @class Cursor
 --- @field get fun(): integer, integer get the current cursor

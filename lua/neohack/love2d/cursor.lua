@@ -5,9 +5,6 @@ local M = {
   row = 1,
   col = 1,
 
-  ---@class Highlight
-  ---@field fg RGB
-  ---@field bg RGB
   highlight = nil,
   default_highlight = {
     bg = { red = 155, green = 155, blue = 155, alpha = 25 },
