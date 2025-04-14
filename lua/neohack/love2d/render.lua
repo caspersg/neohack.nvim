@@ -66,12 +66,16 @@ M.write_pos = function(row, col, char)
   M.f:write(char, col, row)
 end
 
---- set the bg highlight at pos
+--- set the bg highlight at pos, or clear with nil
 ---@param row integer
 ---@param col integer
----@param highlight Highlight
+---@param highlight Highlight|nil
 M.highlight_pos = function(row, col, highlight)
-  M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), M.to_love_color(highlight.bg))
+  local bg = M.get_bg(row, col)
+  if highlight then
+    bg = M.to_love_color(highlight.bg)
+  end
+  M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), bg)
 end
 
 M.new_view = function(level) end

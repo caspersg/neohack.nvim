@@ -105,6 +105,7 @@ function love.update()
     update = false
   end
   love_cursor.write_cursor()
+  love_async.on_update()
 end
 
 function love.keypressed(key)

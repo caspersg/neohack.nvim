@@ -1,11 +1,32 @@
-local M = {}
+---@class DelayedFunc
+---@field func fun() function to be executed
+---@field execTime float The time when the function should be executed in seconds (float though)
+
+local M = {
+  ---@type DelayedFunc[]
+  delayedFuncs = {},
+}
 
 M.later = function(callback)
-  callback()
+  M.defer(callback, 200)
 end
 
-M.defer = function(callback, timeout)
-  callback()
+M.defer = function(callback, timeout_ms)
+  table.insert(M.delayedFuncs, {
+    func = callback,
+    execTime = love.timer.getTime() + (timeout_ms / 1000),
+  })
+end
+
+M.on_update = function()
+  local currentTime = love.timer.getTime()
+  for i = #M.delayedFuncs, 1, -1 do
+    local delayed = M.delayedFuncs[i]
+    if currentTime >= delayed.execTime then
+      delayed.func()
+      table.remove(M.delayedFuncs, i)
+    end
+  end
 end
 
 return M

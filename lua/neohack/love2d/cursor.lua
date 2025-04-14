@@ -7,7 +7,12 @@ local M = {
 
   highlight = nil,
   default_highlight = {
-    bg = { red = 155, green = 155, blue = 155, alpha = 25 },
+    bg = {
+      red = 155,
+      green = 155,
+      blue = 155,
+      alpha = 25,
+    },
   },
 }
 
@@ -20,6 +25,7 @@ M.get = function()
 end
 
 M.set = function(row, col)
+  love_render.highlight_pos(M.row, M.col, nil) -- clear the previous cursor highlight
   M.row = row
   M.col = col
   M.write_cursor()
@@ -46,7 +52,7 @@ M.highlight_cursor = function(highlight)
 end
 
 M.reset_highlight = function()
-  M.highlight = M.default_highlight
+  M.highlight = nil
 end
 
 ---@type Cursor

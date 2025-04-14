@@ -16,8 +16,8 @@
 --- @field setup_view fun(opts:table) setup the buffer with event handlers
 --- @field unsetup_view fun() tear down the buffer and event handlers
 --- @field create_color fun(name:string, rgb:table): string|RGB create a color
---- @field create_background_color fun(name:string, rgb:table): string|RGB create a color
---- @field set_highlight fun(row:integer, col:integer, highlight:string) set highlight for a specific position
+--- @field create_background_color fun(name:string, rgb:table): string|Highlight create a color
+--- @field set_highlight fun(row:integer, col:integer, highlight:string|Highlight) set highlight for a specific position
 
 --- Keymaps
 ---@class Keymaps
