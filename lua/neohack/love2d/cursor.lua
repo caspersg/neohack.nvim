@@ -1,8 +1,23 @@
+local utils = require("neohack.utils")
+local api = require("neohack.api")
+
 local M = {
   row = 1,
   col = 1,
+
+  ---@class Highlight
+  ---@field fg RGB
+  ---@field bg RGB
+  highlight = nil,
+  default_highlight = {
+    bg = { red = 255, green = 255, blue = 255 },
+  },
 }
 
+local state = require("neohack.state")
+local love_render = require("neohack.love2d.render")
+
+-- TODO: implement a cursor in love2D
 M.get = function()
   return M.row, M.col
 end
@@ -10,9 +25,32 @@ end
 M.set = function(row, col)
   M.row = row
   M.col = col
+  M.write_cursor()
 end
 
-M.highlight_cursor = function(highlight) end
+M.write_cursor = function()
+  love_render.highlight_pos(M.row, M.col, M.highlight or M.default_highlight)
+end
+
+--- Move the cursor by a specified number of rows or columns
+---@param row_delta integer
+---@param col_delta integer
+M.move = function(row_delta, col_delta)
+  M.row = utils.bounded(M.row + row_delta, 0, state.rows)
+  M.col = utils.bounded(M.col + col_delta, 0, state.cols)
+end
+
+M.highlight_cursor = function(highlight)
+  M.highlight = highlight
+
+  api.async.later(function()
+    M.reset_highlight()
+  end)
+end
+
+M.reset_highlight = function()
+  M.highlight = M.default_highlight
+end
 
 ---@type Cursor
 return M

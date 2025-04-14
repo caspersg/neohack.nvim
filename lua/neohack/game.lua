@@ -1,14 +1,12 @@
 local tick_timer = require("neohack.tick_timer")
-local view_buffer = require("neohack.vim.view_buffer")
 local defs = require("neohack.defs")
+
 --- the overall game
 ---
 
 local M = {
   game_levels = {},
   open_ui = nil,
-  rows = 0,
-  cols = 0,
   generations = 0,
 }
 
@@ -58,7 +56,7 @@ M.create_new_buffer = function(level)
   -- small map
   -- buffer.buffers[bufnr].cells = map.generate_new_map(20, 20, 1000)
   -- large map
-  buffer.buffers[level].cells = map.generate_new_map(M.rows, M.cols, M.generations)
+  buffer.buffers[level].cells = map.generate_new_map(state.rows, state.cols, M.generations)
 
   M.setup_buffer(level)
 end

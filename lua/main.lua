@@ -62,8 +62,8 @@ local function init()
   api.keymaps = love_keymaps
   api.async = love_async
 
-  game.rows = rows
-  game.cols = cols
+  state.rows = rows
+  state.cols = cols
   game.generations = generations
 
   actions.leader_key = "<space>"
@@ -98,13 +98,16 @@ local update = false
 
 function love.update()
   if update then
-    update = false
     -- rog:create(calbak)
     -- generated_map = map.generate_new_map(viewY, viewX, generations)
     game.handle_moved()
+
+    update = false
   end
+  love_cursor.write_cursor()
 end
 
 function love.keypressed(key)
+  love_keymaps.keypress(key)
   update = true
 end

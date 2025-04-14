@@ -84,9 +84,13 @@ M.unsetup_view = function()
   -- M._restore_original_settings(buffer)
 end
 
+M.rgb_to_hex = function(rgb)
+  return string.format("#%02X%02X%02X", rgb.red, rgb.green, rgb.blue)
+end
+
 local function create_highlight(name, rgb, fgbg)
   -- Convert RGB to hex
-  local color = string.format("#%02X%02X%02X", rgb.red, rgb.green, rgb.blue)
+  local color = M.rgb_to_hex(rgb)
   local highlight_group = name:gsub("[^%w]", "_") .. color:gsub("#", "_")
   -- message.debug("highlight_group", highlight_group, color)
   --TODO: do we really want totally unique highlight group for every entity?

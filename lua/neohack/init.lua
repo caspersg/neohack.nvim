@@ -48,8 +48,8 @@ M.setup = function(opts)
 
   state.debug = true
 
-  game.rows = 30
-  game.cols = 160
+  state.rows = 30
+  state.cols = 160
   game.generations = 10000
 
   vim.api.nvim_create_user_command(

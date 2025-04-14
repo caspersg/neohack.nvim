@@ -2,6 +2,10 @@
 ---
 
 local M = {
+  --- map size
+  rows = 0,
+  cols = 0,
+
   --- the player entity
   ---@type Player
   player = nil,

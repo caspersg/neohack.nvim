@@ -256,4 +256,13 @@ M.unique = function(array)
   return unique_array
 end
 
+--- restrict to boundary
+---@param value number
+---@param min number
+---@param max number
+---@return number
+M.bounded = function(value, min, max)
+  return math.max(math.min(value, max), min)
+end
+
 return M

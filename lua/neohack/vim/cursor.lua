@@ -1,5 +1,7 @@
 local M = {}
 
+local vim_render = require("neohack.vim.render")
+
 local cursorline_hl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false })
 local cursorcolumn_hl = vim.api.nvim_get_hl(0, { name = "CursorColumn", link = false })
 
@@ -14,8 +16,11 @@ M.set = function(row, col)
 end
 
 --- Highlight cursor line and column with specific settings
----@param highlight table
-M.highlight_cursor = function(highlight)
+---@param rgbs table
+M.highlight_cursor = function(rgbs)
+  local highlight = {
+    bg = vim_render.rgb_to_hex(rgbs.bg),
+  }
   vim.api.nvim_set_hl(0, "CursorLine", highlight)
   vim.api.nvim_set_hl(0, "CursorColumn", highlight)
 

@@ -66,6 +66,14 @@ M.write_pos = function(row, col, char)
   M.f:write(char, col, row)
 end
 
+--- Write a single character to the buffer at the specified position
+---@param row integer
+---@param col integer
+---@param highlight Highlight
+M.highlight_pos = function(row, col, highlight)
+  M.f:write(M.f:getCharacter(col, row), col, row, nil, to_love_color(highlight.bg))
+end
+
 M.new_view = function(level) end
 
 ---@param ... any
