@@ -4,7 +4,7 @@ local M = {
   cols = 0, -- x / width
   rows = 0, -- y / height
   messageRows = 0,
-  ---@type table<integer, table<integer, RGB>> row,col to RGB
+  ---@type table<integer, table<integer, Highlight>> row,col to Highlight
   highlights = {},
   messages = {},
 }
@@ -19,12 +19,17 @@ M.init = function(rows, cols, messageRows)
   M.messageRows = messageRows
 end
 
+---@param rgb RGB
+---@return float[]|nil
 local function to_love_color(rgb)
+  if rgb == nil then
+    return nil
+  end
   return {
     rgb.red / 255,
     rgb.green / 255,
     rgb.blue / 255,
-    1,
+    (rgb.alpha and (rgb.alpha / 255)) or 1,
   }
 end
 
@@ -34,19 +39,12 @@ M.write_buf = function(lines)
   for row_index, row in ipairs(lines) do
     for col_index = 1, #row do
       local char = string.sub(row, col_index, col_index)
-      local fg_rgb = nil
-      if M.highlights[row_index] then
-        fg_rgb = M.highlights[row_index][col_index]
-      end
-      if fg_rgb then
-        M.f:write(char, col_index, row_index, to_love_color(fg_rgb))
-      else
-        M.f:write(char, col_index, row_index)
-      end
+      M.f:write(char, col_index, row_index, M.get_fg(row_index, col_index), M.get_bg(row_index, col_index))
     end
   end
 
-  M.highlights = {} -- clear color for next frame
+  -- TODO: is this actually needed? it stops the cursor from showing the fg color
+  -- M.highlights = {} -- clear color for next frame
 end
 
 M.write_messages = function()
@@ -66,12 +64,12 @@ M.write_pos = function(row, col, char)
   M.f:write(char, col, row)
 end
 
---- Write a single character to the buffer at the specified position
+--- set the bg highlight at pos
 ---@param row integer
 ---@param col integer
 ---@param highlight Highlight
 M.highlight_pos = function(row, col, highlight)
-  M.f:write(M.f:getCharacter(col, row), col, row, nil, to_love_color(highlight.bg))
+  M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), to_love_color(highlight.bg))
 end
 
 M.new_view = function(level) end
@@ -91,30 +89,55 @@ M.unsetup_view = function() end
 --- Create a color
 --- @param name string name of color
 --- @param rgb table
---- @return table
+--- @return Highlight
 M.create_color = function(name, rgb)
-  return rgb -- noop
+  return {
+    fg = rgb,
+  }
 end
 
 --- Create a background color
 --- @param name string name to base the color on
 --- @param rgb table
---- @return table
+--- @return Highlight
 M.create_background_color = function(name, rgb)
-  return rgb -- noop
+  return {
+    bg = rgb,
+  }
 end
 
 --- Set highlight for a specific position
 --- @param row integer
 --- @param col integer
---- @param rgb RGB
-M.set_highlight = function(row, col, rgb)
+--- @param highlight Highlight
+M.set_highlight = function(row, col, highlight)
   -- M.f:setDefaultForegroundColor(rgb)
-  local highlight_row = M.highlights[row]
-  if not highlight_row then
+  if not M.highlights[row] then
     M.highlights[row] = {}
   end
-  M.highlights[row][col] = rgb
+  M.highlights[row][col] = highlight
+end
+
+--- get the fg highlight at pos
+---@param row integer
+---@param col integer
+---@return float[]|nil
+M.get_fg = function(row, col)
+  if M.highlights[row] and M.highlights[row][col] then
+    return to_love_color(M.highlights[row][col].fg)
+  end
+  return nil
+end
+
+--- get the bg highlight at pos
+---@param row integer
+---@param col integer
+---@return float[]|nil
+M.get_bg = function(row, col)
+  if M.highlights[row] and M.highlights[row][col] then
+    return to_love_color(M.highlights[row][col].bg)
+  end
+  return nil
 end
 
 return M

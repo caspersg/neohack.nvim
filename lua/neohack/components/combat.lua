@@ -9,6 +9,7 @@ local attributes = require("neohack.attribute_getters")
 local animate = require("neohack.animate")
 local Def = require("neohack.def")
 local api = require("neohack.api")
+local highlight = require("neohack.highlight")
 
 ---@class Combat
 ---@field parent Entity
@@ -185,7 +186,7 @@ end
 ---comment
 ---@param target Combat
 function Combat:apply_highlights(target)
-  self.hit_highlight = constant_defs.hitting_highlight
+  self.hit_highlight = highlight.hitting_highlight
 end
 
 ---comment
@@ -241,7 +242,7 @@ function Combat:attack(target)
 
   local damage, dealt = self:try_damage_dealt(target, weapon)
   if not dealt then
-    self.hit_highlight = constant_defs.missing_highlight
+    self.hit_highlight = highlight.missing_highlight
     return false
   end
 

@@ -16,13 +16,13 @@ M.set = function(row, col)
 end
 
 --- Highlight cursor line and column with specific settings
----@param rgbs table
-M.highlight_cursor = function(rgbs)
-  local highlight = {
-    bg = vim_render.rgb_to_hex(rgbs.bg),
+---@param highlight Highlight
+M.highlight_cursor = function(highlight)
+  local vim_hl = {
+    bg = vim_render.rgb_to_hex(highlight.bg),
   }
-  vim.api.nvim_set_hl(0, "CursorLine", highlight)
-  vim.api.nvim_set_hl(0, "CursorColumn", highlight)
+  vim.api.nvim_set_hl(0, "CursorLine", vim_hl)
+  vim.api.nvim_set_hl(0, "CursorColumn", vim_hl)
 
   vim.schedule(function()
     vim.api.nvim_set_hl(0, "CursorLine", cursorline_hl)

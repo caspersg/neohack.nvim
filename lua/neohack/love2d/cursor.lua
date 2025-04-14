@@ -10,7 +10,7 @@ local M = {
   ---@field bg RGB
   highlight = nil,
   default_highlight = {
-    bg = { red = 255, green = 255, blue = 255 },
+    bg = { red = 155, green = 155, blue = 155, alpha = 25 },
   },
 }
 

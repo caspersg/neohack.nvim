@@ -1,13 +1,20 @@
 local Def = require("neohack.def")
 local constant_defs = require("neohack.constant_defs")
 local api = require("neohack.api")
+local utils = require("neohack.utils")
 
 ---@class RGB color
 ---@field red number
 ---@field green number
 ---@field blue number
+---@field alpha number|nil
 
-local M = {}
+local M = {
+  ---@type Highlight
+  missing_highlight = nil,
+  ---@type Highlight
+  hitting_highlight = nil,
+}
 
 ---comment
 ---@param instance Entity
@@ -15,15 +22,6 @@ local M = {}
 M.create_entity_highlight = function(instance)
   local rgb = M.generate_rgb(instance)
   return api.render.create_color(instance.name, rgb)
-end
-
----comment
----@param name string
----@param rgb table
----@return string|RGB
-M.create_highlight_background = function(name, rgb)
-  -- message.debug("highlight_group", name, color)
-  return api.render.create_background_color(name, rgb)
 end
 
 --- Convert a number to a value between 0 and 255 for color calculation
@@ -75,9 +73,9 @@ M.generate_rgb = function(entity)
   )
 
   -- Calculate RGB values
-  local red = math.min(255, redAmount)
-  local green = math.min(255, greenAmount)
-  local blue = math.min(255, blueAmount)
+  local red = utils.bounded(redAmount, 0, 255)
+  local green = utils.bounded(greenAmount, 0, 255)
+  local blue = utils.bounded(blueAmount, 0, 255)
 
   return {
     red = red,
@@ -87,12 +85,12 @@ M.generate_rgb = function(entity)
 end
 
 M.setup_highlights = function()
-  M.create_highlight_background(constant_defs.hitting_highlight, {
+  M.hitting_highlight = api.render.create_background_color("NeoHack_hitting", {
     red = 143,
     green = 17,
     blue = 34,
   }) -- red bg
-  M.create_highlight_background(constant_defs.missing_highlight, {
+  M.missing_highlight = api.render.create_background_color("NeoHack_missing", {
     red = 143,
     green = 99,
     blue = 17,

@@ -1,4 +1,3 @@
-local view_buffer = require("neohack.vim.view_buffer")
 local Def = require("neohack.def")
 local state = require("neohack.state")
 local api = require("neohack.api")

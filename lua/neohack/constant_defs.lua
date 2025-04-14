@@ -14,9 +14,6 @@ M.corpse_suffix = "_corpse"
 
 -- M.hidden_highlight = "LineNr" -- gray fg
 
-M.missing_highlight = "NeoHack_missing" -- yellow bg
-M.hitting_highlight = "NeoHack_hitting" -- red bg
-
 M.cursor_hit_highlight = { bg = { red = 143, green = 17, blue = 34 } } -- dark red bg
 M.cursor_dodge_highlight = { bg = { red = 143, green = 93, blue = 17 } } -- dark orange bg
 
