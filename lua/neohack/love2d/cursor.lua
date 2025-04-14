@@ -27,6 +27,8 @@ M.get = function()
 end
 
 M.set = function(row, col)
+  -- TODO: if you move too quickly, this doesn't get reset and it leaves a trail
+  -- You probably can't write in between frames, which makes sense.
   love_render.highlight_pos(M.row, M.col, nil) -- clear the previous cursor highlight
   M.row = row
   M.col = col

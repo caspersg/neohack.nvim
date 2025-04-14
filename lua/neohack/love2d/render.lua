@@ -76,10 +76,6 @@ M.highlight_pos = function(row, col, highlight)
     bg = highlight.bg
   end
   M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), bg)
-  -- M.set_highlight(row, col, {
-  --   fg = M.get_fg(row, col),
-  --   bg = bg,
-  -- })
 end
 
 M.new_view = function(level) end
