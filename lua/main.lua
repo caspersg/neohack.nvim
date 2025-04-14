@@ -68,6 +68,8 @@ local function init()
 
   actions.leader_key = "<space>"
   state.debug = true
+
+  love_cursor.init()
 end
 
 local function start_game()

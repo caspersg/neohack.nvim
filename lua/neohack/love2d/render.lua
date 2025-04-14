@@ -73,9 +73,13 @@ end
 M.highlight_pos = function(row, col, highlight)
   local bg = M.get_bg(row, col)
   if highlight then
-    bg = M.to_love_color(highlight.bg)
+    bg = highlight.bg
   end
   M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), bg)
+  -- M.set_highlight(row, col, {
+  --   fg = M.get_fg(row, col),
+  --   bg = bg,
+  -- })
 end
 
 M.new_view = function(level) end
@@ -94,7 +98,7 @@ M.unsetup_view = function() end
 
 --- Create a color
 --- @param name string name of color
---- @param rgb table
+--- @param rgb RGB
 --- @return Highlight
 M.create_color = function(name, rgb)
   return {
@@ -104,7 +108,7 @@ end
 
 --- Create a background color
 --- @param name string name to base the color on
---- @param rgb table
+--- @param rgb RGB
 --- @return Highlight
 M.create_background_color = function(name, rgb)
   return {

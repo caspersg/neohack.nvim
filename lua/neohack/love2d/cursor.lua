@@ -1,25 +1,27 @@
 local utils = require("neohack.utils")
+local state = require("neohack.state")
+local love_render = require("neohack.love2d.render")
 local api = require("neohack.api")
 
 local M = {
   row = 1,
   col = 1,
 
+  ---@type Highlight
   highlight = nil,
-  default_highlight = {
-    bg = {
-      red = 155,
-      green = 155,
-      blue = 155,
-      alpha = 25,
-    },
-  },
+  ---@type Highlight
+  default_highlight = nil,
 }
 
-local state = require("neohack.state")
-local love_render = require("neohack.love2d.render")
+M.init = function()
+  M.default_highlight = api.render.create_background_color("cursor", {
+    red = 155,
+    green = 155,
+    blue = 155,
+    alpha = 125,
+  })
+end
 
--- TODO: implement a cursor in love2D
 M.get = function()
   return M.row, M.col
 end

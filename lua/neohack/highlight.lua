@@ -1,5 +1,4 @@
 local Def = require("neohack.def")
-local constant_defs = require("neohack.constant_defs")
 local api = require("neohack.api")
 local utils = require("neohack.utils")
 
@@ -18,7 +17,7 @@ local M = {
 
 ---comment
 ---@param instance Entity
----@return string|RGB
+---@return Highlight
 M.create_entity_highlight = function(instance)
   local rgb = M.generate_rgb(instance)
   return api.render.create_color(instance.name, rgb)

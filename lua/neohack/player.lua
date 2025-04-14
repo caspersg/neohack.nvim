@@ -47,6 +47,12 @@ function Player.new()
   ---@type function
   instance.handle_up = nil
 
+  ---@type Highlight
+  Player.cursor_hit_highlight = api.render.create_background_color("cursor_hit", { red = 143, green = 17, blue = 34 }) -- dark red bg
+  ---@type Highlight
+  Player.cursor_dodge_highlight =
+    api.render.create_background_color("cursor_dodge", { red = 143, green = 93, blue = 17 }) -- dark orange bg
+
   return instance
 end
 
@@ -168,9 +174,9 @@ function Player:hit_by(attacker)
   -- local cursor_highlight = self.combat:hit_by(attacker)
   local hit = attacker.combat:attack(self.combat)
   if hit then
-    api.cursor.highlight_cursor(constant_defs.cursor_hit_highlight)
+    api.cursor.highlight_cursor(Player.cursor_hit_highlight)
   else
-    api.cursor.highlight_cursor(constant_defs.cursor_dodge_highlight)
+    api.cursor.highlight_cursor(Player.cursor_dodge_highlight)
   end
 
   if self.health:check_dead() then

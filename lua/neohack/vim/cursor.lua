@@ -19,7 +19,7 @@ end
 ---@param highlight Highlight
 M.highlight_cursor = function(highlight)
   local vim_hl = {
-    bg = vim_render.rgb_to_hex(highlight.bg),
+    link = highlight,
   }
   vim.api.nvim_set_hl(0, "CursorLine", vim_hl)
   vim.api.nvim_set_hl(0, "CursorColumn", vim_hl)
