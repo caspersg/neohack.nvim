@@ -49,3 +49,5 @@ $(ZIP): $(EXE)
 
 dist: $(ZIP)
 
+run: dist
+	love $(BUILD)/Neohack.love
