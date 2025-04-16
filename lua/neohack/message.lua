@@ -12,7 +12,7 @@ end
 
 M.debug = function(...)
   if state.debug then
-    api.notify("DEBUG:", ...)
+    api.debug("DEBUG:", ...)
   end
 end
 

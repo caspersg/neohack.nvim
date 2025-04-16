@@ -57,6 +57,7 @@ local function init()
   game.open_ui = function() end
 
   api.notify = love_render.notify
+  api.debug = love_render.debug
   api.cursor = love_cursor
   api.render = love_render
   api.keymaps = love_keymaps

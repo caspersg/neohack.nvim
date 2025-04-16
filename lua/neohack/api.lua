@@ -38,6 +38,8 @@ local M = {
   render = nil,
   ---@type fun(...)
   notify = nil,
+  ---@type fun(...)
+  debug = nil,
   ---@type Keymaps
   keymaps = nil,
   ---@type Async

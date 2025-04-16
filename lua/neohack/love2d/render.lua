@@ -88,6 +88,11 @@ M.notify = function(...)
   M.write_messages()
 end
 
+---@param ... any
+M.debug = function(...)
+  print(utils.concatenate_strings(...))
+end
+
 M.setup_view = function(handlers) end
 
 M.unsetup_view = function() end

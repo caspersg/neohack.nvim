@@ -41,6 +41,7 @@ M.setup = function(opts)
   actions.leader_key = "<space>"
 
   api.notify = vim_message.send_to_message_buf
+  api.debug = vim_message.send_to_message_buf
   api.cursor = vim_cursor
   api.render = vim_render
   api.keymaps = vim_keymaps
