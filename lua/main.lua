@@ -105,9 +105,9 @@ function love.update()
     -- generated_map = map.generate_new_map(viewY, viewX, generations)
     game.handle_moved()
 
+    love_cursor.write_cursor()
     update = false
   end
-  love_cursor.write_cursor()
   love_async.on_update()
 end
 

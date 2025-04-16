@@ -3,9 +3,13 @@ local state = require("neohack.state")
 local love_render = require("neohack.love2d.render")
 local api = require("neohack.api")
 
+---@class Pos
+---@field row integer
+---@field col integer
+
 local M = {
-  row = 1,
-  col = 1,
+  ---@type Pos[]
+  positions = { { row = 1, col = 1 } },
 
   ---@type Highlight
   highlight = nil,
@@ -23,28 +27,39 @@ M.init = function()
 end
 
 M.get = function()
-  return M.row, M.col
+  local latest = M.positions[1]
+  return latest.row, latest.col
 end
 
 M.set = function(row, col)
   -- TODO: if you move too quickly, this doesn't get reset and it leaves a trail
   -- You probably can't write in between frames, which makes sense.
-  love_render.highlight_pos(M.row, M.col, nil) -- clear the previous cursor highlight
-  M.row = row
-  M.col = col
+  -- love_render.highlight_pos(M.row, M.col, nil) -- clear the previous cursor highlight
+  table.insert(M.positions, 1, { row = row, col = col })
   M.write_cursor()
 end
 
 M.write_cursor = function()
-  love_render.highlight_pos(M.row, M.col, M.highlight or M.default_highlight)
+  for i = #M.positions, 1, -1 do
+    local pos = M.positions[i]
+    if i == 1 then
+      love_render.highlight_pos(pos.row, pos.col, M.highlight or M.default_highlight)
+    else
+      love_render.highlight_pos(pos.row, pos.col, nil)
+    end
+  end
+  M.positions = { M.positions[1] }
 end
 
 --- Move the cursor by a specified number of rows or columns
 ---@param row_delta integer
 ---@param col_delta integer
 M.move = function(row_delta, col_delta)
-  M.row = utils.bounded(M.row + row_delta, 0, state.rows)
-  M.col = utils.bounded(M.col + col_delta, 0, state.cols)
+  local latest = M.positions[1]
+  table.insert(M.positions, 1, {
+    row = utils.bounded(latest.row + row_delta, 0, state.rows),
+    col = utils.bounded(latest.col + col_delta, 0, state.cols),
+  })
 end
 
 M.highlight_cursor = function(highlight)

@@ -1,3 +1,4 @@
+local api = require("neohack.api")
 local M = {
   ---@type Display
   f = nil,
