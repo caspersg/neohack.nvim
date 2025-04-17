@@ -94,7 +94,6 @@ M.animations = function()
       state.animating = false
 
       state.player:handle_bounce()
-      api.cursor.write_cursor()
       --TODO: what should this timer be?
     end)
   end)

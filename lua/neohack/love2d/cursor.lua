@@ -32,11 +32,9 @@ M.get = function()
 end
 
 M.set = function(row, col)
-  -- TODO: if you move too quickly, this doesn't get reset and it leaves a trail
-  -- You probably can't write in between frames, which makes sense.
-  -- love_render.highlight_pos(M.row, M.col, nil) -- clear the previous cursor highlight
+  -- TODO: initial render doesn't have colors
+  -- TODO: on next floor, pos isn't set correctly
   table.insert(M.positions, 1, { row = row, col = col })
-  M.write_cursor()
 end
 
 M.write_cursor = function()

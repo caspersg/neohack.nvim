@@ -41,6 +41,7 @@ local messageX = 10
 
 function love.draw()
   love_render.f:draw()
+  love_cursor.write_cursor()
 end
 
 -- local function calbak(x, y, val)
@@ -105,7 +106,6 @@ function love.update()
     -- generated_map = map.generate_new_map(viewY, viewX, generations)
     game.handle_moved()
 
-    love_cursor.write_cursor()
     update = false
   end
   love_async.on_update()
