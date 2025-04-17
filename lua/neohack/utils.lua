@@ -34,10 +34,20 @@ M.to_string = function(x)
   if type(x) ~= "table" then
     return tostring(x)
   end
+  if x[1] then
+    -- probably an array
+    result = result .. "{"
+    for _, value in ipairs(x) do
+      result = result .. M.to_string(value) .. ","
+    end
+    result = result .. "}"
+    return result
+  end
 
+  -- else an object
   result = result .. "{"
   for key, value in pairs(x) do
-    local formattedKey = "[" .. tostring(key) .. "]"
+    local formattedKey = tostring(key)
     result = result .. formattedKey .. "=" .. M.to_string(value) .. ","
   end
   result = result .. "}"

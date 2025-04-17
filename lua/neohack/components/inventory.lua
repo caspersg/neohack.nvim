@@ -260,7 +260,7 @@ end
 ---@return string
 function Inventory:get_inventory()
   local items_str = self:get_inventory_item_with_index()
-  return "wearing: " .. self:get_wearing() .. "\nitems:\n" .. items_str
+  return "wearing: " .. self:get_wearing() .. " items:" .. items_str
 end
 
 ---comment
