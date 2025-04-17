@@ -16,15 +16,40 @@ end
 
 M.in_menu = false
 
+local menu = {
+  i = actions.actions.inventory,
+  ["?"] = actions.actions.help,
+  w = actions.actions.wear,
+  -- TODO: nested menus
+  k = actions.actions.kick,
+  f = actions.actions.fuse,
+  -- TODO: prompts
+  -- r = actions.prompt_rename_to,
+
+  l = actions.actions.look,
+
+  p = actions.actions.pilfer,
+  e = actions.actions.eat,
+  d = actions.actions.drop,
+  -- TODO: free text
+  s = actions.actions.say,
+  R = actions.actions.rest,
+}
+
+--TODO: show menu in a hover, rather than inside messages
+local show_menu = function()
+  local help = "?-help i-inventory w-wear k-kick f-fuse r-rename l-look p-pilfer e-eat d-drop s-say R-rest"
+  api.notify(help)
+end
+
 ---comment
 ---@param key any
 ---@return boolean if key should trigger an update
 M.keypress = function(key)
   if M.in_menu then
-    api.debug("in menu")
-    if key == "i" then
-      api.debug("inventory")
-      actions.actions.inventory()
+    local action = menu[key]
+    if action then
+      action()
     else
       api.debug("invalid menu '" .. key .. "'")
     end
@@ -47,8 +72,8 @@ M.keypress = function(key)
     if state.player.inventory:can_pickup(entity) then
       state.player.inventory:pickup_off_floor(entity)
     end
-  elseif key == "space" then
-    api.notify("i=inventory")
+  elseif key == " " then
+    show_menu()
     M.in_menu = true
     return false
   else

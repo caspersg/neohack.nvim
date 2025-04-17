@@ -76,7 +76,7 @@ function love.update()
   end
 end
 
-function love.keypressed(key)
+function love.textinput(key)
   if love_keymaps.keypress(key) then
     update = true
   end
