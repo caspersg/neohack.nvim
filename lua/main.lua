@@ -72,8 +72,8 @@ function love.update()
     game.handle_moved()
 
     update = false
-    love_async.on_update()
   end
+  love_async.on_update()
 end
 
 function love.textinput(key)
