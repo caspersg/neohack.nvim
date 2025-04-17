@@ -1,0 +1,36 @@
+local assert = require("luassert")
+local vikeys = require("neohack.love2d.vikeys")
+local helpers = require("tests.helpers")
+
+helpers.setup_game()
+
+describe("vikeys", function()
+  it("word", function()
+    local cells = {
+      { "E", " ", "E" },
+      { " ", "E", " " },
+      { "E", "E", "E" },
+    }
+    helpers.set_buffer(cells)
+    assert.are.same({ 1, 3 }, { vikeys.word(1, 1) })
+    assert.are.same({ 1, 3 }, { vikeys.word(1, 2) })
+    assert.are.same({ 3, 1 }, { vikeys.word(2, 2) })
+    assert.are.same({ 2, 2 }, { vikeys.word(1, 3) })
+    assert.are.same({ nil, nil }, { vikeys.word(3, 3) })
+  end)
+
+  it("back_word", function()
+    local cells = {
+      { "E", " ", "E" },
+      { " ", "E", " " },
+      { "E", "E", "E" },
+    }
+    helpers.set_buffer(cells)
+    assert.are.same({ nil, nil }, { vikeys.back_word(1, 1) })
+    assert.are.same({ 1, 1 }, { vikeys.back_word(1, 2) })
+    assert.are.same({ 1, 1 }, { vikeys.back_word(1, 3) })
+    assert.are.same({ 1, 3 }, { vikeys.back_word(2, 2) })
+    assert.are.same({ 2, 2 }, { vikeys.back_word(3, 3) })
+    assert.are.same({ 2, 2 }, { vikeys.back_word(3, 3) })
+  end)
+end)

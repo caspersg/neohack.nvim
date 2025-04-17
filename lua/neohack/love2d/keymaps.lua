@@ -5,6 +5,7 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local api = require("neohack.api")
 local actions = require("neohack.actions")
+local vikeys = require("neohack.love2d.vikeys")
 
 M.dynamic_keymaps = function() end
 
@@ -71,6 +72,18 @@ M.keypress = function(key)
     api.debug("try pickup", entity.name)
     if state.player.inventory:can_pickup(entity) then
       state.player.inventory:pickup_off_floor(entity)
+    end
+  elseif key == "w" then
+    local row, col = api.cursor.get()
+    local new_row, new_col = vikeys.word(row, col)
+    if new_row and new_col then
+      api.cursor.set(new_row, new_col)
+    end
+  elseif key == "b" then
+    local row, col = api.cursor.get()
+    local new_row, new_col = vikeys.back_word(row, col)
+    if new_row and new_col then
+      api.cursor.set(new_row, new_col)
     end
   elseif key == " " then
     show_menu()
