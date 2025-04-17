@@ -1,4 +1,5 @@
 local state = require("neohack.state")
+local Def = require("neohack.def")
 local buffer = require("neohack.buffer")
 -- local Health = require("neohack.components.health")
 -- local Inventory = require("neohack.components.inventory")
@@ -118,6 +119,59 @@ M.new_entity = function(name)
     view_distance = 10,
   }
   return Entity.new(def, 1, 1)
+end
+
+M.level = 1
+
+---comment
+---@param chars string[][]
+M.set_buffer = function(chars)
+  state.current_level = M.level
+  ---@diagnostic disable-next-line: missing-fields
+  buffer.buffers[M.level] = {
+    cells = M.toEntities(chars),
+  }
+end
+
+---comment
+---@param chars string[][]
+---@return Entity[][]
+M.toEntities = function(chars)
+  local entities = {}
+  for i, row in ipairs(chars) do
+    local entity_row = {}
+    for j, char in ipairs(row) do
+      table.insert(entity_row, M.newE(char, i, j))
+    end
+    table.insert(entities, entity_row)
+  end
+  return entities
+end
+
+M.enemy = "E"
+M.friend = "F"
+
+---comment
+---@param name string
+---@return Entity
+M.newE = function(name, row, col)
+  local type = Def.DefType.item
+  if name == M.enemy or name == "x" then
+    type = Def.DefType.enemy
+  elseif name == M.friend then
+    type = Def.DefType.friend
+  elseif name == " " then
+    type = Def.DefType.floor
+  elseif name == "P" then
+    type = Def.DefType.player
+  end
+  ---@diagnostic disable-next-line: missing-fields
+  return Entity.new({
+    char = name,
+    name = "entity " .. name,
+    type = type,
+    block_vision = true,
+  }, row, col)
 end
 
 return M

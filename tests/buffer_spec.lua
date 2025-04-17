@@ -1,29 +1,15 @@
 -- lsp action, mark describe as defined global
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local Entity = require("neohack.entity")
 local helpers = require("tests.helpers")
 local assert = require("luassert")
 local eq = assert.is.equal
-
-local function newE(name)
-  ---@diagnostic disable-next-line: missing-fields
-  return Entity.new({ char = name, name = "entity " .. name }, 1, 1)
-end
-
-local function set_buffer(cells)
-  state.current_level = 1
-  ---@diagnostic disable-next-line: missing-fields
-  buffer.buffers[1] = {
-    cells = cells,
-  }
-end
 
 helpers.setup_game()
 
 describe("get_entity_at_pos", function()
   it("handles nil", function()
-    set_buffer({
+    helpers.set_buffer({
       cells = {
         { nil },
       },
@@ -34,10 +20,10 @@ describe("get_entity_at_pos", function()
   end)
 
   it("returns the cell", function()
-    set_buffer({
-      { newE("a"), newE("b"), newE("c") },
-      { newE("d"), newE("e"), newE("f") },
-      { newE("g"), newE("h"), newE("i") },
+    helpers.set_buffer({
+      { "a", "b", "c" },
+      { "d", "e", "f" },
+      { "g", "h", "i" },
     })
 
     local result = buffer.get_entity_at_pos(2, 2)
@@ -47,10 +33,10 @@ describe("get_entity_at_pos", function()
   end)
 
   it("returns the player", function()
-    set_buffer({
-      { newE("a"), newE("b"), newE("c") },
-      { newE("d"), newE("e"), newE("f") },
-      { newE("g"), newE("h"), newE("i") },
+    helpers.set_buffer({
+      { "a", "b", "c" },
+      { "d", "e", "f" },
+      { "g", "h", "i" },
     })
 
     state.player.movement.row = 2
@@ -63,5 +49,22 @@ describe("get_entity_at_pos", function()
 
     local result2 = buffer.get_entity_at_pos(2, 2, true)
     eq("entity e", result2.name)
+  end)
+end)
+
+describe("cells_to_render", function()
+  it("gets the chars", function()
+    helpers.set_buffer({
+      { "a", "b", "c" },
+      { "d", "e", "f" },
+      { "g", "h", "i" },
+    })
+
+    local result = buffer.cells_to_render(buffer.buffers[1].cells)
+    assert.are.same({
+      "abc",
+      "def",
+      "ghi",
+    }, result)
   end)
 end)

@@ -58,7 +58,7 @@ end)
 describe("inventory", function()
   local player = Player.new()
   it("get_inventory", function()
-    eq("wearing: \nitems:\n", player.inventory:get_inventory())
+    eq("wearing:  items:", player.inventory:get_inventory())
   end)
 
   it("get_weapon", function()
@@ -79,7 +79,7 @@ describe("inspect", function()
     eq(0.1, player.eat:eat_skill())
     eq(0.05, player.combat:deflect_skill())
     eq(
-      "name=player char=  row=0 col=0 health=10 durability=20 damage=1 weapon_damage=1 hit_rate=0.5 dodge_skill=0.5 weapon_skill=0.5 deflect_skill=0.05 sneak_skill=0.5 fuse_skill=0.5 eat_skill=0.1 view_distance=10 search_skill=0.5 vision=0.3 inscription= randomness=0.01 wearing: \nitems:\n   turns:0",
+      "name=player char=  row=0 col=0 health=10 durability=20 damage=1 weapon_damage=1 hit_rate=0.5 dodge_skill=0.5 weapon_skill=0.5 deflect_skill=0.05 sneak_skill=0.5 fuse_skill=0.5 eat_skill=0.1 view_distance=10 search_skill=0.5 vision=0.3 inscription= randomness=0.01 wearing:  items:   turns:0",
       player:inspect()
     )
   end)
