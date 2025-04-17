@@ -28,6 +28,7 @@ local messageX = 10
 
 function love.draw()
   love_render.f:draw()
+  -- love_render.write_messages()
   love_cursor.write_cursor()
 end
 
@@ -71,11 +72,12 @@ function love.update()
     game.handle_moved()
 
     update = false
+    love_async.on_update()
   end
-  love_async.on_update()
 end
 
 function love.keypressed(key)
-  love_keymaps.keypress(key)
-  update = true
+  if love_keymaps.keypress(key) then
+    update = true
+  end
 end
