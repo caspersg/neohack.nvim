@@ -164,12 +164,23 @@ Actions
     - [x] new buffer for down
     - [ ] add enemies and items in a later stage
     - [ ] pick a selection, not fully random
+- [ ] buffer as multidimensional movement
+    - [ ] :bprev dig lower, :bnext dig higher
+    - [ ] allow entities to do it too
 - [ ] performance
     - [x] write buffer once per tick
     - [x] store map as 2D array
 - [ ] vim tutor/tutorial map
+    - [ ] teach basic vim motions as game mechanics
 - [ ] easy run
     - [x] minimal neovim config with single command to run
     - [ ] slash screen
-    - [ ] bundled exe?
+- [ ] love2d
+    - [x] win exe
+    - [x] make run for linux
+    - [ ] reimplement vim motions
+      - [x] hjkl
+      - [ ] words
+      - [ ] ftFT
+    - [ ] reimplement which-key
 
