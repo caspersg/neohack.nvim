@@ -146,7 +146,7 @@ function Combat:try_damage_dealt(target, weapon)
 
   local weapon_success = self:try_weapon(target, weapon)
   if not weapon_success then
-    message.notify(self.parent.name .. " missed " .. target.parent.name)
+    message.action(self.parent, "missed", target.parent.name)
     return 0, false
   end
 
@@ -160,7 +160,7 @@ function Combat:try_damage_dealt(target, weapon)
 
   local damage = weapon.attributes.damage - target:deflect_skill()
   if damage <= 0 then
-    message.notify(target.parent.name .. " deflected " .. self.parent.name)
+    message.action(target.parent, "deflected", self.parent.name)
     return 0, false
   end
 
@@ -172,14 +172,14 @@ end
 function Combat:dodge(attacker)
   local floor = self.parent.movement:find_floor(false)
   if not floor then
-    message.debug(self.parent.name, "has no space to dodge")
+    message.action(self.parent, "has no space to dodge")
     return false
   end
   if self.parent.type ~= Def.DefType.player then
     api.cursor.set(floor.movement.row, floor.movement.col)
   end
   self.parent.movement:move_to(floor.movement.row, floor.movement.col)
-  message.notify(self.parent.name .. " dodged " .. attacker.parent.name .. ".")
+  message.action(self.parent, "dodged", attacker.parent.name)
   return true
 end
 
@@ -199,7 +199,7 @@ function Combat:apply_durability(damage, weapon)
   end
   weapon.attributes.durability = weapon.attributes.durability - 1
   if weapon.attributes.durability <= 0 then
-    message.notify(self.parent.name .. " broke " .. weapon.name)
+    message.action(self.parent, "broke", weapon.name)
   end
   return damage
 end
@@ -212,11 +212,9 @@ function Combat:apply_damage(damage, target, weapon)
   target.parent.attributes.health = target.parent.attributes.health - damage
   if target.parent.health:check_dead() then
     table.insert(state.bodies, target)
-    message.notify(
-      self.parent.name .. " killed " .. target.parent.name .. " with a " .. weapon.name .. " for " .. damage
-    )
+    message.action(self.parent, "killed", target.parent.name, " with a " .. weapon.name .. " for " .. damage)
   else
-    message.notify(self.parent.name .. " hit " .. target.parent.name .. " with a " .. weapon.name .. " for " .. damage)
+    message.action(self.parent, "hit", target.parent.name, " with a " .. weapon.name .. " for " .. damage)
   end
 end
 

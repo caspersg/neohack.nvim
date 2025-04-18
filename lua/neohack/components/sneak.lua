@@ -63,7 +63,7 @@ end
 function Sneak:pick(direction)
   local move = Move.directions[direction]
   if move == nil then
-    message.debug(self.parent.name, "pick failed without direction")
+    message.trace(self.parent.name, "pick failed without direction")
     return false
   end
   local row, col = self.parent.movement.row, self.parent.movement.col
@@ -86,7 +86,7 @@ function Sneak:pick_entity(target)
     local success =
       chance.action_success(self:sneak_skill(), sneak_bonus, target.attributes.vision, self.sneak_threshold)
     if not success then
-      message.notify(self.parent.name, "pick failed on", target.name)
+      message.action(self.parent, "pick failed on", target.name)
       return true
     end
     local index = math.random(#target.inventory.items)
@@ -94,26 +94,26 @@ function Sneak:pick_entity(target)
     if items and #items > 0 then
       local item = items[1]
       self.parent.inventory:pickup(item, true)
-      message.notify(self.parent.name, "picked", item.name, "from", target.name)
+      message.action(self.parent, "picked", item.name, "from", target.name)
     else
-      message.notify(self.parent.name, "picked nothing from", target.name)
+      message.action(self.parent, "picked nothing from", target.name)
     end
     return true
   else
-    message.debug(self.parent.name, "picked from non target")
+    message.trace(self.parent.name, "picked from non target")
     return false
   end
 end
 
 function Sneak:sneak_on()
   self.sneaking = true
-  message.debug(self.parent.name, "sneaking")
+  message.action(self.parent, "sneaking")
   return true
 end
 
 function Sneak:sneak_off()
   self.sneaking = false
-  message.debug(self.parent.name, "not sneaking")
+  message.action(self.parent, "not sneaking")
   return true
 end
 

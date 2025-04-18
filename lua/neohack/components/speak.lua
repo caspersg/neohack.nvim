@@ -108,17 +108,17 @@ function Speak:say(word, target)
         spell.speak.spell.effect.cast(self.parent, 1)
       end
     end
-    message.notify(self.parent.name, "cast", effects, "on themself")
+    message.action(self.parent, "cast", effects, "on themself")
   elseif #entities > 0 and #casting > 0 then
-    message.notify(self.parent.name, "cast", effects, "on", #entities, target .. "s")
+    message.action(self.parent, "cast", effects, "on", #entities, target .. "s")
   elseif #entities > 0 then
-    message.notify(self.parent.name, "said", word, "and was heard by", #entities, target .. "s")
+    message.action(self.parent, "said", word, "and was heard by", #entities, target .. "s")
   elseif #casting > 0 then
-    message.notify(self.parent.name, "cast", effects, "on nothing")
+    message.action(self.parent, "cast", effects, "on nothing")
   elseif target == nil then
-    message.notify(self.parent.name, "said", word, "to themselves")
+    message.action(self.parent, "said", word, "to themselves")
   else
-    message.notify(self.parent.name, "said", word, "but no", target, "heard")
+    message.action(self.parent, "said", word, "but no", target, "heard")
   end
   return true
 end

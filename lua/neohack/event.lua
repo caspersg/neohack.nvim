@@ -32,7 +32,7 @@ end
 M.make_moves = function(movers)
   for _, mover in ipairs(movers) do
     if mover.health:check_dead() then
-      message.notify(string.gsub(mover.name, constant_defs.corpse_suffix, "") .. " died")
+      message.action(mover, string.gsub(mover.name, constant_defs.corpse_suffix, "") .. " died")
     else
       mover.decision:choose_action()
     end

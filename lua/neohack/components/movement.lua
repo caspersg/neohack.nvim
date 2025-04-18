@@ -96,7 +96,7 @@ function Movement:make_move(move)
     self:move_to(new_row, new_col)
     return true
   else
-    -- message.notify("can't move to " .. char or "" .. " " .. vim.inspect(mover) .. " " .. vim.inspect(move))
+    -- message.action(self.parent, "can't move to " .. char or "" .. " " .. vim.inspect(mover) .. " " .. vim.inspect(move))
     return false
   end
 end
@@ -104,7 +104,7 @@ end
 ---@param row integer
 ---@param col integer
 function Movement:move_to(row, col)
-  -- message.notify("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
+  -- message.debug("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
   -- don't delete item under player
   if self.parent.type ~= Def.DefType.player then
     buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
@@ -182,7 +182,7 @@ function Movement:try_move(move, in_fear)
     end
   elseif type == Def.DefType.friend then
     entity.attributes.health = entity.attributes.health + 0.5
-    message.notify(self.parent.name, "hugged", entity.name)
+    message.action(self.parent, "hugged", entity.name)
   else
     if type == Def.DefType.item then
       -- if cell has an item, pick it up
@@ -192,7 +192,7 @@ function Movement:try_move(move, in_fear)
     end
     self:make_move(move)
     if in_fear then
-      message.notify(self.parent.name .. " is scared")
+      message.action(self.parent, "is scared")
     end
     return true
   end
@@ -212,9 +212,9 @@ function Movement:kick(direction)
   local target = buffer.get_entity_at_pos(kick_row, kick_col)
   if target and target.type ~= Def.DefType.floor then
     if target.movement:make_move(move) then
-      message.notify(self.parent.name, "kicked", target.name)
+      message.action(self.parent, "kicked", target.name)
     else
-      message.notify(self.parent.name, "kick failed on", target.name)
+      message.action(self.parent, "kick failed on", target.name)
     end
     return true
   else

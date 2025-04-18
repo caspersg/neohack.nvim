@@ -121,7 +121,7 @@ M.get_entity_at_pos = function(row, col, skip_player)
   local entity = line[col]
   if entity then
     if entity.movement.row ~= row or entity.movement.col ~= col then
-      message.notify("entity mismatch", entity.movement.char, entity.movement.row, entity.movement.col, row, col)
+      message.debug("entity mismatch", entity.movement.char, entity.movement.row, entity.movement.col, row, col)
     end
   else
     -- message.notify("nothing at " .. row .. " " .. col)

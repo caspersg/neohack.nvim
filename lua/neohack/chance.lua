@@ -41,7 +41,7 @@ M.action_success_bucket = function(skill, advantage, resistance, thresholds)
   -- Random is either helpful or harmful
   local random = math.random() - 0.5
   local success_chance = skill + advantage - resistance + random
-  message.notify(
+  message.trace(
     "action_success chance: "
       .. success_chance
       .. ", skill: "

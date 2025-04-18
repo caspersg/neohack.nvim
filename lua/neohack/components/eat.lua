@@ -54,7 +54,7 @@ function Eat:eat(keys)
       local loot = item.inventory:extract_all()
       if #loot > 0 then
         for _, loot_item in ipairs(loot) do
-          message.notify("Threw up a " .. loot_item.name)
+          message.action(self.parent, "threw up a", loot_item.name)
           self.parent.inventory:pickup(loot_item, true)
         end
       end
@@ -74,7 +74,7 @@ function Eat:eat(keys)
       p.eat_attribute = p.eat_attribute + 0.01
 
       -- TODO what other affects could eating have?
-      message.notify("Ate a", item.name, ". health:", p.health) --, vim.inspect(p.attributes))
+      message.action(self.parent, "ate a", item.name, ". health:", p.health) --, vim.inspect(p.attributes))
       if self.parent.health:check_dead() then
         return true
       end

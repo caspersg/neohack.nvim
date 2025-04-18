@@ -48,6 +48,7 @@ M.setup = function(opts)
   api.async = vim_async
 
   state.debug = true
+  state.trace = false
 
   state.rows = 30
   state.cols = 160

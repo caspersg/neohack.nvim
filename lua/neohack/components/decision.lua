@@ -48,7 +48,7 @@ function Decision:find_target(visible_targets)
         if self.parent.vision:can_see(entity) then
           return old_target
         else
-          message.debug(self.parent.name, "cannot see old target", old_target.name)
+          message.trace(self.parent.name, "cannot see old target", old_target.name)
         end
       end
     end
@@ -85,10 +85,10 @@ function Decision:choose_target(visible_targets)
   local target = self:find_target(visible_targets)
   self.parent.attributes.target = target
   if target then
-    message.debug(self.parent.name, "targeting", target.name)
+    message.trace(self.parent.name, "targeting", target.name)
     return true
   else
-    message.debug(self.parent.name, "targeting", "nothing")
+    message.trace(self.parent.name, "targeting", "nothing")
     return false
   end
 end
@@ -356,7 +356,7 @@ Decision.actions = {
     ---@param self Decision
     ---@return boolean
     act = function(self)
-      message.notify(self.parent.name, "is bored")
+      message.trace(self.parent.name, "is bored")
       return true
     end,
   },
@@ -382,7 +382,7 @@ function Decision:choose_action()
     if action and action ~= Decision.actions.rest then
       table.remove(list, index) -- don't try this again
       if action.act(self) then
-        message.debug(self.parent.name, "chose", action.name)
+        message.trace(self.parent.name, "chose", action.name)
         return
       else
         -- that action isn't possible this turn
@@ -394,7 +394,7 @@ function Decision:choose_action()
   end
 
   Decision.actions.rest.act(self)
-  message.debug(self.parent.name, "fallback to rest")
+  message.trace(self.parent.name, "fallback to rest")
 end
 
 return Decision

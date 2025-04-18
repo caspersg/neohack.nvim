@@ -60,10 +60,10 @@ end
 function Player:player_sneak_move()
   local _, _, entity = buffer.get_under_cursor()
   if not entity.vision:can_see(self) then
-    message.notify(self.name, "sneaked past a", entity.name)
+    message.action(self, "sneaked past a", entity.name)
   else
     self:restore_previous_position()
-    message.notify(self.name, "sneaked failed on", entity.name)
+    message.action(self, "sneaked failed on", entity.name)
   end
 
   -- ensure we stay on this position
@@ -83,7 +83,7 @@ function Player:player_hit_move()
     -- do nothing
   elseif entity.type == Def.DefType.friend then
     entity.attributes.health = entity.attributes.health + 0.5
-    message.notify(self.name, "hugged", entity.name)
+    message.action(self, "hugged", entity.name)
   elseif entity.type == Def.DefType.enemy then
     self:hit_enemy(row, col, entity)
   else -- assume other characters are terrain
@@ -93,7 +93,7 @@ function Player:player_hit_move()
 end
 
 function Player:store_previous_position()
-  message.debug("store_previous_position")
+  -- message.debug("store_previous_position")
   local prevRow, prevCol = api.cursor.get()
   state.prev_cursor = { row = prevRow, col = prevCol }
 end
@@ -122,6 +122,7 @@ function Player:handle_bounce()
   if entity.type ~= Def.DefType.floor and entity.type ~= Def.DefType.item then
     -- api.async.defer(function()
     state.player:restore_previous_position()
+    -- message.action(self, "bounced off", entity.name)
     -- end, 50)
   else
     state.player:store_previous_position()
@@ -146,18 +147,18 @@ function Player:hit_terrain(row, col, terrain)
   -- view_buffer.highlight_hit(row, col, constant_defs.hitting_highlight, 150)
   if terrain.name == "down" then
     local level = self:handle_down()
-    message.notify("Went down to " .. level)
+    message.action(self, "Went down to " .. level)
   elseif terrain.name == "up" then
     local level = self:handle_up()
     if level then
-      message.notify("Went up to " .. level)
+      message.action(self, "Went up to " .. level)
     else
-      message.notify("Up is blocked. On " .. state.current_level)
+      message.action(self, "Up is blocked. On " .. state.current_level)
     end
   elseif terrain.attributes.damage then
     self:hit_by(terrain)
   else
-    message.notify("Bumped a " .. terrain.name)
+    message.action(self, "Bumped a", terrain.name)
   end
 end
 

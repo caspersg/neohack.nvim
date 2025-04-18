@@ -171,7 +171,7 @@ M.tick = function()
   buffer.tick(function()
     --TODO: nvim crashes on long waits or after too many turns
     state.turn_counter = state.turn_counter + 1
-    message.notify("turn", state.turn_counter)
+    message.debug("turn", state.turn_counter)
 
     edits.handle_insert_exit() -- do this before setting player pos
     state.player:set_position_from_cursor()

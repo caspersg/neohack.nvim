@@ -86,7 +86,7 @@ function Inventory:pickup(entity, silent)
   if entity.type == Def.DefType.item then
     table.insert(self.items, 1, entity)
     if not silent then
-      message.notify(self.parent.name, "got a", entity.name)
+      message.action(self.parent, "got a", entity.name)
     end
     return true
   else
@@ -126,11 +126,11 @@ function Inventory:retrieve_item_char(char)
     if self.items[i].movement.char == char then
       local entity = table.remove(self.items, i)
       -- TODO: deal with retrieve for action being too verbose
-      message.notify(self.parent.name, "retrieved", entity.movement.char)
+      message.action(self.parent, "retrieved", entity.name)
       return entity
     end
   end
-  message.notify(self.parent.name("has no"), char, "to retrieve")
+  message.action(self.parent, "has no", char, "to retrieve")
   return nil
 end
 
@@ -149,7 +149,7 @@ function Inventory:get_item(key)
       end
     end
   end
-  message.notify(self.parent.name, "has no", key)
+  message.action(self.parent, "has no", key)
   return nil, nil
 end
 
@@ -177,7 +177,7 @@ function Inventory:retrieve_items(keys)
   for _, index in ipairs(indexes) do
     table.remove(self.items, index)
   end
-  -- message.notify(self.parent.name,"retrieved", table.concat(indexes, " "))
+  -- message.action(self.parent,"retrieved", table.concat(indexes, " "))
   return items
 end
 
@@ -201,7 +201,7 @@ function Inventory:_wield(key, slot)
   local items = self:retrieve_items({ key })
   if items and items[1] then
     self.slots[slot] = items[1]
-    message.notify(self.parent.name, "wearing", items[1].name, "on", state.slot_name(slot))
+    message.action(self.parent, "wearing", items[1].name, "on", state.slot_name(slot))
   else
     return
   end
@@ -270,7 +270,7 @@ end
 function Inventory:rename(key, new_name)
   local item = self:get_item(key)
   if item then
-    message.notify(self.parent.name, "renamed", item.name, "to", new_name)
+    message.action(self.parent, "renamed", item.name, "to", new_name)
     item.name = new_name
     return true
   end
@@ -281,12 +281,12 @@ end
 ---@param key string
 function Inventory:look(key)
   if key == "0" or key == "self" then
-    message.notify(self.parent.name, "looked at self", self.parent:inspect())
+    message.action(self.parent, "looked at", self.parent.name, self.parent:inspect())
     return
   end
   local item = self:get_item(key)
   if item then
-    message.notify(self.parent.name, "looked at", item:inspect())
+    message.action(self.parent, "looked at", item.name, item:inspect())
   end
 end
 
@@ -302,7 +302,7 @@ function Inventory:pilfer(key)
       extracted = extracted .. item.name .. " "
     end
     if #loot > 0 then
-      message.notify(self.parent.name, "took", extracted, "from", lootable.name)
+      message.action(self.parent, "took", extracted.name, "from", lootable.name)
     end
   end
 end
@@ -319,11 +319,11 @@ function Inventory:drop(key)
   for _, item in ipairs(items) do
     local floor = self.parent.movement:find_floor(true)
     if not floor then
-      message.notify(self.parent.name, "has no space to drop", item.name)
+      message.action(self.parent, "has no space to drop", item.name)
       return false
     end
     buffer.set_entity_at_cell(floor.movement.row, floor.movement.col, item)
-    message.notify(self.parent.name, "dropped", item.name)
+    message.action(self.parent, "dropped", item.name)
     return true
   end
   return false

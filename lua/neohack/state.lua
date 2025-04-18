@@ -47,6 +47,10 @@ local M = {
   ---@type boolean
   debug = false,
 
+  -- show trace messages
+  ---@type boolean
+  trace = false,
+
   ---@type boolean if currently animating, don't do a tick
   animating = false,
 

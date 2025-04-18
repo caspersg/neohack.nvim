@@ -46,6 +46,7 @@ M.write_cursor = function()
       love_render.highlight_pos(pos.row, pos.col, nil)
     end
   end
+  -- TODO: can positions be used for C-o C-i ?
   M.positions = { M.positions[1] }
 end
 

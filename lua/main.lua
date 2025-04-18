@@ -51,6 +51,7 @@ local function init()
 
   actions.leader_key = "<space>"
   state.debug = true
+  state.trace = false
 
   love_cursor.init()
 end

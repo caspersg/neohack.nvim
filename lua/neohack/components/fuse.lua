@@ -62,7 +62,7 @@ function Fuse:fuse(keys)
       new_item = latest
     end
   end
-  message.notify("Fused " .. table.concat(keys, " ") .. " into " .. new_item.name)
+  message.action(self.parent, "fused a", new_item.name, "from " .. table.concat(keys, " "))
   -- all other items disappear as part of fusing
   self.parent.inventory:pickup(new_item, true)
 end
