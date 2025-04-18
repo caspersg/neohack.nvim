@@ -24,6 +24,7 @@
 
 --- Keymaps
 ---@class Keymaps
+---@field prompt fun(prompt:string):string get a string from the user
 ---@field dynamic_keymaps fun() set the keymaps
 ---@field in_sneak_move fun(): boolean
 

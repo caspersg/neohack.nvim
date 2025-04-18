@@ -330,8 +330,9 @@ M.setup = function(tick)
   api.keymaps.dynamic_keymaps()
 end
 
+--- DEPRECATED
 M.prompt_one_char = function(prompt)
-  local result = M.prompt(prompt)
+  local result = api.keymaps.prompt(prompt)
   if result and #result ~= 1 then
     message.notify("1 only")
     return nil
@@ -339,11 +340,12 @@ M.prompt_one_char = function(prompt)
   return result
 end
 
+--- TODO: only used for rename
 ---comment
 ---@param prompt string
 ---@return string|nil
 M.prompt_one_word = function(prompt)
-  local words = utils.split_words(M.prompt(prompt))
+  local words = utils.split_words(api.keymaps.prompt(prompt))
   if words then
     if #words ~= 1 then
       message.notify("1 only")
@@ -353,17 +355,6 @@ M.prompt_one_word = function(prompt)
     end
   end
   return nil
-end
-
----comment
----@param prompt string
----@return string
-M.prompt = function(prompt)
-  local result
-  vim.ui.input({ prompt = prompt .. " " }, function(input)
-    result = input
-  end)
-  return result
 end
 
 return M

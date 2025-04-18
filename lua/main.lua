@@ -77,8 +77,12 @@ function love.update()
   love_async.on_update()
 end
 
+function love.keypressed(key)
+  love_keymaps.keypressed(key)
+end
+
 function love.textinput(key)
-  if love_keymaps.keypress(key) then
+  if love_keymaps.textinput(key) then
     update = true
   end
 end

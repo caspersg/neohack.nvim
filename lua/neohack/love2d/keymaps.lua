@@ -1,4 +1,8 @@
-local M = {}
+local M = {
+  sneaking = false,
+
+  in_menu = false,
+}
 
 local love_cursor = require("neohack.love2d.cursor")
 local buffer = require("neohack.buffer")
@@ -7,15 +11,19 @@ local api = require("neohack.api")
 local actions = require("neohack.actions")
 local vikeys = require("neohack.love2d.vikeys")
 
-M.dynamic_keymaps = function() end
+M.prompt = function(prompt)
+  -- TODO: make this work for rename
+end
+
+M.dynamic_keymaps = function()
+  -- nothing to setup for love2d
+end
 
 ---comment
 ---@return boolean
 M.in_sneak_move = function()
-  return false
+  return M.sneaking
 end
-
-M.in_menu = false
 
 local menu = {
   i = actions.actions.inventory,
@@ -43,21 +51,20 @@ local show_menu = function()
   api.notify(help)
 end
 
----comment
----@param key any
----@return boolean if key should trigger an update
-M.keypress = function(key)
-  if M.in_menu then
-    local action = menu[key]
-    if action then
-      action()
-    else
-      api.debug("invalid menu '" .. key .. "'")
-    end
-    M.in_menu = false
-    return false
+local function handle_menu(key)
+  local action = menu[key]
+  if action then
+    action()
+  else
+    api.debug("invalid menu '" .. key .. "'")
   end
+  M.in_menu = false
+end
 
+--- handle a movement key
+---@param key string
+---@return boolean if key was a movement
+local function handle_movement(key)
   if key == "j" then
     love_cursor.move(1, 0)
   elseif key == "k" then
@@ -85,6 +92,33 @@ M.keypress = function(key)
     if new_row and new_col then
       api.cursor.set(new_row, new_col)
     end
+  else
+    return false
+  end
+  return true
+end
+
+--- For special keys
+---@param key any
+M.keypressed = function(key)
+  if key == "v" or key == "V" then
+    M.sneaking = true
+  elseif M.sneaking and key == "escape" then
+    M.sneaking = false
+  end
+end
+
+---comment
+---@param key any
+---@return boolean if key should trigger an update
+M.textinput = function(key)
+  if M.in_menu then
+    handle_menu(key)
+    return false
+  end
+
+  if handle_movement(key) then
+    return true
   elseif key == " " then
     show_menu()
     M.in_menu = true

@@ -5,6 +5,17 @@ local actions = require("neohack.actions")
 
 local M = {}
 
+---comment
+---@param prompt string
+---@return string
+M.prompt = function(prompt)
+  local result
+  vim.ui.input({ prompt = prompt .. " " }, function(input)
+    result = input
+  end)
+  return result
+end
+
 ---create buffer local keymaps for every possible action, including containing inventory
 ---The name of the keymap should be a valid command to insert
 M.dynamic_keymaps = function()
