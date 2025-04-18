@@ -1,7 +1,7 @@
 local M = {
   sneaking = false,
 
-  in_menu = false,
+  in_menu = nil,
 }
 
 local love_cursor = require("neohack.love2d.cursor")
@@ -25,12 +25,16 @@ M.in_sneak_move = function()
   return M.sneaking
 end
 
+M.show_direction = function()
+  api.notify("h-left j-down k-up l-right")
+end
+
 local menu = {
   i = actions.actions.inventory,
   ["?"] = actions.actions.help,
-  w = actions.actions.wear,
   -- TODO: nested menus
-  k = actions.actions.kick,
+  w = actions.actions.wear,
+  k = { M.show_direction, actions.actions.kick },
   f = actions.actions.fuse,
   -- TODO: prompts
   -- r = actions.prompt_rename_to,
@@ -52,13 +56,25 @@ local show_menu = function()
 end
 
 local function handle_menu(key)
+  api.debug("in_menu", M.in_menu, "key", key)
+  for k, v in pairs(menu) do
+    if M.in_menu == k then
+      v[2]({ object = key })
+      M.in_menu = nil
+      return
+    end
+  end
   local action = menu[key]
-  if action then
+  if type(action) == "table" then
+    action[1]()
+    M.in_menu = key
+  elseif action then
     action()
+    M.in_menu = nil
   else
     api.debug("invalid menu '" .. key .. "'")
+    M.in_menu = nil
   end
-  M.in_menu = false
 end
 
 --- handle a movement key
@@ -121,7 +137,7 @@ M.textinput = function(key)
     return true
   elseif key == " " then
     show_menu()
-    M.in_menu = true
+    M.in_menu = key
     return false
   else
     api.debug("other key '" .. key .. "'")
