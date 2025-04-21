@@ -103,9 +103,9 @@ M.show_animations = function(get_entity_at_pos, callback)
   if M.cursor_bounce then
     local from = M.cursor_bounce.from
     local to = M.cursor_bounce.to
-    api.cursor.animate(from.row, from.col)
+    api.cursor.animate(from.row, from.col, to.row, to.col)
     api.async.defer(function()
-      api.cursor.animate(to.row, to.col)
+      api.cursor.animate(to.row, to.col, from.row, from.col)
       M.cursor_bounce = nil
     end, 100)
   end

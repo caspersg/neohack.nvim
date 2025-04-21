@@ -8,8 +8,8 @@ local api = require("neohack.api")
 ---@field col integer
 
 local M = {
-  ---@type Pos[]
-  positions = { { row = 1, col = 1 } },
+  ---@type Pos
+  pos = { row = 1, col = 1 },
 
   ---@type Highlight
   highlight = nil,
@@ -27,43 +27,33 @@ M.init = function()
 end
 
 M.get = function()
-  local latest = M.positions[1]
-  return latest.row, latest.col
+  return M.pos.row, M.pos.col
 end
 
 M.set = function(row, col)
   -- TODO: initial render doesn't have colors
   -- TODO: on next floor, pos isn't set correctly
-  table.insert(M.positions, 1, { row = row, col = col })
+  M.pos = { row = row, col = col }
 end
 
 --- just show the cursor for animation purposes
-M.animate = function(row, col)
+M.animate = function(row, col, oldRow, oldCol)
+  love_render.highlight_pos(oldRow, oldCol, nil)
   love_render.highlight_pos(row, col, M.highlight or M.default_highlight)
 end
 
 M.write_cursor = function()
-  for i = #M.positions, 1, -1 do
-    local pos = M.positions[i]
-    if i == 1 then
-      love_render.highlight_pos(pos.row, pos.col, M.highlight or M.default_highlight)
-    else
-      love_render.highlight_pos(pos.row, pos.col, nil)
-    end
-  end
-  -- TODO: can positions be used for C-o C-i ?
-  M.positions = { M.positions[1] }
+  love_render.highlight_pos(M.pos.row, M.pos.col, M.highlight or M.default_highlight)
 end
 
 --- Move the cursor by a specified number of rows or columns
 ---@param row_delta integer
 ---@param col_delta integer
 M.move = function(row_delta, col_delta)
-  local latest = M.positions[1]
-  table.insert(M.positions, 1, {
-    row = utils.bounded(latest.row + row_delta, 0, state.rows),
-    col = utils.bounded(latest.col + col_delta, 0, state.cols),
-  })
+  M.pos = {
+    row = utils.bounded(M.pos.row + row_delta, 0, state.rows),
+    col = utils.bounded(M.pos.col + col_delta, 0, state.cols),
+  }
 end
 
 M.highlight_cursor = function(highlight)
