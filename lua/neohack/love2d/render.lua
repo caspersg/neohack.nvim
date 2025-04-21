@@ -60,7 +60,8 @@ M.write_messages = function(messages)
   for row, msg in ipairs(messages) do
     -- TODO: wrap?
     -- M.f:drawText(1, M.rows + 1 + row, utils.concatenate_strings(msg), M.cols)
-    M.f:drawText(1, M.rows + row, utils.concatenate_strings(msg))
+    local write_row = M.rows + row
+    M.f:drawText(1, write_row, utils.concatenate_strings(msg))
   end
 end
 
@@ -86,11 +87,19 @@ end
 
 M.new_view = function(level) end
 
+--- send a message to a user
 ---@param ... any
 M.notify = function(...)
-  -- with wrap
-  table.insert(M.messages, 1, utils.concatenate_strings(...))
-  table.remove(M.messages, M.messageRows + 1)
+  local values = ...
+  if type(values) == "string" then
+    values = { utils.concatenate_strings(...) }
+  end
+  for _, value in ipairs(values) do
+    table.insert(M.messages, #M.messages + 1, value)
+    if #M.messages > M.messageRows then
+      table.remove(M.messages, 1)
+    end
+  end
   M.write_messages(M.messages)
 end
 

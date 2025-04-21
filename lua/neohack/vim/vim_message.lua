@@ -28,9 +28,15 @@ end
 ---comment
 ---@param ... any
 M.send_to_message_buf = function(...)
-  local message = utils.concatenate_strings(...)
+  local values = ...
+  if type(values) == "string" then
+    values = { utils.concatenate_strings(...) }
+  end
+
   vim.schedule(function()
-    vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, split_string_into_lines(message))
+    for _, value in ipairs(values) do
+      vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, split_string_into_lines(value))
+    end
     local win_ids = vim.fn.win_findbuf(M.message_buf)
     if #win_ids > 0 then
       local win_id = win_ids[1]
