@@ -92,19 +92,18 @@ M.actions = {
 
   ---comment
   help = function()
-    message.notify(
+    message.notify_lines(
       -- ":EndGame to quit.\n"
       --   .. ":StartGame to restart.\n"
-      {
-        "Move cursor in normal mode to move and attack.",
-        "Yank to search for items.",
-        "Visual mode to sneak.",
-        "Delete to pickup items.",
-        -- .. "Insert to type an action. eg 'wear helmet head'\n"
-        "Action keymaps start with '"
-          .. M.leader_key
-          .. "'",
-      }
+
+      "Move cursor in normal mode to move and attack.",
+      "Yank to search for items.",
+      "Visual mode to sneak.",
+      "Delete to pickup items.",
+      -- .. "Insert to type an action. eg 'wear helmet head'\n"
+      "Action keymaps start with '"
+        .. M.leader_key
+        .. "'"
       -- .. "'\n"
       -- .. "Actions: "
       -- .. "i to show inventory, w to wear, k to kick, f to fuse, r to rename, l to look, p to pilfer, e to eat, s to say, d to drop, R to rest, ? for help"

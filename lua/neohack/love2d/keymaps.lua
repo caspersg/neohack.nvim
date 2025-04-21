@@ -1,3 +1,4 @@
+local message = require("neohack.message")
 local M = {
   sneaking = false,
 
@@ -56,7 +57,7 @@ local show_menu = function()
 end
 
 local function handle_menu(key)
-  api.debug("in_menu", M.in_menu, "key", key)
+  message.debug("in_menu", M.in_menu, "key", key)
   for k, v in pairs(main_menu) do
     if M.in_menu == k then
       v[2]({ object = key })
@@ -72,7 +73,7 @@ local function handle_menu(key)
     action()
     M.in_menu = nil
   else
-    api.debug("invalid menu '" .. key .. "'")
+    message.debug("invalid menu '" .. key .. "'")
     M.in_menu = nil
   end
 end
@@ -92,7 +93,7 @@ local function handle_movement(key)
   elseif key == "x" then
     local row, col = love_cursor.get()
     local entity = buffer.get_entity_at_pos(row, col, true)
-    api.debug("try pickup", entity.name)
+    message.debug("try pickup", entity.name)
     if state.player.inventory:can_pickup(entity) then
       state.player.inventory:pickup_off_floor(entity)
     end
@@ -140,7 +141,7 @@ M.textinput = function(key)
     M.in_menu = key
     return false
   else
-    api.debug("other key '" .. key .. "'")
+    message.debug("other key '" .. key .. "'")
   end
   return true
 end

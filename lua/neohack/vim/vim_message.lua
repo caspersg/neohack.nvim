@@ -1,4 +1,3 @@
-local utils = require("neohack.utils")
 local M = {
   message_buf = nil,
 }
@@ -28,14 +27,10 @@ end
 ---comment
 ---@param ... any
 M.send_to_message_buf = function(...)
-  local values = ...
-  if type(values) == "string" then
-    values = { utils.concatenate_strings(...) }
-  end
-
+  local values = { ... }
   vim.schedule(function()
     for _, value in ipairs(values) do
-      vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, split_string_into_lines(value))
+      vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, split_string_into_lines(tostring(value)))
     end
     local win_ids = vim.fn.win_findbuf(M.message_buf)
     if #win_ids > 0 then

@@ -90,11 +90,7 @@ M.new_view = function(level) end
 --- send a message to a user
 ---@param ... any
 M.notify = function(...)
-  local values = ...
-  if type(values) == "string" then
-    values = { utils.concatenate_strings(...) }
-  end
-  for _, value in ipairs(values) do
+  for _, value in ipairs({ ... }) do
     table.insert(M.messages, #M.messages + 1, value)
     if #M.messages > M.messageRows then
       table.remove(M.messages, 1)
@@ -105,7 +101,9 @@ end
 
 ---@param ... any
 M.debug = function(...)
-  print(utils.concatenate_strings(...))
+  for _, value in ipairs({ ... }) do
+    print(value)
+  end
 end
 
 --- show a menu, overwriting notify messes temporarily

@@ -1,27 +1,34 @@
 local state = require("neohack.state")
 local api = require("neohack.api")
+local utils = require("neohack.utils")
 
 local M = {}
 
---- Show the user a message
----@param ... any
-M.notify = function(...)
+M.notify_lines = function(...)
   api.notify(...)
 end
 
+--- Show the user a message
+---@param ... any lines
+M.notify = function(...)
+  api.notify(utils.concatenate_strings(...))
+end
+
 --- for dev
----@param ... unknown
+---@param ... any string parts
 M.debug = function(...)
   if state.debug then
-    api.debug("DEBUG:", ...)
+    local msg = { ... }
+    table.insert(msg, 1, "DEBUG:")
+    api.debug(utils.concatenate_strings(unpack(msg)))
   end
 end
 
 --- trace game behaviour
----@param ... unknown
+---@param ... any string parts
 M.trace = function(...)
   if state.trace then
-    api.debug("TRACE:", ...)
+    api.debug(utils.concatenate_strings("TRACE:", ...))
   end
 end
 
