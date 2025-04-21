@@ -111,9 +111,6 @@ end
 ---comment
 M.handle_moved = function()
   message.debug("handle_moved")
-  if state.player.health:is_dead() then
-    M.end_game()
-  end
   M.tick()
 end
 
@@ -165,42 +162,55 @@ M.end_game = function()
   -- end)
 end
 
----comment
+--- game tick
 M.tick = function()
-  -- vim.api.nvim_buf_add_highlight(M.bufnr, vim.api.nvim_create_namespace("NeoHack"), "NeoHackHit", 0, 0, 10)
-  buffer.tick(function()
-    --TODO: nvim crashes on long waits or after too many turns
-    state.turn_counter = state.turn_counter + 1
-    message.debug("turn", state.turn_counter)
+  if state.animating then
+    message.debug("animating so skip tick")
+    return
+  end
+  M.turn_logic()
+  buffer.write_buf()
+  buffer.animations()
+end
 
-    edits.handle_insert_exit() -- do this before setting player pos
-    state.player:set_position_from_cursor()
+M.turn_logic = function()
+  --TODO: nvim crashes on long waits or after too many turns
+  state.turn_counter = state.turn_counter + 1
+  message.debug("turn", state.turn_counter)
 
-    map.show_visible_line_of_sight(state.current_level, state.player.vision:view_distance())
+  if state.player.health:is_dead() then
+    M.end_game()
+  end
 
-    -- detect deleted on every turn
-    -- state.deleted = map.find_deleted()
+  edits.handle_insert_exit() -- do this before setting player pos
+  state.player:set_position_from_cursor()
 
-    -- cursor moved also triggered on change
-    -- TODO: figure out what to do with buffer change events in love2d
-    -- if not api.keymaps.in_sneak_move() then
-    --   edits.handle_changed()
-    -- end
+  map.show_visible_line_of_sight(state.current_level, state.player.vision:view_distance())
 
-    tick_timer.on_tick()
+  -- detect deleted on every turn
+  -- state.deleted = map.find_deleted()
 
-    event.player_move()
+  -- cursor moved also triggered on change
+  -- TODO: figure out what to do with buffer change events in love2d
+  -- if not api.keymaps.in_sneak_move() then
+  --   edits.handle_changed()
+  -- end
 
-    event.move_entities()
+  tick_timer.on_tick()
 
-    state.player:set_cursor_from_position()
+  event.player_move()
 
-    if state.player.health:is_dead() then
-      M.end_game()
-    end
+  event.move_entities()
 
-    api.keymaps.dynamic_keymaps()
-  end)
+  state.player:set_cursor_from_position()
+
+  if state.player.health:is_dead() then
+    M.end_game()
+  end
+
+  state.player:handle_bounce()
+
+  api.keymaps.dynamic_keymaps()
 end
 
 M.status_line = function()

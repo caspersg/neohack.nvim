@@ -1,3 +1,4 @@
+local buffer = require("neohack.buffer")
 -- local utils = require("neohack.utils")
 
 -- fake a global vim for now
@@ -59,6 +60,7 @@ end
 local function start_game()
   -- equivalent to lua/neohack/game.lua:22
   game.start_game()
+  game.turn_logic()
 end
 
 function love.load()
@@ -70,19 +72,23 @@ local update = true
 
 function love.update()
   if update then
-    game.handle_moved()
+    buffer.write_buf()
+    buffer.animations()
 
     update = false
   end
   love_async.on_update()
 end
 
+--- for special characters only
 function love.keypressed(key)
   love_keymaps.keypressed(key)
+  -- state change only, no game tick
 end
 
 function love.textinput(key)
   if love_keymaps.textinput(key) then
+    game.turn_logic()
     update = true
   end
 end

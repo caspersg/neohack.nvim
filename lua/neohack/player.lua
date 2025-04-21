@@ -101,7 +101,9 @@ end
 function Player:restore_previous_position()
   message.debug("restore_previous_position")
   api.cursor.set(state.prev_cursor.row, state.prev_cursor.col)
-  self:set_position_from_cursor()
+  api.async.later(function()
+    self:set_position_from_cursor()
+  end)
 end
 
 function Player:set_position_from_cursor()

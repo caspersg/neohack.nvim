@@ -73,18 +73,6 @@ M.cells_to_render = function(cells)
   return lines
 end
 
---- Apply the callback to move to the next frame for a specific buffer
----@param callback function()
-M.tick = function(callback)
-  if state.animating then
-    message.debug("animating so skip tick")
-    return
-  end
-  callback()
-  M.write_buf()
-  M.animations()
-end
-
 M.animations = function()
   -- message.debug("animating true")
   state.animating = true
@@ -93,7 +81,6 @@ M.animations = function()
       -- message.debug("animating false")
       state.animating = false
 
-      state.player:handle_bounce()
       --TODO: what should this timer be?
     end)
   end)
