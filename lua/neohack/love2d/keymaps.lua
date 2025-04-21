@@ -31,36 +31,50 @@ M.show_direction = function()
   M.show_menu_message({ "h-left j-down k-up l-right" })
 end
 
+M.show_inventory = function()
+  local inventory = state.player.inventory.items
+  local result = ""
+  for index, item in ipairs(inventory) do
+    result = result .. index .. "=" .. item.name .. " "
+  end
+  M.show_menu_message({ "0=self " .. result })
+end
+
 local main_menu = {
-  i = actions.actions.inventory,
   ["?"] = actions.actions.help,
-  -- TODO: nested menus
-  w = actions.actions.wear,
+  i = actions.actions.inventory,
+
   k = { M.show_direction, actions.actions.kick },
-  f = actions.actions.fuse,
-  -- TODO: prompts
-  -- r = actions.prompt_rename_to,
+  P = { M.show_direction, actions.actions.pick },
 
-  l = actions.actions.look,
+  l = { M.show_inventory, actions.actions.look },
+  p = { M.show_inventory, actions.actions.pilfer },
+  e = { M.show_inventory, actions.actions.eat },
+  d = { M.show_inventory, actions.actions.drop },
 
-  p = actions.actions.pilfer,
-  e = actions.actions.eat,
-  d = actions.actions.drop,
+  -- TODO: multi nested menus
+  w = { M.show_inventory, actions.actions.wear },
+  f = { M.show_inventory, actions.actions.fuse },
+
   -- TODO: free text
   s = actions.actions.say,
   R = actions.actions.rest,
+  -- TODO: prompts
+  -- r = actions.prompt_rename_to,
 }
 
 --TODO: show menu in a hover, rather than inside messages
 local show_menu = function()
-  M.show_menu_message({ "?-help i-inventory w-wear k-kick f-fuse r-rename l-look p-pilfer e-eat d-drop s-say R-rest" })
+  M.show_menu_message({
+    "?-help i-inventory w-wear k-kick f-fuse r-rename l-look p-pilfer P-pick e-eat d-drop s-say R-rest",
+  })
 end
 
 local function handle_menu(key)
   message.debug("in_menu", M.in_menu, "key", key)
-  for k, v in pairs(main_menu) do
-    if M.in_menu == k then
-      v[2]({ object = key })
+  for inner_key, value in pairs(main_menu) do
+    if M.in_menu == inner_key then
+      value[2]({ object = key })
       M.in_menu = nil
       return
     end
