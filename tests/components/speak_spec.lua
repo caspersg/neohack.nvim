@@ -60,7 +60,7 @@ describe("speak", function()
     }
     spell.type = Def.DefType.item
     one.parent.inventory:pickup(spell)
-    eq("1:spell\n", one.parent.inventory:get_inventory_item_with_index())
+    assert.is.same({ "1:spell" }, one.parent.inventory:get_inventory_item_with_index())
 
     local casting, effects = one:spells_spoken("magic_word")
     eq(1, #casting)

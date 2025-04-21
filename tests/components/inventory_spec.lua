@@ -29,7 +29,7 @@ describe("pickup", function()
     local item = defs.new_entity_from_char("!", 1, 1)
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
-    eq("1:long_sword\n", inventory:get_inventory_item_with_index())
+    assert.is.same({ "1:long_sword" }, inventory:get_inventory_item_with_index())
   end)
 
   it("get_spell_items", function()

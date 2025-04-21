@@ -55,6 +55,7 @@ end
 function Movement:inspect()
   return "char=" .. self.char .. " row=" .. self.row .. " col=" .. self.col
 end
+
 function Movement:attributes()
   return {
     -- char = self.char,

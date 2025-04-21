@@ -35,7 +35,7 @@ function Inventory.new(parent)
 end
 
 function Inventory:inspect()
-  return self:get_inventory()
+  return utils.concatenate_strings(self:get_inventory())
 end
 function Inventory:attributes()
   return {}
@@ -96,11 +96,11 @@ function Inventory:pickup(entity, silent)
 end
 
 ---comment
----@return string
+---@return string[]
 function Inventory:get_inventory_item_with_index()
-  local items_str = ""
+  local items_str = {}
   for index, item in pairs(self.items) do
-    items_str = items_str .. index .. ":" .. item.name .. "\n"
+    table.insert(items_str, index .. ":" .. item.name)
   end
   return items_str
 end
@@ -257,10 +257,10 @@ function Inventory:get_wearing()
 end
 
 ---comment
----@return string
+---@return string[]
 function Inventory:get_inventory()
   local items_str = self:get_inventory_item_with_index()
-  return "wearing: " .. self:get_wearing() .. " items:" .. items_str
+  return { "wearing: " .. self:get_wearing(), "items:", unpack(items_str) }
 end
 
 ---comment

@@ -12,7 +12,8 @@ local M = {
 M.actions = {
   ---comment
   inventory = function()
-    message.notify("Player has", state.player.inventory:get_inventory())
+    message.notify_lines(unpack(state.player.inventory:get_inventory()))
+    message.debug(unpack(state.player.inventory:get_inventory()))
   end,
 
   ---comment

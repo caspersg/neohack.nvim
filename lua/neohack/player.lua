@@ -199,7 +199,7 @@ function Player:died()
   end
   local bodies = table.concat(parts, " ")
 
-  message.notify(self:inspect(), "\n", self.inventory:get_inventory(), "kills:", bodies)
+  message.notify_lines(self:inspect(), unpack(self.inventory:get_inventory()), "kills:", bodies)
   message.notify("YOU DIED")
 
   -- put the dead player's corpse at the current cursor location
