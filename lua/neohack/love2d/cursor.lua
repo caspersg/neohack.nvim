@@ -37,6 +37,11 @@ M.set = function(row, col)
   table.insert(M.positions, 1, { row = row, col = col })
 end
 
+--- just show the cursor for animation purposes
+M.animate = function(row, col)
+  love_render.highlight_pos(row, col, M.highlight or M.default_highlight)
+end
+
 M.write_cursor = function()
   for i = #M.positions, 1, -1 do
     local pos = M.positions[i]

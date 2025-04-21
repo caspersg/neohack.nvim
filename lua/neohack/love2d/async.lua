@@ -1,3 +1,5 @@
+local api = require("neohack.api")
+
 ---@class DelayedFunc
 ---@field func fun() function to be executed
 ---@field execTime float The time when the function should be executed in seconds (float though)
@@ -22,7 +24,9 @@ M.on_update = function()
   local currentTime = love.timer.getTime()
   for i = #M.delayedFuncs, 1, -1 do
     local delayed = M.delayedFuncs[i]
+    -- api.debug("async", currentTime, delayed.execTime)
     if currentTime >= delayed.execTime then
+      -- api.debug("async >=", currentTime, delayed.execTime)
       delayed.func()
       table.remove(M.delayedFuncs, i)
     end

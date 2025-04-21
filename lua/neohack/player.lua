@@ -9,6 +9,7 @@ local Entity = require("neohack.entity")
 local view_buffer = require("neohack.vim.view_buffer")
 local constant_defs = require("neohack.constant_defs")
 local api = require("neohack.api")
+local animate = require("neohack.animate")
 
 ---@class Player: Entity
 ---@field handle_down function
@@ -100,10 +101,10 @@ end
 
 function Player:restore_previous_position()
   message.debug("restore_previous_position")
+  local row, col = api.cursor.get()
+  animate.bounce_cursor(row, col, state.prev_cursor.row, state.prev_cursor.col)
   api.cursor.set(state.prev_cursor.row, state.prev_cursor.col)
-  api.async.later(function()
-    self:set_position_from_cursor()
-  end)
+  self:set_position_from_cursor()
 end
 
 function Player:set_position_from_cursor()

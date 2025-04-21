@@ -9,6 +9,7 @@ local api = require("neohack.api")
 local M = {
   ---@type Animation[]
   animations = {},
+  cursor_bounce = nil,
 }
 
 ---comment
@@ -25,11 +26,18 @@ M.attack = function(attacker, target)
   -- error("hittttt")
 
   if state.animations_enabled then
-    table.insert(M.animations, {
-      attacker = attacker,
-      target = target,
-    })
+    -- table.insert(M.animations, {
+    --   attacker = attacker,
+    --   target = target,
+    -- })
   end
+end
+
+M.bounce_cursor = function(fromRow, fromCol, toRow, toCol)
+  M.cursor_bounce = {
+    from = { row = fromRow, col = fromCol },
+    to = { row = toRow, col = toCol },
+  }
 end
 
 M.show_time = 200
@@ -90,6 +98,16 @@ M.show_animations = function(get_entity_at_pos, callback)
     else
       animation_completed()
     end
+  end
+
+  if M.cursor_bounce then
+    local from = M.cursor_bounce.from
+    local to = M.cursor_bounce.to
+    api.cursor.animate(from.row, from.col)
+    api.async.defer(function()
+      api.cursor.animate(to.row, to.col)
+      M.cursor_bounce = nil
+    end, 100)
   end
 
   if #M.animations == 0 then

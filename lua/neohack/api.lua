@@ -8,6 +8,7 @@
 --- @class Cursor
 --- @field get fun(): integer, integer get the current cursor
 --- @field set fun(row:integer, col:integer) set the cursor
+--- @field animate fun(row:integer, col:integer) show the cursor
 --- @field highlight_cursor fun(highlight:Highlight) highlight the cursor
 --- @field write_cursor fun() write the cursor to the buffer
 

@@ -15,6 +15,10 @@ M.set = function(row, col)
   vim.api.nvim_win_set_cursor(0, { row, col - 1 })
 end
 
+M.animate = function(row, col)
+  vim.api.nvim_win_set_cursor(0, { row, col - 1 })
+end
+
 --- Highlight cursor line and column with specific settings
 ---@param highlight Highlight
 M.highlight_cursor = function(highlight)
