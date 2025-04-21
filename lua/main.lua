@@ -66,7 +66,7 @@ function love.load()
   start_game()
 end
 
-local update = false
+local update = true
 
 function love.update()
   if update then
