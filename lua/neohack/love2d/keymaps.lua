@@ -5,12 +5,12 @@ local utils = require("neohack.utils")
 ---@field action function
 
 ---@class Menu
----@field submenu table<string, Menu|Action>
+---@field submenu function():table<string, Menu|Action>
 
 local M = {
   sneaking = false,
 
-  ---@type Menu
+  ---@type table<string, Menu|Action>
   in_menu = nil,
   ---@type  string[]
   pending_keys = {},
@@ -38,6 +38,8 @@ M.in_sneak_move = function()
   return M.sneaking
 end
 
+---@param action function
+---@return function():Menu
 M.show_direction = function(action)
   return function()
     M.show_menu_message({ "h-left j-down k-up l-right" })
@@ -50,17 +52,50 @@ M.show_direction = function(action)
   end
 end
 
+---@param action function
+---@return function():Menu
 M.show_inventory = function(action)
   return function()
+    local value = { action = action }
     local inventory = state.player.inventory.items
     local result = ""
     local keys = {}
     for index, item in ipairs(inventory) do
       result = result .. index .. "=" .. item.name .. " "
-      keys[tostring(index)] = { action = action }
+      keys[tostring(index)] = value
     end
+    keys["0"] = value
     M.show_menu_message({ "0=self " .. result })
     return keys
+  end
+end
+
+---@param action function
+---@return function():Menu
+M.two_inventory = function(action)
+  return function()
+    local value = {
+      submenu = M.show_inventory(action),
+    }
+    local inventory = state.player.inventory.items
+    local result = ""
+    local keys = {}
+    for index, item in ipairs(inventory) do
+      result = result .. index .. "=" .. item.name .. " "
+      keys[tostring(index)] = value
+    end
+    M.show_menu_message({ result })
+    return keys
+  end
+end
+
+---@return function():Menu
+M.wear = function()
+  --TODO: inventory and then body part
+  return function()
+    return {
+      x = { action = actions.actions.wear },
+    }
   end
 end
 
@@ -82,8 +117,8 @@ local main_menu = function()
     d = { submenu = M.show_inventory(actions.actions.drop) },
 
     -- TODO: multi nested menus
-    w = { submenu = M.show_inventory(actions.actions.wear) },
-    f = { submenu = M.show_inventory(actions.actions.fuse) },
+    w = { submenu = M.wear() },
+    f = { submenu = M.two_inventory(actions.actions.fuse) },
 
     -- TODO: free text
     s = { action = actions.actions.say },
@@ -93,28 +128,29 @@ local main_menu = function()
   }
 end
 
-local show_menu = function()
-  return { "?", "i", "w", "k", "f", "r", "l", "p", "P", "e", "d", "s", "R" }
-end
-
 local function handle_menu(key)
-  message.debug("handle_menu", "key", key, "in_menu", M.in_menu)
+  table.insert(M.pending_keys, key)
+  message.debug("handle_menu", "key", key, "in_menu", M.in_menu, "pending_keys", M.pending_keys)
   local selected = M.in_menu.submenu[key]
   if selected == nil then
-    message.debug("invalid menu '" .. key .. "'")
+    message.notify("invalid option '" .. key .. "'")
     M.pending_keys = {}
     M.in_menu = nil
     return
   end
   if selected.submenu then
-    M.in_menu = { submenu = selected.submenu() }
-    table.insert(M.pending_keys, #M.pending_keys, key)
-  elseif #M.pending_keys == 1 then
-    selected.action({ object = M.pending_keys[1], target = key })
+    M.in_menu = {
+      -- execute now to show the menu
+      submenu = selected.submenu(),
+    }
+  elseif #M.pending_keys == 3 then
+    message.debug("action", "o", M.pending_keys[2], "t", M.pending_keys[3])
+    selected.action({ object = M.pending_keys[2], target = M.pending_keys[3] })
     M.pending_keys = {}
     M.in_menu = nil
   else
-    selected.action({ object = key })
+    message.debug("action", "key", M.pending_keys[2])
+    selected.action({ object = M.pending_keys[2] })
     M.pending_keys = {}
     M.in_menu = nil
   end

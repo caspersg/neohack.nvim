@@ -5,6 +5,7 @@ local fuse = require("neohack.fuser")
 local state = require("neohack.state")
 local message = require("neohack.message")
 local attributes = require("neohack.attribute_getters")
+local utils = require("neohack.utils")
 
 ---@class Fuse
 ---@field parent Entity
@@ -50,7 +51,8 @@ function Fuse:fuse(keys)
   if not items then
     return
   end
-  message.debug("Fusing " .. vim.inspect(items))
+  local name = items[1].name
+  message.debug("Fusing " .. name .. " and " .. items[2].name)
 
   -- got all items, fuse them
   ---@type Entity
@@ -62,7 +64,7 @@ function Fuse:fuse(keys)
       new_item = latest
     end
   end
-  message.action(self.parent, "fused a", new_item.name, "from " .. table.concat(keys, " "))
+  message.action(self.parent, "fused a", new_item.name, "from " .. name .. " and " .. items[2].name)
   -- all other items disappear as part of fusing
   self.parent.inventory:pickup(new_item, true)
 end
