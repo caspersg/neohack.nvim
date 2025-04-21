@@ -2,11 +2,15 @@ local api = require("neohack.api")
 local M = {
   ---@type Display
   f = nil,
+  ---@type integer
   cols = 0, -- x / width
+  ---@type integer
   rows = 0, -- y / height
+  ---@type integer
   messageRows = 0,
   ---@type table<integer, table<integer, Highlight>> row,col to Highlight
   highlights = {},
+  ---@type string[]
   messages = {},
 }
 
@@ -50,9 +54,10 @@ M.write_buf = function(lines)
   -- M.highlights = {} -- clear color for next frame
 end
 
-M.write_messages = function()
+---@param messages string[]
+M.write_messages = function(messages)
   M.f:clear(" ", 1, M.rows + 1, M.cols, M.messageRows)
-  for row, msg in ipairs(M.messages) do
+  for row, msg in ipairs(messages) do
     -- TODO: wrap?
     -- M.f:drawText(1, M.rows + 1 + row, utils.concatenate_strings(msg), M.cols)
     M.f:drawText(1, M.rows + row, utils.concatenate_strings(msg))
@@ -86,12 +91,18 @@ M.notify = function(...)
   -- with wrap
   table.insert(M.messages, 1, utils.concatenate_strings(...))
   table.remove(M.messages, M.messageRows + 1)
-  M.write_messages()
+  M.write_messages(M.messages)
 end
 
 ---@param ... any
 M.debug = function(...)
   print(utils.concatenate_strings(...))
+end
+
+--- show a menu, overwriting notify messes temporarily
+---@param menu string[]
+M.write_menu = function(menu)
+  M.write_messages(menu)
 end
 
 M.setup_view = function(handlers) end

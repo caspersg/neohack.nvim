@@ -10,6 +10,7 @@ local state = require("neohack.state")
 local api = require("neohack.api")
 local actions = require("neohack.actions")
 local vikeys = require("neohack.love2d.vikeys")
+local love_render = require("neohack.love2d.render")
 
 M.prompt = function(prompt)
   -- TODO: make this work for rename
@@ -26,10 +27,10 @@ M.in_sneak_move = function()
 end
 
 M.show_direction = function()
-  api.notify("h-left j-down k-up l-right")
+  M.show_menu_message({ "h-left j-down k-up l-right" })
 end
 
-local menu = {
+local main_menu = {
   i = actions.actions.inventory,
   ["?"] = actions.actions.help,
   -- TODO: nested menus
@@ -51,20 +52,19 @@ local menu = {
 
 --TODO: show menu in a hover, rather than inside messages
 local show_menu = function()
-  local help = "?-help i-inventory w-wear k-kick f-fuse r-rename l-look p-pilfer e-eat d-drop s-say R-rest"
-  api.notify(help)
+  M.show_menu_message({ "?-help i-inventory w-wear k-kick f-fuse r-rename l-look p-pilfer e-eat d-drop s-say R-rest" })
 end
 
 local function handle_menu(key)
   api.debug("in_menu", M.in_menu, "key", key)
-  for k, v in pairs(menu) do
+  for k, v in pairs(main_menu) do
     if M.in_menu == k then
       v[2]({ object = key })
       M.in_menu = nil
       return
     end
   end
-  local action = menu[key]
+  local action = main_menu[key]
   if type(action) == "table" then
     action[1]()
     M.in_menu = key
@@ -143,6 +143,11 @@ M.textinput = function(key)
     api.debug("other key '" .. key .. "'")
   end
   return true
+end
+
+---@param menu string[]
+M.show_menu_message = function(menu)
+  love_render.write_menu(menu)
 end
 
 return M
