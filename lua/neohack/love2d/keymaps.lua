@@ -1,16 +1,16 @@
 local message = require("neohack.message")
 local utils = require("neohack.utils")
 
----@class Action
+---@class FAction
 ---@field action function
 
 ---@class Menu
----@field submenu function():table<string, Menu|Action>
+---@field submenu function():table<string, Menu|FAction>
 
 local M = {
   sneaking = false,
 
-  ---@type table<string, Menu|Action>
+  ---@type table<string, Menu|FAction>
   in_menu = nil,
   ---@type  string[]
   pending_keys = {},
@@ -52,20 +52,24 @@ M.show_direction = function(action)
   end
 end
 
----@param action function
+---@param next Menu|FAction
+---@param with_self boolean
 ---@return function():Menu
-M.show_inventory = function(action)
+M.show_inventory = function(next, with_self)
   return function()
-    local value = { action = action }
     local inventory = state.player.inventory.items
     local result = ""
     local keys = {}
     for index, item in ipairs(inventory) do
-      result = result .. index .. "=" .. item.name .. " "
-      keys[tostring(index)] = value
+      result = result .. index .. "-" .. item.name .. " "
+      keys[tostring(index)] = next
     end
-    keys["0"] = value
-    M.show_menu_message({ "0=self " .. result })
+    if with_self then
+      keys["0"] = next
+      M.show_menu_message({ "0-self " .. result })
+    else
+      M.show_menu_message({ result })
+    end
     return keys
   end
 end
@@ -75,13 +79,13 @@ end
 M.two_inventory = function(action)
   return function()
     local value = {
-      submenu = M.show_inventory(action),
+      submenu = M.show_inventory({ action = action }, false),
     }
     local inventory = state.player.inventory.items
     local result = ""
     local keys = {}
     for index, item in ipairs(inventory) do
-      result = result .. index .. "=" .. item.name .. " "
+      result = result .. index .. "-" .. item.name .. " "
       keys[tostring(index)] = value
     end
     M.show_menu_message({ result })
@@ -91,12 +95,20 @@ end
 
 ---@return function():Menu
 M.wear = function()
-  --TODO: inventory and then body part
-  return function()
-    return {
-      x = { action = actions.actions.wear },
+  local submenu = function()
+    local value = {
+      action = actions.actions.wear,
     }
+    local result = ""
+    local keys = {}
+    for slot_name, slot_key in pairs(state.slot_types) do
+      result = result .. slot_key .. "-" .. slot_name .. " "
+      keys[slot_key] = value
+    end
+    M.show_menu_message({ result })
+    return keys
   end
+  return M.show_inventory({ submenu = submenu }, false)
 end
 
 local main_menu = function()
@@ -111,10 +123,10 @@ local main_menu = function()
     k = { submenu = M.show_direction(actions.actions.kick) },
     P = { submenu = M.show_direction(actions.actions.pick) },
 
-    l = { submenu = M.show_inventory(actions.actions.look) },
-    p = { submenu = M.show_inventory(actions.actions.pilfer) },
-    e = { submenu = M.show_inventory(actions.actions.eat) },
-    d = { submenu = M.show_inventory(actions.actions.drop) },
+    l = { submenu = M.show_inventory({ action = actions.actions.look }, true) },
+    p = { submenu = M.show_inventory({ action = actions.actions.pilfer }, false) },
+    e = { submenu = M.show_inventory({ action = actions.actions.eat }, false) },
+    d = { submenu = M.show_inventory({ action = actions.actions.drop }, false) },
 
     -- TODO: multi nested menus
     w = { submenu = M.wear() },
