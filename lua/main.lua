@@ -35,15 +35,16 @@ local function init()
   love.window.setFullscreen(true)
   local resX, resY = love.graphics.getDimensions()
 
-  local charWidth = 9 --* self.scale default 1
-  local charHeight = 16 --* self.scale default 1
+  local scale = 1
+  local charWidth = 9 * scale --* self.scale default 1
+  local charHeight = 16 * scale --* self.scale default 1
   local messageX = 10
   local rows = math.floor((resY / charHeight) - messageX - 1) --56
   local cols = math.floor(resX / charWidth) --213
-  local generations = resX * 20
+  local generations = cols * 100
 
   -- equivalent to lua/neohack/init.lua
-  love_render.init(rows, cols, messageX)
+  love_render.init(rows, cols, messageX, scale)
   -- TODO: setup love2d equivalent
   game.open_ui = function() end
 

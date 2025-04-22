@@ -18,9 +18,8 @@ local M = {
 local utils = require("neohack.utils")
 local ROT = require("lib.rotLove.rot")
 
-M.init = function(rows, cols, messageRows)
+M.init = function(rows, cols, messageRows, scale)
   -- M.f = ROT.Display(cols, rows + messageRows + 1)
-  local scale = 1
   -- for 1080p 1.1
   local fg = { 0.9, 0.9, 0.9 }
   local bg = { 0.1, 0.1, 0.1 }
