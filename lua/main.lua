@@ -60,7 +60,7 @@ local function init()
   game.generations = generations
 
   actions.leader_key = "<space>"
-  state.debug = false
+  state.debug = true
   state.trace = false
 
   love_cursor.init()

@@ -23,7 +23,7 @@ local Attributes = require("neohack.components.attributes")
 ---@field eat Eat
 ---@field vision Vision
 ---@field decision Decision
----@field highlight_group string
+---@field highlight_group Highlight|nil
 local Entity = {}
 Entity.__index = Entity
 Entity.__name = "Entity"

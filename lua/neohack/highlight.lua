@@ -17,10 +17,14 @@ local M = {
 
 ---comment
 ---@param instance Entity
----@return Highlight
+---@return Highlight|nil
 M.create_entity_highlight = function(instance)
   local rgb = M.generate_rgb(instance)
-  return api.render.create_color(instance.name, rgb)
+  if rgb then
+    return api.render.create_color(instance.name, rgb)
+  else
+    return nil
+  end
 end
 
 --- Convert a number to a value between 0 and 255 for color calculation
@@ -35,7 +39,7 @@ end
 
 --- Generate a color based on the values of a Def
 --- @param entity Entity
---- @return table RGB values
+--- @return table|nil RGB values
 M.generate_rgb = function(entity)
   -- add type offsets
   local redOffset = 0
@@ -50,9 +54,10 @@ M.generate_rgb = function(entity)
     blueOffset = 20
     greenOffset = -20
   elseif entity.type == Def.DefType.terrain then
-    blueOffset = 80
-    redOffset = 40
-    greenOffset = 30
+    return nil
+    -- blueOffset = 80
+    -- redOffset = 40
+    -- greenOffset = 30
   end
 
   -- Normalize attributes to create RGB values
