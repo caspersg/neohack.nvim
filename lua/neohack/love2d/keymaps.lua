@@ -38,6 +38,11 @@ M.in_sneak_move = function()
   return M.sneaking
 end
 
+---@return string
+M.get_mode = function()
+  return M.sneaking and "sneaking" or "walking"
+end
+
 ---@param action function
 ---@return function():Menu
 M.show_direction = function(action)

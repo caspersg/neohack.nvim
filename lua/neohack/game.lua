@@ -218,17 +218,10 @@ end
 M.status_line = function()
   local line, col = api.cursor.get()
 
-  local mode = vim.fn.mode()
-  local game_mode = {
-    n = "walking",
-    i = "action",
-    v = "sneaking",
-    V = "sneaking",
-    ["\22"] = "sneaking", -- CTRL-V
-  }
+  local mode = api.keymaps.get_mode()
   return string.format(
     " %s | floor %s | turn %s | health %s | position %d,%d ",
-    game_mode[mode] or mode,
+    mode,
     state.current_level,
     state.turn_counter,
     state.player.attributes.health,

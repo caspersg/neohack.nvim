@@ -1,4 +1,5 @@
 local api = require("neohack.api")
+local game = require("neohack.game")
 local M = {
   ---@type Display
   f = nil,
@@ -18,7 +19,7 @@ local utils = require("neohack.utils")
 local ROT = require("lib.rotLove.rot")
 
 M.init = function(rows, cols, messageRows)
-  M.f = ROT.Display(cols, rows + messageRows)
+  M.f = ROT.Display(cols, rows + messageRows + 1)
   M.cols = cols
   M.rows = rows
   M.messageRows = messageRows
@@ -37,6 +38,9 @@ M.to_love_color = function(rgb)
     (rgb.alpha and (rgb.alpha / 255)) or 1,
   }
 end
+
+local invert_fg = { 0.1, 0.1, 0.1 }
+local invert_bg = { 0.9, 0.9, 0.9 }
 
 --- write the full set of lines to the buffer
 ---@param lines string[]
@@ -63,6 +67,11 @@ M.write_messages = function(messages)
     local write_row = M.rows + row
     M.f:drawText(1, write_row, utils.concatenate_strings(msg))
   end
+end
+
+M.write_status_line = function(status)
+  status = status .. string.rep(" ", M.cols - #status)
+  M.f:write(status, 1, M.rows + M.messageRows + 1, invert_fg, invert_bg)
 end
 
 --- Write a single character to the buffer at the specified position

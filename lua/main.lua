@@ -31,6 +31,7 @@ function love.draw()
   love_render.f:draw()
   -- love_render.write_messages()
   love_cursor.write_cursor()
+  love_render.write_status_line(game.status_line())
 end
 
 local function init()

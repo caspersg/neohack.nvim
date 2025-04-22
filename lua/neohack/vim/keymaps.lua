@@ -212,4 +212,18 @@ M.in_sneak_move = function()
   return mode == "v" or mode == "V" or mode == block_visual
 end
 
+local game_mode = {
+  n = "walking",
+  i = "action",
+  v = "sneaking",
+  V = "sneaking",
+  ["\22"] = "sneaking", -- CTRL-V
+}
+
+---@return string
+M.get_mode = function()
+  local mode = vim.fn.mode()
+  return game_mode[mode]
+end
+
 return M
