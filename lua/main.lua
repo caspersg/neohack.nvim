@@ -29,18 +29,11 @@ function love.draw()
   -- love_render.write_messages()
   love_cursor.write_cursor()
   love_render.write_status_line(game.status_line())
+  love_render.draw_ui()
 end
 
 local function init()
-  love.window.setFullscreen(true)
-  local resX, resY = love.graphics.getDimensions()
-
-  local scale = 1
-  local charWidth = 9 * scale --* self.scale default 1
-  local charHeight = 16 * scale --* self.scale default 1
-  local messageX = 10
-  local rows = math.floor((resY / charHeight) - messageX - 1) --56
-  local cols = math.floor(resX / charWidth) --213
+  local rows, cols, messageX, scale = love_render.derive_grid()
   local generations = cols * 100
 
   -- equivalent to lua/neohack/init.lua

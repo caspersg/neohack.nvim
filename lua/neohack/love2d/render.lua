@@ -1,5 +1,6 @@
-local api = require("neohack.api")
-local game = require("neohack.game")
+local utils = require("neohack.utils")
+local ROT = require("lib.rotLove.rot")
+
 local M = {
   ---@type Display
   f = nil,
@@ -15,8 +16,18 @@ local M = {
   messages = {},
 }
 
-local utils = require("neohack.utils")
-local ROT = require("lib.rotLove.rot")
+M.scale = 1
+M.charWidth = 9 * M.scale
+M.charHeight = 16 * M.scale
+M.messageX = 10
+
+M.derive_grid = function()
+  love.window.setFullscreen(true)
+  local resX, resY = love.graphics.getDimensions()
+  local rows = math.floor((resY / M.charHeight) - M.messageX - 1) --56
+  local cols = math.floor(resX / M.charWidth) --213
+  return rows, cols, M.messageX, M.scale
+end
 
 M.init = function(rows, cols, messageRows, scale)
   -- M.f = ROT.Display(cols, rows + messageRows + 1)
@@ -84,6 +95,12 @@ end
 M.write_status_line = function(status)
   status = status .. string.rep(" ", M.cols - #status)
   M.f:write(status, 1, M.rows + M.messageRows + 1, invert_fg, invert_bg)
+end
+
+M.draw_ui = function()
+  local width, _ = love.graphics.getDimensions()
+  local top_of_messages = M.rows * M.charHeight
+  love.graphics.line(0, top_of_messages, width, top_of_messages)
 end
 
 --- Write a single character to the buffer at the specified position
