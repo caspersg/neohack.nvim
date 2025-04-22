@@ -2,6 +2,8 @@
 ---
 
 local M = {
+  running = false,
+
   --- map size
   rows = 0,
   cols = 0,

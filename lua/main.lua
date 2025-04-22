@@ -51,7 +51,7 @@ local function init()
   game.generations = generations
 
   actions.leader_key = "<space>"
-  state.debug = true
+  state.debug = false
   state.trace = false
 
   love_cursor.init()
@@ -71,10 +71,13 @@ end
 local update = true
 
 function love.update()
+  if not state.running then
+    return
+  end
+
   if update then
     buffer.write_buf()
     buffer.animations()
-
     update = false
   end
   love_async.on_update()
@@ -82,11 +85,19 @@ end
 
 --- for special characters only
 function love.keypressed(key)
+  if not state.running then
+    return
+  end
+
   love_keymaps.keypressed(key)
   -- state change only, no game tick
 end
 
 function love.textinput(key)
+  if not state.running then
+    return
+  end
+
   if love_keymaps.textinput(key) then
     game.turn_logic()
     update = true

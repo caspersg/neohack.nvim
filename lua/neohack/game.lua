@@ -45,6 +45,7 @@ M.start_game = function()
   state.player.handle_up = M.handle_up
   message.notify("New game started.")
   actions.actions.help()
+  state.running = true
 end
 
 ---
@@ -160,6 +161,7 @@ M.end_game = function()
   -- just write the current buffer
   buffer.write_buf()
   -- end)
+  state.running = false
 end
 
 --- game tick
