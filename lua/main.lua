@@ -22,10 +22,7 @@ local love_async = require("neohack.love2d.async")
 ---@type Rogue
 local rog = nil
 
-local rows = 50
-local cols = 100
-local generations = 10000
-local messageX = 10
+-- these numbers just happen to fit with 1080p fullscreen and scale 1
 
 function love.draw()
   love_render.f:draw()
@@ -35,6 +32,16 @@ function love.draw()
 end
 
 local function init()
+  love.window.setFullscreen(true)
+  local resX, resY = love.graphics.getDimensions()
+
+  local charWidth = 9 --* self.scale default 1
+  local charHeight = 16 --* self.scale default 1
+  local messageX = 10
+  local rows = math.floor((resY / charHeight) - messageX - 1) --56
+  local cols = math.floor(resX / charWidth) --213
+  local generations = resX * 20
+
   -- equivalent to lua/neohack/init.lua
   love_render.init(rows, cols, messageX)
   -- TODO: setup love2d equivalent

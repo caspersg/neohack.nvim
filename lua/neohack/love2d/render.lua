@@ -19,7 +19,20 @@ local utils = require("neohack.utils")
 local ROT = require("lib.rotLove.rot")
 
 M.init = function(rows, cols, messageRows)
-  M.f = ROT.Display(cols, rows + messageRows + 1)
+  -- M.f = ROT.Display(cols, rows + messageRows + 1)
+  local scale = 1
+  -- for 1080p 1.1
+  local fg = { 0.9, 0.9, 0.9 }
+  local bg = { 0.1, 0.1, 0.1 }
+  local vsync = 1
+  local fsaa = 0
+  local mode = {
+    fullscreen = true,
+    vsync = 1,
+    msaa = fsaa,
+  }
+  M.f = ROT.Display(cols, rows + messageRows + 1, scale, fg, bg, mode, vsync, fsaa)
+
   M.cols = cols
   M.rows = rows
   M.messageRows = messageRows
