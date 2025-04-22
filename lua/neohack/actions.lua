@@ -109,6 +109,7 @@ M.actions = {
       -- .. "Actions: "
       -- .. "i to show inventory, w to wear, k to kick, f to fuse, r to rename, l to look, p to pilfer, e to eat, s to say, d to drop, R to rest, ? for help"
     )
+    return false
   end,
 }
 

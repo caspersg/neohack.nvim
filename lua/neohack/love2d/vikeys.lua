@@ -1,7 +1,54 @@
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
+local love_cursor = require("neohack.love2d.cursor")
+local message = require("neohack.message")
+local api = require("neohack.api")
 
 local M = {}
+
+M.h = function()
+  love_cursor.move(0, -1)
+  return true
+end
+M.j = function()
+  love_cursor.move(1, 0)
+  return true
+end
+M.k = function()
+  love_cursor.move(-1, 0)
+  return true
+end
+M.l = function()
+  love_cursor.move(0, 1)
+  return true
+end
+
+M.x = function()
+  local row, col = love_cursor.get()
+  local entity = buffer.get_entity_at_pos(row, col, true)
+  message.debug("try pickup", entity.name)
+  if state.player.inventory:can_pickup(entity) then
+    state.player.inventory:pickup_off_floor(entity)
+  end
+  return true
+end
+
+M.w = function()
+  local row, col = api.cursor.get()
+  local new_row, new_col = M.word(row, col)
+  if new_row and new_col then
+    api.cursor.set(new_row, new_col)
+  end
+  return true
+end
+M.b = function()
+  local row, col = api.cursor.get()
+  local new_row, new_col = M.back_word(row, col)
+  if new_row and new_col then
+    api.cursor.set(new_row, new_col)
+  end
+  return true
+end
 
 --- find start of next word
 ---@param cursor_row any
