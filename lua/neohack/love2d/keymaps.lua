@@ -151,8 +151,7 @@ local function handle_menu(key)
   local selected = M.in_menu.submenu[key]
   if selected == nil then
     message.notify("invalid option '" .. key .. "'")
-    M.pending_keys = {}
-    M.in_menu = nil
+    M.exit_menu()
     return
   end
   if selected.submenu then
@@ -163,13 +162,11 @@ local function handle_menu(key)
   elseif #M.pending_keys == 3 then
     message.debug("action", "o", M.pending_keys[2], "t", M.pending_keys[3])
     selected.action({ object = M.pending_keys[2], target = M.pending_keys[3] })
-    M.pending_keys = {}
-    M.in_menu = nil
+    M.exit_menu()
   else
     message.debug("action", "key", M.pending_keys[2])
     selected.action({ object = M.pending_keys[2] })
-    M.pending_keys = {}
-    M.in_menu = nil
+    M.exit_menu()
   end
 end
 
@@ -217,6 +214,8 @@ M.keypressed = function(key)
     M.sneaking = true
   elseif M.sneaking and key == "escape" then
     M.sneaking = false
+  elseif M.in_menu and key == "escape" then
+    M.exit_menu()
   end
 end
 
@@ -243,6 +242,12 @@ end
 ---@param menu string[]
 M.show_menu_message = function(menu)
   love_render.write_menu(menu)
+end
+
+M.exit_menu = function()
+  M.in_menu = nil
+  M.pending_keys = {}
+  love_render.write_messages(love_render.messages)
 end
 
 return M
