@@ -5,21 +5,12 @@ local vikeys = require("neohack.love2d.vikeys")
 local love_render = require("neohack.love2d.render")
 local utils = require("neohack.utils")
 
----@class OldAction
----@field action function
-
----@class OldMenu
----@field submenu function():table<string, OldMenu|Oldaction>
-
----@class Key
----@field action fun():boolean | nil
+---@class Key either an action or a submenu
+---@field name string to show in menu
+---@field action nil|fun():boolean
 ---@field menu nil|fun():table<string,Key>
 
 local M = {
-  sneaking = false,
-
-  ---@type table<string, OldMenu|OldAction>
-  in_menu = nil,
   ---@type  string[]
   pending_keys = {},
 }
@@ -27,23 +18,40 @@ local M = {
 ---comment
 ---@return boolean
 M.in_sneak_move = function()
-  return M.sneaking
+  return vikeys.sneaking
 end
 
 ---@return string
 M.get_mode = function()
-  return M.sneaking and "sneaking" or "walking"
+  return vikeys.sneaking and "sneaking" or "walking"
 end
 
-M.show_direction = function()
-  M.show_menu_message({ "h-left j-down k-up l-right" })
+M.esc = function()
+  if vikeys.sneaking then
+    vikeys.sneaking = false
+  elseif #M.pending_keys > 1 then
+    M.exit_menu()
+  end
   return false
 end
 
-local function single(action, param)
-  return function()
-    action({ object = param })
-    return true
+local function single(action)
+  return function(object)
+    return function()
+      action({ object = object })
+      return true
+    end
+  end
+end
+
+local function double(action)
+  return function(object)
+    return function(target)
+      return function()
+        action({ object = object, target = target })
+        return true
+      end
+    end
   end
 end
 
@@ -52,139 +60,121 @@ end
 M.direction_menu = function(action)
   return function()
     return {
-      h = { action = single(action, "h") },
-      j = { action = single(action, "j") },
-      k = { action = single(action, "k") },
-      l = { action = single(action, "l") },
+      h = { name = "left", action = action("h") },
+      j = { name = "down", action = action("j") },
+      k = { name = "up", action = action("k") },
+      l = { name = "right", action = action("l") },
     }
   end
 end
 
----@param next OldMenu|OldAction
----@param with_self boolean
----@return function():OldMenu
-M.show_inventory = function(next, with_self)
+---@param next fun(key:string):fun():boolean
+---@param with_self boolean include 0-self option
+---@param without nil|integer exclude an inventory index
+---@return function():table<string,Key>
+M.show_inventory = function(next, with_self, without)
   return function()
-    local inventory = state.player.inventory.items
-    local result = ""
-    local keys = {}
-    for index, item in ipairs(inventory) do
-      result = result .. index .. "-" .. item.name .. " "
-      keys[tostring(index)] = next
+    local menu = {}
+    for index, item in ipairs(state.player.inventory.items) do
+      if without == nil or without ~= index then
+        menu[tostring(index)] = { name = item.name, action = next(tostring(index)) }
+      end
     end
     if with_self then
-      keys["0"] = next
-      M.show_menu_message({ "0-self " .. result })
-    else
-      M.show_menu_message({ result })
+      menu["0"] = { name = "self", action = next }
     end
-    return keys
+    return menu
   end
 end
 
----@param action function
----@return function():OldMenu
-M.two_inventory = function(action)
+---@param next fun(key:string):fun():boolean
+---@return function():table<string,Key>
+M.two_inventory = function(next)
   return function()
-    local value = {
-      submenu = M.show_inventory({ action = action }, false),
-    }
-    local inventory = state.player.inventory.items
-    local result = ""
-    local keys = {}
-    for index, item in ipairs(inventory) do
-      result = result .. index .. "-" .. item.name .. " "
-      keys[tostring(index)] = value
+    local menu = {}
+    for index, item in ipairs(state.player.inventory.items) do
+      menu[tostring(index)] = { name = item.name, menu = M.show_inventory(next(tostring(index)), false, index) }
     end
-    M.show_menu_message({ result })
-    return keys
+    return menu
   end
 end
 
----@return function():OldMenu
+---@return function():table<string,Key>
 M.wear = function()
-  local submenu = function()
-    local value = {
-      action = actions.actions.wear,
-    }
-    local result = ""
-    local keys = {}
-    for slot_name, slot_key in pairs(state.slot_types) do
-      result = result .. slot_key .. "-" .. slot_name .. " "
-      keys[slot_key] = value
+  local submenu = function(object)
+    return function()
+      local keys = {}
+      for slot_name, slot_key in pairs(state.slot_types) do
+        keys[slot_key] = { name = slot_name, action = double(actions.actions.wear)(object)(slot_key) }
+      end
+      return keys
     end
-    M.show_menu_message({ result })
-    return keys
   end
-  return M.show_inventory({ submenu = submenu }, false)
+
+  return function()
+    local menu = {}
+    for index, item in ipairs(state.player.inventory.items) do
+      menu[tostring(index)] = { name = item.name, menu = submenu(tostring(index)) }
+    end
+    return menu
+  end
 end
 
-M.show_menu = function()
-  M.show_menu_message({
-    "?-help i-inventory w-wear k-kick f-fuse r-rename l-look p-pilfer P-pick e-eat d-drop s-say R-rest",
-  })
-  return false
-end
-
-local main_menu = function()
+M.main_menu = function()
   return {
-    ["?"] = { action = actions.actions.help },
-    i = { action = actions.actions.inventory },
+    escape = { name = "esc", action = M.esc },
+    ["?"] = {
+      name = "help",
+      action = function()
+        actions.actions.help()
+        message.notify(M.render_menu(M.keys))
+      end,
+    },
+    i = { name = "inv", action = actions.actions.inventory },
 
-    k = { action = M.show_direction, menu = M.direction_menu(actions.actions.kick) },
-    P = { M.show_direction, menu = M.direction_menu(actions.actions.pick) },
+    k = { name = "kick", menu = M.direction_menu(single(actions.actions.kick)) },
+    P = { name = "pick", menu = M.direction_menu(single(actions.actions.pick)) },
 
-    l = { submenu = M.show_inventory({ action = actions.actions.look }, true) },
-    p = { submenu = M.show_inventory({ action = actions.actions.pilfer }, false) },
-    e = { submenu = M.show_inventory({ action = actions.actions.eat }, false) },
-    d = { submenu = M.show_inventory({ action = actions.actions.drop }, false) },
+    l = { name = "look", menu = M.show_inventory(single(actions.actions.look), true) },
+    p = { name = "pilfer", menu = M.show_inventory(single(actions.actions.pilfer), false) },
+    e = { name = "eat", menu = M.show_inventory(single(actions.actions.eat), false) },
+    d = { name = "drop", menu = M.show_inventory(single(actions.actions.drop), false) },
 
     -- TODO: multi nested menus
-    w = { submenu = M.wear() },
-    f = { submenu = M.two_inventory(actions.actions.fuse) },
+    w = { name = "wear", menu = M.wear() },
+    f = { name = "fuse", menu = M.two_inventory(double(actions.actions.fuse)) },
 
     -- TODO: free text
-    s = { action = actions.actions.say },
-    R = { action = actions.actions.rest },
+    s = { name = "say", action = actions.actions.say },
+    R = { name = "rest", action = actions.actions.rest },
     -- TODO: prompts
     -- r = actions.prompt_rename_to,
   }
 end
 
-local function handle_menu(key)
-  local selected = M.in_menu.submenu[key]
-  if selected == nil then
-    message.notify("invalid option '" .. key .. "'")
-    M.exit_menu()
-    return
-  end
-  if selected.submenu then
-    M.in_menu = {
-      -- execute now to show the menu
-      submenu = selected.submenu(),
-    }
-  elseif #M.pending_keys == 3 then
-    message.debug("action", "o", M.pending_keys[2], "t", M.pending_keys[3])
-    selected.action({ object = M.pending_keys[2], target = M.pending_keys[3] })
-    M.exit_menu()
-  else
-    message.debug("action", "key", M.pending_keys[2])
-    selected.action({ object = M.pending_keys[2] })
-    M.exit_menu()
-  end
-end
-
 ---@type table<string,Key>
 M.keys = {
-  h = { action = vikeys.h },
-  j = { action = vikeys.j },
-  k = { action = vikeys.k },
-  l = { action = vikeys.l },
-  x = { action = vikeys.x },
-  w = { action = vikeys.w },
-  b = { action = vikeys.b },
-  [" "] = { action = M.show_menu, menu = main_menu },
+  h = { name = "left", action = vikeys.h },
+  j = { name = "down", action = vikeys.j },
+  k = { name = "up", action = vikeys.k },
+  l = { name = "right", action = vikeys.l },
+  x = { name = "pickup", action = vikeys.x },
+  w = { name = "word", action = vikeys.w },
+  b = { name = "back", action = vikeys.b },
+  v = { name = "sneak", action = vikeys.v },
+  escape = { name = "esc", action = M.esc },
+  space = { name = "actions", menu = M.main_menu },
 }
+
+---@param menu table<string, Key>
+---@return string
+M.render_menu = function(menu)
+  local result = ""
+  for k, v in pairs(menu) do
+    result = result .. k .. "-" .. v.name .. " "
+  end
+  return result
+end
 
 --- Handle keys pressed
 --- For each key, work through the set of menus and execute the last action
@@ -221,23 +211,25 @@ M.handle_keys = function()
     end
   end
 
-  -- execute action for last key
-  local update = key.action()
-  if key.menu == nil then
-    M.exit_menu()
+  -- execute action or show menu for last key
+  if key.menu then
+    local result = M.render_menu(key.menu())
+    M.show_menu_message({ result })
+    return false
+  else
+    local update = key.action()
+    if key.menu == nil then
+      M.exit_menu()
+    end
+    return update
   end
-  return update
 end
 
 --- For special keys
 ---@param key any
 M.keypressed = function(key)
-  if key == "v" or key == "V" then
-    M.sneaking = true
-  elseif M.sneaking and key == "escape" then
-    M.sneaking = false
-  elseif M.in_menu and key == "escape" then
-    M.exit_menu()
+  if key == "escape" then
+    M.textinput(key)
   end
 end
 
@@ -245,24 +237,12 @@ end
 ---@param key any
 ---@return boolean if key should trigger an update
 M.textinput = function(key)
+  if key == " " then
+    key = "space"
+  end
   table.insert(M.pending_keys, key)
   message.debug("handle_menu", "key '" .. key .. "'", "pending_keys", utils.concatenate_strings(M.pending_keys))
   return M.handle_keys()
-
-  -- if M.in_menu then
-  --   handle_menu(key)
-  --   return false
-  -- end
-  --
-  -- if handle_movement(key) then
-  --   return true
-  -- elseif key == " " then
-  --   M.in_menu = { submenu = main_menu() }
-  --   return false
-  -- else
-  --   message.debug("other key '" .. key .. "'")
-  --   return false
-  -- end
 end
 
 ---@param menu string[]
@@ -271,7 +251,6 @@ M.show_menu_message = function(menu)
 end
 
 M.exit_menu = function()
-  M.in_menu = nil
   M.pending_keys = {}
   love_render.write_messages(love_render.messages)
 end

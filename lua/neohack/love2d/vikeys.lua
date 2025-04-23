@@ -4,7 +4,22 @@ local love_cursor = require("neohack.love2d.cursor")
 local message = require("neohack.message")
 local api = require("neohack.api")
 
-local M = {}
+local M = {
+
+  ---@type boolean
+  sneaking = false,
+}
+
+---comment
+---@return boolean
+M.in_sneak_move = function()
+  return M.sneaking
+end
+
+---@return string
+M.get_mode = function()
+  return M.sneaking and "sneaking" or "walking"
+end
 
 M.h = function()
   love_cursor.move(0, -1)
@@ -48,6 +63,10 @@ M.b = function()
     api.cursor.set(new_row, new_col)
   end
   return true
+end
+
+M.v = function()
+  M.sneaking = true
 end
 
 --- find start of next word
