@@ -81,7 +81,7 @@ M.show_inventory = function(next, with_self, without)
       end
     end
     if with_self then
-      menu["0"] = { name = "self", action = next }
+      menu["0"] = { name = "self", action = next("0") }
     end
     return menu
   end
@@ -140,7 +140,6 @@ M.main_menu = function()
     e = { name = "eat", menu = M.show_inventory(single(actions.actions.eat), false) },
     d = { name = "drop", menu = M.show_inventory(single(actions.actions.drop), false) },
 
-    -- TODO: multi nested menus
     w = { name = "wear", menu = M.wear() },
     f = { name = "fuse", menu = M.two_inventory(double(actions.actions.fuse)) },
 
@@ -247,12 +246,12 @@ end
 
 ---@param menu string[]
 M.show_menu_message = function(menu)
-  love_render.write_menu(menu)
+  love_render.set_menu(menu)
 end
 
 M.exit_menu = function()
   M.pending_keys = {}
-  love_render.write_messages(love_render.messages)
+  love_render.set_menu({})
 end
 
 M.prompt = function(prompt)

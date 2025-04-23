@@ -14,6 +14,8 @@ local M = {
   highlights = {},
   ---@type string[]
   messages = {},
+  --@type string[]
+  menu = {},
 }
 
 M.scale = 1
@@ -81,10 +83,12 @@ M.write_buf = function(lines)
   -- M.highlights = {} -- clear color for next frame
 end
 
----@param messages string[]
-M.write_messages = function(messages)
+M.write_messages = function()
+  if M.menu ~= nil and #M.menu > 0 then
+    return
+  end
   M.f:clear(" ", 1, M.rows + 1, M.cols, M.messageRows)
-  for row, msg in ipairs(messages) do
+  for row, msg in ipairs(M.messages) do
     -- TODO: wrap?
     -- M.f:drawText(1, M.rows + 1 + row, utils.concatenate_strings(msg), M.cols)
     local write_row = M.rows + row
@@ -92,12 +96,47 @@ M.write_messages = function(messages)
   end
 end
 
+--- show a menu, overwriting notify messes temporarily
+M.write_menu = function()
+  -- menu overrides messages and status line
+  if M.menu == nil or #M.menu == 0 then
+    return
+  end
+  M.f:clear(" ", 1, M.rows + 1, M.cols, M.messageRows + 1)
+  for row, msg in ipairs(M.menu) do
+    -- TODO: wrap?
+    -- M.f:drawText(1, M.rows + 1 + row, utils.concatenate_strings(msg), M.cols)
+    local write_row = M.rows + row
+    M.f:drawText(1, write_row, utils.concatenate_strings(msg))
+  end
+
+  love.graphics.setLineWidth(2)
+  local width, height = love.graphics.getDimensions()
+  local top_of_messages = M.rows * M.charHeight
+  love.graphics.line(
+    0,
+    top_of_messages,
+    width - 1, -- why does this look better than width-2
+    top_of_messages,
+    width - 2,
+    height - 1,
+    1,
+    height - 1,
+    1,
+    top_of_messages
+  )
+end
+
 M.write_status_line = function(status)
+  if M.menu ~= nil and #M.menu > 0 then
+    return
+  end
   status = status .. string.rep(" ", M.cols - #status)
   M.f:write(status, 1, M.rows + M.messageRows + 1, invert_fg, invert_bg)
 end
 
 M.draw_ui = function()
+  love.graphics.setLineWidth(1)
   local width, _ = love.graphics.getDimensions()
   local top_of_messages = M.rows * M.charHeight
   love.graphics.line(0, top_of_messages, width, top_of_messages)
@@ -134,7 +173,6 @@ M.notify = function(...)
       table.remove(M.messages, 1)
     end
   end
-  M.write_messages(M.messages)
 end
 
 ---@param ... any
@@ -144,10 +182,11 @@ M.debug = function(...)
   end
 end
 
---- show a menu, overwriting notify messes temporarily
----@param menu string[]
-M.write_menu = function(menu)
-  M.write_messages(menu)
+M.set_menu = function(menu)
+  M.menu = menu
+  while #M.menu > M.messageRows + 1 do
+    table.remove(M.menu, 1)
+  end
 end
 
 M.setup_view = function(handlers) end

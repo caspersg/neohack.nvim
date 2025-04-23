@@ -26,7 +26,8 @@ local rog = nil
 
 function love.draw()
   love_render.f:draw()
-  -- love_render.write_messages()
+  love_render.write_messages()
+  love_render.write_menu()
   love_cursor.write_cursor()
   love_render.write_status_line(game.status_line())
   love_render.draw_ui()
