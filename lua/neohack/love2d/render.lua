@@ -2,8 +2,8 @@ local utils = require("neohack.utils")
 local ROT = require("lib.rotLove.rot")
 
 local M = {
-  ---@type Display
-  f = nil,
+  -- ---@type Display
+  -- f = nil,
   ---@type integer
   cols = 0, -- x / width
   ---@type integer
@@ -43,11 +43,20 @@ M.init = function(rows, cols, messageRows, scale)
     vsync = 1,
     msaa = fsaa,
   }
-  M.f = ROT.Display(cols, rows + messageRows + 1, scale, fg, bg, mode, vsync, fsaa)
+  -- M.f = ROT.Display(cols, rows + messageRows + 1, scale, fg, bg, mode, vsync, fsaa)
 
   M.cols = cols
   M.rows = rows
   M.messageRows = messageRows
+
+  local font = love.graphics.newFont("inconsolata.ttf", 18)
+  if font then
+    love.graphics.setFont(font)
+  end
+
+  -- love.graphics.setFont(font)
+  -- M.text = love.graphics.newText(font)
+  -- M.text:add({ { 1, 1, 1 }, "Hello World!" }, 0, 0)
 end
 
 ---@param rgb RGB
@@ -74,8 +83,13 @@ M.write_buf = function(lines)
     for col_index = 1, #row do
       local char = string.sub(row, col_index, col_index)
       -- TODO: setting highlights is slow
-      M.f:write(char, col_index, row_index, M.get_fg(row_index, col_index), M.get_bg(row_index, col_index))
+      -- M.f:write(char, col_index, row_index, M.get_fg(row_index, col_index), M.get_bg(row_index, col_index))
       -- M.f:write(char, col_index, row_index)
+
+      M.highlight_pos(row_index, col_index)
+      love.graphics.setColor(unpack(M.get_fg(row_index, col_index)))
+      -- love.graphics.setColor(0.1, 0.1, 0.1)
+      love.graphics.print(char, (col_index - 1) * M.charWidth, (row_index - 1) * M.charHeight)
     end
   end
 
@@ -87,12 +101,14 @@ M.write_messages = function()
   if M.menu ~= nil and #M.menu > 0 then
     return
   end
-  M.f:clear(" ", 1, M.rows + 1, M.cols, M.messageRows)
+  -- M.f:clear(" ", 1, M.rows + 1, M.cols, M.messageRows)
   for row, msg in ipairs(M.messages) do
     -- TODO: wrap?
     -- M.f:drawText(1, M.rows + 1 + row, utils.concatenate_strings(msg), M.cols)
-    local write_row = M.rows + row
-    M.f:drawText(1, write_row, utils.concatenate_strings(msg))
+    local write_row = M.rows + row - 1
+    -- M.f:drawText(1, write_row, utils.concatenate_strings(msg))
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.print(msg, 4, write_row * M.charHeight)
   end
 end
 
@@ -102,12 +118,13 @@ M.write_menu = function()
   if M.menu == nil or #M.menu == 0 then
     return
   end
-  M.f:clear(" ", 1, M.rows + 1, M.cols, M.messageRows + 1)
+  -- M.f:clear(" ", 1, M.rows + 1, M.cols, M.messageRows + 1)
+  love.graphics.setColor(0, 1, 0) -- Set text color to green
   for row, msg in ipairs(M.menu) do
     -- TODO: wrap?
-    -- M.f:drawText(1, M.rows + 1 + row, utils.concatenate_strings(msg), M.cols)
-    local write_row = M.rows + row
-    M.f:drawText(1, write_row, utils.concatenate_strings(msg))
+    local write_row = M.rows + row - 1
+    -- M.f:drawText(1, write_row, utils.concatenate_strings(msg))
+    love.graphics.print(msg, 4, write_row * M.charHeight)
   end
 
   love.graphics.setLineWidth(1)
@@ -132,13 +149,20 @@ M.write_status_line = function(status)
     return
   end
   status = status .. string.rep(" ", M.cols - #status)
-  M.f:write(status, 1, M.rows + M.messageRows + 1, invert_fg, invert_bg)
+  -- M.f:write(status, 1, M.rows + M.messageRows + 1, invert_fg, invert_bg)
+
+  love.graphics.setColor(0.9, 0.9, 0.9)
+  love.graphics.rectangle("fill", 0, (M.rows + M.messageRows) * M.charHeight, M.cols * M.charWidth, M.charHeight)
+
+  love.graphics.setColor(0.1, 0.1, 0.1)
+  love.graphics.print(status, 4, (M.rows + M.messageRows) * M.charHeight - 2)
 end
 
 M.draw_ui = function()
   love.graphics.setLineWidth(1)
   local width, _ = love.graphics.getDimensions()
   local top_of_messages = M.rows * M.charHeight
+  love.graphics.setColor(0.9, 0.9, 0.9)
   love.graphics.line(0, top_of_messages, width, top_of_messages)
 end
 
@@ -147,7 +171,7 @@ end
 ---@param col integer
 ---@param char string a single char
 M.write_pos = function(row, col, char)
-  M.f:write(char, col, row)
+  -- M.f:write(char, col, row)
 end
 
 --- set the bg highlight at pos, or clear with nil
@@ -159,7 +183,12 @@ M.highlight_pos = function(row, col, highlight)
   if highlight then
     bg = highlight.bg
   end
-  M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), bg)
+  -- M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), bg)
+
+  if bg then
+    love.graphics.setColor(unpack(bg))
+    love.graphics.rectangle("fill", (col - 1) * M.charWidth, (row - 1) * M.charHeight, M.charWidth, M.charHeight)
+  end
 end
 
 M.new_view = function(level) end
@@ -228,23 +257,23 @@ end
 --- get the fg highlight at pos
 ---@param row integer
 ---@param col integer
----@return float[]|nil
+---@return float[]
 M.get_fg = function(row, col)
   if M.highlights[row] and M.highlights[row][col] then
     return M.highlights[row][col].fg
   end
-  return nil
+  return { 1, 1, 1, 1 }
 end
 
 --- get the bg highlight at pos
 ---@param row integer
 ---@param col integer
----@return float[]|nil
+---@return float[]
 M.get_bg = function(row, col)
   if M.highlights[row] and M.highlights[row][col] then
     return M.highlights[row][col].bg
   end
-  return nil
+  return { 0, 0, 0, 1 }
 end
 
 return M

@@ -25,7 +25,8 @@ local rog = nil
 -- these numbers just happen to fit with 1080p fullscreen and scale 1
 
 function love.draw()
-  love_render.f:draw()
+  -- love_render.f:draw()
+  buffer.write_buf()
   love_render.write_messages()
   love_render.write_menu()
   love_cursor.write_cursor()
@@ -79,7 +80,7 @@ function love.update()
   end
 
   if update then
-    buffer.write_buf()
+    -- buffer.write_buf()
     buffer.animations()
     update = false
   end
