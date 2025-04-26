@@ -74,7 +74,7 @@ end
 
 local update = true
 
-function love.update()
+function love.update(dt)
   if not state.running then
     return
   end
@@ -84,7 +84,7 @@ function love.update()
     buffer.animations()
     update = false
   end
-  love_async.on_update()
+  love_async.on_update(dt)
 end
 
 --- for special characters only

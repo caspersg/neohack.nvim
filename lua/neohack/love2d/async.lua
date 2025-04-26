@@ -20,8 +20,11 @@ M.defer = function(callback, timeout_ms)
   })
 end
 
-M.on_update = function()
-  local currentTime = love.timer.getTime()
+M.on_update = function(dt)
+  if #M.delayedFuncs == 0 then
+    return
+  end
+  local currentTime = dt
   for i = #M.delayedFuncs, 1, -1 do
     local delayed = M.delayedFuncs[i]
     -- api.debug("async", currentTime, delayed.execTime)
