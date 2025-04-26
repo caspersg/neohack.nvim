@@ -80,17 +80,20 @@ local invert_bg = { 0.9, 0.9, 0.9 }
 ---@param lines string[]
 M.write_buf = function(lines)
   for row_index, row in ipairs(lines) do
-    for col_index = 1, #row do
-      local char = string.sub(row, col_index, col_index)
-      -- TODO: setting highlights is slow
-      -- M.f:write(char, col_index, row_index, M.get_fg(row_index, col_index), M.get_bg(row_index, col_index))
-      -- M.f:write(char, col_index, row_index)
+    -- TODO: waaay faster, but can't do per char colors
+    love.graphics.setColor(1, 1, 1)
+    love.graphics.print(row, 0, (row_index - 1) * M.charHeight)
+    -- for col_index = 1, #row do
+    -- local char = string.sub(row, col_index, col_index)
+    -- TODO: setting highlights is slow
+    -- M.f:write(char, col_index, row_index, M.get_fg(row_index, col_index), M.get_bg(row_index, col_index))
+    -- M.f:write(char, col_index, row_index)
 
-      M.highlight_pos(row_index, col_index)
-      love.graphics.setColor(unpack(M.get_fg(row_index, col_index)))
-      -- love.graphics.setColor(0.1, 0.1, 0.1)
-      love.graphics.print(char, (col_index - 1) * M.charWidth, (row_index - 1) * M.charHeight)
-    end
+    -- M.highlight_pos(row_index, col_index)
+    -- love.graphics.setColor(unpack(M.get_fg(row_index, col_index)))
+    -- love.graphics.setColor(0.1, 0.1, 0.1)
+    -- love.graphics.print(char, (col_index - 1) * M.charWidth, (row_index - 1) * M.charHeight)
+    -- end
   end
 
   -- TODO: is this actually needed? it stops the cursor from showing the fg color
