@@ -110,7 +110,7 @@ M.write_menu = function()
     M.f:drawText(1, write_row, utils.concatenate_strings(msg))
   end
 
-  love.graphics.setLineWidth(2)
+  love.graphics.setLineWidth(1)
   local width, height = love.graphics.getDimensions()
   local top_of_messages = M.rows * M.charHeight
   love.graphics.line(
@@ -120,9 +120,9 @@ M.write_menu = function()
     top_of_messages,
     width - 2,
     height - 1,
-    1,
+    0,
     height - 1,
-    1,
+    0,
     top_of_messages
   )
 end
