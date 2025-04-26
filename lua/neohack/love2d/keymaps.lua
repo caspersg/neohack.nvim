@@ -146,6 +146,7 @@ M.main_menu = function()
     -- TODO: free text
     s = { name = "say", action = actions.actions.say },
     R = { name = "rest", action = actions.actions.rest },
+    q = { name = "quit", action = M.quit },
     -- TODO: prompts
     -- r = actions.prompt_rename_to,
   }
@@ -163,6 +164,12 @@ M.keys = {
   v = { name = "sneak", action = vikeys.v },
   escape = { name = "esc", action = M.esc },
   space = { name = "actions", menu = M.main_menu },
+  [":"] = {
+    name = "command",
+    menu = function()
+      return { q = { name = "quit", action = M.quit } }
+    end,
+  },
 }
 
 ---@param menu table<string, Key>
@@ -260,6 +267,10 @@ end
 
 M.dynamic_keymaps = function()
   -- nothing to setup for love2d
+end
+
+M.quit = function()
+  love.event.quit()
 end
 
 return M
