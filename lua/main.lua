@@ -22,7 +22,7 @@ local love_async = require("neohack.love2d.async")
 ---@type Rogue
 local rog = nil
 
-local profile = true
+local profile = false
 
 -- these numbers just happen to fit with 1080p fullscreen and scale 1
 
