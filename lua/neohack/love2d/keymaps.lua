@@ -120,16 +120,15 @@ M.wear = function()
   end
 end
 
+M.help = function()
+  actions.actions.help()
+  message.notify(M.render_menu(M.keys))
+end
+
 M.main_menu = function()
   return {
     escape = { name = "esc", action = M.esc },
-    ["?"] = {
-      name = "help",
-      action = function()
-        actions.actions.help()
-        message.notify(M.render_menu(M.keys))
-      end,
-    },
+    ["?"] = { name = "help", action = M.help },
     i = { name = "inv", action = actions.actions.inventory },
 
     k = { name = "kick", menu = M.direction_menu(single(actions.actions.kick)) },
@@ -221,14 +220,16 @@ M.handle_keys = function()
   if key.menu then
     local result = M.render_menu(key.menu())
     M.show_menu_message({ result })
-    return false
-  else
+  end
+  -- allow both action and menu
+  if key.action then
     local update = key.action()
     if key.menu == nil then
       M.exit_menu()
     end
     return update
   end
+  return false
 end
 
 --- For special keys

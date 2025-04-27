@@ -102,7 +102,7 @@ M.actions = {
       "Visual mode to sneak.",
       "Delete to pickup items.",
       -- .. "Insert to type an action. eg 'wear helmet head'\n"
-      "Action keymaps start with '"
+      "Open menu with '"
         .. M.leader_key
         .. "'"
       -- .. "'\n"
