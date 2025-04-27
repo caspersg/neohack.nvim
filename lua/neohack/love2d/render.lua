@@ -31,11 +31,14 @@ M.derive_grid = function()
   return rows, cols, M.messageX, M.scale
 end
 
+local default_fg = { 0.9, 0.9, 0.9 }
+local default_bg = { 0.1, 0.1, 0.1 }
+local invert_fg = default_bg
+local invert_bg = default_fg
+
 M.init = function(rows, cols, messageRows, scale)
   -- M.f = ROT.Display(cols, rows + messageRows + 1)
   -- for 1080p 1.1
-  local fg = { 0.9, 0.9, 0.9 }
-  local bg = { 0.1, 0.1, 0.1 }
   local vsync = 1
   local fsaa = 0
   local mode = {
@@ -43,7 +46,7 @@ M.init = function(rows, cols, messageRows, scale)
     vsync = 1,
     msaa = fsaa,
   }
-  M.f = ROT.Display(cols, rows + messageRows + 1, scale, fg, bg, mode, vsync, fsaa)
+  M.f = ROT.Display(cols, rows + messageRows + 1, scale, default_fg, default_bg, mode, vsync, fsaa)
 
   M.cols = cols
   M.rows = rows
@@ -64,9 +67,6 @@ M.to_love_color = function(rgb)
   }
 end
 
-local invert_fg = { 0.1, 0.1, 0.1 }
-local invert_bg = { 0.9, 0.9, 0.9 }
-
 --- write the full set of lines to the buffer
 ---@param lines string[]
 M.write_buf = function(lines)
@@ -74,7 +74,16 @@ M.write_buf = function(lines)
     for col_index = 1, #row do
       local char = string.sub(row, col_index, col_index)
       -- TODO: setting highlights is slow
-      M.f:write(char, col_index, row_index, M.get_fg(row_index, col_index), M.get_bg(row_index, col_index))
+      -- M.f:write(char, col_index, row_index, M.get_fg(row_index, col_index), M.get_bg(row_index, col_index))
+      -- TODO: skip validation, but background is not correct
+      M.f:_writeValidatedString(
+        char,
+        col_index,
+        row_index,
+        M.get_fg(row_index, col_index),
+        -- default_bg
+        M.get_bg(row_index, col_index)
+      )
       -- M.f:write(char, col_index, row_index)
     end
   end
@@ -231,9 +240,9 @@ end
 ---@return float[]|nil
 M.get_fg = function(row, col)
   if M.highlights[row] and M.highlights[row][col] then
-    return M.highlights[row][col].fg
+    return M.highlights[row][col].fg or default_fg
   end
-  return nil
+  return default_fg
 end
 
 --- get the bg highlight at pos
@@ -242,9 +251,9 @@ end
 ---@return float[]|nil
 M.get_bg = function(row, col)
   if M.highlights[row] and M.highlights[row][col] then
-    return M.highlights[row][col].bg
+    return M.highlights[row][col].bg or default_bg
   end
-  return nil
+  return default_bg
 end
 
 return M
