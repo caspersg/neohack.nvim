@@ -176,9 +176,11 @@ M.get_visible_entities = function(level, viewer_entity, view_distance)
     for col_index = viewer_entity.movement.col - view_distance, viewer_entity.movement.col + view_distance do
       if line then
         local entity = line[col_index]
-        local result = M.is_entity_visible(cells, viewer_entity, entity, view_distance)
-        if result then
-          table.insert(found, result)
+        if entity then
+          local result = M.is_entity_visible(cells, viewer_entity, entity, view_distance)
+          if result then
+            table.insert(found, result)
+          end
         end
       end
     end
