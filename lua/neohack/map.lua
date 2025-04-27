@@ -168,11 +168,18 @@ end
 M.get_visible_entities = function(level, viewer_entity, view_distance)
   local found = {}
   local cells = buffer.buffers[level].cells
-  for _, line in ipairs(cells) do
-    for _, entity in ipairs(line) do
-      local result = M.is_entity_visible(cells, viewer_entity, entity, view_distance)
-      if result then
-        table.insert(found, result)
+  -- limit to view_distance first, to limit nested loops
+  -- for _, line in ipairs(cells) do
+  for row_index = viewer_entity.movement.row - view_distance, viewer_entity.movement.row + view_distance do
+    local line = cells[row_index]
+    -- for _, entity in ipairs(line) do
+    for col_index = viewer_entity.movement.col - view_distance, viewer_entity.movement.col + view_distance do
+      if line then
+        local entity = line[col_index]
+        local result = M.is_entity_visible(cells, viewer_entity, entity, view_distance)
+        if result then
+          table.insert(found, result)
+        end
       end
     end
   end
@@ -190,8 +197,10 @@ M.is_entity_visible = function(cells, viewer_entity, entity, view_distance)
   local player_row, player_col = state.player.movement.row, state.player.movement.col
   local row_index, col_index = entity.movement.row, entity.movement.col
   if
-    M.manhattan_distance(row_index, col_index, start_row, start_col) <= view_distance
-    and M.is_visible_line_of_sight(start_row, start_col, row_index, col_index, cells)
+    -- already limited to view_distance
+    -- M.manhattan_distance(row_index, col_index, start_row, start_col) <= view_distance and
+    M.is_visible_line_of_sight(start_row, start_col, row_index, col_index, cells)
+    -- true
   then
     --visible
     local is_player = row_index == player_row and col_index == player_col
