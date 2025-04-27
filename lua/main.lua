@@ -22,8 +22,11 @@ local love_async = require("neohack.love2d.async")
 ---@type Rogue
 local rog = nil
 
+local profile = true
+
 -- these numbers just happen to fit with 1080p fullscreen and scale 1
 
+local count = 0
 function love.draw()
   love_render.f:draw()
   love_render.write_messages()
@@ -31,6 +34,14 @@ function love.draw()
   love_cursor.write_cursor()
   love_render.write_status_line(game.status_line())
   love_render.draw_ui()
+
+  if profile then
+    count = count + 1
+    if count % 10 == 0 then
+      -- love.graphics.setColor(0, 1, 1, 1)
+      api.debug(love.report or "Please wait...")
+    end
+  end
 end
 
 local function init()
@@ -69,11 +80,16 @@ end
 function love.load()
   init()
   start_game()
+
+  if profile then
+    love.profiler = require("profile")
+    love.profiler.start()
+  end
 end
 
 local update = true
 
-function love.update()
+function love.update(dt)
   if not state.running then
     return
   end
@@ -82,6 +98,11 @@ function love.update()
     buffer.write_buf()
     buffer.animations()
     update = false
+
+    if profile then
+      love.report = love.profiler.report(20)
+      love.profiler.reset()
+    end
   end
   love_async.on_update()
 end
