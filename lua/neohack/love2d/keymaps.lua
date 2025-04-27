@@ -247,7 +247,7 @@ M.textinput = function(key)
     key = "space"
   end
   table.insert(M.pending_keys, key)
-  message.debug("handle_menu", "key '" .. key .. "'", "pending_keys", utils.concatenate_strings(M.pending_keys))
+  message.debug("handle_menu", "key '" .. key .. "'", "pending_keys", utils.to_string(M.pending_keys))
   return M.handle_keys()
 end
 

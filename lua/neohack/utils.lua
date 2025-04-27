@@ -21,7 +21,9 @@ end
 M.concatenate_strings = function(...)
   local result = ""
   for _, str in ipairs({ ... }) do
-    result = result .. M.to_string(str) .. " "
+    -- TODO: slow?
+    -- result = result .. M.to_string(str) .. " "
+    result = result .. str .. " "
   end
   return result
 end
