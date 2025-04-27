@@ -101,7 +101,7 @@ M.write_messages = function()
     -- TODO: wrap?
     -- M.f:drawText(1, M.rows + 1 + row, utils.concatenate_strings(msg), M.cols)
     local write_row = M.rows + row
-    M.f:drawText(1, write_row, utils.concatenate_strings(msg))
+    M.f:drawText(1, write_row, msg)
   end
 end
 
@@ -116,7 +116,7 @@ M.write_menu = function()
     -- TODO: wrap?
     -- M.f:drawText(1, M.rows + 1 + row, utils.concatenate_strings(msg), M.cols)
     local write_row = M.rows + row
-    M.f:drawText(1, write_row, utils.concatenate_strings(msg))
+    M.f:drawText(1, write_row, msg)
   end
 
   love.graphics.setLineWidth(1)

@@ -35,7 +35,7 @@ function Inventory.new(parent)
 end
 
 function Inventory:inspect()
-  return utils.concatenate_strings(self:get_inventory())
+  return utils.concatenate_strings(utils.to_string(self:get_inventory()))
 end
 function Inventory:attributes()
   return {}
