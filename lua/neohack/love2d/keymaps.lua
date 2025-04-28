@@ -9,10 +9,15 @@ local utils = require("neohack.utils")
 ---@field name string to show in menu
 ---@field action nil|fun():boolean
 ---@field menu nil|fun():table<string,Key>
+---@field prompt nil|fun():boolean
 
 local M = {
   ---@type  string[]
   pending_keys = {},
+  ---@type integer
+  in_prompt_index = nil,
+  ---@type Key
+  in_prompt_key = nil,
 }
 
 ---comment
@@ -143,7 +148,7 @@ M.main_menu = function()
     f = { name = "fuse", menu = M.two_inventory(double(actions.actions.fuse)) },
 
     -- TODO: free text
-    s = { name = "say", action = actions.actions.say },
+    s = { name = "say", prompt = "say what?", action = M.prompt("say") },
     r = { name = "rest", action = actions.actions.rest },
     q = { name = "quit", action = M.quit },
     -- TODO: prompts
@@ -162,7 +167,7 @@ M.keys = {
   b = { name = "back", action = vikeys.b },
   v = { name = "sneak", action = vikeys.v },
   escape = { name = "esc", action = M.esc },
-  space = { name = "actions", menu = M.main_menu },
+  [" "] = { name = "actions", menu = M.main_menu },
   [":"] = {
     name = "command",
     menu = function()
@@ -176,6 +181,9 @@ M.keys = {
 M.render_menu = function(menu)
   local result = ""
   for k, v in pairs(menu) do
+    if k == " " then
+      k = "space"
+    end
     result = result .. k .. "-" .. v.name .. " "
   end
   return result
@@ -193,7 +201,11 @@ M.handle_keys = function()
     key = keys[pressed]
     if key then
       -- step into inner menu
-      if key.menu then
+      if key.prompt then
+        M.in_prompt_index = index
+        M.in_prompt_key = key
+        break -- leave other keys for the prompt
+      elseif key.menu then
         keys = key.menu()
       else
         if index ~= #M.pending_keys then
@@ -216,9 +228,33 @@ M.handle_keys = function()
     end
   end
 
+  if not key then
+    M.exit_menu()
+    return false
+  end
+
+  if key.prompt then
+    if M.pending_keys[#M.pending_keys] == "escape" then
+      M.exit_menu()
+      return false
+    elseif M.pending_keys[#M.pending_keys] == "return" then
+      table.remove(M.pending_keys, #M.pending_keys)
+      local prompt_keys = table.concat(table.slice(M.pending_keys, M.in_prompt_index + 1, #M.pending_keys), "")
+      message.debug("prompt_keys '" .. prompt_keys .. "'")
+      M.exit_menu()
+      return key.action(prompt_keys)
+    else
+      local prompt_keys = table.concat(table.slice(M.pending_keys, M.in_prompt_index + 1, #M.pending_keys), "")
+      M.show_menu_message({ key.prompt, prompt_keys })
+    end
+    return false
+  end
+
   -- execute action or show menu for last key
   if key.menu then
-    local result = M.render_menu(key.menu())
+    local menu = key.menu()
+    menu["backspace"] = { name = "back" }
+    local result = M.render_menu(menu)
     M.show_menu_message({ result })
   end
   -- allow both action and menu
@@ -237,6 +273,11 @@ end
 M.keypressed = function(key)
   if key == "escape" then
     M.textinput(key)
+  elseif key == "return" then
+    M.textinput(key)
+  elseif key == "backspace" then
+    table.remove(M.pending_keys, #M.pending_keys)
+    return M.handle_keys()
   end
 end
 
@@ -244,9 +285,6 @@ end
 ---@param key any
 ---@return boolean if key should trigger an update
 M.textinput = function(key)
-  if key == " " then
-    key = "space"
-  end
   table.insert(M.pending_keys, key)
   message.debug("handle_menu", "key '" .. key .. "'", "pending_keys", utils.to_string(M.pending_keys))
   return M.handle_keys()
@@ -259,11 +297,20 @@ end
 
 M.exit_menu = function()
   M.pending_keys = {}
+  M.in_prompt_index = nil
+  M.in_prompt_key = nil
   love_render.set_menu({})
 end
 
-M.prompt = function(prompt)
-  -- TODO: make this work for rename
+M.prompt = function(action_name)
+  -- TODO: make this work for rename and say
+  return function(prompt_keys)
+    local action, request = actions.parse_action(action_name .. " " .. prompt_keys)
+    if action then
+      action(request)
+    end
+    return false
+  end
 end
 
 M.dynamic_keymaps = function()
