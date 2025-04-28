@@ -7,17 +7,13 @@ local utils = require("neohack.utils")
 
 ---@class Key either an action or a submenu
 ---@field name string to show in menu
----@field action nil|fun():boolean
+---@field action nil|fun(string?):boolean
 ---@field menu nil|fun():table<string,Key>
----@field prompt nil|fun():boolean
+---@field prompt nil|string
 
 local M = {
   ---@type  string[]
   pending_keys = {},
-  ---@type integer
-  in_prompt_index = nil,
-  ---@type Key
-  in_prompt_key = nil,
 }
 
 ---comment
@@ -198,22 +194,18 @@ M.render_menu = function(menu)
   return result
 end
 
---- Handle keys pressed
---- For each key, work through the set of menus and execute the last action
---- So each action was executed only when the key was pressed
----@return boolean if action should trigger an update
-M.handle_keys = function()
+--- find the deepest key
+---@return Key|nil, integer|nil
+M._find_key = function()
   local keys = M.keys
   local key = nil
-  -- find the deepest key
   for index, pressed in ipairs(M.pending_keys) do
     key = keys[pressed]
     if key then
       -- step into inner menu
       if key.prompt then
-        M.in_prompt_index = index
-        M.in_prompt_key = key
-        break -- leave other keys for the prompt
+        -- leave other pending_keys for the prompt
+        return key, index
       elseif key.menu then
         keys = key.menu()
       else
@@ -232,11 +224,18 @@ M.handle_keys = function()
       end
     else
       message.debug("other key '" .. pressed .. "'")
-      M.exit_menu()
-      return false
+      return nil, nil
     end
   end
+  return key, nil
+end
 
+--- Handle keys pressed
+--- For each key, work through the set of menus and execute the last action
+--- So each action was executed only when the key was pressed
+---@return boolean if action should trigger an update
+M.handle_keys = function()
+  local key, prompt_index = M._find_key()
   if not key then
     M.exit_menu()
     return false
@@ -248,12 +247,12 @@ M.handle_keys = function()
       return false
     elseif M.pending_keys[#M.pending_keys] == "return" then
       table.remove(M.pending_keys, #M.pending_keys)
-      local prompt_keys = table.concat(table.slice(M.pending_keys, M.in_prompt_index + 1, #M.pending_keys), "")
+      local prompt_keys = table.concat(table.slice(M.pending_keys, prompt_index + 1, #M.pending_keys), "")
       message.debug("prompt_keys '" .. prompt_keys .. "'")
       M.exit_menu()
       return key.action(prompt_keys)
     else
-      local prompt_keys = table.concat(table.slice(M.pending_keys, M.in_prompt_index + 1, #M.pending_keys), "")
+      local prompt_keys = table.concat(table.slice(M.pending_keys, prompt_index + 1, #M.pending_keys), "")
       M.show_menu_message({ key.prompt, prompt_keys })
     end
     return false
@@ -262,7 +261,7 @@ M.handle_keys = function()
   -- execute action or show menu for last key
   if key.menu then
     local menu = key.menu()
-    menu["backspace"] = { name = "back" }
+    menu["backspace"] = { name = "back" } -- always allow backspace to go back up the menu
     local result = M.render_menu(menu)
     M.show_menu_message({ result })
   end
@@ -306,8 +305,6 @@ end
 
 M.exit_menu = function()
   M.pending_keys = {}
-  M.in_prompt_index = nil
-  M.in_prompt_key = nil
   love_render.set_menu({})
 end
 
