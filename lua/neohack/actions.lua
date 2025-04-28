@@ -79,11 +79,12 @@ M.actions = {
 
   ---comment
   rest = function(request)
-    local count = utils.string_to_int(request.object)
+    local count = request and utils.string_to_int(request.object) or 1
+    local action = request and utils.capitalize_first_letter(request.action) or "rest"
     if count then
-      message.notify(utils.capitalize_first_letter(request.action) .. "ing " .. count .. " turns")
+      message.notify(action .. "ing " .. count .. " turns")
       for i = 1, count do
-        message.notify(utils.capitalize_first_letter(request.action) .. "ing turn", i)
+        -- message.notify(utils.capitalize_first_letter(request.action) .. "ing turn", i)
         --TODO: keeps being off by 1
         state.animating = false -- ignore animations, otherwise turns are skipped
         M.tick()

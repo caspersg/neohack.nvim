@@ -118,7 +118,7 @@ M.dynamic_keymaps = function()
   inv_inv_maps("f", actions.actions.fuse, "fuse")
 
   -- map("r", actions.prompt_rename, "rename")
-  inv_maps("r", actions.prompt_rename_to, "rename")
+  inv_maps("R", actions.prompt_rename_to, "Rename")
 
   -- map("l", actions.prompt_look, "look")
   map("l0", function()
@@ -167,11 +167,11 @@ M.dynamic_keymaps = function()
     end
   end
 
-  add_group("R", "rest")
+  add_group("r", "rest")
   for i = 1, 9, 1 do
-    map("R" .. i, function()
+    map("r" .. i, function()
       actions.actions.rest({ action = "rest", object = tostring(i) })
-    end, "Rest " .. tostring(i))
+    end, "rest " .. tostring(i))
   end
 
   -- refresh to get new keymaps

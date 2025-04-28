@@ -144,7 +144,7 @@ M.main_menu = function()
 
     -- TODO: free text
     s = { name = "say", action = actions.actions.say },
-    R = { name = "rest", action = actions.actions.rest },
+    r = { name = "rest", action = actions.actions.rest },
     q = { name = "quit", action = M.quit },
     -- TODO: prompts
     -- r = actions.prompt_rename_to,
