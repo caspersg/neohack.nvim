@@ -125,6 +125,17 @@ M.wear = function()
   end
 end
 
+---@return function():table<string,Key>
+M.rename = function()
+  return function()
+    local menu = {}
+    for index, item in ipairs(state.player.inventory.items) do
+      menu[tostring(index)] = { name = item.name, prompt = "new name?", action = M.prompt("rename", index) }
+    end
+    return menu
+  end
+end
+
 M.help = function()
   actions.actions.help()
   message.notify(M.render_menu(M.keys))
@@ -147,12 +158,10 @@ M.main_menu = function()
     w = { name = "wear", menu = M.wear() },
     f = { name = "fuse", menu = M.two_inventory(double(actions.actions.fuse)) },
 
-    -- TODO: free text
     s = { name = "say", prompt = "say what?", action = M.prompt("say") },
     r = { name = "rest", action = actions.actions.rest },
     q = { name = "quit", action = M.quit },
-    -- TODO: prompts
-    -- r = actions.prompt_rename_to,
+    R = { name = "rename", menu = M.rename() },
   }
 end
 
@@ -302,10 +311,16 @@ M.exit_menu = function()
   love_render.set_menu({})
 end
 
-M.prompt = function(action_name)
-  -- TODO: make this work for rename and say
+---@param action_name string
+---@param index nil|integer
+M.prompt = function(action_name, index)
   return function(prompt_keys)
-    local action, request = actions.parse_action(action_name .. " " .. prompt_keys)
+    local action, request = nil, nil
+    if index then
+      action, request = actions.parse_action(action_name .. " " .. tostring(index) .. " " .. prompt_keys)
+    else
+      action, request = actions.parse_action(action_name .. " " .. prompt_keys)
+    end
     if action then
       action(request)
     end
