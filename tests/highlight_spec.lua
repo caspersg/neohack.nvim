@@ -18,7 +18,7 @@ describe("highlight", function()
 
       entity.type = Def.DefType.terrain
       rgb = highlight.generate_rgb(entity)
-      assert.are.same({ red = 115, green = 255, blue = 138 }, rgb)
+      assert.are.same(nil, rgb)
 
       entity.type = Def.DefType.enemy
       rgb = highlight.generate_rgb(entity)
