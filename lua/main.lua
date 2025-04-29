@@ -109,7 +109,12 @@ end
 
 --- for special characters only
 function love.keypressed(key)
-  love_keymaps.keypressed(key)
+  if love_keymaps.keypressed(key) then
+    if state.running then
+      game.turn_logic()
+    end
+    update = true
+  end
   -- state change only, no game tick
 end
 

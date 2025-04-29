@@ -119,6 +119,25 @@ M.T = function(char)
   return true
 end
 
+M.search = function(pattern)
+  message.debug("searching for '" .. pattern .. "'")
+  local cursor_row, cursor_col = api.cursor.get()
+  local lines = get_lines()
+  for row_index = cursor_row, #lines do
+    local line = lines[row_index]
+    for col_index = cursor_col, #line do
+      local found = string.sub(line, col_index, col_index + #pattern - 1)
+      if found == pattern then
+        message.debug("pattern found at " .. row_index .. " " .. col_index)
+        love_cursor.set(row_index, col_index)
+        return true
+      end
+    end
+  end
+  message.debug("pattern not found " .. pattern)
+  return true
+end
+
 M.gg = function()
   local _, cursor_col = api.cursor.get()
   local lines = get_lines()

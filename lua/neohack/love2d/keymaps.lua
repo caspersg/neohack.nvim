@@ -182,6 +182,7 @@ M.keys = {
   F = { name = "Find prev", action = vikeys.F, pending = 1 },
   t = { name = "til", action = vikeys.t, pending = 1 },
   T = { name = "til prev", action = vikeys.T, pending = 1 },
+  ["/"] = { name = "search", prompt = "search for what?", action = vikeys.search },
   g = { name = "go", menu = M.go_menu },
   G = { name = "go last line", action = vikeys.G },
   escape = { name = "esc", action = M.esc },
@@ -264,6 +265,7 @@ M.handle_keys = function()
       M.exit_menu()
       return key.action(pending)
     else
+      message.debug("waiting for pending key")
       return false
     end
   elseif key.prompt then
@@ -305,9 +307,9 @@ end
 ---@param key any
 M.keypressed = function(key)
   if key == "escape" then
-    M.textinput(key)
+    return M.textinput(key)
   elseif key == "return" then
-    M.textinput(key)
+    return M.textinput(key)
   elseif key == "backspace" then
     table.remove(M.pending_keys, #M.pending_keys)
     return M.handle_keys()
