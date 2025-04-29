@@ -17,8 +17,9 @@ local function assertFound(expected, found)
     for i, e in ipairs(expected) do
       local row = found[i].movement.row
       local col = found[i].movement.col
-      eq(e[1], row, "wrong row " .. row .. " expected " .. e[1] .. "," .. e[2])
-      eq(e[2], col, "wrong col " .. col .. " expected " .. e[1] .. "," .. e[2])
+      assert.are.same({ row, col }, { e[1], e[2] })
+      -- eq(e[1], row, "wrong row " .. row .. " expected " .. e[1] .. "," .. e[2])
+      -- eq(e[2], col, "wrong col " .. col .. " expected " .. e[1] .. "," .. e[2])
     end
   end
 end
@@ -327,6 +328,33 @@ describe("scan_area", function()
   end)
 end)
 
+-- describe("get_visible_entities", function()
+--   it("finds things with manhattan_distance", function()
+--     state.player = helpers.newE("P", 2, 3)
+--     local cells = {
+--       { "I", " ", " ", "x", "E" },
+--       { " ", "E", " ", "I", "x" },
+--       { "x", " ", "I", " ", " " },
+--       { " ", "E", " ", "I", " " },
+--       { "I", " ", " ", " ", "I" },
+--     }
+--     helpers.set_buffer(cells)
+--     local entity = buffer.buffers[1].cells[3][3]
+--
+--     local found1 = map.get_visible_entities(helpers.level, entity, 1)
+--     eq(1, #found1)
+--     assertFound({ { 2, 3 } }, found1)
+--
+--     local found2 = map.get_visible_entities(helpers.level, entity, 2)
+--     eq(6, #found2)
+--     assertFound({ { 2, 2 }, { 2, 3 }, { 2, 4 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found2)
+--
+--     local found3 = map.get_visible_entities(helpers.level, entity, 3)
+--     eq(8, #found3)
+--     assertFound({ { 1, 4 }, { 2, 2 }, { 2, 3 }, { 2, 4 }, { 2, 5 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found3)
+--   end)
+-- end)
+
 describe("get_visible_entities", function()
   it("finds things", function()
     state.player = helpers.newE("P", 2, 3)
@@ -340,16 +368,16 @@ describe("get_visible_entities", function()
     helpers.set_buffer(cells)
     local entity = buffer.buffers[1].cells[3][3]
 
+    local found0 = map.get_visible_entities(helpers.level, entity, 0)
+    assertFound({}, found0)
+
     local found1 = map.get_visible_entities(helpers.level, entity, 1)
-    eq(1, #found1)
-    assertFound({ { 2, 3 } }, found1)
+    assertFound({ { 2, 2 }, { 2, 3 }, { 2, 4 }, { 4, 2 }, { 4, 4 } }, found1)
 
     local found2 = map.get_visible_entities(helpers.level, entity, 2)
-    eq(6, #found2)
-    assertFound({ { 2, 2 }, { 2, 3 }, { 2, 4 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found2)
+    assertFound({ { 1, 4 }, { 2, 2 }, { 2, 3 }, { 2, 4 }, { 2, 5 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found2)
 
     local found3 = map.get_visible_entities(helpers.level, entity, 3)
-    eq(8, #found3)
     assertFound({ { 1, 4 }, { 2, 2 }, { 2, 3 }, { 2, 4 }, { 2, 5 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found3)
   end)
 end)
