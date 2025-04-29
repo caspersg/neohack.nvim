@@ -10,6 +10,10 @@ local M = {
   sneaking = false,
 }
 
+local function get_lines()
+  return buffer.cells_to_render(buffer.buffers[state.current_level].cells)
+end
+
 ---comment
 ---@return boolean
 M.in_sneak_move = function()
@@ -65,6 +69,31 @@ M.b = function()
   return true
 end
 
+M.f = function(char)
+  local cursor_row, cursor_col = api.cursor.get()
+  local lines = get_lines()
+  local line = lines[cursor_row]
+  for col_index = cursor_col + 1, #line do
+    local c = string.sub(line, col_index, col_index)
+    if c == char then
+      love_cursor.set(cursor_row, col_index)
+    end
+  end
+  return true
+end
+M.F = function(char)
+  local cursor_row, cursor_col = api.cursor.get()
+  local lines = get_lines()
+  local line = lines[cursor_row]
+  for col_index = cursor_col - 1, 1, -1 do
+    local c = string.sub(line, col_index, col_index)
+    if c == char then
+      love_cursor.set(cursor_row, col_index)
+    end
+  end
+  return true
+end
+
 M.v = function()
   M.sneaking = true
 end
@@ -75,7 +104,7 @@ end
 ---@return integer|nil
 ---@return integer|nil
 M.word = function(cursor_row, cursor_col)
-  local lines = buffer.cells_to_render(buffer.buffers[state.current_level].cells)
+  local lines = get_lines()
   local found_space = false
   for row_index = cursor_row, #lines do
     local line = lines[row_index]
@@ -99,7 +128,7 @@ end
 ---@return integer|nil
 ---@return integer|nil
 M.back_word = function(cursor_row, cursor_col)
-  local lines = buffer.cells_to_render(buffer.buffers[state.current_level].cells)
+  local lines = get_lines()
   local found_space = false
   for row_index = cursor_row, 1, -1 do
     local line = lines[row_index]
