@@ -133,6 +133,12 @@ M.rename = function()
   end
 end
 
+M.go_menu = function()
+  return {
+    g = { name = "first line", action = vikeys.gg },
+  }
+end
+
 M.help = function()
   actions.actions.help()
   message.notify(M.render_menu(M.keys))
@@ -176,6 +182,8 @@ M.keys = {
   F = { name = "Find prev", action = vikeys.F, pending = 1 },
   t = { name = "til", action = vikeys.t, pending = 1 },
   T = { name = "til prev", action = vikeys.T, pending = 1 },
+  g = { name = "go", menu = M.go_menu },
+  G = { name = "go last line", action = vikeys.G },
   escape = { name = "esc", action = M.esc },
   [" "] = { name = "actions", menu = M.main_menu },
   [":"] = {

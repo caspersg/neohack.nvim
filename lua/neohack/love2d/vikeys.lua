@@ -119,6 +119,19 @@ M.T = function(char)
   return true
 end
 
+M.gg = function()
+  local _, cursor_col = api.cursor.get()
+  local lines = get_lines()
+  love_cursor.set(1, math.min(cursor_col, #lines[1]))
+  return true
+end
+M.G = function()
+  local _, cursor_col = api.cursor.get()
+  local lines = get_lines()
+  love_cursor.set(#lines, math.min(cursor_col, #lines[#lines]))
+  return true
+end
+
 M.v = function()
   M.sneaking = true
 end
