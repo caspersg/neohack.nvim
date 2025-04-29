@@ -174,6 +174,8 @@ M.keys = {
   v = { name = "sneak", action = vikeys.v },
   f = { name = "find", action = vikeys.f, pending = 1 },
   F = { name = "Find prev", action = vikeys.F, pending = 1 },
+  t = { name = "til", action = vikeys.t, pending = 1 },
+  T = { name = "til prev", action = vikeys.T, pending = 1 },
   escape = { name = "esc", action = M.esc },
   [" "] = { name = "actions", menu = M.main_menu },
   [":"] = {

@@ -94,6 +94,31 @@ M.F = function(char)
   return true
 end
 
+M.t = function(char)
+  local cursor_row, cursor_col = api.cursor.get()
+  local lines = get_lines()
+  local line = lines[cursor_row]
+  for col_index = cursor_col, #line do
+    local c = string.sub(line, col_index + 1, col_index + 1)
+    if c == char then
+      love_cursor.set(cursor_row, col_index)
+    end
+  end
+  return true
+end
+M.T = function(char)
+  local cursor_row, cursor_col = api.cursor.get()
+  local lines = get_lines()
+  local line = lines[cursor_row]
+  for col_index = cursor_col, 1, -1 do
+    local c = string.sub(line, col_index - 1, col_index - 1)
+    if c == char then
+      love_cursor.set(cursor_row, col_index)
+    end
+  end
+  return true
+end
+
 M.v = function()
   M.sneaking = true
 end
