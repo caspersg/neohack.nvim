@@ -122,19 +122,11 @@ end
 M.search = function(pattern)
   message.debug("searching for '" .. pattern .. "'")
   local cursor_row, cursor_col = api.cursor.get()
-  local lines = get_lines()
-  for row_index = cursor_row, #lines do
-    local line = lines[row_index]
-    for col_index = cursor_col, #line do
-      local found = string.sub(line, col_index, col_index + #pattern - 1)
-      if found == pattern then
-        message.debug("pattern found at " .. row_index .. " " .. col_index)
-        love_cursor.set(row_index, col_index)
-        return true
-      end
-    end
+  local new_row, new_col = M.find_pattern(cursor_row, cursor_col, pattern)
+
+  if new_row and new_col then
+    api.cursor.set(new_row, new_col)
   end
-  message.debug("pattern not found " .. pattern)
   return true
 end
 
@@ -155,6 +147,25 @@ M.v = function()
   M.sneaking = true
 end
 
+M.find_pattern = function(cursor_row, cursor_col, pattern)
+  local lines = get_lines()
+  for row_index = cursor_row, #lines do
+    local line = lines[row_index]
+    local col_index = 1
+    if row_index == cursor_row then
+      col_index = cursor_col + 1
+    end
+    local sub_line = string.sub(line, col_index, #line)
+    local relative_col = string.find(sub_line, pattern)
+    if relative_col then
+      local col = col_index + relative_col - 1
+      message.debug("pattern found at " .. row_index .. " " .. col)
+      return row_index, col
+    end
+  end
+  message.debug("pattern not found " .. pattern)
+end
+
 --- find start of next word
 ---@param cursor_row any
 ---@param cursor_col any
@@ -165,7 +176,11 @@ M.word = function(cursor_row, cursor_col)
   local found_space = false
   for row_index = cursor_row, #lines do
     local line = lines[row_index]
-    for col_index = cursor_col, #line do
+    local col_start = 1
+    if row_index == cursor_row then
+      col_start = cursor_col
+    end
+    for col_index = col_start, #line do
       local char = string.sub(line, col_index, col_index)
       if found_space and char ~= " " then
         return row_index, col_index
@@ -189,7 +204,11 @@ M.back_word = function(cursor_row, cursor_col)
   local found_space = false
   for row_index = cursor_row, 1, -1 do
     local line = lines[row_index]
-    for col_index = cursor_col, 1, -1 do
+    local col_start = #line
+    if row_index == cursor_row then
+      col_start = cursor_col
+    end
+    for col_index = col_start, 1, -1 do
       local char = string.sub(line, col_index, col_index)
       if found_space and char ~= " " then
         return row_index, col_index

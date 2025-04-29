@@ -31,6 +31,21 @@ describe("vikeys", function()
     assert.are.same({ 1, 1 }, { vikeys.back_word(1, 3) })
     assert.are.same({ 1, 3 }, { vikeys.back_word(2, 2) })
     assert.are.same({ 2, 2 }, { vikeys.back_word(3, 3) })
-    assert.are.same({ 2, 2 }, { vikeys.back_word(3, 3) })
+  end)
+
+  it("search", function()
+    local cells = {
+      { "a", "b", "c", " " },
+      { " ", "a", "b" },
+      { "b", "a", "a", "b" },
+    }
+    helpers.set_buffer(cells)
+    assert.are.same({ nil, nil }, { vikeys.find_pattern(1, 1, "d") })
+    assert.are.same({ 1, 2 }, { vikeys.find_pattern(1, 1, "b") })
+    assert.are.same({ nil, nil }, { vikeys.find_pattern(1, 2, "abc") })
+    assert.are.same({ 2, 2 }, { vikeys.find_pattern(1, 3, "ab") })
+    assert.are.same({ 3, 3 }, { vikeys.find_pattern(2, 2, "ab") })
+    assert.are.same({ 3, 3 }, { vikeys.find_pattern(3, 1, "ab") })
+    assert.are.same({ nil, nil }, { vikeys.find_pattern(3, 3, "ab") })
   end)
 end)
