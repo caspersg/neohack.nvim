@@ -23,6 +23,14 @@ end
 M.read_dictionary = function(file_path)
   local words = {}
   -- Read the file and categorize words by their starting letter
+  if not utils.file_exists(file_path) then
+    error("file not found: " .. file_path)
+    for i = 1, #constant_defs.letters do
+      local letter = constant_defs.letters:sub(i, i)
+      words[letter] = letter
+    end
+    return words
+  end
   for line in io.lines(file_path) do
     local first_letter = line:sub(1, 1):lower()
     if not words[first_letter] then
