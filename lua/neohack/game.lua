@@ -11,7 +11,6 @@ local M = {
 }
 
 local message = require("neohack.message")
-local edits = require("neohack.edits")
 local Player = require("neohack.player")
 local map = require("neohack.map")
 local buffer = require("neohack.buffer")
@@ -121,12 +120,12 @@ M.handle_insert = function()
   if state.player.health:is_dead() then
     M.end_game()
   end
-  edits.handle_insert()
+  api.edits.handle_insert()
 end
 
 ---comment
 M.handle_insert_enter = function()
-  edits.handle_insert_enter()
+  api.edits.handle_insert_enter()
 end
 
 ---TODO: deprecated cursor moved also handles changed
@@ -138,14 +137,14 @@ M.handle_changed = function()
   -- end
   -- message.notify("changed")
   -- if not api.keymaps.in_sneak_move() then
-  --   edits.handle_changed()
+  --   api.edits.handle_changed()
   -- end
 end
 
 ---comment
 M.handle_yanked = function()
   message.debug("handle_yanked")
-  edits.handle_yanked()
+  api.edits.handle_yanked()
 end
 
 ---comment
@@ -184,7 +183,7 @@ M.turn_logic = function()
     M.end_game()
   end
 
-  edits.handle_insert_exit() -- do this before setting player pos
+  api.edits.handle_insert_exit() -- do this before setting player pos
   state.player:set_position_from_cursor()
 
   map.show_visible_line_of_sight(state.current_level, state.player.vision:view_distance())
@@ -193,10 +192,9 @@ M.turn_logic = function()
   -- state.deleted = map.find_deleted()
 
   -- cursor moved also triggered on change
-  -- TODO: figure out what to do with buffer change events in love2d
-  -- if not api.keymaps.in_sneak_move() then
-  --   edits.handle_changed()
-  -- end
+  if not api.keymaps.in_sneak_move() then
+    api.edits.handle_changed()
+  end
 
   tick_timer.on_tick()
 

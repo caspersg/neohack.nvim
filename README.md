@@ -180,7 +180,9 @@ Actions
     - [x] make run for linux
     - [ ] reimplement vim motions
       - [x] hjkl
-      - [ ] words
-      - [ ] ftFT
-    - [ ] reimplement which-key
+      - [x] words
+      - [x] ftFT
+      - [ ] counts
+    - [x] reimplement which-key
+    - [ ] change events
 

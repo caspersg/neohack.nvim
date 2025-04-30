@@ -35,6 +35,14 @@
 ---@field later fun(callback:fun()) defer a callback to be called later
 ---@field defer fun(callback:fun(), timeout:integer) defer a callback to be called after timeout
 
+--- Edits
+---@class Edits
+---@field handle_insert_enter func()
+---@field handle_insert func()
+---@field handle_insert_exit func()
+---@field handle_changed func()
+---@field handle_yanked  func()
+---@field func()
 local M = {
   ---@type Cursor
   cursor = nil,
