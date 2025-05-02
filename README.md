@@ -184,5 +184,10 @@ Actions
       - [x] ftFT
       - [ ] counts
     - [x] reimplement which-key
+    - [ ] v - view area, y - look at
+    - [ ] C-v - sneaking
+    - [ ] colored cursor and status line for different modes
+    - [ ] try different timers for each entity
+      - [ ] async movement
     - [ ] change events
 
