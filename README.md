@@ -185,10 +185,10 @@ Actions
       - [ ] counts
     - [x] reimplement which-key
     - [ ] modes
-      - [ ] v sneak
-      - [ ] v - view area, y - look at
-      - [ ] C-v - sneaking
-      - [ ] colored cursor and status line for different modes
+      - [x] v sneak
+      - [ ] V aiming
+      - [ ] C-v - other TODO: what should this mode do?
+      - [x] colored cursor and status line for different modes
     - [ ] try different timers for each entity
       - [ ] async movement
     - [ ] change events

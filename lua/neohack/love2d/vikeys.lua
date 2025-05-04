@@ -8,14 +8,8 @@ local chance = require("neohack.chance")
 
 local M = {
 
-  ---@type boolean
-  sneaking = false,
-
-  ---@type boolean
-  aiming = false,
-
-  ---@type boolean
-  other = false,
+  ---@type string
+  mode = "walking",
 }
 
 local function get_lines()
@@ -24,7 +18,7 @@ end
 
 ---@return string
 M.get_mode = function()
-  return (M.sneaking and "sneaking") or (M.aiming and "aiming") or (M.other and "other") or "walking"
+  return M.mode
 end
 
 M.h = function()
@@ -122,7 +116,7 @@ M.T = function(char)
 end
 
 M.y = function()
-  if not M.sneaking then
+  if M.mode ~= "sneaking" then
     message.notify("You can only search while sneaking")
     return
   end
@@ -180,15 +174,23 @@ M.G = function()
 end
 
 M.v = function()
-  M.sneaking = true
+  M.mode = "sneaking"
+  love_cursor.set_mode(M.mode)
 end
 
 M.V = function()
-  M.aiming = true
+  M.mode = "aiming"
+  love_cursor.set_mode(M.mode)
 end
 
 M.C_v = function()
-  M.other = true
+  M.mode = "other"
+  love_cursor.set_mode(M.mode)
+end
+
+M.set_walking = function()
+  M.mode = "walking"
+  love_cursor.set_mode(M.mode)
 end
 
 M.find_pattern = function(cursor_row, cursor_col, pattern)

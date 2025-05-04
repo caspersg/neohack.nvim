@@ -20,15 +20,15 @@ local M = {
 ---comment
 ---@return boolean
 M.in_sneak_mode = function()
-  return vikeys.sneaking
+  return vikeys.get_mode() == "sneaking"
 end
 
 M.in_aim_mode = function()
-  return vikeys.aiming
+  return vikeys.get_mode() == "aiming"
 end
 
 M.in_other_mode = function()
-  return vikeys.other
+  return vikeys.get_mode() == "other"
 end
 
 ---@return string
@@ -37,14 +37,11 @@ M.get_mode = function()
 end
 
 M.esc = function()
+  message.debug("mode " .. vikeys.get_mode())
   if #M.pending_keys > 1 then
     M.exit_menu()
-  elseif vikeys.sneaking then
-    vikeys.sneaking = false
-  elseif vikeys.aiming then
-    vikeys.aiming = false
-  elseif vikeys.other then
-    vikeys.other = false
+  else
+    vikeys.set_walking()
   end
   return false
 end
