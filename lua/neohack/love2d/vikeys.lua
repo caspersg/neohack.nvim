@@ -10,21 +10,21 @@ local M = {
 
   ---@type boolean
   sneaking = false,
+
+  ---@type boolean
+  aiming = false,
+
+  ---@type boolean
+  other = false,
 }
 
 local function get_lines()
   return buffer.cells_to_render(buffer.buffers[state.current_level].cells)
 end
 
----comment
----@return boolean
-M.in_sneak_mode = function()
-  return M.sneaking
-end
-
 ---@return string
 M.get_mode = function()
-  return M.sneaking and "sneaking" or "walking"
+  return (M.sneaking and "sneaking") or (M.aiming and "aiming") or (M.other and "other") or "walking"
 end
 
 M.h = function()
@@ -183,8 +183,12 @@ M.v = function()
   M.sneaking = true
 end
 
+M.V = function()
+  M.aiming = true
+end
+
 M.C_v = function()
-  M.sneaking = true
+  M.other = true
 end
 
 M.find_pattern = function(cursor_row, cursor_col, pattern)

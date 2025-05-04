@@ -23,16 +23,28 @@ M.in_sneak_mode = function()
   return vikeys.sneaking
 end
 
+M.in_aim_mode = function()
+  return vikeys.aiming
+end
+
+M.in_other_mode = function()
+  return vikeys.other
+end
+
 ---@return string
 M.get_mode = function()
-  return vikeys.sneaking and "sneaking" or "walking"
+  return vikeys.get_mode()
 end
 
 M.esc = function()
-  if vikeys.sneaking then
-    vikeys.sneaking = false
-  elseif #M.pending_keys > 1 then
+  if #M.pending_keys > 1 then
     M.exit_menu()
+  elseif vikeys.sneaking then
+    vikeys.sneaking = false
+  elseif vikeys.aiming then
+    vikeys.aiming = false
+  elseif vikeys.other then
+    vikeys.other = false
   end
   return false
 end
@@ -178,6 +190,7 @@ M.keys = {
   w = { name = "word", action = vikeys.w },
   b = { name = "back", action = vikeys.b },
   v = { name = "sneak", action = vikeys.v },
+  V = { name = "sneak", action = vikeys.V },
   ["C-v"] = { name = "aim", action = vikeys.C_v },
   f = { name = "find", action = vikeys.f, pending = 1 },
   F = { name = "Find prev", action = vikeys.F, pending = 1 },

@@ -207,17 +207,26 @@ end
 ---@return boolean
 M.in_sneak_mode = function()
   local mode = vim.api.nvim_get_mode().mode
+  return mode == "v"
+end
+
+M.in_aim_mode = function()
+  local mode = vim.api.nvim_get_mode().mode
+  return mode == "V"
+end
+
+M.in_other_mode = function()
+  local mode = vim.api.nvim_get_mode().mode
   local block_visual = "\22"
-  --- TODO: should line or block mode be different?
-  return mode == "v" or mode == "V" or mode == block_visual
+  return mode == block_visual
 end
 
 local game_mode = {
   n = "walking",
   i = "action",
   v = "sneaking",
-  V = "sneaking",
-  ["\22"] = "sneaking", -- CTRL-V
+  V = "aiming",
+  ["\22"] = "other", -- CTRL-V
 }
 
 ---@return string
