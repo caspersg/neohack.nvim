@@ -178,6 +178,7 @@ M.keys = {
   w = { name = "word", action = vikeys.w },
   b = { name = "back", action = vikeys.b },
   v = { name = "sneak", action = vikeys.v },
+  ["C-v"] = { name = "aim", action = vikeys.C_v },
   f = { name = "find", action = vikeys.f, pending = 1 },
   F = { name = "Find prev", action = vikeys.F, pending = 1 },
   t = { name = "til", action = vikeys.t, pending = 1 },
@@ -315,6 +316,8 @@ M.keypressed = function(key)
   elseif key == "backspace" then
     table.remove(M.pending_keys, #M.pending_keys)
     return M.handle_keys()
+  elseif love.keyboard.isDown("lctrl") or love.keyboard.isDown("rctrl") then
+    M.textinput("C-" .. key)
   end
 end
 

@@ -183,6 +183,10 @@ M.v = function()
   M.sneaking = true
 end
 
+M.C_v = function()
+  M.sneaking = true
+end
+
 M.find_pattern = function(cursor_row, cursor_col, pattern)
   local lines = get_lines()
   for row_index = cursor_row, #lines do
