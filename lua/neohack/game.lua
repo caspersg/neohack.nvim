@@ -136,7 +136,7 @@ M.handle_changed = function()
   --   M.end_game()
   -- end
   -- message.notify("changed")
-  -- if not api.keymaps.in_sneak_move() then
+  -- if not api.keymaps.in_sneak_mode() then
   --   api.edits.handle_changed()
   -- end
 end
@@ -192,7 +192,7 @@ M.turn_logic = function()
   -- state.deleted = map.find_deleted()
 
   -- cursor moved also triggered on change
-  if not api.keymaps.in_sneak_move() then
+  if not api.keymaps.in_sneak_mode() then
     api.edits.handle_changed()
   end
 

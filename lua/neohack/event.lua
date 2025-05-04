@@ -11,7 +11,7 @@ local api = require("neohack.api")
 
 ---comment
 M.player_move = function()
-  if api.keymaps.in_sneak_move() then
+  if api.keymaps.in_sneak_mode() then
     state.player.sneak:sneak_on()
     state.player:player_sneak_move()
   else

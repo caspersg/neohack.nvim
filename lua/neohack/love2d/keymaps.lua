@@ -19,7 +19,7 @@ local M = {
 
 ---comment
 ---@return boolean
-M.in_sneak_move = function()
+M.in_sneak_mode = function()
   return vikeys.sneaking
 end
 

@@ -205,7 +205,7 @@ end
 
 ---comment
 ---@return boolean
-M.in_sneak_move = function()
+M.in_sneak_mode = function()
   local mode = vim.api.nvim_get_mode().mode
   local block_visual = "\22"
   --- TODO: should line or block mode be different?
