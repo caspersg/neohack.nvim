@@ -182,6 +182,7 @@ M.keys = {
   F = { name = "Find prev", action = vikeys.F, pending = 1 },
   t = { name = "til", action = vikeys.t, pending = 1 },
   T = { name = "til prev", action = vikeys.T, pending = 1 },
+  y = { name = "yank", action = vikeys.y },
   ["/"] = { name = "search", prompt = "search for what?", action = vikeys.search },
   ["?"] = { name = "search back", prompt = "search backwards for what?", action = vikeys.back_search },
   g = { name = "go", menu = M.go_menu },

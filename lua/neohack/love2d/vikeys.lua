@@ -3,6 +3,8 @@ local state = require("neohack.state")
 local love_cursor = require("neohack.love2d.cursor")
 local message = require("neohack.message")
 local api = require("neohack.api")
+local Def = require("neohack.def")
+local chance = require("neohack.chance")
 
 local M = {
 
@@ -117,6 +119,31 @@ M.T = function(char)
     end
   end
   return true
+end
+
+M.y = function()
+  if not M.sneaking then
+    message.notify("You can only search while sneaking")
+    return
+  end
+  local cursor_row, cursor_col = api.cursor.get()
+  local entity = buffer.get_entity_at_pos(cursor_row, cursor_col, true)
+
+  if entity ~= nil and entity.type ~= Def.DefType.floor then
+    local search_success =
+      chance.action_success(state.player.vision:search_skill(), 0.3, 0.1, state.player.vision.corpse_threshold)
+    if entity.movement.visible or search_success then
+      local entry = entity.name
+      if #entity.inventory:get_wearing() > 0 then
+        entry = entry .. " (" .. entity.inventory:get_wearing() .. ")"
+      end
+      message.notify("Found " .. entry)
+    else
+      message.notify("Found unkown")
+    end
+  else
+    message.notify("Found nothing")
+  end
 end
 
 M.search = function(pattern)
