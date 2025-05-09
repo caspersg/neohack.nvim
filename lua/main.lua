@@ -77,6 +77,7 @@ local function start_game()
   -- equivalent to lua/neohack/game.lua:22
   game.start_game()
   game.turn_logic()
+  state.update = true
 end
 
 function love.load()
@@ -89,17 +90,15 @@ function love.load()
   end
 end
 
-local update = true
-
 function love.update(dt)
   if not state.running then
     return
   end
 
-  if update then
+  if state.update then
     buffer.write_buf()
     buffer.animations()
-    update = false
+    state.update = false
 
     if profile then
       love.report = love.profiler.report(20)
@@ -115,7 +114,7 @@ function love.keypressed(key)
     if state.running then
       game.turn_logic()
     end
-    update = true
+    state.update = true
   end
   -- state change only, no game tick
 end
@@ -125,6 +124,6 @@ function love.textinput(key)
     if state.running then
       game.turn_logic()
     end
-    update = true
+    state.update = true
   end
 end

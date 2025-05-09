@@ -9,6 +9,11 @@ local M = {
   delayedFuncs = {},
 }
 
+---@return integer time in milliseconds
+M.get_time = function()
+  return love.timer.getTime() * 1000
+end
+
 M.later = function(callback)
   M.defer(callback, 200)
 end

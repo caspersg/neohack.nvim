@@ -22,6 +22,7 @@
 ---Movement
 ---@field scared number
 ---@field block_vision boolean
+---@field speed number percentage of player speed eg 0.5 once every 2 player turns
 ---Sneak
 ---@field sneak_attribute number
 ---Vision

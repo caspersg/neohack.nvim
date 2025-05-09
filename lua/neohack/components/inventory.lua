@@ -69,11 +69,9 @@ end
 ---@return boolean
 function Inventory:pickup_off_floor(entity)
   if self:pickup(entity) then
-    buffer.set_entity_at_cell(
-      entity.movement.row,
-      entity.movement.col,
-      state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
-    )
+    local new_floor = state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
+    new_floor.movement.visible = entity.movement.visible
+    buffer.set_entity_at_cell(entity.movement.row, entity.movement.col, new_floor)
     return true
   end
   return false
@@ -322,6 +320,7 @@ function Inventory:drop(key)
       message.action(self.parent, "has no space to drop", item.name)
       return false
     end
+    item.movement.visible = floor.movement.visible
     buffer.set_entity_at_cell(floor.movement.row, floor.movement.col, item)
     message.action(self.parent, "dropped", item.name)
     return true

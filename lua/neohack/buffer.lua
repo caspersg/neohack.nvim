@@ -55,7 +55,9 @@ M.cells_to_render = function(cells)
       if entity.movement.visible then
         if not state.player.vision:can_see(entity) then
           if state.debug then
-            table.insert(value, "^")
+            -- table.insert(value, "^")
+            -- TODO: randomness causes flashing
+            table.insert(value, entity.movement.char)
           else
             table.insert(value, " ")
           end

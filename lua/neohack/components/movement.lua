@@ -18,6 +18,7 @@ local api = require("neohack.api")
 ---@field col integer
 ---@field visible boolean
 ---@field seen boolean
+---@field last_turn_at number time when last moved in ms
 local Movement = {}
 Movement.__index = Movement
 Movement.__name = "Movement"
@@ -29,8 +30,9 @@ Movement.__name = "Movement"
 ---@param row integer
 ---@param col integer
 ---@param block_vision boolean
+---@param speed number
 ---@return Movement
-function Movement.new(parent, char, moves_set, row, col, block_vision)
+function Movement.new(parent, char, moves_set, row, col, block_vision, speed)
   local instance = {
     parent = parent,
 
@@ -44,10 +46,12 @@ function Movement.new(parent, char, moves_set, row, col, block_vision)
     --TODO: could these be attributes?
     visible = true,
     seen = false,
+    last_turn_at = 0,
   }
   parent.attributes.scared = 0.01
   --TODO: make this a number
   parent.attributes.block_vision = block_vision
+  parent.attributes.speed = speed or 0
   setmetatable(instance, Movement)
   return instance
 end
@@ -66,6 +70,7 @@ function Movement:attributes()
     seen = self.seen,
     scared = self.parent.attributes.scared,
     block_vision = self.parent.attributes.block_vision,
+    speed = self.parent.attributes.speed,
   }
 end
 
@@ -108,7 +113,9 @@ function Movement:move_to(row, col)
   -- message.debug("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
   -- don't delete item under player
   if self.parent.type ~= Def.DefType.player then
-    buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
+    local new_floor = state.entity_generator.new_floor(self.row, self.col)
+    new_floor.movement.visible = self.parent.movement.visible
+    buffer.set_entity_at_cell(self.row, self.col, new_floor)
     api.render.set_highlight(self.row, self.col, nil)
   else
     -- api.cursor.highlight_cursor(constant_defs.cursor_hit_highlight)

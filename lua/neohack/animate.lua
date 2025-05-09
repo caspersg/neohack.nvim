@@ -1,6 +1,7 @@
 local Def = require("neohack.def")
 local state = require("neohack.state")
 local api = require("neohack.api")
+local constant_defs = require("neohack.constant_defs")
 
 ---@class Animation
 ---@field attacker Entity
@@ -56,7 +57,7 @@ M.attack_animation = function(animation, get_entity_at_pos, animation_completed)
 
   if attacker.type ~= Def.DefType.player then
     api.render.write_pos(target_row, target_col, attacker.movement.char)
-    api.render.write_pos(attacker_row, attacker_col, " ")
+    api.render.write_pos(attacker_row, attacker_col, constant_defs.floor_char)
   end
   if attacker.combat.hit_highlight then
     -- view_buffer.highlight_hit(target_row, target_col, attacker.combat.hit_highlight, M.show_time)

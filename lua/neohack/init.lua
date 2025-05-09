@@ -15,15 +15,24 @@ local vim_async = require("neohack.vim.async")
 local vim_edits = require("neohack.vim.edits")
 local api = require("neohack.api")
 local state = require("neohack.state")
+local buffer = require("neohack.buffer")
 
 ---comment
 M.start_game = function()
   game.start_game()
+  -- vim_async.loop(function()
+  --   if state.update then
+  --     buffer.write_buf()
+  --     buffer.animations()
+  --     state.update = false
+  --   end
+  -- end, 200)
 end
 
 ---comment
 M.end_game = function()
   game.end_game()
+  vim_async.loop_stop()
 end
 
 --- setup the plugin
