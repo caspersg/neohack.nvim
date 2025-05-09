@@ -8,6 +8,7 @@ local map = require("neohack.map")
 local state = require("neohack.state")
 local constant_defs = require("neohack.constant_defs")
 local api = require("neohack.api")
+local buffer = require("neohack.buffer")
 
 ---comment
 M.player_move = function()
@@ -51,19 +52,38 @@ end
 ---@param movers Entity[]
 M.make_async_moves = function(this_turn_ms, last_turn_delta, movers)
   for _, mover in ipairs(movers) do
-    -- TODO: add a speed attribute
-    local expected_turn_delta = last_turn_delta / mover.attributes.speed
-    if mover.movement.last_turn_at + expected_turn_delta < this_turn_ms then
-      -- message.debug("mover", mover.name, "ready to move", "with randomness", mover.attributes.randomness)
-      mover.movement.last_turn_at = this_turn_ms
-      if mover.health:check_dead() then
-        message.action(mover, string.gsub(mover.name, constant_defs.corpse_suffix, "") .. " died")
-      else
-        mover.decision:choose_action()
-      end
-    else
-      -- message.debug("mover", mover.name, "not ready to move", "with randomness", mover.attributes.randomness)
+    local expected_turn_delta = last_turn_delta / (1 / mover.attributes.speed)
+    local move_time = mover.movement.last_turn_at + expected_turn_delta
+
+    if move_time < this_turn_ms then
+      -- move is due now
+      -- message.debug("ready to move", move_time, "mover", mover.name, "speed", mover.attributes.speed)
+      M.move(mover, this_turn_ms)
     end
+
+    local next_move_time = mover.movement.last_turn_at + expected_turn_delta
+    if next_move_time > 0 and next_move_time < this_turn_ms + last_turn_delta then
+      -- next move should happen before next player turn
+      local time_of_move = next_move_time - this_turn_ms
+      message.debug("async move in", next_move_time, time_of_move, "mover", mover.name, "speed", mover.attributes.speed)
+      api.async.defer(function()
+        M.move(mover, api.async.get_time())
+
+        buffer.write_buf()
+        buffer.animations()
+      end, time_of_move)
+    else
+      -- message.debug("not ready to move", move_time, "mover", mover.name, "speed", mover.attributes.speed)
+    end
+  end
+end
+
+M.move = function(mover, this_turn_ms)
+  mover.movement.last_turn_at = this_turn_ms
+  if mover.health:check_dead() then
+    message.action(mover, string.gsub(mover.name, constant_defs.corpse_suffix, "") .. " died")
+  else
+    mover.decision:choose_action()
   end
 end
 
