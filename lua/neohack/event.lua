@@ -68,9 +68,7 @@ M.make_async_moves = function(this_turn_ms, last_turn_delta, movers)
       message.debug("async move in", next_move_time, time_of_move, "mover", mover.name, "speed", mover.attributes.speed)
       api.async.defer(function()
         M.move(mover, api.async.get_time())
-
-        buffer.write_buf()
-        buffer.animations()
+        state.update = true
       end, time_of_move)
     else
       -- message.debug("not ready to move", move_time, "mover", mover.name, "speed", mover.attributes.speed)

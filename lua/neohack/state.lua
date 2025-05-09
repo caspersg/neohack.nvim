@@ -2,7 +2,11 @@
 ---
 
 local M = {
+  ---@type boolean is the game currently running
   running = false,
+
+  ---@type boolean are there any updates that require rendering
+  update = false,
 
   --- map size
   rows = 0,
