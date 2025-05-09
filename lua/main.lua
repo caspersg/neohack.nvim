@@ -77,6 +77,7 @@ local function start_game()
   -- equivalent to lua/neohack/game.lua:22
   game.start_game()
   game.turn_logic()
+  state.update = true
 end
 
 function love.load()
