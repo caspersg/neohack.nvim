@@ -66,6 +66,7 @@ M.make_async_moves = function(this_turn_ms, last_turn_delta, movers)
       -- next move should happen before next player turn
       local time_of_move = next_move_time - this_turn_ms
       message.debug("async move in", next_move_time, time_of_move, "mover", mover.name, "speed", mover.attributes.speed)
+      -- TODO: doing async moves causes buffer changes, which causes another tick
       api.async.defer(function()
         M.move(mover, api.async.get_time())
         state.update = true

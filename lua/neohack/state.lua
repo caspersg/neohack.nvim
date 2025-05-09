@@ -7,7 +7,8 @@ local M = {
 
   ---@type boolean are there any updates that require rendering
   update = false,
-  ---@type boolean if allows async moves
+
+  ---@type boolean if allows async moves. Not working in vim
   async_moves = false,
 
   --- map size
