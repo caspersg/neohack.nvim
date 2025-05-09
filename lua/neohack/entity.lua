@@ -43,7 +43,7 @@ function Entity.new(def, row, col)
 
   -- components
   instance.attributes = Attributes.new()
-  instance.movement = Movement.new(instance, def.char, def.moves, row, col, def.block_vision)
+  instance.movement = Movement.new(instance, def.char, def.moves, row, col, def.block_vision, def.speed)
   instance.inventory = Inventory.new(instance)
   instance.health = Health.new(instance, def.health)
   instance.combat = Combat.new(instance, def.damage, def.durability, def.hit_rate, Entity.default_weapon)

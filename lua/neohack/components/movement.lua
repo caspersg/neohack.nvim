@@ -30,8 +30,9 @@ Movement.__name = "Movement"
 ---@param row integer
 ---@param col integer
 ---@param block_vision boolean
+---@param speed number
 ---@return Movement
-function Movement.new(parent, char, moves_set, row, col, block_vision)
+function Movement.new(parent, char, moves_set, row, col, block_vision, speed)
   local instance = {
     parent = parent,
 
@@ -50,7 +51,7 @@ function Movement.new(parent, char, moves_set, row, col, block_vision)
   parent.attributes.scared = 0.01
   --TODO: make this a number
   parent.attributes.block_vision = block_vision
-  parent.attributes.speed = 0.5
+  parent.attributes.speed = speed or 0
   setmetatable(instance, Movement)
   return instance
 end

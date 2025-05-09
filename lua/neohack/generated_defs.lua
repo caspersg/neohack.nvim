@@ -66,8 +66,9 @@ M.allocate_portions = function(total_points)
   local hit_rate = math.random()
   local randomness = math.random()
   local vision = math.random()
+  local speed = math.random()
 
-  local total = health + damage + durability + hit_rate + randomness + vision
+  local total = health + damage + durability + hit_rate + randomness + vision + speed
 
   portions.health = (health / total) * total_points
   portions.damage = (damage / total) * total_points
@@ -75,6 +76,7 @@ M.allocate_portions = function(total_points)
   portions.hit_rate = (hit_rate / total) * total_points
   portions.randomness = (randomness / total) * total_points
   portions.vision = (vision / total) * total_points
+  portions.speed = (speed / total) * total_points
 
   return portions
 end
@@ -85,6 +87,10 @@ end
 
 local function calculate_stat_float(base, level, multiplier)
   return math.max(0.01, math.min(1.0, base + (level * multiplier)))
+end
+
+local function calculate_stat_float_max2(base, level, multiplier)
+  return math.max(0.01, math.min(2.0, base + (level * multiplier)))
 end
 
 M.generate_item = function()
@@ -100,6 +106,7 @@ M.generate_item = function()
   local hit_rate = calculate_stat_float(0.1, portions.hit_rate, 0.05)
   local randomness = calculate_stat_float(0.2, portions.randomness, 0.5)
   local vision = calculate_stat_float(0.2, portions.vision, 0.1)
+  local speed = calculate_stat_float_max2(0.2, portions.speed, 0.1)
   local block_vision = math.random() > 0.9
   local view_distance = math.random(2, 10)
   local spell = nil
@@ -115,6 +122,7 @@ M.generate_item = function()
     randomness = randomness,
     block_vision = block_vision,
     vision = vision,
+    speed = speed,
     spell = spell,
     -- TODO: random moveset
     moves = moves.eight,
