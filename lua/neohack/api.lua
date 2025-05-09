@@ -36,6 +36,7 @@
 ---@class Async
 ---@field later fun(callback:fun()) defer a callback to be called later
 ---@field defer fun(callback:fun(), timeout:integer) defer a callback to be called after timeout
+---@field get_time fun(): integer time in milliseconds
 
 --- Edits
 ---@class Edits

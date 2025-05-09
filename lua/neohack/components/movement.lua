@@ -18,6 +18,7 @@ local api = require("neohack.api")
 ---@field col integer
 ---@field visible boolean
 ---@field seen boolean
+---@field last_turn_at number time when last moved in ms
 local Movement = {}
 Movement.__index = Movement
 Movement.__name = "Movement"
@@ -44,10 +45,12 @@ function Movement.new(parent, char, moves_set, row, col, block_vision)
     --TODO: could these be attributes?
     visible = true,
     seen = false,
+    last_turn_at = 0,
   }
   parent.attributes.scared = 0.01
   --TODO: make this a number
   parent.attributes.block_vision = block_vision
+  parent.attributes.speed = 0.5
   setmetatable(instance, Movement)
   return instance
 end
@@ -66,6 +69,7 @@ function Movement:attributes()
     seen = self.seen,
     scared = self.parent.attributes.scared,
     block_vision = self.parent.attributes.block_vision,
+    speed = self.parent.attributes.speed,
   }
 end
 
