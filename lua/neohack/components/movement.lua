@@ -113,7 +113,9 @@ function Movement:move_to(row, col)
   -- message.debug("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
   -- don't delete item under player
   if self.parent.type ~= Def.DefType.player then
-    buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
+    local new_floor = state.entity_generator.new_floor(self.row, self.col)
+    new_floor.movement.visible = self.parent.movement.visible
+    buffer.set_entity_at_cell(self.row, self.col, new_floor)
     api.render.set_highlight(self.row, self.col, nil)
   else
     -- api.cursor.highlight_cursor(constant_defs.cursor_hit_highlight)

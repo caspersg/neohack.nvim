@@ -458,7 +458,8 @@ end
 ---@param col integer
 ---@return Entity
 M.new_floor = function(row, col)
-  return Entity.new(M.floor, row, col)
+  local new_floor = Entity.new(M.floor, row, col)
+  return new_floor
 end
 
 ---comment
