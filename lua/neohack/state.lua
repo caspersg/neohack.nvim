@@ -7,6 +7,8 @@ local M = {
 
   ---@type boolean are there any updates that require rendering
   update = false,
+  ---@type boolean if allows async moves
+  async_moves = false,
 
   --- map size
   rows = 0,

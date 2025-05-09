@@ -62,7 +62,7 @@ M.make_async_moves = function(this_turn_ms, last_turn_delta, movers)
     end
 
     local next_move_time = mover.movement.last_turn_at + expected_turn_delta
-    if next_move_time > 0 and next_move_time < this_turn_ms + last_turn_delta then
+    if state.async_moves and next_move_time > 0 and next_move_time < this_turn_ms + last_turn_delta then
       -- next move should happen before next player turn
       local time_of_move = next_move_time - this_turn_ms
       message.debug("async move in", next_move_time, time_of_move, "mover", mover.name, "speed", mover.attributes.speed)
