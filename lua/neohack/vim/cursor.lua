@@ -1,7 +1,5 @@
 local M = {}
 
-local vim_render = require("neohack.vim.render")
-
 local cursorline_hl = vim.api.nvim_get_hl(0, { name = "CursorLine", link = false })
 local cursorcolumn_hl = vim.api.nvim_get_hl(0, { name = "CursorColumn", link = false })
 
@@ -33,6 +31,8 @@ M.highlight_cursor = function(highlight)
     vim.api.nvim_set_hl(0, "CursorColumn", cursorcolumn_hl)
   end)
 end
+
+M.write_cursor = function() end
 
 ---@type Cursor
 return M
