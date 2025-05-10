@@ -183,7 +183,7 @@ M.enemy_defs = {
     vision = 0.2,
     view_distance = 8,
     durability = 2,
-    speed = 1.5,
+    speed = 0.5,
   }),
   r = Def.new({
     type = Def.DefType.enemy,
@@ -198,7 +198,7 @@ M.enemy_defs = {
     vision = 0.6,
     view_distance = 12,
     durability = 2,
-    speed = 2,
+    speed = 0.3,
   }),
   g = Def.new({
     type = Def.DefType.enemy,
@@ -213,7 +213,7 @@ M.enemy_defs = {
     vision = 0.7,
     view_distance = 9,
     durability = 6,
-    speed = 0.9,
+    speed = 3,
   }),
   f = Def.new({
     type = Def.DefType.enemy,
@@ -243,7 +243,7 @@ M.enemy_defs = {
     vision = 0.1,
     view_distance = 3,
     durability = 1,
-    speed = 1.1,
+    speed = 0.9,
   }),
   ["="] = Def.new({
     type = Def.DefType.enemy,
@@ -273,7 +273,7 @@ M.enemy_defs = {
     vision = 0.01,
     view_distance = 1,
     durability = 1,
-    speed = 0.3,
+    speed = 2.3,
   }),
   [")"] = Def.new({
     type = Def.DefType.enemy,
@@ -288,7 +288,7 @@ M.enemy_defs = {
     vision = 0.01,
     view_distance = 1,
     durability = 1,
-    speed = 0.3,
+    speed = 1.3,
   }),
   ['"'] = Def.new({
     type = Def.DefType.enemy,
@@ -303,7 +303,7 @@ M.enemy_defs = {
     vision = 0.01,
     view_distance = 1,
     durability = 4,
-    speed = 0.3,
+    speed = 2.3,
   }),
   ["*"] = Def.new({
     type = Def.DefType.enemy,
@@ -318,7 +318,7 @@ M.enemy_defs = {
     vision = 0.01,
     view_distance = 3,
     durability = 2,
-    speed = 1.9,
+    speed = 0.9,
   }),
   A = Def.new({
     type = Def.DefType.enemy,
@@ -333,7 +333,7 @@ M.enemy_defs = {
     vision = 0.9,
     view_distance = 5,
     durability = 6,
-    speed = 0.9,
+    speed = 2.9,
   }),
 }
 

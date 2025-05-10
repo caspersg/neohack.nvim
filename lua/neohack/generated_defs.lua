@@ -14,6 +14,7 @@ local spells = require("neohack.spells")
 local utils = require("neohack.utils")
 local message = require("neohack.message")
 local tick_timer = require("neohack.tick_timer")
+local api = require("neohack.api")
 
 M.init = function()
   M.enemy_list = M.read_dictionary("data/enemies.txt")
@@ -89,8 +90,8 @@ local function calculate_stat_float(base, level, multiplier)
   return math.max(0.01, math.min(1.0, base + (level * multiplier)))
 end
 
-local function calculate_stat_float_max2(base, level, multiplier)
-  return math.max(0.1, math.min(2.0, base + (level * multiplier)))
+local function calculate_stat_float_max10(base, level, multiplier)
+  return math.max(0.1, math.min(10.0, base + (level * multiplier)))
 end
 
 M.generate_item = function()
@@ -106,7 +107,7 @@ M.generate_item = function()
   local hit_rate = calculate_stat_float(0.1, portions.hit_rate, 0.05)
   local randomness = calculate_stat_float(0.2, portions.randomness, 0.5)
   local vision = calculate_stat_float(0.2, portions.vision, 0.1)
-  local speed = calculate_stat_float_max2(0.2, portions.speed, 0.1)
+  local speed = calculate_stat_float_max10(0.1, portions.speed, 10)
   local block_vision = math.random() > 0.9
   local view_distance = math.random(2, 10)
   local spell = nil
@@ -163,9 +164,10 @@ M.generate_enemy = function()
   local hit_rate = calculate_stat_float(0.1, portions.hit_rate, 0.05)
   local randomness = calculate_stat_float(0.2, portions.randomness, 0.5)
   local vision = calculate_stat_float(0.2, portions.vision, 0.1)
-  local speed = calculate_stat_float_max2(0.2, portions.speed, 0.1)
+  local speed = calculate_stat_float_max10(0.1, portions.speed, 10)
   local view_distance = math.random(3, 15)
   local block_vision = math.random() > 0.5
+  api.debug("enemey", name, speed)
 
   local new_def = Def.new({
     type = Def.DefType.enemy,

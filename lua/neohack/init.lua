@@ -20,13 +20,20 @@ local buffer = require("neohack.buffer")
 ---comment
 M.start_game = function()
   game.start_game()
-  -- vim_async.loop(function()
-  --   if state.update then
-  --     buffer.write_buf()
-  --     buffer.animations()
-  --     state.update = false
-  --   end
-  -- end, 200)
+
+  if state.realtime then
+    vim_async.loop(function()
+      local this_turn_ms = api.async.get_time()
+      local update = game.realtime_tick(this_turn_ms)
+
+      --- TODO: try this
+      if update or state.update then
+        buffer.write_buf()
+        buffer.animations()
+        state.update = false
+      end
+    end, state.tick_ms)
+  end
 end
 
 ---comment

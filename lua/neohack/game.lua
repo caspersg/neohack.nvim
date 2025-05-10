@@ -45,9 +45,6 @@ M.start_game = function()
   message.notify("New game started.")
   actions.actions.help()
   state.running = true
-
-  M.last_turn_delta = 0
-  M.last_turn_at = 0
 end
 
 ---
@@ -177,11 +174,16 @@ M.tick = function()
   buffer.animations()
 end
 
+---@param game_time_ms number game timer in ms
+---@return boolean if any updates were made
+M.realtime_tick = function(game_time_ms)
+  return event.move_entities(game_time_ms)
+end
+
 M.turn_logic = function()
   --TODO: nvim crashes on long waits or after too many turns
   state.turn_counter = state.turn_counter + 1
   message.debug("turn", state.turn_counter)
-  M.calculate_timings()
 
   if state.player.health:is_dead() then
     M.end_game()
@@ -204,7 +206,9 @@ M.turn_logic = function()
 
   event.player_move()
 
-  -- event.move_entities()
+  if not state.realtime then
+    M.realtime_tick(api.async.get_time())
+  end
 
   state.player:set_cursor_from_position()
 
@@ -215,13 +219,6 @@ M.turn_logic = function()
   state.player:handle_bounce()
 
   api.keymaps.dynamic_keymaps()
-end
-
-M.calculate_timings = function()
-  local this_turn_ms = api.async.get_time()
-  M.last_turn_delta = this_turn_ms - M.last_turn_at
-  M.last_turn_at = this_turn_ms
-  event.player_moved(this_turn_ms, M.last_turn_delta)
 end
 
 M.status_line = function()

@@ -8,8 +8,10 @@ local M = {
   ---@type boolean are there any updates that require rendering
   update = false,
 
-  ---@type boolean if allows async moves. Not working in vim
-  async_moves = false,
+  ---@type boolean if entities will move on a timer. if false moves only occur after player move.
+  realtime = true,
+  ---@type number time in ms between moves
+  tick_ms = 500,
 
   --- map size
   rows = 0,

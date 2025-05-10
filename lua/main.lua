@@ -90,12 +90,22 @@ function love.load()
   end
 end
 
+local last_tick_s = 0
 function love.update(dt)
   if not state.running then
     return
   end
 
-  if state.update then
+  local update = false
+  last_tick_s = last_tick_s + dt
+  if state.realtime and last_tick_s > (state.tick_ms / 1000) then
+    -- api.debug("tick", last_tick_s)
+    last_tick_s = 0
+    local this_turn_ms = api.async.get_time()
+    update = game.realtime_tick(this_turn_ms)
+  end
+
+  if state.update or update then
     buffer.write_buf()
     buffer.animations()
     state.update = false
