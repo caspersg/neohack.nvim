@@ -104,6 +104,9 @@ M.dynamic_keymaps = function()
   end
 
   map("?", actions.actions.help, "help")
+  map("q", function()
+    vim.cmd(":qa!")
+  end, "quit")
   -- map("?", function() actions.insert_action("help") end, "help")
   map("i", actions.actions.inventory, "inventory")
   -- map("i", function() actions.insert_action("inventory") end, "inventory")
