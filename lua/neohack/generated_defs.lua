@@ -167,7 +167,6 @@ M.generate_enemy = function()
   local speed = calculate_stat_float_max10(0.1, portions.speed, 10)
   local view_distance = math.random(3, 15)
   local block_vision = math.random() > 0.5
-  api.debug("enemey", name, speed)
 
   local new_def = Def.new({
     type = Def.DefType.enemy,

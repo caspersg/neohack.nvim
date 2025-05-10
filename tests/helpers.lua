@@ -49,6 +49,7 @@ M.word_list = {
 
 M.setup_game = function()
   api.notify = print
+  api.debug = print
   api.render = vim_render
   state.current_level = 1
   ---@diagnostic disable-next-line: missing-fields
