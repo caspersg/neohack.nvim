@@ -41,7 +41,6 @@ end
 M.write_buf = function()
   local level = state.current_level
   api.render.write_buf(M.cells_to_render(M.buffers[level].cells))
-  api.cursor.write_cursor()
 end
 
 --- Write the buffer content based on the cells for a specific buffer

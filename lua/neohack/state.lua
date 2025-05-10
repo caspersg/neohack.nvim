@@ -9,7 +9,7 @@ local M = {
   update = false,
 
   ---@type boolean if entities will move on a timer. if false moves only occur after player move.
-  realtime = true,
+  realtime = false,
   ---@type number time in ms between moves
   tick_ms = 500,
 

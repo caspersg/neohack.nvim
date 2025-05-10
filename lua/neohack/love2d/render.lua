@@ -169,6 +169,8 @@ M.highlight_pos = function(row, col, highlight)
     bg = highlight.bg
   end
   M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), bg)
+  -- only set the bg for a cell
+  -- M.f.backgroundColors[col][row] = bg
 end
 
 M.new_view = function(level) end

@@ -111,6 +111,8 @@ function love.update(dt)
 
   if state.update or update then
     buffer.write_buf()
+    -- with this flashes are gone, but without it picked up items linger
+    -- love_cursor.write_cursor()
     buffer.animations()
     state.update = false
 
