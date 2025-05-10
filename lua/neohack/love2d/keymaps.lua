@@ -318,6 +318,8 @@ end
 
 --- For special keys
 ---@param key any
+---@return boolean if key should trigger an update
+---@return boolean if paused
 M.keypressed = function(key)
   if key == "escape" then
     return M.textinput(key)
@@ -325,19 +327,24 @@ M.keypressed = function(key)
     return M.textinput(key)
   elseif key == "backspace" then
     table.remove(M.pending_keys, #M.pending_keys)
-    return M.handle_keys()
+    return M.handle_keys(), M.is_paused()
   elseif love.keyboard.isDown("lctrl") or love.keyboard.isDown("rctrl") then
-    M.textinput("C-" .. key)
+    return M.textinput("C-" .. key)
   end
 end
 
 ---comment
 ---@param key any
 ---@return boolean if key should trigger an update
+---@return boolean if paused
 M.textinput = function(key)
   table.insert(M.pending_keys, key)
   message.debug("handle_menu", "key '" .. key .. "'", "pending_keys", utils.to_string(M.pending_keys))
-  return M.handle_keys()
+  return M.handle_keys(), M.is_paused()
+end
+
+M.is_paused = function()
+  return #M.pending_keys >= 1 and M.pending_keys[1] == " "
 end
 
 ---@param menu string[]

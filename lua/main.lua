@@ -25,6 +25,8 @@ local rog = nil
 
 local profile = false
 
+local paused = false
+
 -- these numbers just happen to fit with 1080p fullscreen and scale 1
 
 local count = 0
@@ -97,12 +99,14 @@ function love.update(dt)
   end
 
   local update = false
-  last_tick_s = last_tick_s + dt
-  if state.realtime and last_tick_s > (state.tick_ms / 1000) then
-    -- api.debug("tick", last_tick_s)
-    last_tick_s = 0
-    local this_turn_ms = api.async.get_time()
-    update = game.realtime_tick(this_turn_ms)
+  if not paused then
+    last_tick_s = last_tick_s + dt
+    if state.realtime and last_tick_s > (state.tick_ms / 1000) then
+      -- api.debug("tick", last_tick_s)
+      last_tick_s = 0
+      local this_turn_ms = api.async.get_time()
+      update = game.realtime_tick(this_turn_ms)
+    end
   end
 
   if state.update or update then
@@ -118,22 +122,22 @@ function love.update(dt)
   love_async.on_update()
 end
 
---- for special characters only
-function love.keypressed(key)
-  if love_keymaps.keypressed(key) then
+local function handle_input(update, is_paused)
+  if update and not is_paused then
     if state.running then
       game.turn_logic()
     end
     state.update = true
   end
+  paused = is_paused
   -- state change only, no game tick
 end
 
+--- for special characters only
+function love.keypressed(key)
+  handle_input(love_keymaps.keypressed(key))
+end
+
 function love.textinput(key)
-  if love_keymaps.textinput(key) then
-    if state.running then
-      game.turn_logic()
-    end
-    state.update = true
-  end
+  handle_input(love_keymaps.textinput(key))
 end
