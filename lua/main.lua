@@ -1,3 +1,5 @@
+-- love2d main entry point
+
 local buffer = require("neohack.buffer")
 -- local utils = require("neohack.utils")
 

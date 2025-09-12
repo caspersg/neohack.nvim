@@ -1,5 +1,5 @@
 --- neohack.nvim
----
+--- neovim main entry point
 
 local M = {}
 
