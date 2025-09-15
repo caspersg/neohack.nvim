@@ -168,6 +168,9 @@ M.highlight_pos = function(row, col, highlight)
   if highlight then
     bg = highlight.bg
   end
+  if row < 0 or row > M.rows or col < 0 or col > M.cols then
+    return
+  end
   M.f:write(M.f:getCharacter(col, row), col, row, M.get_fg(row, col), bg)
   -- only set the bg for a cell
   -- M.f.backgroundColors[col][row] = bg

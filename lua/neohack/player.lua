@@ -78,6 +78,9 @@ function Player:player_hit_move()
   -- bounce is handled in during animations with handle_bounce
 
   local row, col, entity = buffer.get_under_cursor()
+  if entity == nil then
+    return
+  end
   if entity.type == Def.DefType.item then
     -- do nothing
   elseif entity.type == Def.DefType.floor then
@@ -122,6 +125,9 @@ end
 function Player:handle_bounce()
   -- ensure player always bounces off after animations
   local _, _, entity = buffer.get_under_cursor()
+  if entity == nil then
+    return
+  end
   if entity.type ~= Def.DefType.floor and entity.type ~= Def.DefType.item then
     -- api.async.defer(function()
     state.player:restore_previous_position()
