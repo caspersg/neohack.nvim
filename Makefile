@@ -1,4 +1,5 @@
 .PHONY: test ci clean dist
+.DEFAULT_GOAL := dist
 
 BUILD = build
 TARGET = $(BUILD)/Neohack.love
