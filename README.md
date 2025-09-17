@@ -12,12 +12,12 @@ Visual mode is sneaking which searches, avoids attacking, and avoids being hit.
 ## Play
 
 ### As a Neovim plugin
-Install neovim, Clone the repo, and run start.sh
+Install neovim, Clone the repo, and run `./start.sh`
 
 This starts neovim with a custom config designed to play the game.
 
 ### On windows
-Download the zip, Run the exe on windows
+Download the [latest zip](https://github.com/caspersg/neohack.nvim/releases/), unzip, run Neohack.exe
 
 ### On linux
 Clone the repo, run `make run`
