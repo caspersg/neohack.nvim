@@ -17,10 +17,15 @@ local vim_edits = require("neohack.vim.edits")
 local api = require("neohack.api")
 local state = require("neohack.state")
 local buffer = require("neohack.buffer")
+local map = require("neohack.map")
 
 ---comment
 M.start_game = function()
   game.start_game()
+
+  -- hide initial buffer state
+  map.show_visible_line_of_sight(state.current_level, state.player.vision:view_distance())
+  buffer.write_buf()
 
   if state.realtime then
     vim_async.loop(function()
