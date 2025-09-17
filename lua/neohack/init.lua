@@ -1,5 +1,6 @@
 --- neohack.nvim
 --- neovim main entry point
+--- equivalent to lua/main.lua for love2d
 
 local M = {}
 
@@ -65,7 +66,7 @@ M.setup = function(opts)
   api.async = vim_async
   api.edits = vim_edits
 
-  state.debug = true
+  state.debug = false
   state.trace = false
 
   state.rows = 30

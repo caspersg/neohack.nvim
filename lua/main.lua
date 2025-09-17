@@ -1,4 +1,5 @@
--- love2d main entry point
+--- love2d main entry point
+--- equivalent to lua/neohack/init.lua
 
 local buffer = require("neohack.buffer")
 -- local utils = require("neohack.utils")
@@ -72,7 +73,7 @@ local function init()
   game.generations = generations
 
   actions.leader_key = "<space>"
-  state.debug = true
+  state.debug = false
   state.trace = false
 
   love_cursor.init()
