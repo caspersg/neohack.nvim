@@ -1,12 +1,26 @@
 # neohack.nvim
-Traditional Roguelike game built inside neovim and ported to love2d.
+Traditional Roguelike game built inside neovim and ported to love2d so it can be played without neovim too.
+
+[Download the exe](https://github.com/caspersg/neohack.nvim/releases/)
+
+Game is currently a Proof of Concept.
+
+## Introduction
+
+![neovim](screenshots/neohack.png)
 
 Move your cursor to move your player.
+
 Because you have vim motions, your player can attack and teleport from a distance.
+
 Move to an enemy to attack it.
+
 Delete items to pick them up.
+
 Insert text to drop items from you inventory, then pick it up to reorder inventory.
+
 Yank to search.
+
 Visual mode is sneaking which searches, avoids attacking, and avoids being hit.
 
 ## Play
