@@ -150,6 +150,10 @@ end
 
 M.help = function()
   actions.actions.help()
+  M.notify_keys()
+end
+
+M.notify_keys = function()
   message.notify(M.render_menu(M.keys))
 end
 

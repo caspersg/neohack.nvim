@@ -42,7 +42,8 @@ M.start_game = function()
 
   state.player.handle_down = M.handle_down
   state.player.handle_up = M.handle_up
-  message.notify("New game started.")
+  message.notify("Welcome to NeoHack!")
+  message.notify("You are the cursor, explore the dungeon and see how deep it is.")
   actions.actions.help()
   state.running = true
 end

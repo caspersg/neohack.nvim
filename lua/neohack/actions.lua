@@ -98,7 +98,7 @@ M.actions = {
       -- ":EndGame to quit.\n"
       --   .. ":StartGame to restart.\n"
 
-      "Move cursor in normal mode to move and attack.",
+      "Move cursor in vim normal mode to move and attack.",
       "Yank to search for items.",
       "Visual mode to sneak.",
       "Delete to pickup items.",

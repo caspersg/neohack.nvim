@@ -80,6 +80,7 @@ end
 local function start_game()
   -- equivalent to lua/neohack/game.lua:22
   game.start_game()
+  love_keymaps.notify_keys() -- show basic movement keys
   game.turn_logic()
   state.update = true
 end
