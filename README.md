@@ -36,6 +36,14 @@ Download the [latest zip](https://github.com/caspersg/neohack.nvim/releases/), u
 ### On linux
 Clone the repo, run `make run`
 
+## Dependencies
+
+- [neovim](https://neovim.io/) for the neovim version
+- [which-key](https://github.com/folke/which-key.nvim) for the neovim menus
+- [love2d](https://love2d.org/) for the standalone version
+- [rotlove](https://github.com/caspersg/rotLove) modified fork to add roguelike text display support to love2d
+
+
 ## TODO
 - [x] Proof of Concept
     - [x] basic controls
