@@ -1,5 +1,5 @@
 # neohack.nvim
-Roguelike game built inside neovim
+Traditional Roguelike game built inside neovim and ported to love2d.
 
 Move your cursor to move your player.
 Because you have vim motions, your player can attack and teleport from a distance.
@@ -9,19 +9,32 @@ Insert text to drop items from you inventory, then pick it up to reorder invento
 Yank to search.
 Visual mode is sneaking which searches, avoids attacking, and avoids being hit.
 
-Actions
-- <leader>i show inventory
-- <leader>l look at item in inventory
-- <leader>w wield item as weapon
-- <leader>f fuse multiple items into one item
-- <leader>k kick in a direction
+## Play
+
+### As a Neovim plugin
+Install neovim, Clone the repo, and run start.sh
+
+This starts neovim with a custom config designed to play the game.
+
+### On windows
+Download the zip, Run the exe on windows
+
+### On linux
+Clone the repo, run `make run`
 
 ## TODO
+- [x] Proof of Concept
+    - [x] basic controls
+    - [x] good enough performance
+    - [x] explore some features
+    - [x] enough vim features to try out an exe for windows
+    - [ ] neovim plugin mode to use your code as the map (reintroduce this mode)
 - [ ] refactor all the code
     - [x] add features first
     - [x] refactor to have types
     - [ ] have actually nice code
     - [ ] unit tests
+    - [ ] performance
 - [x] basics
     - [x] track cursor movement
     - [x] bounce off walls
@@ -193,5 +206,4 @@ Actions
       - [ ] async movement
     - [ ] change events
       - [ ] insert for commands
-- [ ] ready for release
 
