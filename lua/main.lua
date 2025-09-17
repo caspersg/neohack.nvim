@@ -21,6 +21,7 @@ local love_cursor = require("neohack.love2d.cursor")
 local love_keymaps = require("neohack.love2d.keymaps")
 local love_async = require("neohack.love2d.async")
 local love_edits = require("neohack.love2d.edits")
+local message = require("neohack.message")
 
 ---@type Rogue
 local rog = nil
@@ -138,11 +139,28 @@ local function handle_input(update, is_paused)
   -- state change only, no game tick
 end
 
+local function dead(key)
+  if not state.running then
+    if key == "escape" or key == "q" then
+      love.event.quit()
+    else
+      message.notify("The game is over. 'esc' to quit.")
+    end
+    return true
+  else
+    return false
+  end
+end
+
 --- for special characters only
 function love.keypressed(key)
-  handle_input(love_keymaps.keypressed(key))
+  if not dead(key) then
+    handle_input(love_keymaps.keypressed(key))
+  end
 end
 
 function love.textinput(key)
-  handle_input(love_keymaps.textinput(key))
+  if not dead(key) then
+    handle_input(love_keymaps.textinput(key))
+  end
 end
