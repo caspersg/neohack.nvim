@@ -5,10 +5,10 @@ local moves = require("neohack.moves")
 local Move = require("neohack.move")
 local buffer = require("neohack.buffer")
 local constant_defs = require("neohack.constant_defs")
-local view_buffer = require("neohack.view_buffer")
 local state = require("neohack.state")
 local Def = require("neohack.def")
 local message = require("neohack.message")
+local api = require("neohack.api")
 
 ---@class Movement
 ---@field parent Entity
@@ -18,6 +18,7 @@ local message = require("neohack.message")
 ---@field col integer
 ---@field visible boolean
 ---@field seen boolean
+---@field last_turn_at number time when last moved in ms
 local Movement = {}
 Movement.__index = Movement
 Movement.__name = "Movement"
@@ -29,8 +30,9 @@ Movement.__name = "Movement"
 ---@param row integer
 ---@param col integer
 ---@param block_vision boolean
+---@param speed number
 ---@return Movement
-function Movement.new(parent, char, moves_set, row, col, block_vision)
+function Movement.new(parent, char, moves_set, row, col, block_vision, speed)
   local instance = {
     parent = parent,
 
@@ -44,10 +46,12 @@ function Movement.new(parent, char, moves_set, row, col, block_vision)
     --TODO: could these be attributes?
     visible = true,
     seen = false,
+    last_turn_at = 0,
   }
   parent.attributes.scared = 0.01
   --TODO: make this a number
   parent.attributes.block_vision = block_vision
+  parent.attributes.speed = speed or 0
   setmetatable(instance, Movement)
   return instance
 end
@@ -55,6 +59,7 @@ end
 function Movement:inspect()
   return "char=" .. self.char .. " row=" .. self.row .. " col=" .. self.col
 end
+
 function Movement:attributes()
   return {
     -- char = self.char,
@@ -65,6 +70,7 @@ function Movement:attributes()
     seen = self.seen,
     scared = self.parent.attributes.scared,
     block_vision = self.parent.attributes.block_vision,
+    speed = self.parent.attributes.speed,
   }
 end
 
@@ -96,7 +102,7 @@ function Movement:make_move(move)
     self:move_to(new_row, new_col)
     return true
   else
-    -- message.notify("can't move to " .. char or "" .. " " .. vim.inspect(mover) .. " " .. vim.inspect(move))
+    -- message.action(self.parent, "can't move to " .. char or "" .. " " .. vim.inspect(mover) .. " " .. vim.inspect(move))
     return false
   end
 end
@@ -104,19 +110,22 @@ end
 ---@param row integer
 ---@param col integer
 function Movement:move_to(row, col)
-  -- message.notify("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
+  -- message.debug("making move " .. vim.inspect(self) .. " " .. vim.inspect(move))
   -- don't delete item under player
   if self.parent.type ~= Def.DefType.player then
-    buffer.set_entity_at_cell(self.row, self.col, state.entity_generator.new_floor(self.row, self.col))
-    view_buffer.set_highlight(self.row, self.col, nil)
+    local new_floor = state.entity_generator.new_floor(self.row, self.col)
+    new_floor.movement.visible = self.parent.movement.visible
+    buffer.set_entity_at_cell(self.row, self.col, new_floor)
+    api.render.set_highlight(self.row, self.col, nil)
   else
-    -- buffer.highlight_cursor(constant_defs.cursor_hit_highlight)
+    -- api.cursor.highlight_cursor(constant_defs.cursor_hit_highlight)
   end
   buffer.set_entity_at_cell(row, col, self.parent)
 end
 
 ---comment
 function Movement:move_closer_to_target()
+  local my_moves = self.moves or moves.eight
   if self.parent.attributes.target then
     local target_row = self.parent.attributes.target.movement.row
     local target_col = self.parent.attributes.target.movement.col
@@ -136,7 +145,7 @@ function Movement:move_closer_to_target()
     if (math.random() * 0.2) < self.parent.attributes.randomness then
       -- randomly do a random move
       -- message.notify("random move")
-      return self:make_move(self.moves[math.random(#self.moves)])
+      return self:make_move(my_moves[math.random(#my_moves)])
     else
       -- message.notify("move " .. mover.name .. vim.inspect(move_list))
       for _, move in ipairs(move_list) do
@@ -147,7 +156,7 @@ function Movement:move_closer_to_target()
     end
   else
     -- move randomly if no target
-    return self:make_move(self.moves[math.random(#self.moves)])
+    return self:make_move(my_moves[math.random(#my_moves)])
   end
 end
 
@@ -181,7 +190,7 @@ function Movement:try_move(move, in_fear)
     end
   elseif type == Def.DefType.friend then
     entity.attributes.health = entity.attributes.health + 0.5
-    message.notify(self.parent.name, "hugged", entity.name)
+    message.action(self.parent, "hugged", entity.name)
   else
     if type == Def.DefType.item then
       -- if cell has an item, pick it up
@@ -191,7 +200,7 @@ function Movement:try_move(move, in_fear)
     end
     self:make_move(move)
     if in_fear then
-      message.notify(self.parent.name .. " is scared")
+      message.action(self.parent, "is scared")
     end
     return true
   end
@@ -211,9 +220,9 @@ function Movement:kick(direction)
   local target = buffer.get_entity_at_pos(kick_row, kick_col)
   if target and target.type ~= Def.DefType.floor then
     if target.movement:make_move(move) then
-      message.notify(self.parent.name, "kicked", target.name)
+      message.action(self.parent, "kicked", target.name)
     else
-      message.notify(self.parent.name, "kick failed on", target.name)
+      message.action(self.parent, "kick failed on", target.name)
     end
     return true
   else

@@ -6,9 +6,7 @@ local generated_defs = require("neohack.generated_defs")
 local attributes = require("neohack.attribute_getters")
 local helpers = require("tests.helpers")
 local Player = require("neohack.player")
-
-local match = require("luassert.match")
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
 
 helpers.setup_game()
@@ -31,19 +29,19 @@ describe("pickup", function()
     local item = defs.new_entity_from_char("!", 1, 1)
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
-    eq("1:long_sword\n", inventory:get_inventory_item_with_index())
+    assert.is.same({ "1:long_sword" }, inventory:get_inventory_item_with_index())
   end)
 
   it("get_spell_items", function()
     local inventory = Inventory.new(helpers.new_entity("one"))
-    state.current_floor = 1
+    state.current_level = 1
     generated_defs.init()
 
     local item = Entity.new(defs.tome, 1, 1)
     item.speak.spell = generated_defs.generate_spell()
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
-    match.equal({}, inventory:get_spell_items())
+    assert.are.same({ item }, inventory:get_spell_items())
   end)
 
   it("retrieve_item_char", function()
@@ -51,7 +49,7 @@ describe("pickup", function()
     local item = defs.new_entity_from_char("!", 1, 1)
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
-    match.equal(item, inventory:retrieve_item_char("!"))
+    assert.are.same(item, inventory:retrieve_item_char("!"))
   end)
 
   it("retrieve_items", function()
@@ -59,7 +57,7 @@ describe("pickup", function()
     local item = defs.new_entity_from_char("!", 1, 1)
     inventory:pickup(item)
     eq(item, inventory:get_items()[1])
-    match.equal(item, inventory:retrieve_items({ "long_sword" })[1])
+    assert.are.same(item, inventory:retrieve_items({ "long_sword" })[1])
   end)
 end)
 
@@ -124,7 +122,7 @@ describe("pilfer", function()
   it("pilfer", function()
     local player = Player.new()
 
-    local one = defs.new_entity_from_char("$", 1, 1)
+    local one = defs.new_entity_from_char("x", 1, 1)
     local two = defs.new_entity_from_char("!", 1, 1)
     local three = defs.new_entity_from_char("l", 1, 1)
 
@@ -138,11 +136,11 @@ describe("pilfer", function()
     player.inventory:pickup(one)
     eq(1, #player.inventory.items)
 
-    player.inventory:pilfer("coin")
+    player.inventory:pilfer("unknown_corpse")
 
     eq(3, #player.inventory.items)
-    eq("coin", player.inventory.items[1].name)
-    eq("wooden_leg", player.inventory.items[2].name)
-    eq("long_sword", player.inventory.items[3].name)
+    eq("wooden_leg", player.inventory.items[1].name)
+    eq("long_sword", player.inventory.items[2].name)
+    eq("unknown_corpse", player.inventory.items[3].name)
   end)
 end)

@@ -1,8 +1,7 @@
 local helpers = require("tests.helpers")
 local Movement = require("neohack.components.movement")
 local moves = require("neohack.moves")
-
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
 
 describe("movement", function()
@@ -10,7 +9,7 @@ describe("movement", function()
 
   describe("attributes", function()
     it("has defaults", function()
-      local one = Movement.new(helpers.new_entity("one"), "o", moves.four, 1, 2, false)
+      local one = Movement.new(helpers.new_entity("one"), "o", moves.four, 1, 2, false, 0.5)
       eq("o", one.char)
       eq(moves.four, one.moves)
       eq(1, one.row)
@@ -19,6 +18,7 @@ describe("movement", function()
       eq(0.01, one.parent.attributes.scared)
       eq(false, one.seen)
       eq(false, one.parent.attributes.block_vision)
+      eq(0.5, one.parent.attributes.speed)
     end)
   end)
 end)

@@ -2,6 +2,21 @@
 ---
 
 local M = {
+  ---@type boolean is the game currently running
+  running = false,
+
+  ---@type boolean are there any updates that require rendering
+  update = false,
+
+  ---@type boolean if entities will move on a timer. if false moves only occur after player move.
+  realtime = false,
+  ---@type number time in ms between moves
+  tick_ms = 500,
+
+  --- map size
+  rows = 0,
+  cols = 0,
+
   --- the player entity
   ---@type Player
   player = nil,
@@ -13,9 +28,7 @@ local M = {
   turn_counter = 0,
 
   ---@type integer
-  current_bufnr = nil,
-  ---@type integer
-  current_floor = nil,
+  current_level = nil,
 
   -- ---@type Entity[]
   -- deleted = nil,
@@ -44,6 +57,10 @@ local M = {
   -- show debug messages
   ---@type boolean
   debug = false,
+
+  -- show trace messages
+  ---@type boolean
+  trace = false,
 
   ---@type boolean if currently animating, don't do a tick
   animating = false,
@@ -76,7 +93,7 @@ M.init_state = function(player)
   M.player = player
   M.prev_cursor = { row = 1, col = 1 }
   M.turn_counter = 0
-  M.current_floor = 1
+  M.current_level = 1
   -- keep corpse as that's from the previous game
 end
 

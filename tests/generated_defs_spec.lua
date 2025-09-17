@@ -1,23 +1,21 @@
-local match = require("luassert.match")
+local assert = require("luassert")
 local generated_defs = require("neohack.generated_defs")
 local helpers = require("tests.helpers")
 local utils = require("neohack.utils")
 
----@diagnostic disable-next-line: undefined-field
 local eq = assert.is.equal
-local not_nil = match.is_not_nil
 
 describe("attributes", function()
   helpers.setup_game()
   it("example_entity", function()
     local attrs = generated_defs.example_entity():get_attributes()
-    eq(20, #utils.keys(attrs))
+    eq(21, #utils.keys(attrs))
     eq("number", type(attrs.damage))
   end)
 
   it("numeric_attributes", function()
     local attrs = generated_defs.numeric_attributes()
-    eq(15, #utils.keys(attrs))
+    eq(16, #utils.keys(attrs))
   end)
 end)
 
@@ -48,12 +46,13 @@ describe("allocate_portions", function()
 
   it("portions", function()
     local portions = generated_defs.allocate_portions(10)
-    not_nil(portions.health)
-    not_nil(portions.damage)
-    not_nil(portions.durability)
-    not_nil(portions.hit_rate)
-    not_nil(portions.randomness)
-    not_nil(portions.vision)
+    assert.is_not.equal(nil, portions.health)
+    assert.is_not.equal(nil, portions.damage)
+    assert.is_not.equal(nil, portions.durability)
+    assert.is_not.equal(nil, portions.hit_rate)
+    assert.is_not.equal(nil, portions.randomness)
+    assert.is_not.equal(nil, portions.vision)
+    assert.is_not.equal(nil, portions.speed)
   end)
 end)
 
@@ -64,13 +63,24 @@ describe("generate_effect", function()
   it("cast effect attribute", function()
     ---@type Effect
     local effect = generated_defs.generate_effect()
-    match.is_not_nil(effect.name)
+    assert.is_not.equal(nil, effect.name)
 
     local entity = helpers.new_entity("one")
     local attrs = entity:get_attributes()
-    match.equal(attrs, entity:get_attributes())
+    assert.are.same(attrs, entity:get_attributes())
     effect.cast(entity, 1)
     -- some attribute was affected by the spell
-    match.not_equal(attrs, entity:get_attributes())
+    assert.are_not.same(attrs, entity:get_attributes())
+  end)
+end)
+
+describe("generate_speed", function()
+  math.randomseed(12345)
+  helpers.setup_game()
+
+  it("speed attribute", function()
+    local attrs = generated_defs.example_entity():get_attributes()
+    eq("number", type(attrs.speed))
+    assert.is_not.equal(0, attrs.speed)
   end)
 end)

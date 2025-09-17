@@ -1,18 +1,20 @@
-local message = require("neohack.message")
 local state = require("neohack.state")
+local Def = require("neohack.def")
 local buffer = require("neohack.buffer")
-local Health = require("neohack.components.health")
-local Inventory = require("neohack.components.inventory")
-local Combat = require("neohack.components.combat")
-local Sneak = require("neohack.components.sneak")
-local Fuse = require("neohack.components.fuse")
-local Vision = require("neohack.components.vision")
-local Eat = require("neohack.components.eat")
-local Movement = require("neohack.components.movement")
-local moves = require("neohack.moves")
+-- local Health = require("neohack.components.health")
+-- local Inventory = require("neohack.components.inventory")
+-- local Combat = require("neohack.components.combat")
+-- local Sneak = require("neohack.components.sneak")
+-- local Fuse = require("neohack.components.fuse")
+-- local Vision = require("neohack.components.vision")
+-- local Eat = require("neohack.components.eat")
+-- local Movement = require("neohack.components.movement")
+-- local moves = require("neohack.moves")
 local generated_defs = require("neohack.generated_defs")
 local Entity = require("neohack.entity")
 local Player = require("neohack.player")
+local api = require("neohack.api")
+local vim_render = require("neohack.vim.render")
 
 local M = {}
 
@@ -46,9 +48,10 @@ M.word_list = {
 }
 
 M.setup_game = function()
-  message.notify_func = print
-  state.current_floor = 1
-  state.current_bufnr = 1
+  api.notify = print
+  api.debug = print
+  api.render = vim_render
+  state.current_level = 1
   ---@diagnostic disable-next-line: missing-fields
   buffer.buffers[1] = {
     cells = { {
@@ -117,6 +120,59 @@ M.new_entity = function(name)
     view_distance = 10,
   }
   return Entity.new(def, 1, 1)
+end
+
+M.level = 1
+
+---comment
+---@param chars string[][]
+M.set_buffer = function(chars)
+  state.current_level = M.level
+  ---@diagnostic disable-next-line: missing-fields
+  buffer.buffers[M.level] = {
+    cells = M.toEntities(chars),
+  }
+end
+
+---comment
+---@param chars string[][]
+---@return Entity[][]
+M.toEntities = function(chars)
+  local entities = {}
+  for i, row in ipairs(chars) do
+    local entity_row = {}
+    for j, char in ipairs(row) do
+      table.insert(entity_row, M.newE(char, i, j))
+    end
+    table.insert(entities, entity_row)
+  end
+  return entities
+end
+
+M.enemy = "E"
+M.friend = "F"
+
+---comment
+---@param name string
+---@return Entity
+M.newE = function(name, row, col)
+  local type = Def.DefType.item
+  if name == M.enemy or name == "x" then
+    type = Def.DefType.enemy
+  elseif name == M.friend then
+    type = Def.DefType.friend
+  elseif name == " " then
+    type = Def.DefType.floor
+  elseif name == "P" then
+    type = Def.DefType.player
+  end
+  ---@diagnostic disable-next-line: missing-fields
+  return Entity.new({
+    char = name,
+    name = "entity " .. name,
+    type = type,
+    block_vision = true,
+  }, row, col)
 end
 
 return M

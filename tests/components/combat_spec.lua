@@ -1,7 +1,6 @@
 local Combat = require("neohack.components.combat")
 local helpers = require("tests.helpers")
-
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
 
 describe("combat", function()

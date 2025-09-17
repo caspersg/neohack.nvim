@@ -15,6 +15,48 @@ M.table_deep_copy = function(orig)
   return copy
 end
 
+---
+---@param ... any
+---@return string
+M.concatenate_strings = function(...)
+  local result = ""
+  for _, str in ipairs({ ... }) do
+    -- TODO: slow?
+    -- result = result .. M.to_string(str) .. " "
+    result = result .. str .. " "
+  end
+  return result
+end
+
+--- convert anything to a string
+---@param x any
+---@return string
+M.to_string = function(x)
+  local result = ""
+  if type(x) ~= "table" then
+    return tostring(x)
+  end
+  if x[1] then
+    -- probably an array
+    result = result .. "{"
+    for _, value in ipairs(x) do
+      result = result .. M.to_string(value) .. ","
+    end
+    result = result .. "}"
+    return result
+  end
+
+  -- else an object
+  result = result .. "{"
+  for key, value in pairs(x) do
+    local formattedKey = tostring(key)
+    result = result .. formattedKey .. "=" .. M.to_string(value) .. ","
+  end
+  result = result .. "}"
+
+  return result
+end
+
 ---comment
 ---@param map table
 ---@return any[] the keys in an array
@@ -49,6 +91,17 @@ M.split_words = function(str)
     table.insert(words, word)
   end
   return words
+end
+
+---comment
+---@param input string
+---@return string[]
+M.split_to_chars = function(input)
+  local chars = {}
+  for i = 1, #input do
+    chars[i] = input:sub(i, i)
+  end
+  return chars
 end
 
 ---comment
@@ -173,8 +226,8 @@ end
 -- Define the decisions and their weights
 -- Function to select a decision based on weights
 ---comment
----@param actions Action[]
----@return Action?
+---@param actions EntityAction[]
+---@return EntityAction?
 ---@return number?
 M.weighted_random = function(actions)
   local totalWeight = 0
@@ -197,6 +250,51 @@ end
 M.sleep = function(a)
   local sec = tonumber(os.clock() + a)
   while os.clock() < sec do
+  end
+end
+
+---comment
+---@param array any
+---@return table
+M.unique = function(array)
+  local seen = {}
+  local unique_array = {}
+  for _, item in ipairs(array) do
+    if not seen[item] then
+      table.insert(unique_array, item)
+      seen[item] = true
+    end
+  end
+  return unique_array
+end
+
+--- restrict to boundary
+---@param value number
+---@param min number
+---@param max number
+---@return number
+M.bounded = function(value, min, max)
+  return math.max(math.min(value, max), min)
+end
+
+---@param list any[]
+---@param item any
+M.contains = function(list, item)
+  for _, v in ipairs(list) do
+    if v == item then
+      return true
+    end
+  end
+  return false
+end
+
+M.file_exists = function(name)
+  local f = io.open(name, "r")
+  if f ~= nil then
+    io.close(f)
+    return true
+  else
+    return false
   end
 end
 

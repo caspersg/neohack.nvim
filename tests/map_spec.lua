@@ -1,84 +1,27 @@
 -- lsp action, mark describe as defined global
 local map = require("neohack.map")
-local Entity = require("neohack.entity")
-local message = require("neohack.message")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local Def = require("neohack.def")
+local helpers = require("tests.helpers")
 
-local match = require("luassert.match")
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
-local not_nil = match.is_not_nil
-
-message.notify_func = print
-
-local enemy = "E"
-local friend = "F"
-
----comment
----@param name string
----@return Entity
-local function newE(name, row, col)
-  local type = Def.DefType.item
-  if name == enemy or name == "x" then
-    type = Def.DefType.enemy
-  elseif name == friend then
-    type = Def.DefType.friend
-  elseif name == " " then
-    type = Def.DefType.floor
-  elseif name == "P" then
-    type = Def.DefType.player
-  end
-  ---@diagnostic disable-next-line: missing-fields
-  return Entity.new({
-    char = name,
-    name = "entity " .. name,
-    type = type,
-    block_vision = true,
-  }, row, col)
-end
-
----comment
----@param chars string[][]
----@return Entity[][]
-local function toEntities(chars)
-  local entities = {}
-  for i, row in ipairs(chars) do
-    local entity_row = {}
-    for j, char in ipairs(row) do
-      table.insert(entity_row, newE(char, i, j))
-    end
-    table.insert(entities, entity_row)
-  end
-  return entities
-end
 
 ---comment
 ---@param expected table[]
 ---@param found table[]?
 local function assertFound(expected, found)
-  not_nil(found)
+  assert.is_not.equal(nil, found)
   if found then
     eq(#expected, #found)
     for i, e in ipairs(expected) do
       local row = found[i].movement.row
       local col = found[i].movement.col
-      eq(e[1], row, "wrong row " .. row .. " expected " .. e[1] .. "," .. e[2])
-      eq(e[2], col, "wrong col " .. col .. " expected " .. e[1] .. "," .. e[2])
+      assert.are.same({ row, col }, { e[1], e[2] })
+      -- eq(e[1], row, "wrong row " .. row .. " expected " .. e[1] .. "," .. e[2])
+      -- eq(e[2], col, "wrong col " .. col .. " expected " .. e[1] .. "," .. e[2])
     end
   end
-end
-
-local bufnr = 1
----comment
----@param chars string[][]
-local function set_buffer(chars)
-  state.current_bufnr = bufnr
-  ---@diagnostic disable-next-line: missing-fields
-  buffer.buffers[bufnr] = {
-    cells = toEntities(chars),
-  }
 end
 
 -- describe("find_deleted_positions", function()
@@ -139,6 +82,8 @@ local function as_chars(result)
 end
 
 describe("find_all_matches", function()
+  helpers.setup_game()
+
   it("finds single char", function()
     local cells = {
       { "a", "b", "c" },
@@ -148,14 +93,14 @@ describe("find_all_matches", function()
       { "m", "n", "o" },
       { "p", "q", "p" },
     }
-    eq("a\n", as_chars(map.find_all_matches(toEntities(cells), { "a" })))
+    eq("a\n", as_chars(map.find_all_matches(helpers.toEntities(cells), { "a" })))
 
-    eq("b\n", as_chars(map.find_all_matches(toEntities(cells), { "b" })))
+    eq("b\n", as_chars(map.find_all_matches(helpers.toEntities(cells), { "b" })))
 
-    eq("c\n", as_chars(map.find_all_matches(toEntities(cells), { "c" })))
+    eq("c\n", as_chars(map.find_all_matches(helpers.toEntities(cells), { "c" })))
 
-    eq("p\np\n", as_chars(map.find_all_matches(toEntities(cells), { "p" })))
-    eq("", as_chars(map.find_all_matches(toEntities(cells), { "z" })))
+    eq("p\np\n", as_chars(map.find_all_matches(helpers.toEntities(cells), { "p" })))
+    eq("", as_chars(map.find_all_matches(helpers.toEntities(cells), { "z" })))
   end)
 
   it("finds multi char", function()
@@ -167,11 +112,11 @@ describe("find_all_matches", function()
       { "m", "a", "a" },
       { "a", "q", "a" },
     }
-    eq("a\na\na\na\na\na\na\na\na\na\na\n", as_chars(map.find_all_matches(toEntities(cells), { "a" })))
-    eq("aa\naa\naa\naa\naa\n", as_chars(map.find_all_matches(toEntities(cells), { "aa" })))
-    eq("aaa\n", as_chars(map.find_all_matches(toEntities(cells), { "aaa" })))
-    eq("", as_chars(map.find_all_matches(toEntities(cells), { "aaaa" })))
-    eq("", as_chars(map.find_all_matches(toEntities(cells), { "cd" })))
+    eq("a\na\na\na\na\na\na\na\na\na\na\n", as_chars(map.find_all_matches(helpers.toEntities(cells), { "a" })))
+    eq("aa\naa\naa\naa\naa\n", as_chars(map.find_all_matches(helpers.toEntities(cells), { "aa" })))
+    eq("aaa\n", as_chars(map.find_all_matches(helpers.toEntities(cells), { "aaa" })))
+    eq("", as_chars(map.find_all_matches(helpers.toEntities(cells), { "aaaa" })))
+    eq("", as_chars(map.find_all_matches(helpers.toEntities(cells), { "cd" })))
   end)
 
   it("finds multi line", function()
@@ -183,9 +128,9 @@ describe("find_all_matches", function()
       { "m", "a", "a" },
       { "a", "q", "a" },
     }
-    eq("aa\naa\naa\naa\n", as_chars(map.find_all_matches(toEntities(cells), { "a", "a" })))
+    eq("aa\naa\naa\naa\n", as_chars(map.find_all_matches(helpers.toEntities(cells), { "a", "a" })))
 
-    local found_1 = map.find_all_matches(toEntities(cells), { "aa", "a" })
+    local found_1 = map.find_all_matches(helpers.toEntities(cells), { "aa", "a" })
     eq("aaa\naaa\n", as_chars(found_1))
     eq(2, #found_1)
     assertFound({
@@ -199,16 +144,16 @@ describe("find_all_matches", function()
       { 6, 1 },
     }, found_1[2])
 
-    local found_2 = map.find_all_matches(toEntities(cells), { "l", "m" })
+    local found_2 = map.find_all_matches(helpers.toEntities(cells), { "l", "m" })
     eq("lm\n", as_chars(found_2))
     eq(1, #found_2)
     assertFound({ { 4, 3 }, { 5, 1 } }, found_2[1])
 
     -- no line split, so doesn't match
-    local found_3 = map.find_all_matches(toEntities(cells), { "lm" })
+    local found_3 = map.find_all_matches(helpers.toEntities(cells), { "lm" })
     eq("", as_chars(found_3))
     eq(0, #found_3)
-    assertFound({}, found_3[1])
+    eq(nil, found_3[1])
   end)
 
   it("finds over line single", function()
@@ -216,7 +161,7 @@ describe("find_all_matches", function()
       { "a" },
       { "b" },
     }
-    local found_1 = map.find_all_matches(toEntities(cells), { "a", "b" })
+    local found_1 = map.find_all_matches(helpers.toEntities(cells), { "a", "b" })
     eq("ab\n", as_chars(found_1))
     eq(1, #found_1)
     assertFound({
@@ -230,7 +175,7 @@ describe("find_all_matches", function()
       { "a", "b" },
       { "c", "d" },
     }
-    local found_1 = map.find_all_matches(toEntities(cells), { "ab", "cd" })
+    local found_1 = map.find_all_matches(helpers.toEntities(cells), { "ab", "cd" })
     eq("abcd\n", as_chars(found_1))
     eq(1, #found_1)
     assertFound({
@@ -246,7 +191,7 @@ describe("find_all_matches", function()
       { "a", "b", "c" },
       { "d", "e", "f" },
     }
-    local found_1 = map.find_all_matches(toEntities(cells), { "abc", "def" })
+    local found_1 = map.find_all_matches(helpers.toEntities(cells), { "abc", "def" })
     eq("abcdef\n", as_chars(found_1))
     eq(1, #found_1)
     assertFound({
@@ -264,7 +209,7 @@ describe("find_all_matches", function()
       { "a", "b", "c" },
       { "d", "e", "f" },
     }
-    local found_1 = map.find_all_matches(toEntities(cells), { "bc", "de" })
+    local found_1 = map.find_all_matches(helpers.toEntities(cells), { "bc", "de" })
     eq("bcde\n", as_chars(found_1))
     eq(1, #found_1)
     assertFound({
@@ -286,15 +231,15 @@ describe("find_closest_match", function()
       { "m", "n", "o" },
       { "p", "q", "p" },
     }
-    set_buffer(cells)
+    helpers.set_buffer(cells)
     local row = 1
     local col = 1
 
-    local found = map.find_closest_match(bufnr, { "a" }, row, col)
+    local found = map.find_closest_match(helpers.level, { "a" }, row, col)
 
     assertFound({ { 1, 1 } }, found)
 
-    local found_last = map.find_closest_match(bufnr, { "p" }, row, col)
+    local found_last = map.find_closest_match(helpers.level, { "p" }, row, col)
     assertFound({ { 6, 1 } }, found_last)
   end)
 
@@ -308,12 +253,12 @@ describe("find_closest_match", function()
       { "a", "q", "a" },
     }
 
-    set_buffer(cells)
+    helpers.set_buffer(cells)
 
-    local found = map.find_closest_match(bufnr, { "aa" }, 1, 1)
+    local found = map.find_closest_match(helpers.level, { "aa" }, 1, 1)
     assertFound({ { 1, 1 }, { 1, 2 } }, found)
 
-    local found_last = map.find_closest_match(bufnr, { "aa" }, 6, 3)
+    local found_last = map.find_closest_match(helpers.level, { "aa" }, 6, 3)
     assertFound({ { 5, 2 }, { 5, 3 } }, found_last)
   end)
 
@@ -327,16 +272,16 @@ describe("find_closest_match", function()
       { "a", "q", "a" },
     }
 
-    set_buffer(cells)
+    helpers.set_buffer(cells)
 
-    local found = map.find_closest_match(bufnr, { "aa", "a" }, 1, 1)
+    local found = map.find_closest_match(helpers.level, { "aa", "a" }, 1, 1)
     assertFound({
       { 2, 2 },
       { 2, 3 },
       { 3, 1 },
     }, found)
 
-    local found_last = map.find_closest_match(bufnr, { "aa", "a" }, 6, 3)
+    local found_last = map.find_closest_match(helpers.level, { "aa", "a" }, 6, 3)
     assertFound({
       { 5, 2 },
       { 5, 3 },
@@ -354,10 +299,10 @@ describe("scan_buf", function()
       { " ", "E", " ", "F", " " },
       { "F", " ", " ", "x", "F" },
     }
-    set_buffer(cells)
+    helpers.set_buffer(cells)
 
-    local enemies, friends, first_floor = map.scan_buf(bufnr)
-    match.equal({ row = 1, col = 3 }, first_floor)
+    local enemies, friends, first_floor = map.scan_buf(helpers.level)
+    assert.are.same({ row = 1, col = 3 }, first_floor)
     assertFound({ { 1, 5 }, { 2, 2 }, { 4, 2 } }, enemies)
     assertFound({ { 1, 1 }, { 2, 4 }, { 3, 3 }, { 4, 4 }, { 5, 1 }, { 5, 5 } }, friends)
   end)
@@ -372,20 +317,47 @@ describe("scan_area", function()
       { " ", "E", " ", "I", " " },
       { "I", " ", " ", " ", "I" },
     }
-    set_buffer(cells)
+    helpers.set_buffer(cells)
     local row = 3
     local col = 3
 
-    local enemies, items = map.scan_area(bufnr, row, col, 1)
+    local enemies, items = map.scan_area(helpers.level, row, col, 1)
 
     assertFound({ { 2, 2 }, { 4, 2 } }, enemies)
     assertFound({ { 2, 4 }, { 3, 3 }, { 4, 4 } }, items)
   end)
 end)
 
+-- describe("get_visible_entities", function()
+--   it("finds things with manhattan_distance", function()
+--     state.player = helpers.newE("P", 2, 3)
+--     local cells = {
+--       { "I", " ", " ", "x", "E" },
+--       { " ", "E", " ", "I", "x" },
+--       { "x", " ", "I", " ", " " },
+--       { " ", "E", " ", "I", " " },
+--       { "I", " ", " ", " ", "I" },
+--     }
+--     helpers.set_buffer(cells)
+--     local entity = buffer.buffers[1].cells[3][3]
+--
+--     local found1 = map.get_visible_entities(helpers.level, entity, 1)
+--     eq(1, #found1)
+--     assertFound({ { 2, 3 } }, found1)
+--
+--     local found2 = map.get_visible_entities(helpers.level, entity, 2)
+--     eq(6, #found2)
+--     assertFound({ { 2, 2 }, { 2, 3 }, { 2, 4 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found2)
+--
+--     local found3 = map.get_visible_entities(helpers.level, entity, 3)
+--     eq(8, #found3)
+--     assertFound({ { 1, 4 }, { 2, 2 }, { 2, 3 }, { 2, 4 }, { 2, 5 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found3)
+--   end)
+-- end)
+
 describe("get_visible_entities", function()
   it("finds things", function()
-    state.player = newE("P", 2, 3)
+    state.player = helpers.newE("P", 2, 3)
     local cells = {
       { "I", " ", " ", "x", "E" },
       { " ", "E", " ", "I", "x" },
@@ -393,19 +365,19 @@ describe("get_visible_entities", function()
       { " ", "E", " ", "I", " " },
       { "I", " ", " ", " ", "I" },
     }
-    set_buffer(cells)
+    helpers.set_buffer(cells)
     local entity = buffer.buffers[1].cells[3][3]
 
-    local found1 = map.get_visible_entities(bufnr, entity, 1)
-    eq(1, #found1)
-    assertFound({ { 2, 3 } }, found1)
+    local found0 = map.get_visible_entities(helpers.level, entity, 0)
+    assertFound({}, found0)
 
-    local found2 = map.get_visible_entities(bufnr, entity, 2)
-    eq(6, #found2)
-    assertFound({ { 2, 2 }, { 2, 3 }, { 2, 4 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found2)
+    local found1 = map.get_visible_entities(helpers.level, entity, 1)
+    assertFound({ { 2, 2 }, { 2, 3 }, { 2, 4 }, { 4, 2 }, { 4, 4 } }, found1)
 
-    local found3 = map.get_visible_entities(bufnr, entity, 3)
-    eq(8, #found3)
+    local found2 = map.get_visible_entities(helpers.level, entity, 2)
+    assertFound({ { 1, 4 }, { 2, 2 }, { 2, 3 }, { 2, 4 }, { 2, 5 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found2)
+
+    local found3 = map.get_visible_entities(helpers.level, entity, 3)
     assertFound({ { 1, 4 }, { 2, 2 }, { 2, 3 }, { 2, 4 }, { 2, 5 }, { 3, 1 }, { 4, 2 }, { 4, 4 } }, found3)
   end)
 end)

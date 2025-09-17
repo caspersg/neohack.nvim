@@ -35,7 +35,7 @@ function Inventory.new(parent)
 end
 
 function Inventory:inspect()
-  return self:get_inventory()
+  return utils.concatenate_strings(utils.to_string(self:get_inventory()))
 end
 function Inventory:attributes()
   return {}
@@ -69,11 +69,9 @@ end
 ---@return boolean
 function Inventory:pickup_off_floor(entity)
   if self:pickup(entity) then
-    buffer.set_entity_at_cell(
-      entity.movement.row,
-      entity.movement.col,
-      state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
-    )
+    local new_floor = state.entity_generator.new_floor(entity.movement.row, entity.movement.col)
+    new_floor.movement.visible = entity.movement.visible
+    buffer.set_entity_at_cell(entity.movement.row, entity.movement.col, new_floor)
     return true
   end
   return false
@@ -81,10 +79,13 @@ end
 
 ---comment
 ---@param entity Entity
-function Inventory:pickup(entity)
+---@param silent boolean | nil
+function Inventory:pickup(entity, silent)
   if entity.type == Def.DefType.item then
     table.insert(self.items, 1, entity)
-    message.notify(self.parent.name, "got a", entity.name)
+    if not silent then
+      message.action(self.parent, "got a", entity.name)
+    end
     return true
   else
     -- do nothing
@@ -93,11 +94,11 @@ function Inventory:pickup(entity)
 end
 
 ---comment
----@return string
+---@return string[]
 function Inventory:get_inventory_item_with_index()
-  local items_str = ""
+  local items_str = {}
   for index, item in pairs(self.items) do
-    items_str = items_str .. index .. ":" .. item.name .. "\n"
+    table.insert(items_str, index .. ":" .. item.name)
   end
   return items_str
 end
@@ -123,40 +124,45 @@ function Inventory:retrieve_item_char(char)
     if self.items[i].movement.char == char then
       local entity = table.remove(self.items, i)
       -- TODO: deal with retrieve for action being too verbose
-      message.notify(self.parent.name, "retrieved", entity.movement.char)
+      message.action(self.parent, "retrieved", entity.name)
       return entity
     end
   end
-  message.notify(self.parent.name("has no"), char, "to retrieve")
+  message.action(self.parent, "has no", char, "to retrieve")
   return nil
 end
 
----get the named item out of inventory
+---get an item from inventory, not removed
+---@param key any
+function Inventory:get_item(key)
+  local index = utils.string_to_int(key)
+  if index then
+    local item = self.items[index]
+    return item, index
+  else
+    for i, item in ipairs(self.items) do
+      if item.name == key then
+        -- matches first found with that name
+        return item, i
+      end
+    end
+  end
+  message.action(self.parent, "has no", key)
+  return nil, nil
+end
+
+---get the named item out of inventory, removes from inventory
 ---@param keys string[] names or indexes
 ---@return Entity[]?
 function Inventory:retrieve_items(keys)
   local items = {}
   local indexes = {}
   for _, name in ipairs(keys) do
-    local found = false
-    local index = utils.string_to_int(name)
+    local item, index = self:get_item(name)
     if index then
-      table.insert(items, self.items[index])
+      table.insert(items, item)
       table.insert(indexes, index)
-      found = true
     else
-      for i, v in ipairs(self.items) do
-        if v.name == name then
-          -- matches first found
-          table.insert(items, v)
-          table.insert(indexes, i)
-          found = true
-          break
-        end
-      end
-    end
-    if not found then
-      message.notify(self.parent.name, "has no", name, "to retrieve")
       -- get all or nothing
       return nil
     end
@@ -169,7 +175,7 @@ function Inventory:retrieve_items(keys)
   for _, index in ipairs(indexes) do
     table.remove(self.items, index)
   end
-  -- message.notify(self.parent.name,"retrieved", table.concat(indexes, " "))
+  -- message.action(self.parent,"retrieved", table.concat(indexes, " "))
   return items
 end
 
@@ -193,7 +199,7 @@ function Inventory:_wield(key, slot)
   local items = self:retrieve_items({ key })
   if items and items[1] then
     self.slots[slot] = items[1]
-    message.notify(self.parent.name, "wearing", items[1].name, "on", state.slot_name(slot))
+    message.action(self.parent, "wearing", items[1].name, "on", state.slot_name(slot))
   else
     return
   end
@@ -249,10 +255,10 @@ function Inventory:get_wearing()
 end
 
 ---comment
----@return string
+---@return string[]
 function Inventory:get_inventory()
   local items_str = self:get_inventory_item_with_index()
-  return "wearing: " .. self:get_wearing() .. "\nitems:\n" .. items_str
+  return { "wearing: " .. self:get_wearing(), "items:", unpack(items_str) }
 end
 
 ---comment
@@ -260,58 +266,41 @@ end
 ---@param new_name string
 ---@return boolean
 function Inventory:rename(key, new_name)
-  --TODO: don't pull out
-  local items = self:retrieve_items({ key })
-  if not items then
-    return false
+  local item = self:get_item(key)
+  if item then
+    message.action(self.parent, "renamed", item.name, "to", new_name)
+    item.name = new_name
+    return true
   end
-  local item = items[1]
-  message.notify(self.parent.name, "renamed", item.name, "to", new_name)
-  item.name = new_name
-  self:pickup(item)
-  return true
+  return false
 end
 
 ---comment
----@param keys string[]
-function Inventory:look(keys)
-  for i, key in ipairs(keys) do
-    if key == "0" or key == "self" then
-      message.notify(self.parent.name, "looked at self", self.parent:inspect())
-      table.remove(keys, i)
-    end
-  end
-  local items = self:retrieve_items(keys)
-  if not items then
+---@param key string
+function Inventory:look(key)
+  if key == "0" or key == "self" then
+    message.action(self.parent, "looked at", self.parent.name, self.parent:inspect())
     return
   end
-  for _, item in ipairs(items) do
-    if item then
-      self:pickup(item)
-      message.notify(self.parent.name, "looked at", item:inspect())
-    end
+  local item = self:get_item(key)
+  if item then
+    message.action(self.parent, "looked at", item.name, item:inspect())
   end
 end
 
 ---pilfer/loot items out of the inventory of another item
 ---@param key string
 function Inventory:pilfer(key)
-  local lootables = self:retrieve_items({ key })
-  if not lootables then
-    return
-  end
-  for _, lootable in ipairs(lootables) do
-    if lootable then
-      local extracted = ""
-      local loot = lootable.inventory:extract_all()
-      for _, item in ipairs(loot) do
-        self:pickup(item)
-        extracted = extracted .. item.name .. " "
-      end
-      self:pickup(lootable)
-      if #loot > 0 then
-        message.notify(self.parent.name, "took", extracted, "from", lootable.name)
-      end
+  local lootable = self:get_item(key)
+  if lootable then
+    local extracted = ""
+    local loot = lootable.inventory:extract_all()
+    for _, item in ipairs(loot) do
+      self:pickup(item, true)
+      extracted = extracted .. item.name .. " "
+    end
+    if #loot > 0 then
+      message.action(self.parent, "took", extracted.name, "from", lootable.name)
     end
   end
 end
@@ -328,11 +317,12 @@ function Inventory:drop(key)
   for _, item in ipairs(items) do
     local floor = self.parent.movement:find_floor(true)
     if not floor then
-      message.notify(self.parent.name, "has no space to drop", item.name)
+      message.action(self.parent, "has no space to drop", item.name)
       return false
     end
+    item.movement.visible = floor.movement.visible
     buffer.set_entity_at_cell(floor.movement.row, floor.movement.col, item)
-    message.notify(self.parent.name, "dropped", item.name)
+    message.action(self.parent, "dropped", item.name)
     return true
   end
   return false

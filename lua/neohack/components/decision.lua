@@ -4,7 +4,6 @@
 local Def = require("neohack.def")
 local message = require("neohack.message")
 local state = require("neohack.state")
-local constant_defs = require("neohack.constant_defs")
 local Move = require("neohack.move")
 local utils = require("neohack.utils")
 
@@ -49,7 +48,7 @@ function Decision:find_target(visible_targets)
         if self.parent.vision:can_see(entity) then
           return old_target
         else
-          message.debug(self.parent.name, "cannot see old target", old_target.name)
+          message.trace(self.parent.name, "cannot see old target", old_target.name)
         end
       end
     end
@@ -86,10 +85,10 @@ function Decision:choose_target(visible_targets)
   local target = self:find_target(visible_targets)
   self.parent.attributes.target = target
   if target then
-    message.debug(self.parent.name, "targeting", target.name)
+    message.trace(self.parent.name, "targeting", target.name)
     return true
   else
-    message.debug(self.parent.name, "targeting", "nothing")
+    message.trace(self.parent.name, "targeting", "nothing")
     return false
   end
 end
@@ -113,13 +112,13 @@ function Decision:target_type(target)
   return target.type
 end
 
----@class Action
+---@class EntityAction
 ---@field name string
 ---@field weight number
 ---@field act fun(self: Decision): boolean
 
 --- available actions
----@type table<string,Action>
+---@type table<string,EntityAction>
 Decision.actions = {
   attack_player = {
     name = "attack_player",
@@ -162,7 +161,7 @@ Decision.actions = {
     ---@return boolean
     act = function(self)
       local enemies, _ = state.scan_area(
-        state.current_bufnr,
+        state.current_level,
         self.parent.movement.row,
         self.parent.movement.col,
         1 -- only right next to
@@ -184,7 +183,7 @@ Decision.actions = {
     ---@return boolean
     act = function(self)
       local _, items = state.scan_area(
-        state.current_bufnr,
+        state.current_level,
         self.parent.movement.row,
         self.parent.movement.col,
         1 -- only right next to
@@ -213,7 +212,7 @@ Decision.actions = {
         -- random spell
         local spell = spells[math.random(#spells)]
         local enemies, items = state.scan_area(
-          state.current_bufnr,
+          state.current_level,
           self.parent.movement.row,
           self.parent.movement.col,
           self.parent.vision:view_distance()
@@ -238,7 +237,7 @@ Decision.actions = {
     ---@param self Decision
     ---@return boolean
     act = function(self)
-      local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
+      local targets = state.get_visible_entities(state.current_level, self.parent, self.parent.vision:view_distance())
       self:choose_target(targets)
       return true
     end,
@@ -293,7 +292,7 @@ Decision.actions = {
     act = function(self)
       if self.parent.sneak.sneaking then
         local enemies, _ = state.scan_area(
-          state.current_bufnr,
+          state.current_level,
           self.parent.movement.row,
           self.parent.movement.col,
           1 -- only right next to
@@ -347,17 +346,17 @@ Decision.actions = {
     end,
   },
 
-  -- this actions cause there to be fewer total items
+  -- these actions cause there to be fewer total items
   --TODO: fuse?
   --TODO eat?
 
-  wait = {
-    name = "wait",
+  rest = {
+    name = "rest",
     weight = 1,
     ---@param self Decision
     ---@return boolean
     act = function(self)
-      message.notify(self.parent.name, "is bored")
+      message.trace(self.parent.name, "is bored")
       return true
     end,
   },
@@ -365,7 +364,7 @@ Decision.actions = {
 
 function Decision:ensure_has_target()
   if not self.parent.attributes.target then
-    local targets = state.get_visible_entities(state.current_bufnr, self.parent, self.parent.vision:view_distance())
+    local targets = state.get_visible_entities(state.current_level, self.parent, self.parent.vision:view_distance())
     self:choose_target(targets)
   end
 end
@@ -380,10 +379,10 @@ function Decision:choose_action()
   end
   for i = 1, #list + 1, 1 do
     local action, index = utils.weighted_random(list)
-    if action and action ~= Decision.actions.wait then
+    if action and action ~= Decision.actions.rest then
       table.remove(list, index) -- don't try this again
       if action.act(self) then
-        message.debug(self.parent.name, "chose", action.name)
+        message.trace(self.parent.name, "chose", action.name)
         return
       else
         -- that action isn't possible this turn
@@ -394,8 +393,8 @@ function Decision:choose_action()
     end
   end
 
-  Decision.actions.wait.act(self)
-  message.debug(self.parent.name, "fallback to wait")
+  Decision.actions.rest.act(self)
+  message.trace(self.parent.name, "fallback to rest")
 end
 
 return Decision

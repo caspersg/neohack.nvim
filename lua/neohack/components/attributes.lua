@@ -22,6 +22,7 @@
 ---Movement
 ---@field scared number
 ---@field block_vision boolean
+---@field speed number time for a move in seconds
 ---Sneak
 ---@field sneak_attribute number
 ---Vision

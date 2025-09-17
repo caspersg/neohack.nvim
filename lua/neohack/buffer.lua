@@ -1,148 +1,90 @@
 --- all the interactions with the buffer that backs the map
 ---
 
-local view_buffer = require("neohack.view_buffer")
 local Def = require("neohack.def")
 local animate = require("neohack.animate")
+local constant_defs = require("neohack.constant_defs")
 
 ---@class Buffer
---- @field bufnr integer
 --- @field level integer
 --- @field cells Entity[][]
 --- @field buf_settings table
---- @field handle_moved function
---- @field handle_insert function
---- @field handle_insert_enter function
---- @field handle_changed function
---- @field handle_yanked function
 
 local M = {
-  --- bufnr to buffer
+  --- level to buffer
   ---@type table<integer, Buffer>
   buffers = {},
-  --- level to bufnr
-  ---@type table<integer, integer>
-  levels = {},
 }
 
 local state = require("neohack.state")
 local message = require("neohack.message")
+local api = require("neohack.api")
 
 --- Initialize buffer-specific data
-local function init_buffer(bufnr, handlers)
+---@param level integer
+---@return Buffer
+local function init_buffer(level)
   return {
-    bufnr = bufnr,
-    level = 0,
+    level = level,
     cells = {},
     buf_settings = nil,
-    handle_moved = handlers.handle_moved,
-    handle_insert = handlers.handle_insert,
-    handle_insert_enter = handlers.handle_insert_enter,
-    handle_changed = handlers.handle_changed,
-    handle_yanked = handlers.handle_yanked,
   }
 end
 
-M.create_new_buffer = function(lines, handlers)
-  local bufnr = lines and view_buffer.new_buffer(lines) or view_buffer.copy_buffer()
-  M.buffers[bufnr] = init_buffer(bufnr, handlers)
-  table.insert(M.levels, bufnr)
-  M.buffers[bufnr].level = #M.levels
-  -- M.read_buf(bufnr)
-  return bufnr, #M.levels
+--- Setup the view buffer for a specific buffer
+---@param level integer
+M.setup_new_buffer = function(level)
+  M.buffers[level] = init_buffer(level)
 end
 
-M.setup_buffer = function(bufnr, first_floor)
-  view_buffer.setup_buffer(bufnr, first_floor)
-  M.add_handlers(bufnr)
-  M.setup_game_buffer(bufnr)
+--- Write the current level to the current view
+M.write_buf = function()
+  local level = state.current_level
+  api.render.write_buf(M.cells_to_render(M.buffers[level].cells))
 end
-
-M.setup_game_buffer = function(bufnr)
-  view_buffer.setup_game_buffer(bufnr, M.buffers[bufnr])
-end
-
-M.restore_original_settings = function(bufnr)
-  view_buffer.restore_original_settings(bufnr, M.buffers[bufnr])
-end
-
-M.end_game = function()
-  for bufnr, _ in pairs(M.buffers) do
-    print("end game " .. bufnr)
-    -- M.handle_moved = nil
-    -- M.handle_insert = nil
-    -- M.handle_changed = nil
-    -- M.handle_yanked = nil
-    view_buffer.remove_handlers(bufnr)
-    M.restore_original_settings(bufnr)
-  end
-end
-
---- Add handlers for a specific buffer
----@param bufnr integer
-M.add_handlers = function(bufnr)
-  local buf_data = M.buffers[bufnr]
-  if
-    buf_data.handle_moved
-    and buf_data.handle_insert
-    and buf_data.handle_insert_enter
-    and buf_data.handle_changed
-    and buf_data.handle_yanked
-  then
-    view_buffer.add_handler(buf_data, "CursorMoved", buf_data.handle_moved)
-    view_buffer.add_handler(buf_data, "TextChangedI", buf_data.handle_insert)
-    view_buffer.add_handler(buf_data, "InsertEnter", buf_data.handle_insert_enter)
-    -- changed is part of CursorMoved now
-    -- view_buffer.add_handler(buf_data, "TextChanged", buf_data.handle_changed)
-    view_buffer.add_handler(buf_data, "TextYankPost", buf_data.handle_yanked)
-  else
-    error("missing handlers")
-  end
-end
-
--- --- Read buffer content and update the cells for a specific buffer
--- ---@param bufnr integer
--- M.read_buf = function(bufnr)
---   -- replace the old frame
---   M.buffers[bufnr].cells = view_buffer.read_a_buf(bufnr)
--- end
 
 --- Write the buffer content based on the cells for a specific buffer
 ---comment
----@param bufnr integer | nil
-M.write_buf = function(bufnr)
-  if not bufnr then
-    bufnr = state.current_bufnr
-    if not bufnr then
-      error("no bufnr")
+---@param cells Entity[][]
+---@return string[]
+M.cells_to_render = function(cells)
+  local lines = {}
+  for row_index, row in ipairs(cells) do
+    local value = {}
+    for _, entity in ipairs(row) do
+      if entity.movement.visible then
+        if not state.player.vision:can_see(entity) then
+          if state.debug then
+            -- table.insert(value, "^")
+            -- TODO: randomness causes flashing
+            table.insert(value, entity.movement.char)
+          else
+            table.insert(value, " ")
+          end
+        else
+          table.insert(value, entity.movement.char)
+        end
+      elseif entity.movement.seen then
+        table.insert(value, entity.movement.char)
+      else
+        table.insert(value, constant_defs.not_visible)
+      end
     end
+    lines[row_index] = table.concat(value)
   end
-  view_buffer.write_buf(bufnr, M.buffers[bufnr].cells)
-end
-
---- Apply the callback to move to the next frame for a specific buffer
----@param callback function()
-M.tick = function(callback)
-  if state.animating then
-    message.debug("animating so skip tick")
-    return
-  end
-  callback()
-  M.write_buf(nil)
-  M.animations()
+  return lines
 end
 
 M.animations = function()
   -- message.debug("animating true")
   state.animating = true
   animate.show_animations(M.get_entity_at_pos, function()
-    vim.defer_fn(function()
+    api.async.later(function()
       -- message.debug("animating false")
       state.animating = false
 
-      state.player:handle_bounce()
       --TODO: what should this timer be?
-    end, 10)
+    end)
   end)
 end
 
@@ -157,8 +99,8 @@ M.get_entity_at_pos = function(row, col, skip_player)
       return state.player
     end
   end
-  local bufnr = state.current_bufnr
-  local line = M.buffers[bufnr].cells[row]
+  local level = state.current_level
+  local line = M.buffers[level].cells[row]
   if not line then
     -- TODO: is this an actual error?
     -- message.notify("no line at " .. row)
@@ -168,7 +110,7 @@ M.get_entity_at_pos = function(row, col, skip_player)
   local entity = line[col]
   if entity then
     if entity.movement.row ~= row or entity.movement.col ~= col then
-      message.notify("entity mismatch", entity.movement.char, entity.movement.row, entity.movement.col, row, col)
+      message.debug("entity mismatch", entity.movement.char, entity.movement.row, entity.movement.col, row, col)
     end
   else
     -- message.notify("nothing at " .. row .. " " .. col)
@@ -181,8 +123,7 @@ end
 ---@return integer -- col 1 indexed
 ---@return Entity
 M.get_under_cursor = function()
-  local row, col = unpack(vim.api.nvim_win_get_cursor(0))
-  col = col + 1
+  local row, col = api.cursor.get()
   local entity = M.get_entity_at_pos(row, col, true)
   -- message.notify("under cursor " .. row .. " " .. col .. " " .. entity.movement.char)
   return row, col, entity
@@ -193,11 +134,11 @@ end
 ---@param col integer 1 indexed
 ---@param entity Entity
 M.set_entity_at_cell = function(row, col, entity)
-  local bufnr = state.current_bufnr
+  local level = state.current_level
   entity.movement.row = row
   entity.movement.col = col
   -- TODO: deal with nil
-  local buf = M.buffers[bufnr]
+  local buf = M.buffers[level]
   if not buf then
     error("no buffer")
   end
@@ -214,27 +155,14 @@ end
 ---@param col integer
 ---@param entity Entity
 M.insert_entity_at_cell = function(row, col, entity)
-  local bufnr = state.current_bufnr
+  local level = state.current_level
   entity.movement.row = row
   entity.movement.col = col
-  table.insert(M.buffers[bufnr].cells[row], col, entity)
+  table.insert(M.buffers[level].cells[row], col, entity)
   -- increment the remaining cols in the row
-  for i = col + 1, #M.buffers[bufnr].cells[row] do
-    M.buffers[bufnr].cells[row][i].movement.col = i
+  for i = col + 1, #M.buffers[level].cells[row] do
+    M.buffers[level].cells[row][i].movement.col = i
   end
-end
-
---- Highlight cursor line and column with specific settings
----@param highlight table
-M.highlight_cursor = function(highlight)
-  local bufnr = state.current_bufnr
-  vim.api.nvim_set_hl(0, "CursorLine", highlight)
-  vim.api.nvim_set_hl(0, "CursorColumn", highlight)
-
-  vim.defer_fn(function()
-    vim.api.nvim_set_hl(0, "CursorLine", M.buffers[bufnr].buf_settings.cursorline_hl)
-    vim.api.nvim_set_hl(0, "CursorColumn", M.buffers[bufnr].buf_settings.cursorcolumn_hl)
-  end, 50)
 end
 
 return M

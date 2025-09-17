@@ -6,8 +6,10 @@ local buffer = require("neohack.buffer")
 local state = require("neohack.state")
 local message = require("neohack.message")
 local Entity = require("neohack.entity")
-local view_buffer = require("neohack.view_buffer")
+local view_buffer = require("neohack.vim.view_buffer")
 local constant_defs = require("neohack.constant_defs")
+local api = require("neohack.api")
+local animate = require("neohack.animate")
 
 ---@class Player: Entity
 ---@field handle_down function
@@ -46,6 +48,12 @@ function Player.new()
   ---@type function
   instance.handle_up = nil
 
+  ---@type Highlight
+  Player.cursor_hit_highlight = api.render.create_background_color("cursor_hit", { red = 143, green = 17, blue = 34 }) -- dark red bg
+  ---@type Highlight
+  Player.cursor_dodge_highlight =
+    api.render.create_background_color("cursor_dodge", { red = 143, green = 93, blue = 17 }) -- dark orange bg
+
   return instance
 end
 
@@ -53,10 +61,10 @@ end
 function Player:player_sneak_move()
   local _, _, entity = buffer.get_under_cursor()
   if not entity.vision:can_see(self) then
-    message.notify(self.name, "sneaked past a", entity.name)
+    message.action(self, "sneaked past a", entity.name)
   else
     self:restore_previous_position()
-    message.notify(self.name, "sneaked failed on", entity.name)
+    message.action(self, "sneaked failed on", entity.name)
   end
 
   -- ensure we stay on this position
@@ -70,13 +78,16 @@ function Player:player_hit_move()
   -- bounce is handled in during animations with handle_bounce
 
   local row, col, entity = buffer.get_under_cursor()
+  if entity == nil then
+    return
+  end
   if entity.type == Def.DefType.item then
     -- do nothing
   elseif entity.type == Def.DefType.floor then
     -- do nothing
   elseif entity.type == Def.DefType.friend then
     entity.attributes.health = entity.attributes.health + 0.5
-    message.notify(self.name, "hugged", entity.name)
+    message.action(self, "hugged", entity.name)
   elseif entity.type == Def.DefType.enemy then
     self:hit_enemy(row, col, entity)
   else -- assume other characters are terrain
@@ -86,14 +97,16 @@ function Player:player_hit_move()
 end
 
 function Player:store_previous_position()
-  message.debug("store_previous_position")
-  local prevRow, prevCol = unpack(vim.api.nvim_win_get_cursor(0))
-  state.prev_cursor = { row = prevRow, col = prevCol + 1 }
+  -- message.debug("store_previous_position")
+  local prevRow, prevCol = api.cursor.get()
+  state.prev_cursor = { row = prevRow, col = prevCol }
 end
 
 function Player:restore_previous_position()
   message.debug("restore_previous_position")
-  view_buffer.move_prev_cursor()
+  local row, col = api.cursor.get()
+  animate.bounce_cursor(row, col, state.prev_cursor.row, state.prev_cursor.col)
+  api.cursor.set(state.prev_cursor.row, state.prev_cursor.col)
   self:set_position_from_cursor()
 end
 
@@ -106,15 +119,19 @@ end
 
 function Player:set_cursor_from_position()
   -- message.notify("set cursor from position", cursor_row, cursor_col)
-  view_buffer.set_cursor(self.movement.row, self.movement.col)
+  api.cursor.set(self.movement.row, self.movement.col)
 end
 
 function Player:handle_bounce()
   -- ensure player always bounces off after animations
   local _, _, entity = buffer.get_under_cursor()
+  if entity == nil then
+    return
+  end
   if entity.type ~= Def.DefType.floor and entity.type ~= Def.DefType.item then
-    -- vim.defer_fn(function()
+    -- api.async.defer(function()
     state.player:restore_previous_position()
+    -- message.action(self, "bounced off", entity.name)
     -- end, 50)
   else
     state.player:store_previous_position()
@@ -139,18 +156,18 @@ function Player:hit_terrain(row, col, terrain)
   -- view_buffer.highlight_hit(row, col, constant_defs.hitting_highlight, 150)
   if terrain.name == "down" then
     local level = self:handle_down()
-    message.notify("Went down to " .. level)
+    message.action(self, "Went down to " .. level)
   elseif terrain.name == "up" then
     local level = self:handle_up()
     if level then
-      message.notify("Went up to " .. level)
+      message.action(self, "Went up to " .. level)
     else
-      message.notify("Up is blocked. On " .. state.current_floor)
+      message.action(self, "Up is blocked. On " .. state.current_level)
     end
   elseif terrain.attributes.damage then
     self:hit_by(terrain)
   else
-    message.notify("Bumped a " .. terrain.name)
+    message.action(self, "Bumped a", terrain.name)
   end
 end
 
@@ -167,9 +184,9 @@ function Player:hit_by(attacker)
   -- local cursor_highlight = self.combat:hit_by(attacker)
   local hit = attacker.combat:attack(self.combat)
   if hit then
-    buffer.highlight_cursor(constant_defs.cursor_hit_highlight)
+    api.cursor.highlight_cursor(Player.cursor_hit_highlight)
   else
-    buffer.highlight_cursor(constant_defs.cursor_dodge_highlight)
+    api.cursor.highlight_cursor(Player.cursor_dodge_highlight)
   end
 
   if self.health:check_dead() then
@@ -188,7 +205,7 @@ function Player:died()
   end
   local bodies = table.concat(parts, " ")
 
-  message.notify(self:inspect(), "\n", self.inventory:get_inventory(), "kills:", bodies)
+  message.notify_lines(self:inspect(), unpack(self.inventory:get_inventory()), "kills:", bodies)
   message.notify("YOU DIED")
 
   -- put the dead player's corpse at the current cursor location

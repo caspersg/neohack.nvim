@@ -1,30 +1,30 @@
 local Def = require("neohack.def")
-local constant_defs = require("neohack.constant_defs")
-local message = require("neohack.message")
+local api = require("neohack.api")
+local utils = require("neohack.utils")
 
-local M = {}
+---@class RGB color
+---@field red number
+---@field green number
+---@field blue number
+---@field alpha number|nil
+
+local M = {
+  ---@type Highlight
+  missing_highlight = nil,
+  ---@type Highlight
+  hitting_highlight = nil,
+}
 
 ---comment
 ---@param instance Entity
----@return string
+---@return Highlight|nil
 M.create_entity_highlight = function(instance)
-  local colour = M.generate_colour(instance)
-  local highlight_group = instance.name:gsub("[^%w]", "_") .. colour:gsub("#", "_")
-  -- message.debug("highlight_group", highlight_group, colour)
-  --TODO: do we really want totally unique highlight group for every entity?
-  --TODO: memoize
-  vim.api.nvim_command("highlight " .. highlight_group .. " guifg=" .. colour)
-  return highlight_group
-end
-
----comment
----@param name string
----@param colour string
----@return string
-M.create_highlight_background = function(name, colour)
-  -- message.debug("highlight_group", name, colour)
-  vim.api.nvim_command("highlight " .. name .. " guibg=" .. colour)
-  return name
+  local rgb = M.generate_rgb(instance)
+  if rgb then
+    return api.render.create_color(instance.name, rgb)
+  else
+    return nil
+  end
 end
 
 --- Convert a number to a value between 0 and 255 for color calculation
@@ -34,13 +34,13 @@ local function normalize(num, max_value)
   if not num then
     return 0
   end
-  return math.floor((num / max_value) * 255)
+  return math.max(0, math.floor((num / max_value) * 255))
 end
 
 --- Generate a color based on the values of a Def
 --- @param entity Entity
---- @return string
-M.generate_colour = function(entity)
+--- @return table|nil RGB values
+M.generate_rgb = function(entity)
   -- add type offsets
   local redOffset = 0
   local greenOffset = 0
@@ -54,9 +54,10 @@ M.generate_colour = function(entity)
     blueOffset = 20
     greenOffset = -20
   elseif entity.type == Def.DefType.terrain then
-    blueOffset = 80
-    redOffset = 40
-    greenOffset = 30
+    return nil
+    -- blueOffset = 80
+    -- redOffset = 40
+    -- greenOffset = 30
   end
 
   -- Normalize attributes to create RGB values
@@ -76,18 +77,28 @@ M.generate_colour = function(entity)
   )
 
   -- Calculate RGB values
-  local red = math.min(255, redAmount)
-  local green = math.min(255, greenAmount)
-  local blue = math.min(255, blueAmount)
+  local red = utils.bounded(redAmount, 0, 255)
+  local green = utils.bounded(greenAmount, 0, 255)
+  local blue = utils.bounded(blueAmount, 0, 255)
 
-  -- Convert RGB to hex
-  local color = string.format("#%02X%02X%02X", red, green, blue)
-  return color
+  return {
+    red = red,
+    green = green,
+    blue = blue,
+  }
 end
 
 M.setup_highlights = function()
-  M.create_highlight_background(constant_defs.hitting_highlight, "#8f1122") -- red bg
-  M.create_highlight_background(constant_defs.missing_highlight, "#8f6311") -- orange bg
+  M.hitting_highlight = api.render.create_background_color("NeoHack_hitting", {
+    red = 143,
+    green = 17,
+    blue = 34,
+  }) -- red bg
+  M.missing_highlight = api.render.create_background_color("NeoHack_missing", {
+    red = 143,
+    green = 99,
+    blue = 17,
+  }) -- orange bg
 end
 
 return M

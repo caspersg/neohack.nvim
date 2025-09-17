@@ -1,8 +1,7 @@
 local helpers = require("tests.helpers")
 local Eat = require("neohack.components.eat")
 local defs = require("neohack.defs")
-
----@diagnostic disable-next-line: undefined-field
+local assert = require("luassert")
 local eq = assert.is.equal
 
 describe("sneak", function()

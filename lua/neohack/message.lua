@@ -1,60 +1,46 @@
 local state = require("neohack.state")
+local api = require("neohack.api")
+local utils = require("neohack.utils")
 
-local M = {
-  notify_func = nil,
-  message_buf = nil,
-}
+local M = {}
 
----comment
-M.open = function()
-  vim.cmd("20 split")
-  vim.cmd("enew")
-  M.message_buf = vim.api.nvim_get_current_buf()
-  vim.api.nvim_command("wincmd p")
+M.notify_lines = function(...)
+  api.notify(...)
 end
 
----comment
----comment
----@param ... any
+--- Show the user a message
+---@param ... any lines
 M.notify = function(...)
-  M.notify_func({ ... })
+  api.notify(utils.concatenate_strings(...))
 end
 
+--- for dev
+---@param ... any string parts
 M.debug = function(...)
   if state.debug then
-    local args = { ... }
-    table.insert(args, 1, "DEBUG:")
-    M.notify_func(args)
+    local msg = { ... }
+    table.insert(msg, 1, "DEBUG:")
+    api.debug(utils.concatenate_strings(unpack(msg)))
   end
 end
 
----comment
----@param s string
----@return string[]
-local function split_string_into_lines(s)
-  local lines = {}
-  for line in s:gmatch("([^\n]*)\n?") do
-    if line ~= "\n" and #line > 0 then
-      table.insert(lines, line)
-    end
+--- trace game behaviour
+---@param ... any string parts
+M.trace = function(...)
+  if state.trace then
+    api.debug(utils.concatenate_strings("TRACE:", ...))
   end
-  return lines
 end
 
----comment
----comment
----@param ... any
-M.send_to_message_buf = function(...)
-  local message = table.concat(..., " ")
-  vim.schedule(function()
-    vim.api.nvim_buf_set_lines(M.message_buf, -1, -1, false, split_string_into_lines(message))
-    local win_ids = vim.fn.win_findbuf(M.message_buf)
-    if #win_ids > 0 then
-      local win_id = win_ids[1]
-      local line_count = vim.api.nvim_buf_line_count(M.message_buf)
-      vim.api.nvim_win_set_cursor(win_id, { line_count, 0 })
-    end
-  end)
+--- action message
+--- @param actor Entity
+--- @param ... any
+M.action = function(actor, ...)
+  if actor.type == "player" then
+    M.notify(actor.name, ...)
+  else
+    M.trace(actor.name, ...)
+  end
 end
 
 return M

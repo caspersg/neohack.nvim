@@ -2,16 +2,17 @@ local M = {}
 
 local Def = require("neohack.def")
 local defs = require("neohack.defs")
-local buffer = require("neohack.buffer")
 local message = require("neohack.message")
 local map = require("neohack.map")
 local state = require("neohack.state")
 local utils = require("neohack.utils")
 local chance = require("neohack.chance")
 local actions = require("neohack.actions")
+local api = require("neohack.api")
 
 M.handle_insert_enter = function()
-  state.insert_enter_start = vim.api.nvim_win_get_cursor(0)
+  local row, col = api.cursor.get()
+  state.insert_enter_start = { row, col }
   -- message.notify("handle_insert_enter " .. vim.inspect(state.insert_enter_start))
 end
 
@@ -27,14 +28,14 @@ M.handle_insert = function()
   --
   --TODO: this gets confused if arrow keys are used
   -- with TextChangedI
-  local cursor_row, cursor_col = unpack(vim.api.nvim_win_get_cursor(0))
+  local cursor_row, cursor_col = api.cursor.get()
 
   local lines = vim.api.nvim_buf_get_text(
-    state.current_bufnr,
+    0,
     state.insert_enter_start[1] - 1,
-    state.insert_enter_start[2],
+    state.insert_enter_start[2] - 1,
     cursor_row - 1,
-    cursor_col,
+    cursor_col - 1,
     {}
   )
   state.inserted = lines

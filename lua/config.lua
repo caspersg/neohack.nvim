@@ -57,6 +57,7 @@ require("lazy").setup({
         },
       },
       config = function()
+        -- this must be call after every keymap cleanup
         require("which-key").setup({
           triggers = {
             { "<leader>", mode = { "n", "v" } },
@@ -65,13 +66,15 @@ require("lazy").setup({
       end,
     },
     {
+      "nvim-lua/plenary.nvim",
+      lazy = true, -- only load when needed
+      init = function()
+        vim.notify = function() end -- suppress notifications
+      end,
+    },
+    {
       -- "caspersg/neohack.nvim",
       dir = "~/projects/neohack.nvim",
-      dependencies = {
-        -- "sphamba/smear-cursor.nvim",
-
-        "nvim-lua/plenary.nvim",
-      },
       config = function()
         require("neohack").setup({})
         vim.cmd("normal! i    ")

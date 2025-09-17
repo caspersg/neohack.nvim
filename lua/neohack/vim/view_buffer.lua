@@ -1,0 +1,133 @@
+--- all the interactions with the actual neovim buffer that is seen, ie the view
+---
+
+local M = {
+  AutoCmdGroup = "NeoHackGameTick",
+}
+
+local group = vim.api.nvim_create_augroup(M.AutoCmdGroup, { clear = true })
+
+-- --- Copy the current buffer and return the new buffer number
+-- ---@return integer bufnr
+-- M.copy_buffer = function()
+--   local current_bufnr = vim.api.nvim_get_current_buf()
+--   local lines = vim.api.nvim_buf_get_lines(current_bufnr, 0, -1, false)
+--   return M.new_buffer(lines)
+-- end
+
+--- Add handlers for a specific buffer
+---@param bufnr integer
+M._add_handlers = function(bufnr, handlers)
+  if
+    handlers.handle_moved
+    and handlers.handle_insert
+    and handlers.handle_insert_enter
+    and handlers.handle_changed
+    and handlers.handle_yanked
+  then
+    M._add_handler(bufnr, "CursorMoved", handlers.handle_moved)
+    M._add_handler(bufnr, "TextChangedI", handlers.handle_insert)
+    M._add_handler(bufnr, "InsertEnter", handlers.handle_insert_enter)
+    -- changed is part of CursorMoved now
+    -- M.add_handler(bufnr, "TextChanged", handlers.handle_changed)
+    M._add_handler(bufnr, "TextYankPost", handlers.handle_yanked)
+  else
+    error("missing handlers")
+  end
+end
+
+--- Remove handlers for a specific buffer
+---@param bufnr integer
+M._remove_handlers = function(bufnr)
+  vim.api.nvim_clear_autocmds({ group = M.AutoCmdGroup, buffer = bufnr })
+end
+
+M._add_handler = function(bufnr, event, func)
+  vim.api.nvim_create_autocmd(event, {
+    group = group,
+    buffer = bufnr,
+    callback = func,
+  })
+end
+
+--- Read buffer content as a grid of chars
+---@return string[][]
+M.read_buf_chars = function()
+  local bufnr = 0
+  local new_cells = {} -- prepare a new frame
+  local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
+  for row, value in ipairs(lines) do
+    local result = {}
+    for col = 1, #value do
+      local char = value:sub(col, col)
+      result[col] = char
+    end
+    new_cells[row] = result
+  end
+  return new_cells
+end
+
+--- customize the per buffer settings
+---@return integer bufnr
+M._set_buffer_settings = function()
+  -- TODO: do we need to save/restore buffer settings anymore with a copy of the buffer?
+  -- local winnr = 0
+  -- buffer.buf_settings = {
+  --   spell = vim.wo[winnr].spell,
+  --   hlsearch = vim.api.nvim_get_option("hlsearch"),
+  --   wrap = vim.wo[winnr].wrap,
+  --   listchars = vim.o.listchars,
+  --   statusline = vim.o.statusline,
+  --   laststatus = vim.o.laststatus,
+  -- }
+
+  local bufnr = 0
+  vim.api.nvim_buf_clear_namespace(bufnr, -1, 0, -1)
+
+  vim.api.nvim_buf_set_option(bufnr, "cursorline", true)
+  vim.api.nvim_buf_set_option(bufnr, "cursorcolumn", true)
+
+  vim.api.nvim_buf_set_option(bufnr, "spell", false)
+  vim.cmd.nohlsearch()
+  vim.cmd("set nowrap")
+  vim.o.listchars = ""
+
+  -- set the statusline to show in game info
+  vim.o.statusline = "%!v:lua.require'neohack'.status_line()"
+  vim.o.laststatus = 3
+
+  -- TODO: disable code complete
+
+  return bufnr
+end
+
+-- ---comment
+-- ---comment
+-- ---@param buffer Buffer
+-- M._restore_original_settings = function(buffer)
+--   local bufnr = 0
+--   vim.api.nvim_buf_clear_namespace(bufnr, namespace, 0, -1)
+--
+--   if buffer.buf_settings then
+--     ---@diagnostic disable-next-line: undefined-field
+--     vim.api.nvim_buf_set_option(bufnr, "spell", buffer.buf_settings.spell)
+--     ---@diagnostic disable-next-line: undefined-field
+--     if buffer.buf_settings.spell then
+--       vim.cmd("set spell")
+--     end
+--     ---@diagnostic disable-next-line: undefined-field
+--     if buffer.buf_settings.hlsearch then
+--       vim.cmd("set hlsearch")
+--     end
+--     ---@diagnostic disable-next-line: undefined-field
+--     if buffer.buf_settings.wrap then
+--       vim.cmd("set wrap")
+--     end
+--     ---@diagnostic disable-next-line: undefined-field
+--     vim.o.listchars = buffer.buf_settings.listchars
+--     vim.o.statusline = buffer.buf_settings.status_line
+--     vim.o.laststatus = buffer.buf_settings.laststatus
+--   end
+-- end
+--
+return M

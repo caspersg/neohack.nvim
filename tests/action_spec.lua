@@ -1,15 +1,13 @@
 local actions = require("neohack.actions")
-local match = require("luassert.match")
-local message = require("neohack.message")
-
----@diagnostic disable-next-line: undefined-field
+local api = require("neohack.api")
+local assert = require("luassert")
 local eq = assert.is.equal
 
 actions.leader_key = " "
 actions.tick = function()
   print("tick called")
 end
-message.notify_func = print
+api.notify = print
 
 describe("parse_action", function()
   it("handles nil", function()
@@ -34,13 +32,13 @@ describe("parse_action", function()
   it("handles help", function()
     local action, request = actions.parse_action("help")
     eq(actions.actions.help, action)
-    match.equal({ action = "help" }, request)
+    assert.are.same({ action = "help" }, request)
   end)
 
   it("handles help spaces", function()
     local action, request = actions.parse_action("  help  ")
     eq(actions.actions.help, action)
-    match.equal({ action = "help" }, request)
+    assert.are.same({ action = "help" }, request)
   end)
 
   it("handles help synonyms", function()

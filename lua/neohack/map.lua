@@ -7,18 +7,20 @@ local Def = require("neohack.def")
 local defs = require("neohack.defs")
 local buffer = require("neohack.buffer")
 local state = require("neohack.state")
-local view_buffer = require("neohack.view_buffer")
+local view_buffer = require("neohack.vim.view_buffer")
 local constant_defs = require("neohack.constant_defs")
+local api = require("neohack.api")
 
 --- scan the buf, looking for points of interest
+---@param level integer
 ---@return Entity[] enemies
 ---@return Entity[] friends
 ---@return table the first floor tile in top left
-M.scan_buf = function(bufnr)
+M.scan_buf = function(level)
   local first_floor = nil
   local enemies = {}
   local friends = {}
-  local cells = buffer.buffers[bufnr].cells
+  local cells = buffer.buffers[level].cells
   for row_index, line in ipairs(cells) do
     for col_index, col in ipairs(line) do
       if col.movement.char == defs.floor.char and not first_floor then
@@ -40,16 +42,16 @@ M.scan_buf = function(bufnr)
 end
 
 --- scan an area of the buf, looking for points of interest
----@param bufnr integer
+---@param level integer
 ---@param row integer
 ---@param col integer
 ---@param range integer
 ---@return Entity[] enemies
 ---@return Entity[] items
-M.scan_area = function(bufnr, row, col, range)
+M.scan_area = function(level, row, col, range)
   local enemies = {}
   local items = {}
-  local cells = buffer.buffers[bufnr].cells
+  local cells = buffer.buffers[level].cells
   for row_index = row - range, row + range do
     for col_index = col - range, col + range do
       if cells[row_index] and cells[row_index][col_index] then
@@ -128,9 +130,9 @@ end
 
 ---set the player's visible area
 ---@param view_distance integer
-M.show_visible_line_of_sight = function(bufnr, view_distance)
+M.show_visible_line_of_sight = function(level, view_distance)
   local player_row, player_col = buffer.get_under_cursor()
-  local cells = buffer.buffers[bufnr].cells
+  local cells = buffer.buffers[level].cells
   for row_index, line in ipairs(cells) do
     for col_index, entity in ipairs(line) do
       if
@@ -151,7 +153,7 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
         local hi = entity.highlight_group
         if hi then
           --TODO: highlights sometimes get cleared somehow
-          view_buffer.set_highlight(row_index, col_index, hi)
+          api.render.set_highlight(row_index, col_index, hi)
         end
       end
     end
@@ -159,18 +161,27 @@ M.show_visible_line_of_sight = function(bufnr, view_distance)
 end
 
 --- find entities that are visible by an entity, doesn't apply sneak
----@param bufnr integer
+---@param level integer
 ---@param viewer_entity Entity
 ---@param view_distance integer
 ---@return Entity[]
-M.get_visible_entities = function(bufnr, viewer_entity, view_distance)
+M.get_visible_entities = function(level, viewer_entity, view_distance)
   local found = {}
-  local cells = buffer.buffers[bufnr].cells
-  for _, line in ipairs(cells) do
-    for _, entity in ipairs(line) do
-      local result = M.is_entity_visible(cells, viewer_entity, entity, view_distance)
-      if result then
-        table.insert(found, result)
+  local cells = buffer.buffers[level].cells
+  -- limit to view_distance first, to limit nested loops
+  -- for _, line in ipairs(cells) do
+  for row_index = viewer_entity.movement.row - view_distance, viewer_entity.movement.row + view_distance do
+    local line = cells[row_index]
+    -- for _, entity in ipairs(line) do
+    for col_index = viewer_entity.movement.col - view_distance, viewer_entity.movement.col + view_distance do
+      if line then
+        local entity = line[col_index]
+        if entity then
+          local result = M.is_entity_visible(cells, viewer_entity, entity, view_distance)
+          if result then
+            table.insert(found, result)
+          end
+        end
       end
     end
   end
@@ -188,8 +199,10 @@ M.is_entity_visible = function(cells, viewer_entity, entity, view_distance)
   local player_row, player_col = state.player.movement.row, state.player.movement.col
   local row_index, col_index = entity.movement.row, entity.movement.col
   if
-    M.manhattan_distance(row_index, col_index, start_row, start_col) <= view_distance
-    and M.is_visible_line_of_sight(start_row, start_col, row_index, col_index, cells)
+    -- already limited to view_distance
+    -- M.manhattan_distance(row_index, col_index, start_row, start_col) <= view_distance and
+    M.is_visible_line_of_sight(start_row, start_col, row_index, col_index, cells)
+    -- true
   then
     --visible
     local is_player = row_index == player_row and col_index == player_col
@@ -206,28 +219,27 @@ M.is_entity_visible = function(cells, viewer_entity, entity, view_distance)
 end
 
 ---comment
-M.all_visible = function(bufnr)
-  local cells = buffer.buffers[bufnr].cells
+M.all_visible = function(level)
+  local cells = buffer.buffers[level].cells
   for _, line in ipairs(cells) do
     for _, cell in ipairs(line) do
       cell.movement.visible = true
     end
   end
-  buffer.write_buf(bufnr)
 end
 
 ---comment
 ---@param view_distance integer
 ---@return boolean
-M.generate_new_map_sections = function(bufnr, view_distance)
+M.generate_new_map_sections = function(level, view_distance)
   local row, col = buffer.get_under_cursor()
   local new_section_generated = false
 
   -- Define the range within which to generate new map sections
   local range = view_distance
 
-  local rowCount = #buffer.buffers[bufnr].cells
-  local rowOfPlayerColCount = #buffer.buffers[bufnr].cells[row]
+  local rowCount = #buffer.buffers[level].cells
+  local rowOfPlayerColCount = #buffer.buffers[level].cells[row]
 
   if (row + range) > rowCount then
     -- message.notify("generating")
@@ -237,15 +249,15 @@ M.generate_new_map_sections = function(bufnr, view_distance)
       for j = 1, rowOfPlayerColCount do
         table.insert(newLine, defs.new_random_entity(rowCount + i, j))
       end
-      table.insert(buffer.buffers[bufnr].cells, newLine)
+      table.insert(buffer.buffers[level].cells, newLine)
     end
   end
 
   if (col + range) > rowOfPlayerColCount then
     new_section_generated = true
-    local line_count = #buffer.buffers[bufnr].cells
+    local line_count = #buffer.buffers[level].cells
     for i = 1, line_count do
-      local currentRowColCount = #buffer.buffers[bufnr].cells[i]
+      local currentRowColCount = #buffer.buffers[level].cells[i]
       if (col + range) > currentRowColCount and math.abs(row - i) < range then
         local generateCount = (col + range) - currentRowColCount
         local newCells = {}
@@ -253,7 +265,7 @@ M.generate_new_map_sections = function(bufnr, view_distance)
           table.insert(newCells, defs.new_random_entity(i, currentRowColCount + j))
         end
         for _, newCel in ipairs(newCells) do
-          table.insert(buffer.buffers[bufnr].cells[i], newCel)
+          table.insert(buffer.buffers[level].cells[i], newCel)
         end
       end
     end
@@ -271,11 +283,11 @@ end
 
 --TODO: deprecated
 ---comment
----@param bufnr integer
+---@param level integer
 ---@return Entity[][]
--- M.find_deleted = function(bufnr)
---   local new_buffer = view_buffer.read_a_buf(bufnr)
---   local old_buffer = buffer.buffers[bufnr].cells
+-- M.find_deleted = function(level)
+--   local new_buffer = view_buffer.read_a_buf(level)
+--   local old_buffer = buffer.buffers[level].cells
 --   -- TODO: this doesn't work properly on the last line
 --   while #new_buffer < #old_buffer do
 --     -- there are deleted lines
@@ -369,16 +381,16 @@ M.find_all_matches = function(grid, pattern_lines)
 end
 
 ---comment
----@param bufnr integer
+---@param level integer
 ---@param pattern_lines string[] a multiline pattern to match
 ---@param player_row integer
 ---@param player_col integer
 ---@return Entity[] | nil
-M.find_closest_match = function(bufnr, pattern_lines, player_row, player_col)
+M.find_closest_match = function(level, pattern_lines, player_row, player_col)
   if #pattern_lines == 0 then
     return nil
   end
-  local cells = buffer.buffers[bufnr].cells
+  local cells = buffer.buffers[level].cells
   local matches = M.find_all_matches(cells, pattern_lines)
   if #matches == 0 then
     return nil
@@ -404,14 +416,14 @@ end
 ---@return Entity[]|nil
 M.find_closest_to_player = function(patterns)
   local player_row, player_col = buffer.get_under_cursor()
-  return M.find_closest_match(state.current_bufnr, patterns, player_row, player_col)
+  return M.find_closest_match(state.current_level, patterns, player_row, player_col)
 end
 
 ---comment
 ---@param entities Entity[]
 ---@return boolean if entities are all the same in the real view buffer
 M.present_in_buffer = function(entities)
-  local cells = view_buffer.read_buf_chars(state.current_bufnr)
+  local cells = view_buffer.read_buf_chars()
   for _, entity in ipairs(entities) do
     local char = cells[entity.movement.row][entity.movement.col]
     if char ~= entity.movement.char then
