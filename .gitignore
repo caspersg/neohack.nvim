@@ -43,3 +43,6 @@ luac.out
 
 Neohack
 build
+bin
+releases
+dist
