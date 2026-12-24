@@ -17,6 +17,9 @@ LOVE_ASSET = love-$(LOVE_VERSION)-x86_64.AppImage
 LOVE_APPIMAGE_URL = $(GH_BASE)/$(LOVE_REPO)/releases/download/$(LOVE_VERSION)/$(LOVE_ASSET)
 LOVE_APPIMAGE = $(BIN)/$(LOVE_ASSET)
 
+PLENARY_REPO = nvim-lua/plenary.nvim
+PLENARY_DIR = $(BIN)/plenary.nvim
+
 APP_NAME = Neohack
 PKG_VERSION = $(shell if [ -f .version ]; then tr -d '[:space:]' < .version; else echo 0.1.0; fi)
 BOON_FLAGS = --version $(LOVE_VERSION)
@@ -31,8 +34,15 @@ TARGET = $(BUILD)/$(APP_NAME).love
 SRC = $(shell find $(SRC_DIR) -type f)
 DATA_FILES = $(shell [ -d "$(DATA)" ] && find $(DATA) -type f)
 
-test:
-	nvim --headless -u lua/config.lua -c "PlenaryBustedDirectory tests { minimal_init = 'lua/config.lua' }"
+$(PLENARY_DIR):
+	mkdir -p $(BIN)
+	git clone --depth 1 "$(GH_BASE)/$(PLENARY_REPO)" "$(PLENARY_DIR)"
+
+test: $(PLENARY_DIR)
+	nvim --headless -u lua/config.lua \
+		-c "set rtp+=$(CURDIR)/$(PLENARY_DIR)" \
+		-c "runtime plugin/plenary.vim" \
+		-c "PlenaryBustedDirectory tests { minimal_init = 'lua/config.lua' }"
 
 ci:
 	nvim --headless --noplugin -u scripts/minimal_init.vim -c "PlenaryBustedDirectory tests { minimal_init = './scripts/minimal_init.vim' }"
