@@ -8,6 +8,8 @@ local helpers = require("tests.helpers")
 local Player = require("neohack.player")
 local assert = require("luassert")
 local eq = assert.is.equal
+local api = require("neohack.api")
+local vim_io = require("neohack.vim.io")
 
 helpers.setup_game()
 
@@ -33,6 +35,7 @@ describe("pickup", function()
   end)
 
   it("get_spell_items", function()
+    api.io = vim_io
     local inventory = Inventory.new(helpers.new_entity("one"))
     state.current_level = 1
     generated_defs.init()

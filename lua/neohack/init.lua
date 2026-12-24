@@ -14,6 +14,7 @@ local vim_render = require("neohack.vim.render")
 local vim_keymaps = require("neohack.vim.keymaps")
 local vim_async = require("neohack.vim.async")
 local vim_edits = require("neohack.vim.edits")
+local vim_io = require("neohack.vim.io")
 local api = require("neohack.api")
 local state = require("neohack.state")
 local buffer = require("neohack.buffer")
@@ -70,6 +71,7 @@ M.setup = function(opts)
   api.keymaps = vim_keymaps
   api.async = vim_async
   api.edits = vim_edits
+  api.io = vim_io
 
   state.debug = false
   state.trace = false

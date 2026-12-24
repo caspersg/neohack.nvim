@@ -22,6 +22,7 @@ local love_cursor = require("neohack.love2d.cursor")
 local love_keymaps = require("neohack.love2d.keymaps")
 local love_async = require("neohack.love2d.async")
 local love_edits = require("neohack.love2d.edits")
+local love_io = require("neohack.love2d.io")
 local message = require("neohack.message")
 
 ---@type Rogue
@@ -67,6 +68,7 @@ local function init()
   api.keymaps = love_keymaps
   api.async = love_async
   api.edits = love_edits
+  api.io = love_io
 
   state.rows = rows
   state.cols = cols
