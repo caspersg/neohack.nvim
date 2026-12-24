@@ -38,9 +38,9 @@ Clone the repo, run `make run`
 
 ## Dependencies
 
-- [neovim](https://neovim.io/) for the neovim version
+- [neovim](https://neovim.io/) 0.12 for the neovim version
 - [which-key](https://github.com/folke/which-key.nvim) for the neovim menus
-- [love2d](https://love2d.org/) for the standalone version
+- [love2d](https://love2d.org/) 11.5.02 for the standalone version
 - [rotlove](https://github.com/caspersg/rotLove) modified fork to add roguelike text display support to love2d
 
 
