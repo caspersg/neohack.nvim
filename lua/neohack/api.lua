@@ -38,14 +38,20 @@
 ---@field defer fun(callback:fun(), timeout:integer) defer a callback to be called after timeout
 ---@field get_time fun(): integer time in milliseconds
 
+--- IO
+---@class IO
+---@field path fun(): string root path of data dir
+
 --- Edits
 ---@class Edits
----@field handle_insert_enter func()
----@field handle_insert func()
----@field handle_insert_exit func()
----@field handle_changed func()
----@field handle_yanked  func()
----@field func()
+---@field handle_insert_enter fun()
+---@field handle_insert fun()
+---@field handle_insert_exit fun()
+---@field handle_changed fun()
+---@field handle_yanked  fun()
+
+--- Api
+---@field fun()
 local M = {
   ---@type Cursor
   cursor = nil,
@@ -59,6 +65,8 @@ local M = {
   keymaps = nil,
   ---@type Async
   async = nil,
+  ---@type IO
+  io = nil,
 }
 
 return M

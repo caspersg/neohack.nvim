@@ -17,8 +17,9 @@ local tick_timer = require("neohack.tick_timer")
 local api = require("neohack.api")
 
 M.init = function()
-  M.enemy_list = M.read_dictionary("data/enemies.txt")
-  M.item_list = M.read_dictionary("data/items.txt")
+  local root = api.io.path
+  M.enemy_list = M.read_dictionary(root() .. "data/enemies.txt")
+  M.item_list = M.read_dictionary(root() .. "data/items.txt")
 end
 
 M.read_dictionary = function(file_path)
